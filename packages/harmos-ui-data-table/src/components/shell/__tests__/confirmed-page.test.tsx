@@ -1,4 +1,10 @@
-import { createRef } from "react";
+import {
+  createRef,
+  type RefObject,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,12 +13,19 @@ import {
   type DataSource,
   type GetRowsResponse,
 } from "../../../features/data-source/types";
+import { type FilterModel } from "../../../features/filtering/types";
+import {
+  type PaginationMeta,
+  type PaginationModel,
+} from "../../../features/pagination/types";
+import { type SortModel } from "../../../features/sorting/types";
 import { DataTable } from "../../../index";
 import { ROWS_LABELS } from "../../../labels/rows";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { type DataTableInitialState } from "../../../types/state";
 
 interface Item {
   id: number;
@@ -50,6 +63,10 @@ function createSource() {
     return found;
   };
   return { dataSource: { getRows }, getRows, answer };
+}
+
+function previousButton() {
+  return screen.getByRole("button", { name: SHELL_LABELS.previousPage });
 }
 
 function nextButton() {
@@ -269,5 +286,319 @@ describe("confirmed page in the footer while a page loads", () => {
         SHOWN,
       ),
     ).toBeDefined();
+  });
+});
+
+interface ServerQuery {
+  paginationModel: PaginationModel;
+  sortModel: SortModel;
+  filterModel: FilterModel;
+}
+
+interface ServerControls {
+  finishLoad: () => void;
+  replaceRows: (nextRows: ReadonlyArray<Item>) => void;
+}
+
+const SERVER_ITEMS = makeItems(1, 15);
+const SERVER_PAGE_SIZE_OPTIONS = [5, 10];
+const SERVER_INITIAL_STATE: DataTableInitialState = {
+  pagination: { paginationModel: { page: 0, pageSize: 5 } },
+};
+
+function sliceServerRows({
+  paginationModel,
+  sortModel,
+  filterModel,
+}: ServerQuery): ReadonlyArray<Item> {
+  let list: ReadonlyArray<Item> = SERVER_ITEMS;
+  const term = filterModel.items[0]?.value;
+  if (typeof term === "string" && term.length > 0) {
+    const lower = term.toLowerCase();
+    list = list.filter((item) => item.name.toLowerCase().includes(lower));
+  }
+  if (sortModel[0]?.sort === "desc") {
+    list = [...list].reverse();
+  }
+  const start = paginationModel.page * paginationModel.pageSize;
+  return list.slice(start, start + paginationModel.pageSize);
+}
+
+/** A stand-in server-paged table that triggers a loading cycle on model changes. */
+function ServerPagedTable({
+  apiRef,
+  controlsRef,
+  extraProps,
+}: {
+  apiRef: RefObject<DataTableApi<Item> | null>;
+  controlsRef: RefObject<ServerControls | null>;
+  extraProps: Partial<DataTableProps<Item>>;
+}) {
+  const queryRef = useRef<ServerQuery>({
+    paginationModel: { page: 0, pageSize: 5 },
+    sortModel: [],
+    filterModel: { items: [] },
+  });
+  const [rows, setRows] = useState<ReadonlyArray<Item>>(() =>
+    sliceServerRows(queryRef.current),
+  );
+  const [loading, setLoading] = useState(false);
+
+  useImperativeHandle(controlsRef, () => ({
+    finishLoad() {
+      setRows(sliceServerRows(queryRef.current));
+      setLoading(false);
+    },
+    replaceRows(nextRows) {
+      setRows(nextRows);
+    },
+  }));
+
+  return (
+    <DataTable<Item>
+      label="Items"
+      columns={COLUMNS}
+      apiRef={apiRef}
+      paginationMode="server"
+      sortingMode="server"
+      filterMode="server"
+      pageSizeOptions={SERVER_PAGE_SIZE_OPTIONS}
+      initialState={SERVER_INITIAL_STATE}
+      rows={rows}
+      loading={loading}
+      onPaginationModelChange={(paginationModel) => {
+        queryRef.current = { ...queryRef.current, paginationModel };
+        setLoading(true);
+      }}
+      onSortModelChange={(sortModel) => {
+        queryRef.current = { ...queryRef.current, sortModel };
+        setLoading(true);
+      }}
+      onFilterModelChange={(filterModel) => {
+        queryRef.current = { ...queryRef.current, filterModel };
+        setLoading(true);
+      }}
+      {...extraProps}
+    />
+  );
+}
+
+function renderServerTable(extraProps: Partial<DataTableProps<Item>> = {}) {
+  const apiRef = createRef<DataTableApi<Item>>();
+  const controlsRef = createRef<ServerControls>();
+  const user = userEvent.setup();
+  render(
+    <ServerPagedTable
+      apiRef={apiRef}
+      controlsRef={controlsRef}
+      extraProps={extraProps}
+    />,
+  );
+  const finishLoad = () => {
+    const controls = controlsRef.current;
+    if (controls == null) throw new Error("server controls missing");
+    act(() => {
+      controls.finishLoad();
+    });
+  };
+  const replaceRows = (nextRows: ReadonlyArray<Item>) => {
+    const controls = controlsRef.current;
+    if (controls == null) throw new Error("server controls missing");
+    act(() => {
+      controls.replaceRows(nextRows);
+    });
+  };
+  return { apiRef, user, finishLoad, replaceRows };
+}
+
+/** Walks Next from page 0 through empty page 3 so the table returns to page 2. */
+async function walkToEmptyPage(
+  harness: ReturnType<typeof renderServerTable>,
+): Promise<void> {
+  for (let step = 0; step < 3; step++) {
+    await harness.user.click(nextButton());
+    harness.finishLoad();
+  }
+  // Deliver the reloaded page 2 after the table returns from empty page 3.
+  harness.finishLoad();
+}
+
+const ORDER_CHANGES: ReadonlyArray<{
+  kind: string;
+  apply: (api: DataTableApi<Item>) => void;
+}> = [
+  {
+    kind: "sort",
+    apply: (api) => api.setSortModel([{ field: "name", sort: "desc" }]),
+  },
+  {
+    kind: "filter",
+    apply: (api) =>
+      api.setFilterModel({
+        items: [{ field: "name", operator: "contains", value: "Item" }],
+      }),
+  },
+];
+
+const CONTROLLED_METAS: ReadonlyArray<{
+  label: string;
+  paginationMeta: PaginationMeta;
+}> = [
+  { label: "hasNextPage true", paginationMeta: { hasNextPage: true } },
+  { label: "empty object", paginationMeta: {} },
+];
+
+describe("own no-next-page mark after walking past the last page", () => {
+  it("sets hasNextPage to false and counts 15 rows after returning from empty page 3", async () => {
+    const harness = renderServerTable();
+
+    await walkToEmptyPage(harness);
+
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
+    expect(harness.apiRef.current?.getPaginationMeta().hasNextPage).toBe(false);
+    expect(harness.apiRef.current?.getRowCount()).toBe(15);
+  });
+
+  it("clears the mark, resets rowCount to -1, and enables Next when opening page 1", async () => {
+    const harness = renderServerTable();
+    await walkToEmptyPage(harness);
+
+    await harness.user.click(previousButton());
+    harness.finishLoad();
+
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(1);
+    expect(harness.apiRef.current?.getPaginationMeta().hasNextPage).not.toBe(
+      false,
+    );
+    expect(harness.apiRef.current?.getRowCount()).toBe(-1);
+    expect(isNextDisabled()).toBe(false);
+  });
+
+  it.each(ORDER_CHANGES)(
+    "clears the mark and keeps the page controls after changing the $kind",
+    async ({ apply }) => {
+      const harness = renderServerTable();
+      await walkToEmptyPage(harness);
+      const api = harness.apiRef.current;
+      expect(api).not.toBeNull();
+      if (api == null) return;
+
+      act(() => {
+        apply(api);
+      });
+      harness.finishLoad();
+
+      expect(api.getPaginationModel().page).toBe(0);
+      expect(api.getRowsCount()).toBe(5);
+      expect(api.getPaginationMeta().hasNextPage).not.toBe(false);
+      expect(previousButton()).toBeDefined();
+      expect(nextButton()).toBeDefined();
+    },
+  );
+
+  it("clears the mark when changing the page size", async () => {
+    const harness = renderServerTable();
+    await walkToEmptyPage(harness);
+    const api = harness.apiRef.current;
+    expect(api).not.toBeNull();
+    if (api == null) return;
+
+    act(() => {
+      api.setPageSize(10);
+    });
+    harness.finishLoad();
+
+    expect(api.getPaginationModel().pageSize).toBe(10);
+    expect(api.getPaginationMeta().hasNextPage).not.toBe(false);
+  });
+
+  it("keeps the mark when new rows arrive for the same page, sort, and filter", async () => {
+    const harness = renderServerTable();
+    await walkToEmptyPage(harness);
+
+    harness.replaceRows(makeItems(11, 5));
+
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
+    expect(harness.apiRef.current?.getPaginationMeta().hasNextPage).toBe(false);
+  });
+
+  it("calls onPaginationMetaChange with an empty object when taking the mark back", async () => {
+    const onPaginationMetaChange = vi.fn();
+    const harness = renderServerTable({ onPaginationMetaChange });
+    await walkToEmptyPage(harness);
+
+    expect(onPaginationMetaChange).toHaveBeenCalledWith({ hasNextPage: false });
+    onPaginationMetaChange.mockClear();
+
+    await harness.user.click(previousButton());
+    harness.finishLoad();
+
+    expect(onPaginationMetaChange).toHaveBeenCalledWith({});
+  });
+
+  it.each(CONTROLLED_METAS)(
+    "sets no mark and leaves onPaginationMetaChange uncalled when paginationMeta is $label",
+    async ({ paginationMeta }) => {
+      const onPaginationMetaChange = vi.fn();
+      const harness = renderServerTable({
+        paginationMeta,
+        onPaginationMetaChange,
+      });
+
+      await walkToEmptyPage(harness);
+
+      expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
+      expect(harness.apiRef.current?.getPaginationMeta()).toEqual(
+        paginationMeta,
+      );
+      expect(onPaginationMetaChange).not.toHaveBeenCalled();
+
+      await harness.user.click(previousButton());
+      harness.finishLoad();
+
+      expect(harness.apiRef.current?.getPaginationModel().page).toBe(1);
+      expect(onPaginationMetaChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("marks the end and clears it on page 1 with a dataSource returning no pageInfo or rowCount", async () => {
+    const { dataSource, getRows, answer } = createSource();
+    const { apiRef, user } = renderTable({
+      dataSource,
+      pageSizeOptions: SERVER_PAGE_SIZE_OPTIONS,
+      initialState: SERVER_INITIAL_STATE,
+    });
+
+    await vi.waitFor(() => expect(getRows).toHaveBeenCalledTimes(1));
+    await act(async () => answer(0).resolve({ rows: makeItems(1, 5) }));
+
+    await user.click(nextButton());
+    await vi.waitFor(() => expect(getRows).toHaveBeenCalledTimes(2));
+    await act(async () => answer(1).resolve({ rows: makeItems(6, 5) }));
+
+    await user.click(nextButton());
+    await vi.waitFor(() => expect(getRows).toHaveBeenCalledTimes(3));
+    await act(async () => answer(2).resolve({ rows: makeItems(11, 5) }));
+
+    await user.click(nextButton());
+    await vi.waitFor(() => expect(getRows).toHaveBeenCalledTimes(4));
+    await act(async () => answer(3).resolve({ rows: [] }));
+
+    await vi.waitFor(() =>
+      expect(apiRef.current?.getPaginationModel().page).toBe(2),
+    );
+    await vi.waitFor(() =>
+      expect(apiRef.current?.getPaginationMeta().hasNextPage).toBe(false),
+    );
+    expect(apiRef.current?.getRowCount()).toBe(15);
+
+    await user.click(previousButton());
+
+    await vi.waitFor(() =>
+      expect(apiRef.current?.getPaginationModel().page).toBe(1),
+    );
+    await vi.waitFor(() => expect(isNextDisabled()).toBe(false));
+    expect(apiRef.current?.getPaginationMeta().hasNextPage).not.toBe(false);
+    expect(apiRef.current?.getRowCount()).toBe(-1);
   });
 });
