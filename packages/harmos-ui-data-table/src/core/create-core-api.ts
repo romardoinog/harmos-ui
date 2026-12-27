@@ -94,7 +94,7 @@ function getDefaultState({ label, columns, ...props }: DataTableProps) {
   const { rowCount, paginationMeta } = props;
   const defaultProps = { label, columns, rowCount, paginationMeta };
   const state = getInitialState({ props: defaultProps, initialState: {} });
-  return getExportedState(state, defaultProps);
+  return getExportedState(state, defaultProps, state.rowSelectionModel);
 }
 
 /** Creates the methods that no single feature owns. */
@@ -108,7 +108,8 @@ export default function createCoreApi(table: Table): CoreApi {
     subscribeEvent: (eventName, handler, options) =>
       table.events.subscribe(eventName, handler, options),
     exportState: (options) => {
-      const state = getExportedState(getState(), getProps());
+      const selection = table.api.getRowSelectionModel();
+      const state = getExportedState(getState(), getProps(), selection);
       if (options?.onlyChanges !== true) return state;
       return getStateChanges(state, getDefaultState(getProps()));
     },

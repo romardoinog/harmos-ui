@@ -43,7 +43,7 @@ export function getSelectionInitialState(
   };
 }
 
-/** Drops the selected rows that are gone, each time the rows or the filter change. */
+/** Drops the selected rows that are gone or refused, each time the rows or the filter change. */
 function watchRows({ store, selectors }: Table, rows: RowSelection) {
   let lastTree = selectors.rowTree();
   let lastFilteredIds = selectors.filteredRowIds();
@@ -132,6 +132,7 @@ export default function createSelection(
     },
     selectors: {},
     start() {
+      rows.storeInitial();
       const range = createRowRange(table, rows);
       const gesture: PointerGesture = { isDrag: false };
       const stops = [

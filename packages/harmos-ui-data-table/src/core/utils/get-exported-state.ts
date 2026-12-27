@@ -1,3 +1,4 @@
+import { type RowSelectionModel } from "../../features/selection/types";
 import { type DataTableProps } from "../../types/props";
 import {
   type DataTableInitialState,
@@ -13,15 +14,14 @@ function getPagination(state: DataTableState, props: DataTableProps) {
   };
 }
 
-function getRowSelection(state: DataTableState, props: DataTableProps) {
-  const { type, ids } = props.rowSelectionModel ?? state.rowSelectionModel;
-  return { model: { type, ids: [...ids] } };
-}
-
-/** Returns the state in the shape of `initialState`. The value of a controlled model is its prop. */
+/**
+ * Returns the state in the shape of `initialState`. The value of a controlled model is its prop.
+ * The selected rows come on their own, because their prop can hold rows that nobody can select.
+ */
 export default function getExportedState(
   state: DataTableState,
   props: DataTableProps,
+  { type, ids }: RowSelectionModel,
 ): Required<DataTableInitialState> {
   const expandedRowIds =
     props.detailPanelExpandedRowIds ?? state.detailPanelExpandedRowIds;
@@ -39,7 +39,7 @@ export default function getExportedState(
     density: props.density ?? state.density,
     detailPanel: { expandedRowIds: [...expandedRowIds] },
     scroll: { top: state.scrollTop, start: state.scrollStart },
-    rowSelection: getRowSelection(state, props),
+    rowSelection: { model: { type, ids: [...ids] } },
     rowGrouping: { model: props.rowGroupingModel ?? state.rowGroupingModel },
     aggregation: { model: props.aggregationModel ?? state.aggregationModel },
     pivoting: {

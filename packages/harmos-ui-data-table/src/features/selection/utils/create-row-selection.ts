@@ -1,6 +1,8 @@
 import createModel from "../../../core/create-model";
+import createSelector, { markPartialRead } from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
 import { type RowId } from "../../rows/types";
+import selectPinnedRows from "../../rows/utils/select-pinned-rows";
 import { type RowSelectionModel } from "../types";
 import changeRowSelection from "./change-row-selection";
 import isRowSelectable from "./is-row-selectable";
@@ -22,39 +24,114 @@ export interface RowSelection {
     resets: boolean,
   ) => void;
   selectAll: (isSelected: boolean, isPageOnly: boolean) => void;
-  /** Drops the rows that are gone. */
+  /** Drops the rows that are gone, and the ones that `isRowSelectable` refuses now. */
   dropUnknown: () => void;
+  /** Stores the guarded selection of `initialState`, without a call to the app. */
+  storeInitial: () => void;
 }
+
+function isSingle({ store }: Table) {
+  return store.getProps().disableMultipleRowSelection === true;
+}
+
+/**
+ * Drops the loaded rows that nobody can select, and keeps one row with
+ * `disableMultipleRowSelection`. An `exclude` model then selects nothing, because the table cannot
+ * list the rows that are still on a server.
+ */
+function guardRowSelection(
+  table: Table,
+  model: RowSelectionModel,
+): RowSelectionModel {
+  const holdsOne = isSingle(table);
+  if (model.type === "exclude") return holdsOne ? EMPTY_ROW_SELECTION : model;
+  const ids = new Set<RowId>();
+  for (const id of model.ids) {
+    // The table cannot ask the app about a row that is not loaded, so its id stays.
+    const isLoaded = table.api.getRowNode(id) != null;
+    if (isLoaded && !isRowSelectable(table, id)) continue;
+    ids.add(id);
+    if (holdsOne) break;
+  }
+  return ids.size === model.ids.size ? model : { type: "include", ids };
+}
+
+/** Returns the model of the app: the prop, or else the state, which starts as `initialState`. */
+function getGivenModel({ store }: Table): RowSelectionModel {
+  const { rowSelectionModel } = store.getProps();
+  return rowSelectionModel ?? store.getState().rowSelectionModel;
+}
+
+const selectGuardedModel = createSelector(
+  // Each cell of a row reads the selection, so the guard runs only after one of these changes.
+  (table: Table) => ({
+    model: getGivenModel(table),
+    holdsOne: isSingle(table),
+    allows: table.store.getProps().isRowSelectable,
+    tree: table.selectors.rowTree(),
+    rows: table.api.getRowModels(),
+    pinnedRows: selectPinnedRows(table),
+  }),
+  ({ model }, table) => guardRowSelection(table, model),
+);
 
 function createRowModel(table: Table) {
   const { getState, getProps, setState } = table.store;
-  return createModel(table, {
-    readProp: () => getProps().rowSelectionModel,
-    readState: () => getState().rowSelectionModel,
+  let isGuarding = false;
+  let isInitialStored = false;
+
+  function readGuarded() {
+    // `isRowSelectable` of the app can read the selection while the guard asks it. It gets the
+    // model without the guard, or the two would call each other forever.
+    if (isGuarding) {
+      markPartialRead();
+      return getGivenModel(table);
+    }
+    isGuarding = true;
+    try {
+      return selectGuardedModel(table);
+    } finally {
+      isGuarding = false;
+    }
+  }
+
+  const model = createModel(table, {
+    readProp: () =>
+      getProps().rowSelectionModel === undefined ? undefined : readGuarded(),
+    // The first render comes before `storeInitial`. Later, every write to the state is guarded.
+    readState: () =>
+      isInitialStored ? getState().rowSelectionModel : readGuarded(),
     writeState: (rowSelectionModel) => setState({ rowSelectionModel }),
-    onChange: (model) => getProps().onRowSelectionModelChange?.(model),
-    event: { name: "rowSelectionChange", toParams: (model) => model },
+    onChange: (next) => getProps().onRowSelectionModelChange?.(next),
+    event: { name: "rowSelectionChange", toParams: (next) => next },
   });
+
+  return {
+    ...model,
+    storeInitial() {
+      if (isInitialStored) return;
+      const { rowSelectionModel } = getState();
+      setState({
+        rowSelectionModel: guardRowSelection(table, rowSelectionModel),
+      });
+      isInitialStored = true;
+    },
+  };
 }
 
 /** Creates the selection of the rows. */
 export default function createRowSelection(table: Table): RowSelection {
   const model = createRowModel(table);
 
-  const isSingle = () =>
-    table.store.getProps().disableMultipleRowSelection === true;
-
   function set(next: RowSelectionModel) {
-    let known = getKnownSelection(table, next);
-    if (isSingle() && known.type === "include" && known.ids.size > 1) {
-      known = { type: "include", ids: new Set([...known.ids].slice(0, 1)) };
-    }
+    const known = guardRowSelection(table, getKnownSelection(table, next));
     if (!isSameRowSelection(model.get(), known)) model.set(known);
   }
 
   return {
     get: model.get,
     set,
+    storeInitial: model.storeInitial,
     isSelected(id) {
       const { type, ids } = model.get();
       if (type === "include") return ids.has(id);
@@ -65,18 +142,19 @@ export default function createRowSelection(table: Table): RowSelection {
         ? ids.filter((id) => isRowSelectable(table, id))
         : ids;
       if (ids.length > 0 && usable.length === 0) return;
-      const replaces = isSelected && isSingle();
+      const replaces = isSelected && isSingle(table);
       const base = resets || replaces ? EMPTY_ROW_SELECTION : model.get();
       const changed = replaces ? usable.slice(0, 1) : usable;
       set(changeRowSelection(table, base, changed, isSelected));
     },
     selectAll(isSelected, isPageOnly) {
-      if (isSingle()) return;
+      if (isSingle(table)) return;
       set(getAllRowsSelection(table, isSelected, isPageOnly));
     },
     dropUnknown() {
+      // `set` of the model does nothing if the two steps return the model that they got.
       const known = getKnownSelection(table, model.get());
-      if (!Object.is(known, model.get())) model.set(known);
+      model.set(guardRowSelection(table, known));
     },
   };
 }

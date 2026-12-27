@@ -34,7 +34,7 @@ const selectSelectedCount = createSelector(
     if (rowSelection === false) return 0;
     if (model.type === "include") {
       let count = 0;
-      // The app can select a row that `isRowSelectable` refuses, and that row counts too.
+      // The model holds no loaded row that `isRowSelectable` refuses, so nothing asks the app here.
       for (const id of model.ids) {
         if (tree.nodes.has(id) && rows.has(id)) count++;
       }

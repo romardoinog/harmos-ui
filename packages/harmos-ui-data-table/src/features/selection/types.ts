@@ -155,7 +155,10 @@ export interface SelectionInitialState {
 export interface SelectionApi<Row extends object = object> {
   /** Returns the selected rows as a model. */
   getRowSelectionModel(): RowSelectionModel;
-  /** Replaces the selected rows. With `disableMultipleRowSelection`, only the first one stays. */
+  /**
+   * Replaces the selected rows, without the ones that `isRowSelectable` refuses. With
+   * `disableMultipleRowSelection`, only the first one stays, and an `exclude` model selects none.
+   */
   setRowSelectionModel(model: RowSelectionModel): void;
   /** Whether a row is selected. */
   isRowSelected(id: RowId): boolean;
