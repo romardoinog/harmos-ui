@@ -69,6 +69,14 @@ const FILLER =
   "after:flex-auto after:border-b-[length:var(--head-line,var(--default-border-width))] after:border-line after:bg-(--row-bg)";
 
 /**
+ * The fill of every second row, which `GridRow` marks with `data-striped`. Tailwind puts the rule of
+ * `data-striped` after the ones of `hover` and `data-selected`, so a stripe that set `--row-bg` would
+ * cover them. It sets the fill of a row at rest instead, and every other fill replaces that.
+ */
+const STRIPES =
+  "[--rest-bg:var(--color-card)] data-striped:[--rest-bg:color-mix(in_srgb,var(--color-ink)_2%,var(--color-card))] [--row-bg:var(--rest-bg)]";
+
+/**
  * The width of the line under a row of titles. The last row has 2px, which sets the titles apart
  * from the rows. The line lies inside the height of the row, so no height changes.
  */
@@ -167,6 +175,7 @@ export const DATA_TABLE_STYLES = createStyles({
     },
     hasCellLines: { true: { cell: VERTICAL_LINES } },
     hasColumnLines: { true: { headCell: VERTICAL_LINES } },
+    hasStripes: { true: { row: STRIPES } },
     density: {
       compact: {
         // `--frame-corner` is the inner corner of the border, so it follows the smaller radius.

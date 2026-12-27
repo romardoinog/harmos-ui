@@ -189,7 +189,7 @@ Inside of a part in `slots`, call `useDataTable()` for the methods and `useDataT
 Take the first step that works:
 
 1. The style settings of Harmos UI. The table follows its colours, corners, borders, `--cell-padding` and focus ring.
-2. `density`, which is `compact`, `standard` or `comfortable`, and `showCellVerticalBorder` and `showColumnVerticalBorder`. `density` without `onDensityChange` is fixed, so add `disableDensitySelector`. To set only the start, use `initialState={{ density: "compact" }}`.
+2. `density`, which is `compact`, `standard` or `comfortable`, `stripedRows` for a faint fill on every second row, and `showCellVerticalBorder` and `showColumnVerticalBorder`. `density` without `onDensityChange` is fixed, so add `disableDensitySelector`. To set only the start, use `initialState={{ density: "compact" }}`.
 3. `DataTable` in the theme, with `defaultProps`, `classes` and `variants`. Every table follows.
 4. `getRowClassName={({ row }) => …}` on the table, and `cellClassName: ({ row, value }) => …` on a column, if the look depends on the data. To colour a row, set `--row-bg` to a solid colour, for example `[--row-bg:color-mix(in_srgb,var(--color-stop)_12%,var(--color-card))]`.
 5. `classes` on one table. Its parts are `root`, `toolbar`, `frame`, `table`, `head`, `headRow`, `headCell`, `body`, `row`, `cell`, `cellLabel`, `detailPanel`, `empty` and `footer`.

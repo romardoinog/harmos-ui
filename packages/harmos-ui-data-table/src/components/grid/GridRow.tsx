@@ -18,6 +18,7 @@ import {
   CELL_FIELD_ATTRIBUTE,
   ROW_ID_ATTRIBUTE,
 } from "../../features/focus/utils/find-element";
+import hasStripedRows from "../../features/row-layout/utils/has-striped-rows";
 import { type RowId, type RowNode } from "../../features/rows/types";
 import selectsRowOnClick from "../../features/selection/utils/selects-row-on-click";
 import RowNumber from "../formulas/RowNumber";
@@ -188,7 +189,7 @@ function GridRow({
   ref,
   ...props
 }: GridRowProps & { ref?: Ref<HTMLDivElement> }) {
-  const { id, isLast, height } = props;
+  const { id, index, isLast, height } = props;
   const table = useTable();
   const slot = useSlots();
   const node = useTableValue(({ api }) => api.getRowNode(id));
@@ -208,9 +209,11 @@ function GridRow({
   const hasRowSpans = useTableValue(
     ({ store }) => store.getProps().rowSpanning === true,
   );
+  const hasStripes = useTableValue(hasStripedRows);
   const ownClass = useOwnClass(props);
   const rowEvents = useMemo(() => createRowEvents(table, id), [table, id]);
   if (node == null) return null;
+  const isPinned = node.type === "pinnedRow";
   return (
     <div
       ref={ref}
@@ -226,7 +229,8 @@ function GridRow({
       data-auto={height == null || undefined}
       data-last={isLast || undefined}
       data-end-space={props.hasEndSpace ? "" : undefined}
-      data-pinned={node.type === "pinnedRow" || undefined}
+      data-pinned={isPinned || undefined}
+      data-striped={(hasStripes && !isPinned && index % 2 === 1) || undefined}
       className={joinClasses(
         slot.row,
         ownClass,

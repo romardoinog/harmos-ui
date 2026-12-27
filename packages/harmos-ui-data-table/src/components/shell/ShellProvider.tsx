@@ -3,6 +3,7 @@ import useSlotClasses from "@romardoinog/harmos-ui/useSlotClasses";
 
 import { useTableValue } from "../../core/table-context";
 import showsCards from "../../core/utils/shows-cards";
+import hasStripedRows from "../../features/row-layout/utils/has-striped-rows";
 import { DATA_TABLE_STYLES } from "../../styles";
 import isSameObject from "./is-same-object";
 import { ShellContext } from "./shell-context";
@@ -18,6 +19,7 @@ export default function ShellProvider({ children }: { children: ReactNode }) {
   const hasColumns = useTableValue(
     ({ selectors }) => selectors.columns().visibleFields.length > 0,
   );
+  const hasStripes = useTableValue(hasStripedRows);
   const nextSlots = useSlotClasses(
     "DataTable",
     DATA_TABLE_STYLES,
@@ -30,6 +32,7 @@ export default function ShellProvider({ children }: { children: ReactNode }) {
       hasCellLines: layout === "table" && props.showCellVerticalBorder === true,
       hasColumnLines:
         layout === "table" && props.showColumnVerticalBorder === true,
+      hasStripes,
     },
   );
   // Every cell reads the classes, so an equal set must stay the same object.

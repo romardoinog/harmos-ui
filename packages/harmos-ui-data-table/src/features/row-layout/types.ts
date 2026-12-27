@@ -107,6 +107,11 @@ export interface RowLayoutProps<Row extends object = object> {
   /** Shows a line between the cells of a row. Default false. It has no effect on cards. */
   showCellVerticalBorder?: boolean;
   /**
+   * Gives every second row of the page a faint fill. Default false. The fill of a hovered or a
+   * selected row covers it. It has no effect on cards.
+   */
+  stripedRows?: boolean;
+  /**
    * Joins neighbour cells of a column with the same value, on one page. Default false. It has no
    * effect on cards.
    */
