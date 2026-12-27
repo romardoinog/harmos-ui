@@ -41,10 +41,11 @@ function restorePagination(table: Table, saved: SavedPart<"pagination">) {
   const { api } = table;
   const { rowCount, meta, paginationModel } = saved;
   if (rowCount != null) api.setRowCount(rowCount);
-  if (meta != null) api.setPaginationMeta(meta);
   if (paginationModel != null) {
     api.setPaginationModel({ ...api.getPaginationModel(), ...paginationModel });
   }
+  // After the page, because a "no next page" counts for the page that shows when it is set.
+  if (meta != null) api.setPaginationMeta(meta);
 }
 
 /** Restores what decides which rows and columns exist. */
