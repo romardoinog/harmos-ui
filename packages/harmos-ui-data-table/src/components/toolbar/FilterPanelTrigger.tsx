@@ -9,6 +9,7 @@ import isPanelDisabled from "../panels/is-panel-disabled";
 import useLabels from "../shell/use-labels";
 import getTriggerContent from "./get-trigger-content";
 import PanelTrigger from "./PanelTrigger";
+import { ACTIVE_TONE } from "./ToolbarButton";
 
 import { FilterIcon } from "./icons";
 
@@ -35,6 +36,7 @@ function useActiveRules(): ReadonlyArray<string> {
  */
 export default function FilterPanelTrigger({
   children,
+  className = "",
   ...props
 }: ButtonProps) {
   const labels = useLabels();
@@ -72,6 +74,7 @@ export default function FilterPanelTrigger({
           // The list of the rules is the better tooltip.
           title={count === 0 ? title : undefined}
           {...props}
+          className={`${count === 0 ? "" : ACTIVE_TONE} ${className}`}
           panel="filters"
         >
           {content}

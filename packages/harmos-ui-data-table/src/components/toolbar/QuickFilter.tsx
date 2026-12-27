@@ -17,7 +17,7 @@ import { type FilterModel } from "../../features/filtering/types";
 import SearchField from "../panels/SearchField";
 import useDebouncedText from "../panels/use-debounced-text";
 import useLabels from "../shell/use-labels";
-import { EDGE_FOCUS } from "./ToolbarButton";
+import { ACTIVE_TONE, EDGE_FOCUS, TOOLBAR_TONE } from "./ToolbarButton";
 import { ToolbarContext, useToolbarItem } from "./toolbar-context";
 import usePressOutside from "./use-press-outside";
 
@@ -58,8 +58,12 @@ const OPEN_END_MARGIN = "@2xl:-me-2 @2xl:pointer-coarse:-me-3";
 const CLOSED_CLASSES = "ms-auto! w-auto! min-w-0! flex-none!";
 
 const DOT_CLASSES = {
-  badge: "top-2 right-2 pointer-coarse:top-3.5 pointer-coarse:right-3.5",
+  badge:
+    "top-1.75 right-1.75 pointer-coarse:top-2.75 pointer-coarse:right-2.75",
 };
+
+/** The size and the colours of a `ToolbarButton`: 32px with an icon of 18px, and 40px for a finger. */
+const BUTTON_CLASSES = `text-lg pointer-coarse:min-h-10 pointer-coarse:min-w-10 ${TOOLBAR_TONE} ${EDGE_FOCUS}`;
 
 interface SearchButtonProps {
   buttonRef: RefObject<HTMLButtonElement | null>;
@@ -93,7 +97,7 @@ function SearchButton({ buttonRef, text, onClick }: SearchButtonProps) {
         aria-label={search}
         aria-description={isActive ? query : undefined}
         aria-expanded={false}
-        className={EDGE_FOCUS}
+        className={`${BUTTON_CLASSES} ${isActive ? ACTIVE_TONE : ""}`}
         onClick={onClick}
       >
         <SearchIcon />
