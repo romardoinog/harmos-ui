@@ -4,6 +4,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 const OUTPUT = "dist/client";
+/** Stands for the address of the site. Only its difference from another origin counts. */
+const SITE = "http://localhost";
+
+/** A browser reads `//host` and `/\host` as another site, so such a path gets no redirect. */
+function isOnSite(path: string): boolean {
+  return URL.canParse(path, SITE) && new URL(path, SITE).origin === SITE;
+}
 
 /**
  * Sends `/components/button` to `/components/button/`, as a static host does for a folder with an
@@ -15,7 +22,7 @@ const addSlash: Plugin = {
     server.middlewares.use((request, response, next) => {
       const [path = "", query = null] = (request.url ?? "").split("?");
       const isPage = existsSync(join(OUTPUT, path, "index.html"));
-      if (path.endsWith("/") || !isPage) {
+      if (path.endsWith("/") || !isPage || !isOnSite(path)) {
         next();
         return;
       }
