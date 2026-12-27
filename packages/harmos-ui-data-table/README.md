@@ -18,7 +18,7 @@ The package is not published yet. Until then, install it from a file:
    {
      "dependencies": {
        "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz",
-       "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.3.tgz"
+       "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.4.tgz"
      },
      "overrides": {
        "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz"
