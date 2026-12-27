@@ -116,6 +116,32 @@ function scrollByView(row: HTMLElement | null, isForward: boolean) {
   row.scrollBy({ left: isRtl ? -distance : distance });
 }
 
+interface ScrollButtonProps {
+  rowRef: RefObject<HTMLDivElement | null>;
+  /** The distance from the top of the line to its middle, in pixels. */
+  middle: number;
+  /** Whether the button stands at the end of the line and scrolls to the titles there. */
+  isForward: boolean;
+}
+
+function ScrollButton({ rowRef, middle, isForward }: ScrollButtonProps) {
+  const { previousColumns, nextColumns } = useLabels();
+  const Icon = isForward ? ChevronRightIcon : ChevronLeftIcon;
+  return (
+    <IconButton
+      aria-label={isForward ? nextColumns : previousColumns}
+      tabIndex={-1}
+      className={`${BUTTON} ${isForward ? AT_END : AT_START}`}
+      style={{ top: middle }}
+      // The button goes away at the end of the line, so a press must not take the focus.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => scrollByView(rowRef.current, isForward)}
+    >
+      <Icon className="rtl:-scale-x-100" />
+    </IconButton>
+  );
+}
+
 /**
  * The arrow buttons at the two ends of the titles above the cards. Each one shows only while titles
  * are out of view at its end. A grid may hold only rows, so the buttons stand outside of it and lie
@@ -129,7 +155,6 @@ export default function GridHeadScrollButtons({
   /** The line of titles, which scrolls sideways. */
   rowRef: RefObject<HTMLDivElement | null>;
 }) {
-  const { previousColumns, nextColumns } = useLabels();
   const { hasBefore, hasAfter, middle } = useTitleLine(rowRef);
   return (
     <div
@@ -138,29 +163,10 @@ export default function GridHeadScrollButtons({
       className="relative z-1 h-0 print:hidden"
     >
       {hasBefore ? (
-        <IconButton
-          aria-label={previousColumns}
-          tabIndex={-1}
-          className={`${BUTTON} ${AT_START}`}
-          style={{ top: middle }}
-          // The button goes away at the end of the line, so a press must not take the focus.
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => scrollByView(rowRef.current, false)}
-        >
-          <ChevronLeftIcon className="rtl:-scale-x-100" />
-        </IconButton>
+        <ScrollButton rowRef={rowRef} middle={middle} isForward={false} />
       ) : null}
       {hasAfter ? (
-        <IconButton
-          aria-label={nextColumns}
-          tabIndex={-1}
-          className={`${BUTTON} ${AT_END}`}
-          style={{ top: middle }}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => scrollByView(rowRef.current, true)}
-        >
-          <ChevronRightIcon className="rtl:-scale-x-100" />
-        </IconButton>
+        <ScrollButton rowRef={rowRef} middle={middle} isForward />
       ) : null}
     </div>
   );
