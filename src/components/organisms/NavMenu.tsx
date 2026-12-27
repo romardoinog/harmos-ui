@@ -134,7 +134,7 @@ function OverviewLink({
 }
 
 /** The collapsed groups of a menu, and the function that opens or closes one. */
-export interface NavGroups {
+interface NavGroups {
   /** Keys in the form `components:Guides`: the id of the half, then the title of the group. */
   closedGroups: ReadonlySet<string>;
   onToggleGroup: (groupKey: string, open: boolean) => void;

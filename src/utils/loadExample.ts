@@ -9,7 +9,7 @@ const codes = import.meta.glob<string>("../examples/**/*.tsx", {
 });
 
 /** An example: the component that runs, and the text of its file. */
-export interface LoadedExample {
+interface LoadedExample {
   Component: ComponentType;
   code: string;
 }

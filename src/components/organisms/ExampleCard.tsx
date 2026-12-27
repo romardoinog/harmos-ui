@@ -13,7 +13,7 @@ const BOX_CLASSES = {
 } as const;
 
 /** The kind of example. A data table needs more room than a component. */
-export type ExampleKind = keyof typeof BOX_CLASSES;
+type ExampleKind = keyof typeof BOX_CLASSES;
 
 /** An example starts to load 600 pixels before it is in view, so it is often ready when the reader reaches it. */
 const LOAD_MARGIN = "600px 0px";

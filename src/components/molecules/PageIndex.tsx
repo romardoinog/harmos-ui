@@ -2,7 +2,7 @@ import { type ReactElement } from "react";
 import { Link, Typography } from "@romardoinog/harmos-ui";
 
 /** One group of links in a `PageIndex`. */
-export interface PageIndexGroup {
+interface PageIndexGroup {
   group: string;
   docs: ReadonlyArray<{ slug: string; title: string }>;
 }

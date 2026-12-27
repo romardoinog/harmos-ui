@@ -5,7 +5,7 @@ export const SECTIONS = [
 ] as const;
 
 /** The name of one half of the site. */
-export type SectionId = (typeof SECTIONS)[number]["id"];
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 /** Returns the half of the site that an address belongs to. Every other page belongs to Harmos UI. */
 export function getSectionId(pathname: string): SectionId {
