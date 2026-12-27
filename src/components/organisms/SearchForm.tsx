@@ -1,5 +1,6 @@
 import {
   type KeyboardEvent,
+  memo,
   type RefObject,
   useId,
   useMemo,
@@ -36,7 +37,9 @@ interface SearchOptionProps {
   onClick: () => void;
 }
 
-const SearchOption = ({ id, result, isActive, onClick }: SearchOptionProps) => {
+// Up and Down change only `isActive` of two options, so `memo` keeps the other options as they are.
+const SearchOption = memo(function SearchOption(props: SearchOptionProps) {
+  const { id, result, isActive, onClick } = props;
   const { kind, slug, hash, title, summary } = result;
   return (
     <ListItem role="presentation" disablePadding>
@@ -63,7 +66,7 @@ const SearchOption = ({ id, result, isActive, onClick }: SearchOptionProps) => {
       </ListItemButton>
     </ListItem>
   );
-};
+});
 
 interface SearchResultsProps {
   listId: string;
