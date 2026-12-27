@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { AppBar, Drawer, IconButton, Toolbar } from "@romardoinog/harmos-ui";
-import { Link } from "@tanstack/react-router";
+import {
+  AppBar,
+  Button,
+  Drawer,
+  IconButton,
+  Toolbar,
+} from "@romardoinog/harmos-ui";
+import { Link, useMatches } from "@tanstack/react-router";
 
 import useColorMode from "../../hooks/useColorMode";
+import { getPageLink } from "../../utils/getPageLink";
 import Logo from "../atoms/Logo";
 import NavMenu, { useNavGroups } from "./NavMenu";
 import PackageMenu from "./PackageMenu";
@@ -31,7 +38,63 @@ function PhoneMenu() {
   );
 }
 
-/** The app bar: the menu on a phone, the logo, the choice of the package, the search and dark mode. */
+/** The links to the parts of the site. `path` starts the address of every page in a part. */
+const HEADER_LINKS = [
+  {
+    title: "Components",
+    path: "/components",
+    link: <Link to="/components" activeOptions={{ exact: true }} />,
+  },
+  {
+    title: "Data table",
+    path: "/data-table",
+    link: <Link to="/data-table" activeOptions={{ exact: true }} />,
+  },
+  {
+    title: "Guides",
+    path: "/guides",
+    // The guides have no overview, so the link opens the first one.
+    link: (
+      <Link
+        {...getPageLink("guide", "installation")}
+        activeOptions={{ exact: true }}
+      />
+    ),
+  },
+] as const;
+
+function HeaderLinks() {
+  const openPath = useMatches({
+    select: (matches) => {
+      // The router sets `_notFound` on the root match when no route has the address. The build
+      // writes one `404.html` for every such address, so the page must not follow the address.
+      if (matches[0]?._notFound === true) return "";
+      return matches.at(-1)?.fullPath ?? "";
+    },
+  });
+  return (
+    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+      {HEADER_LINKS.map(({ title, path, link }) => {
+        const isActive = openPath.startsWith(path);
+        return (
+          <Button
+            key={path}
+            color="secondary"
+            size="small"
+            // "true" marks the open part of the site. On the page of the link itself, the router sets "page".
+            aria-current={isActive ? "true" : undefined}
+            className={isActive ? "bg-ink/6" : "text-muted"}
+            render={link}
+          >
+            {title}
+          </Button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The app bar: the menu on a phone, the logo, the package, the links, the search and dark mode. */
 export default function SiteHeader() {
   const { isDark, toggle } = useColorMode();
   return (
@@ -51,6 +114,7 @@ export default function SiteHeader() {
           </Link>
           <PackageMenu />
         </div>
+        <HeaderLinks />
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <SearchDialog />
           <IconButton
