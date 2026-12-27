@@ -26,6 +26,16 @@ function hasFormulas(
   return columns.some((column) => column.allowFormulas === true);
 }
 
+/**
+ * Whether a table with these props computes formulas from its start. `DataTable` loads their code
+ * before it creates such a table.
+ */
+export function needsFormulas(props: DataTableProps): boolean {
+  // A stored state can be damaged, so the model is no array for sure.
+  const model = props.initialState?.computedColumns?.model;
+  return hasFormulas(props, Array.isArray(model) ? model : []);
+}
+
 /** Returns the state of the formulas: whether their code is here, on its way or not asked for. */
 export function getFormulasInitialState(
   input: InitialStateInput,
@@ -36,6 +46,20 @@ export function getFormulasInitialState(
   return { formulaEngine: isNeeded ? "loading" : "idle" };
 }
 
+/** Creates the methods. Without the code, no cell has a result and the text of a formula stays. */
+function createApi(getRuntime: () => FormulaRuntime | null): FormulasApi {
+  return {
+    getFormulaResult: (id, field) =>
+      getRuntime()?.api.getFormulaResult(id, field) ?? null,
+    toStoredFormula: (source, cell) =>
+      getRuntime()?.api.toStoredFormula(source, cell) ?? source,
+    toShownFormula: (source, cell) =>
+      getRuntime()?.api.toShownFormula(source, cell) ?? source,
+    shiftFormula: (source, from, to) =>
+      getRuntime()?.api.shiftFormula(source, from, to) ?? source,
+  };
+}
+
 /**
  * Creates the formulas of a table. Their code loads at the first formula or computed column. Until
  * then no cell has a result, and the text of a formula stays as it is.
@@ -44,14 +68,17 @@ export default function createFormulas(table: Table): FeaturePart<FormulasApi> {
   const { getProps, getState, setState, subscribe } = table.store;
   // Throws here, and not in the first cell, if a function has a name it cannot have.
   checkFunctionNames(getProps().formulaFunctions ?? NO_FUNCTIONS);
-  // A second table of the page finds the code and starts with it.
-  let runtime: FormulaRuntime | null =
-    getFormulaRuntime()?.default(table) ?? null;
+  let runtime: FormulaRuntime | null = null;
+
+  /** Returns the code for this table as soon as the page has it, also if another table loaded it. */
+  function getRuntime() {
+    runtime ??= getFormulaRuntime()?.default(table) ?? null;
+    return runtime;
+  }
 
   async function load() {
     try {
-      const { default: createFormulaRuntime } = await loadFormulaRuntime();
-      runtime = createFormulaRuntime(table);
+      await loadFormulaRuntime();
     } catch (error) {
       console.error(error);
       // The rows must not wait any longer. A formula stays a text.
@@ -68,24 +95,19 @@ export default function createFormulas(table: Table): FeaturePart<FormulasApi> {
   subscribe(() => {
     const { formulaEngine, computedColumns } = getState();
     if (!hasFormulas(getProps(), computedColumns)) return;
-    if (runtime != null) runtime.refresh();
-    else if (formulaEngine === "idle") {
+    const current = getRuntime();
+    if (current == null) {
+      if (formulaEngine !== "idle") return;
       setState({ formulaEngine: "loading" });
       void load();
-    }
+    } else if (formulaEngine === "ready") current.refresh();
+    // With the code already here, the first formula of the table does not wait. The new state
+    // calls this subscriber again, which then runs the formulas.
+    else setState({ formulaEngine: "ready" });
   });
 
   return {
-    api: {
-      getFormulaResult: (id, field) =>
-        runtime == null ? null : runtime.api.getFormulaResult(id, field),
-      toStoredFormula: (source, cell) =>
-        runtime == null ? source : runtime.api.toStoredFormula(source, cell),
-      toShownFormula: (source, cell) =>
-        runtime == null ? source : runtime.api.toShownFormula(source, cell),
-      shiftFormula: (source, from, to) =>
-        runtime == null ? source : runtime.api.shiftFormula(source, from, to),
-    },
+    api: createApi(getRuntime),
     selectors: {},
     onPropsChange(previous) {
       const { formulaFunctions } = getProps();

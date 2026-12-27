@@ -60,7 +60,9 @@ describe("formula parts that load on demand", () => {
     expect(grid.getAttribute("aria-busy")).toBe("true");
 
     expect(await screen.findByRole("gridcell", { name: "10" })).toBeDefined();
-    expect(grid.getAttribute("aria-busy")).toBeNull();
+    expect(
+      screen.getByRole("grid", { name: "Items" }).getAttribute("aria-busy"),
+    ).toBeNull();
     // The frame of the bar has the same label, so the selector picks the field.
     expect(
       await screen.findByLabelText("Formula", { selector: "input, textarea" }),

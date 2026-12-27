@@ -108,6 +108,8 @@ const theme = createTheme({
 
 `DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
+A table with a formula column or a computed column waits for the formula engine before it starts. Until then it shows its frame and its column titles in the loading state, and `apiRef.current` is `null`. A table without formulas starts at once.
+
 To publish a new version:
 
 1. Change `version` in `package.json`.
