@@ -2,8 +2,6 @@ import { Component, type ReactNode } from "react";
 import { Alert, AlertTitle, Button } from "@romardoinog/harmos-ui";
 
 interface ExampleBoundaryProps {
-  /** Runs before the children render again. It must give them a new load, because the old one failed. */
-  onRetry: () => void;
   children: ReactNode;
 }
 
@@ -12,9 +10,9 @@ interface ExampleBoundaryState {
 }
 
 /**
- * Shows a message with a Retry button in place of an example that fails to load or to render, so
- * the rest of the page stays on screen. It is a class, because React has no hook that catches an
- * error of the children.
+ * Shows a message and a button that loads the page again in place of an example that fails to load
+ * or to render, so the rest of the page stays on screen. It is a class, because React has no hook
+ * that catches an error of the children.
  */
 export default class ExampleBoundary extends Component<
   ExampleBoundaryProps,
@@ -26,25 +24,23 @@ export default class ExampleBoundary extends Component<
     return { hasError: true };
   }
 
-  retry = () => {
-    this.props.onRetry();
-    this.setState({ hasError: false });
-  };
-
   render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <Alert
-        severity="error"
-        action={
-          <Button size="small" variant="text" onClick={this.retry}>
-            Retry
-          </Button>
-        }
-      >
+      <Alert severity="error">
         <AlertTitle>This example did not load</AlertTitle>
-        {/* Some browsers remember a failed file until the page loads again, and Retry cannot change that. */}
-        If Retry does not help, load the page again.
+        <p className="mb-3">
+          The connection may be down, or the site may have a new version.
+        </p>
+        {/* Chromium remembers a failed `import()` until the page loads again, so a second call would
+            fail without a request. */}
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => window.location.reload()}
+        >
+          Load the page again
+        </Button>
       </Alert>
     );
   }

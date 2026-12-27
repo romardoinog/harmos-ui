@@ -143,7 +143,6 @@ export default function ExampleCard({
   const { file, title, text } = example;
   const exampleKey = `${folder}/${file}`;
   const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   // Null until the example comes near the viewport.
   const [loadingExample, setLoadingExample] = useState<LoadingExample | null>(
     () => (openedExamples.has(exampleKey) ? loadExample(folder, file) : null),
@@ -164,15 +163,10 @@ export default function ExampleCard({
     observer.observe(section);
     return () => observer.disconnect();
   }, [exampleKey, folder, file, isOpened]);
-  const retry = () => {
-    // The Retry button goes away, so the focus moves to the title above the new content.
-    headingRef.current?.focus();
-    setLoadingExample(loadExample(folder, file));
-  };
   let demo = PLACEHOLDER;
   if (loadingExample != null) {
     demo = (
-      <ExampleBoundary onRetry={retry}>
+      <ExampleBoundary>
         <Suspense fallback={PLACEHOLDER}>
           <RunningExample
             loadingExample={loadingExample}
@@ -185,7 +179,7 @@ export default function ExampleCard({
   }
   return (
     <section ref={sectionRef} id={file} className="flex flex-col gap-3">
-      <Typography variant="h6" render={<h3 ref={headingRef} tabIndex={-1} />}>
+      <Typography variant="h6" render={<h3 />}>
         {title}
       </Typography>
       <Typography color="muted" variant="body2">
