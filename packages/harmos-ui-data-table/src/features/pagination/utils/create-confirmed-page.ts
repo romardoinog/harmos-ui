@@ -1,7 +1,7 @@
 import { type Table } from "../../../core/table";
 import isTableLoading from "../../../core/utils/is-table-loading";
 import { ROOT_ROW_ID, type RowId } from "../../rows/types";
-import { type PaginationModel } from "../types";
+import { type PaginationMeta, type PaginationModel } from "../types";
 import {
   getKnownCount,
   getPageOfFirstRow,
@@ -20,6 +20,8 @@ export interface ConfirmedPage {
   note: () => void;
   /** Opens the confirmed page again if the last requested page does not exist. */
   goBack: () => void;
+  /** Runs on each `setPaginationMeta`. A "no next page" counts for the page that shows then. */
+  takeMeta: (meta: PaginationMeta) => void;
 }
 
 /** A page whose rows arrived, with the sort and the filter that they follow. */
@@ -53,25 +55,31 @@ function toFittingModel(
 }
 
 /**
- * Keeps the mark "no next page" that the table sets itself after a walk behind the last page. The
- * mark holds for one page with one sort and filter, so `drop` takes it back when another one shows.
+ * Knows for which page the state says "no next page". The mark counts for one page with one sort
+ * and filter, whoever set it, so `settle` takes it back when another page, sort or filter shows.
  */
-function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
-  let marked: LoadedPage | null = null;
+function createEndMark(table: Table, pages: Pick<Pages, "get">) {
+  let home: LoadedPage | null = null;
   // An app that passes `paginationMeta` says itself where the rows end.
   const isOwner = () => table.store.getProps().paginationMeta === undefined;
+  const readHere = () => ({ model: pages.get(), order: readOrder(table) });
   return {
-    mark(page: LoadedPage) {
-      if (!isOwner()) return;
-      marked = page;
-      table.api.setPaginationMeta({ hasNextPage: false });
+    take({ hasNextPage }: PaginationMeta) {
+      home = hasNextPage === false ? readHere() : null;
     },
-    drop() {
-      if (marked == null) return;
-      const isSamePage = isSameModel(marked.model, pages.get());
-      if (isSamePage && marked.order === readOrder(table)) return;
-      marked = null;
-      if (isOwner()) table.api.setPaginationMeta({});
+    mark() {
+      if (isOwner()) table.api.setPaginationMeta({ hasNextPage: false });
+    },
+    settle() {
+      if (!isOwner()) return;
+      if (table.api.getPaginationMeta().hasNextPage !== false) return;
+      const here = readHere();
+      // A mark from `initialState` never came through `take`. It counts for the first page.
+      home ??= here;
+      if (isSameModel(home.model, here.model) && home.order === here.order) {
+        return;
+      }
+      table.api.setPaginationMeta({});
     },
   };
 }
@@ -92,7 +100,7 @@ export default function createConfirmedPage(
   let hasEmptyAnswer = false;
   // The page before an empty one. Its own answer can still say that a next page exists.
   let lastPage: PaginationModel | null = null;
-  const ownEnd = createOwnEnd(table, pages);
+  const endMark = createEndMark(table, pages);
 
   function confirm(model: PaginationModel) {
     const order = readOrder(table);
@@ -102,10 +110,11 @@ export default function createConfirmedPage(
       confirmed?.order === order;
     lastPage = null;
     confirmed = { model, order };
-    if (isEnd) ownEnd.mark(confirmed);
+    if (isEnd) endMark.mark();
   }
 
   return {
+    takeMeta: endMark.take,
     get() {
       if (!hasServerPages(table) || !isTableLoading(table)) return pages.get();
       return confirmed?.model ?? pages.get();
@@ -113,7 +122,7 @@ export default function createConfirmedPage(
     note() {
       if (!hasServerPages(table)) return;
       // Before the loading check, because the request of another page can start with the change.
-      ownEnd.drop();
+      endMark.settle();
       if (isTableLoading(table)) {
         wasLoading = true;
         hasEmptyAnswer = false;
@@ -127,10 +136,9 @@ export default function createConfirmedPage(
       wasLoading = false;
       // A failed request leaves no rows either, but it says nothing about the page.
       if (branchErrors.has(ROOT_ROW_ID)) return;
-      const model = pages.get();
       // An app without `loading` can take the old rows away before it has the new ones.
-      if (isBehindEnd(table, model.page)) hasEmptyAnswer = isAnswer;
-      else confirm(model);
+      if (isBehindEnd(table, pages.get().page)) hasEmptyAnswer = isAnswer;
+      else confirm(pages.get());
     },
     goBack() {
       if (!hasEmptyAnswer) return;
