@@ -4,6 +4,7 @@ import { hasPages } from "../../features/pagination/utils/create-pages";
 import { hasFooter } from "../../features/row-layout/utils/edge-spaces";
 import selectSelectedCount from "../../features/selection/utils/select-selected-count";
 import {
+  fitsSmallestPage,
   PageButtons,
   PageSizeSelect,
   RowCountText,
@@ -21,16 +22,20 @@ function DefaultFooter() {
     hideFooterSelectedRowCount,
   } = useTableProps();
   const { selectedRows } = useLabels();
-  const isPaged = useTableValue(hasPages);
+  const hasRowCount = hideFooterRowCount !== true;
+  // The number of rows takes the place of the page controls. Without it, the footer would be empty,
+  // so the controls stay.
+  const isPaged = useTableValue(
+    (table) => hasPages(table) && !(hasRowCount && fitsSmallestPage(table)),
+  );
   const selectedCount = useTableValue((table) =>
     hideFooterSelectedRowCount === true ? 0 : selectSelectedCount(table),
   );
   const hasControls = isPaged && hideFooterPagination !== true;
-  const hasRowCount = hideFooterRowCount !== true;
   const CountText = isPaged ? RowRangeText : RowCountText;
   return (
     // The least height is the one of the page buttons, so a footer with only a text is as high.
-    <div className="flex min-h-10 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted @max-[30rem]:gap-x-2">
+    <div className="flex min-h-10 pointer-coarse:min-h-11 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted @max-[30rem]:gap-x-2">
       {selectedCount === 0 ? null : (
         // `dir` keeps the order of a text in another language than the page.
         <span dir="auto">{selectedRows(selectedCount)}</span>

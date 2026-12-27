@@ -76,7 +76,27 @@ function getTotalCount(table: Table): number {
     : table.api.getRowCount();
 }
 
-/** Says how many rows there are, for a table without pages. */
+/**
+ * Whether every row fits on one page of the smallest size, so a person has no page and no size to
+ * pick. False while the number of rows is unknown.
+ */
+export function fitsSmallestPage(table: Table): boolean {
+  const { pageSizeOptions = DEFAULT_PAGE_SIZES } = table.store.getProps();
+  const count = table.api.getRowCount();
+  // An app often passes 0 until its rows arrive, so this number is not final.
+  if (count < 0 || (count === 0 && isTableLoading(table))) return false;
+  // The app can set a size below each option, and the other rows then need the page buttons.
+  let smallest = table.api.getPaginationModel().pageSize;
+  if (smallest < 0) smallest = Number.POSITIVE_INFINITY;
+  for (const option of pageSizeOptions) {
+    const size = typeof option === "object" ? option.value : option;
+    // The size -1 stands for all rows.
+    if (size >= 0) smallest = Math.min(smallest, size);
+  }
+  return count <= smallest;
+}
+
+/** Says how many rows there are, for a table without pages or with a single one. */
 export function RowCountText() {
   const { totalRows } = useLabels();
   const count = useTableValue(getTotalCount);

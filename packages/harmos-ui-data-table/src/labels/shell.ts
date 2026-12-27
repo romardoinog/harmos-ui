@@ -21,7 +21,7 @@ export interface ShellLabels {
     /** The guess of the app for an unknown count. Null without one. */
     estimated: number | null;
   }) => string;
-  /** The number of rows of a table without pages. */
+  /** The number of rows of a table without pages or with a single one. */
   totalRows: (count: number) => string;
   selectedRows: (count: number) => string;
   /** Read aloud after a sort. The direction is null if the sort went away. */
