@@ -7,15 +7,23 @@ import { getPageLink } from "../../utils/getPageLink";
 // The data table is its own package, so the home page loads it after the first paint.
 const Orders = lazy(() => import("../../examples/home/Orders"));
 
+/**
+ * The heights in pixels of the switch, the space below it and a table with 5 rows. A box below
+ * `@2xl` shows cards. A card is 213 high, but the table counts 264 until the card comes near the
+ * view, so the 1396 is for 3 measured cards and 2 others. Below 19rem, the footer has a second line.
+ */
+const PLACEHOLDER_HEIGHTS = "h-[1436px] @min-[19rem]:h-[1396px] @2xl:h-[444px]";
+
 const PLACEHOLDER = (
-  <Skeleton
-    variant="rounded"
-    // The switch, the space below it and a table with 5 rows, on a wide screen: 42 + 16 + 386.
-    height={444}
-    width="100%"
-    // The corner of the table that takes its place.
-    className="rounded-3xl"
-  />
+  // The table picks cards by its own width and not by the one of the screen, so this box does too.
+  <div className="@container">
+    <Skeleton
+      variant="rounded"
+      width="100%"
+      // The corner is the one of the table that takes its place.
+      className={`rounded-3xl ${PLACEHOLDER_HEIGHTS}`}
+    />
+  </div>
 );
 
 /** A running data table with orders, and a link to the page about compact cards. */
