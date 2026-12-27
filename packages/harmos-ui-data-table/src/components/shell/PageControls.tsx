@@ -5,7 +5,8 @@ import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import isTableLoading from "../../core/utils/is-table-loading";
 import { type PaginationProps } from "../../features/pagination/types";
-import { hasPages } from "../../features/pagination/utils/create-pages";
+import { getKnownCount } from "../../features/pagination/utils/create-pages";
+import selectPageRange from "../../features/pagination/utils/select-page-range";
 import { ROOT_ROW_ID } from "../../features/rows/types";
 import { type DataTableLabels } from "../../types/labels";
 import getDescendantCount from "../rows/get-descendant-count";
@@ -90,34 +91,15 @@ export function RowCountText() {
 /** Says which rows of all rows the page shows, for example "1–25 of 42". */
 export function RowRangeText() {
   const { displayedRows } = useLabels();
-  const isWhole = useTableValue((table) => !hasPages(table));
   const { estimatedRowCount } = useTableProps();
-  const { page, pageSize } = useTableValue((table) =>
-    table.api.getPaginationModel(),
-  );
-  const count = useTableValue((table) => table.api.getRowCount());
-  const loadedCount = useTableValue(
-    (table) => table.selectors.pageRowIds().length,
-  );
-
-  const first = isWhole || pageSize < 0 ? 0 : page * pageSize;
-  let to = count;
-  // Without a count, only the loaded rows tell where the page ends. Before they arrive and after an
-  // error nothing is known, so the text of a full page keeps the place and does not show.
-  const isUnknown = count < 0 && loadedCount === 0;
-  if (count < 0) to = first + (isUnknown ? Math.max(pageSize, 0) : loadedCount);
-  else if (pageSize >= 0) to = Math.min(first + pageSize, count);
+  const { from, to, count, isMissing } = useTableValue(selectPageRange);
   return (
     <span
       dir="auto"
-      className={`whitespace-nowrap tabular-nums ${isUnknown ? "invisible" : ""}`}
+      // The hidden text keeps the place, so the buttons beside it do not move.
+      className={`whitespace-nowrap tabular-nums ${isMissing ? "invisible" : ""}`}
     >
-      {displayedRows({
-        from: to === 0 ? 0 : first + 1,
-        to,
-        count,
-        estimated: estimatedRowCount ?? null,
-      })}
+      {displayedRows({ from, to, count, estimated: estimatedRowCount ?? null })}
     </span>
   );
 }
@@ -130,19 +112,15 @@ export function PageButtons() {
     table.api.getPaginationModel(),
   );
   const count = useTableValue((table) => table.api.getRowCount());
-  const hasNextPage = useTableValue(
-    (table) => table.api.getPaginationMeta().hasNextPage,
-  );
-  // A button that turns off loses the focus, so it stays on while a person goes from page to page.
+  // A server that does not count its rows tells only with the rows of a page if another one follows.
   const isUnknown = useTableValue((table) => {
-    if (table.selectors.pageRowIds().length > 0) return false;
-    return page === 0 || !isTableLoading(table);
+    if (getKnownCount(table) >= 0) return false;
+    return isTableLoading(table) || table.selectors.pageRowIds().length === 0;
   });
 
-  let isLastPage = pageSize < 0 || (page + 1) * pageSize >= count;
-  if (count < 0) {
-    isLastPage = pageSize < 0 || hasNextPage === false || isUnknown;
-  }
+  // With rows on the screen, a count below 0 means that a next page can exist.
+  const isEnd = count >= 0 && (page + 1) * pageSize >= count;
+  const isLastPage = pageSize < 0 || isUnknown || isEnd;
   return (
     // The margin puts the last icon in line with the cells above.
     <div className="-me-2.5 flex">

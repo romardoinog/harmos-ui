@@ -2,11 +2,15 @@ import createModel from "../../core/create-model";
 import createSelector from "../../core/create-selector";
 import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
+import isTableLoading from "../../core/utils/is-table-loading";
 import {
   type PaginationApi,
   type PaginationMeta,
   type PaginationState,
 } from "./types";
+import createConfirmedPage, {
+  type ConfirmedPage,
+} from "./utils/create-confirmed-page";
 import createOrderWatch from "./utils/create-order-watch";
 import createPageFit from "./utils/create-page-fit";
 import createPages, {
@@ -58,7 +62,11 @@ function createMetaModel(table: Table) {
   });
 }
 
-function createApi(table: Table, pages: Pages): PaginationApi {
+function createApi(
+  table: Table,
+  pages: Pages,
+  confirmedPage: Pick<ConfirmedPage, "get">,
+): PaginationApi {
   const count = createCountModel(table);
   const meta = createMetaModel(table);
   return {
@@ -77,9 +85,13 @@ function createApi(table: Table, pages: Pages): PaginationApi {
       const known = count.get();
       if (known >= 0) return known;
       if (meta.get().hasNextPage !== false) return UNKNOWN_COUNT;
+      if (!hasPages(table)) return loadedCount;
+      const { page, pageSize } = confirmedPage.get();
+      // A later page without rows does not tell where the rows end.
+      const isOpen = page > 0 || isTableLoading(table);
+      if (loadedCount === 0 && isOpen) return UNKNOWN_COUNT;
       // Without a next page, the rows up to this page are all rows.
-      const { page, pageSize } = pages.get();
-      return hasPages(table) ? page * pageSize + loadedCount : loadedCount;
+      return page * pageSize + loadedCount;
     },
   };
 }
@@ -99,11 +111,12 @@ const selectPageRowIds = createSelector(
 /** Creates the pages: the model, the number of rows and the rows of the current page. */
 export default function createPagination(
   table: Table,
-): FeaturePart<PaginationApi, "pageRowIds"> {
+): FeaturePart<PaginationApi, "pageRowIds" | "confirmedPage"> {
   const order = createOrderWatch(table);
   const pages = createPages(table, order);
+  const confirmedPage = createConfirmedPage(table, pages);
   const pageFit = createPageFit(table, pages);
-  const api = createApi(table, pages);
+  const api = createApi(table, pages, confirmedPage);
   // Each event comes after the state holds the new value.
   table.events.subscribe("resize", pageFit.fit);
   table.events.subscribe("densityChange", pageFit.fit);
@@ -123,8 +136,13 @@ export default function createPagination(
 
   return {
     api,
-    selectors: { pageRowIds: () => selectPageRowIds(table) },
+    selectors: {
+      pageRowIds: () => selectPageRowIds(table),
+      confirmedPage: confirmedPage.get,
+    },
     onPropsChange(previous) {
+      // First, because another page size changes the model, and the new rows belong to the old one.
+      confirmedPage.note();
       pageFit.fit();
       const { rowCount, paginationModel } = table.store.getProps();
       const isLost = previous.rowCount !== undefined && rowCount === undefined;
@@ -138,10 +156,13 @@ export default function createPagination(
     start() {
       // The first change can already take all rows away, so it is too late to look for them then.
       pages.noteRows();
+      confirmedPage.note();
       return table.store.subscribe(() => {
-        // First, because another page size can also change which pages exist.
+        confirmedPage.note();
+        // Before the rest, because another page size can also change which pages exist.
         pageFit.fitNewRows();
         pages.noteRows();
+        confirmedPage.goBack();
         pages.leaveMissingPage();
       });
     },

@@ -1,6 +1,7 @@
 import { type AggregationLookup } from "../features/aggregation/types";
 import { type ColumnGroup, type SpanLookup } from "../features/columns/types";
 import { type FilteredRowIds } from "../features/filtering/types";
+import { type PaginationModel } from "../features/pagination/types";
 import { type RenderRange } from "../features/row-layout/types";
 import { type RowId, type RowTree } from "../features/rows/types";
 import { type DataTableApi, type DataTableEvents } from "../types/api";
@@ -61,6 +62,8 @@ export interface TableSelectors<Row extends object = object> {
   visibleRowIds(): ReadonlyArray<RowId>;
   /** The rows of the current page. */
   pageRowIds(): ReadonlyArray<RowId>;
+  /** The page of these rows. While a server loads another page, `getPaginationModel` names that one. */
+  confirmedPage(): PaginationModel;
   rowPositions(): RowPositions;
   renderRange(): RenderRange;
   spans(): SpanLookup;

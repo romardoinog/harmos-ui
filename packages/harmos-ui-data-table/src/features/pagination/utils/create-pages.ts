@@ -34,7 +34,7 @@ export function hasPages(table: Table): boolean {
 }
 
 /** Returns the number of rows over all pages, or -1 if the server did not give it. */
-function getKnownCount(table: Table) {
+export function getKnownCount(table: Table): number {
   if (!isPagedByServer(table)) return selectPagedRows(table).count;
   const { getState, getProps } = table.store;
   return getProps().rowCount ?? getState().rowCount ?? -1;
@@ -59,12 +59,16 @@ function toShownPage(
 }
 
 /** Returns the page that starts at or before the first row that shows now. */
-function getPageOfFirstRow(shown: PaginationModel, pageSize: number) {
+export function getPageOfFirstRow(
+  shown: PaginationModel,
+  pageSize: number,
+): number {
   if (pageSize <= 0 || shown.pageSize <= 0) return 0;
   return Math.floor((shown.page * shown.pageSize) / pageSize);
 }
 
-function isSameModel(a: PaginationModel, b: PaginationModel) {
+/** Whether two models name the same page with the same size. */
+export function isSameModel(a: PaginationModel, b: PaginationModel): boolean {
   return a.page === b.page && a.pageSize === b.pageSize;
 }
 
