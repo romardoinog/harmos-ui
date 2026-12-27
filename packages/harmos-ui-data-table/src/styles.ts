@@ -48,14 +48,12 @@ const NARROW_TITLE =
   "not-[[style*=--has-menu]]:has-[>[data-narrow]]:[--idle-arrow:none] not-[[style*=--has-menu]]:has-[>[data-narrow]]:not-data-[align=start]:not-first:[--cell-start:min(var(--cell-padding),--spacing(3))] not-[[style*=--has-menu]]:has-[>[data-narrow]]:not-data-[align=end]:not-last:[--cell-end:min(var(--cell-padding),--spacing(3))]";
 
 /**
- * The space of the first titles and of the last row at the frame, if no toolbar or footer stands
- * there. The rows have the attributes and the added height, so the lines between the columns and the
- * hover colour still reach the frame. A row with an automatic height has a padding
- * already, which `density` sets.
+ * The added space of a last row with an automatic height, if no footer stands below it. The cells
+ * give the row its height, so they add 2px above and 2px below to the padding that `density` sets. A
+ * row with a fixed height gets the 4px in its height, and `items-center` centres the content in it.
  */
-const TOP_SPACE = "[[data-top-space]>&]:pt-1";
 const END_SPACE =
-  "[[data-end-space]>&]:pb-0.5 [[data-auto][data-end-space]>&]:pb-[calc(var(--auto-padding)+--spacing(0.5))]";
+  "[[data-auto][data-end-space]>&]:py-[calc(var(--auto-padding)+--spacing(0.5))]";
 
 /** The first column pinned at the end has a line at its start, so the cell before it has none. */
 const VERTICAL_LINES =
@@ -144,7 +142,7 @@ export const DATA_TABLE_STYLES = createStyles({
         head: `${HEAD_LINE} sticky top-0 z-3 [box-shadow:0_-1px_0_var(--color-card)]`,
         headRow: "flex min-w-full [--row-bg:var(--color-card)]",
         // `isolate` keeps the resize handle of a title under the pinned titles.
-        headCell: `${PINNED_SIDES} ${CELL_SIDES} ${NARROW_TITLE} ${TOP_CORNERS} ${TOP_SPACE} ${HAS_MENU} relative isolate flex min-w-0 shrink-0 items-center gap-1 overflow-hidden border-b-(length:--head-line) border-line bg-card px-[var(--cell-start)_var(--cell-end)] data-pinned:sticky data-pinned:z-1 data-control:justify-center data-control:px-0 data-[align=center]:justify-center data-[align=end]:justify-end`,
+        headCell: `${PINNED_SIDES} ${CELL_SIDES} ${NARROW_TITLE} ${TOP_CORNERS} ${HAS_MENU} relative isolate flex min-w-0 shrink-0 items-center gap-1 overflow-hidden border-b-(length:--head-line) border-line bg-card px-[var(--cell-start)_var(--cell-end)] data-pinned:sticky data-pinned:z-1 data-control:justify-center data-control:px-0 data-[align=center]:justify-center data-[align=end]:justify-end`,
         // The cells have the background and the line, so a cell over several rows stays visible
         // where the rows below it leave a gap.
         row: "flex min-w-full [--row-bg:var(--color-card)] hover:[--row-bg:color-mix(in_srgb,var(--color-ink)_6%,var(--color-card))] data-selected:[--row-bg:color-mix(in_srgb,var(--color-accent)_14%,var(--color-card))]",
@@ -156,14 +154,14 @@ export const DATA_TABLE_STYLES = createStyles({
         // Not on `headRow`, because the ends of that line fade out.
         head: "border-b border-line",
         headRow:
-          "flex items-center gap-x-4 px-(--edge-padding) py-1 data-top-space:pt-2",
+          "flex items-center gap-x-4 px-(--edge-padding) py-1 data-top-space:py-1.5",
         // The short line shows which menu button belongs to which title.
         headCell:
           "relative flex min-h-10 shrink-0 items-center gap-1 after:absolute after:-end-2 after:h-4 after:w-px after:bg-line last:after:hidden data-control:after:hidden",
         // The first grid column holds the controls of the row, and it is empty without one. `dense`
         // puts the fields beside the controls. A pinned row has no checkbox, but keeps its width, so
         // the labels of all cards start at one line.
-        row: "grid grid-flow-row-dense grid-cols-[auto_minmax(0,1fr)] border-b border-line bg-(--row-bg) px-(--edge-padding) py-3 data-end-space:pb-3.5 [--row-bg:var(--color-card)] hover:[--row-bg:color-mix(in_srgb,var(--color-ink)_6%,var(--color-card))] data-last:border-b-0 data-selected:[--row-bg:color-mix(in_srgb,var(--color-accent)_14%,var(--color-card))]",
+        row: "grid grid-flow-row-dense grid-cols-[auto_minmax(0,1fr)] border-b border-line bg-(--row-bg) px-(--edge-padding) py-3 data-end-space:py-3.5 [--row-bg:var(--color-card)] hover:[--row-bg:color-mix(in_srgb,var(--color-ink)_6%,var(--color-card))] data-last:border-b-0 data-selected:[--row-bg:color-mix(in_srgb,var(--color-accent)_14%,var(--color-card))]",
         // The margin gives the outline of the focus some room beside the text. A control stands in
         // the middle of the line of its field, which gets the 40 pixels that a finger needs.
         cell: "col-start-2 -mx-2 flex min-w-0 items-center justify-between gap-4 px-2 text-end data-control:col-start-1 data-control:ms-0 data-control:me-3 data-control:h-10 data-control:min-w-4 data-control:justify-center data-control:self-center data-control:px-0",

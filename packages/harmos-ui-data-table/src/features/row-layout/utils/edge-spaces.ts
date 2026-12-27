@@ -5,11 +5,11 @@ import selectSelectedCount from "../../selection/utils/select-selected-count";
 import hasDetailPanel from "./has-detail-panel";
 import selectRowSizes from "./select-row-sizes";
 
-/** The space above the first title row if no toolbar stands above it, in pixels. */
-const TOP_SPACE = 4;
-
-/** The space below the last row if no footer stands below it, in pixels. */
-const END_SPACE = 2;
+/**
+ * The added height of the first title row without a toolbar, and of the last row without a footer, in
+ * pixels. The content stands in the middle of its row, so half of it is above and half is below.
+ */
+const EDGE_SPACE = 4;
 
 /** Whether the bar with the formula shows. A data source and an active pivot have no formulas. */
 export function hasFormulaBar(table: Table): boolean {
@@ -35,7 +35,7 @@ export function hasFooter(table: Table): boolean {
 export function getTopSpace(table: Table): number {
   const hasStrip =
     table.store.getProps().showToolbar === true || hasFormulaBar(table);
-  return hasStrip ? 0 : TOP_SPACE;
+  return hasStrip ? 0 : EDGE_SPACE;
 }
 
 const hasPinnedEnd = ({ store }: Table) =>
@@ -43,7 +43,7 @@ const hasPinnedEnd = ({ store }: Table) =>
 
 /** Returns the added height of the last row that is pinned at the bottom. */
 export function getPinnedEndSpace(table: Table): number {
-  return hasPinnedEnd(table) && !hasFooter(table) ? END_SPACE : 0;
+  return hasPinnedEnd(table) && !hasFooter(table) ? EDGE_SPACE : 0;
 }
 
 /**
@@ -59,7 +59,7 @@ export function getEndSpace(table: Table): number {
     table.store.getProps().getDetailPanelContent != null &&
     table.api.getExpandedDetailPanels().has(lastId) &&
     hasDetailPanel(table, lastId);
-  return isPanelOpen ? 0 : END_SPACE;
+  return isPanelOpen ? 0 : EDGE_SPACE;
 }
 
 /**
@@ -67,5 +67,5 @@ export function getEndSpace(table: Table): number {
  * on the page, because the page depends on this value.
  */
 export function getReservedEndSpace(table: Table): number {
-  return hasFooter(table) ? 0 : END_SPACE;
+  return hasFooter(table) ? 0 : EDGE_SPACE;
 }

@@ -25,7 +25,7 @@ export default function RowNumberPlace({
   return (
     <span
       aria-hidden="true"
-      className={`sticky start-0 z-1 flex shrink-0 items-center justify-center border-line font-mono text-[0.625rem] font-normal text-muted [[data-end-space]>&]:pb-0.5 ${className}`}
+      className={`sticky start-0 z-1 flex shrink-0 items-center justify-center border-line font-mono text-[0.625rem] font-normal text-muted ${className}`}
       style={{ width }}
     >
       {children}

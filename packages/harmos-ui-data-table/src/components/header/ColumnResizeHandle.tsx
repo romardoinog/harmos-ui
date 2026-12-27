@@ -40,13 +40,6 @@ function startResize(table: Table, column: ColumnState, event: PointerEvent) {
 }
 
 /**
- * The space above the line. It keeps the short line beside the text of a title that has the space of
- * the frame. The long line has none, so it reaches the frame.
- */
-const HANDLE_SPACE =
-  "[[data-top-space]>*>&]:pt-[calc((1-var(--has-menu))*--spacing(1))] [[data-top-space]>*>&:is(:hover,:active)]:pt-0";
-
-/**
  * The line of the handle. While the title sets `--has-menu` to 1, so with its menu button, the line
  * is as high as the title and darker. With 0, the mix is the plain line colour.
  */
@@ -87,7 +80,7 @@ export default function ColumnResizeHandle({
       aria-valuenow={Math.round(column.computedWidth)}
       aria-valuemin={minWidth}
       aria-valuemax={Number.isFinite(maxWidth) ? maxWidth : undefined}
-      className={`group/resize absolute inset-y-0 z-1 flex w-3 cursor-col-resize touch-none items-center select-none pointer-coarse:w-5 ${HANDLE_SPACE} ${isAtStart ? "start-0" : "end-0 justify-end"}`}
+      className={`group/resize absolute inset-y-0 z-1 flex w-3 cursor-col-resize touch-none items-center select-none pointer-coarse:w-5 ${isAtStart ? "start-0" : "end-0 justify-end"}`}
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={handleDoubleClick}
       onPointerDown={(event) => startResize(table, column, event)}
