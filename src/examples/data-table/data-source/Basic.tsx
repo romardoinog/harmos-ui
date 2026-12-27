@@ -4,6 +4,7 @@ import {
   type DataTableColumn,
   type DataTableInitialState,
   type FilterItem,
+  type SortModel,
 } from "@romardoinog/harmos-ui-data-table";
 
 interface Order {
@@ -39,6 +40,15 @@ const COMPARATORS: Readonly<Record<string, (a: Order, b: Order) => number>> = {
   total: (a, b) => a.total - b.total,
 };
 
+/** The first rule counts most. The next one decides between orders that it finds equal. */
+function compareOrders(a: Order, b: Order, sortModel: SortModel) {
+  for (const { field, sort } of sortModel) {
+    const result = COMPARATORS[field]?.(a, b) ?? 0;
+    if (result !== 0) return sort === "asc" ? result : -result;
+  }
+  return 0;
+}
+
 /** Every rule is about the status, because the other columns have no filter. */
 function passes({ status }: Order, { operator, value = null }: FilterItem) {
   // A person has not picked a value yet.
@@ -56,7 +66,7 @@ function isFound({ customer, status }: Order, words: ReadonlyArray<unknown>) {
 
 /** Stands for your server. A real one gets these values in the request. */
 const ORDER_SOURCE: DataSource<Order> = {
-  async getRows({ sortModel: [sortItem = null], filterModel, start, end }) {
+  async getRows({ sortModel, filterModel, start, end }) {
     await new Promise((resolve) => setTimeout(resolve, 600));
     const { items, quickFilterValues = [] } = filterModel;
     const orders = ORDERS.filter(
@@ -64,11 +74,7 @@ const ORDER_SOURCE: DataSource<Order> = {
         isFound(order, quickFilterValues) &&
         items.every((item) => passes(order, item)),
     );
-    const compare = COMPARATORS[sortItem?.field ?? ""] ?? null;
-    if (sortItem != null && compare != null) {
-      const sign = sortItem.sort === "asc" ? 1 : -1;
-      orders.sort((a, b) => compare(a, b) * sign);
-    }
+    orders.sort((a, b) => compareOrders(a, b, sortModel));
     return { rows: orders.slice(start, end + 1), rowCount: orders.length };
   },
 };

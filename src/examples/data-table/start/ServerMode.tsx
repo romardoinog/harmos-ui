@@ -52,6 +52,20 @@ const FIRST_QUERY: Query = {
   filter: { items: [] },
 };
 
+const COMPARATORS: Readonly<Record<string, (a: City, b: City) => number>> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  people: (a, b) => a.people - b.people,
+};
+
+/** The first rule counts most. The next one decides between cities that it finds equal. */
+function compareCities(a: City, b: City, sortModel: SortModel) {
+  for (const { field, sort } of sortModel) {
+    const result = COMPARATORS[field]?.(a, b) ?? 0;
+    if (result !== 0) return sort === "asc" ? result : -result;
+  }
+  return 0;
+}
+
 /** Stands for your server. It searches, sorts and returns the rows of one page. */
 async function fetchCities(query: Query): Promise<Answer> {
   const { page, sort, filter } = query;
@@ -60,12 +74,7 @@ async function fetchCities(query: Query): Promise<Answer> {
   const found = CITIES.filter(({ name }) =>
     words.every((word) => name.toLowerCase().includes(word.toLowerCase())),
   );
-  const [rule = null] = sort;
-  if (rule?.field === "name") {
-    found.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  if (rule?.field === "people") found.sort((a, b) => a.people - b.people);
-  if (rule?.sort === "desc") found.reverse();
+  found.sort((a, b) => compareCities(a, b, sort));
   const start = page.page * page.pageSize;
   const rows = found.slice(start, start + page.pageSize);
   return { query, rows, rowCount: found.length };
