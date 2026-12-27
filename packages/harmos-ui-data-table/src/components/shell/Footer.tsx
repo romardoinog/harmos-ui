@@ -1,9 +1,11 @@
+import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
 import { FOOTER_ATTRIBUTE } from "../../features/exporting/utils/print-attributes";
 import { hasPages } from "../../features/pagination/utils/create-pages";
 import { hasFooter } from "../../features/row-layout/utils/edge-spaces";
-import hasRowSelection from "../../features/selection/utils/has-row-selection";
+import hasCheckboxSelection from "../../features/selection/utils/has-checkbox-selection";
 import selectSelectedCount from "../../features/selection/utils/select-selected-count";
+import selectsRowOnClick from "../../features/selection/utils/selects-row-on-click";
 import {
   fitsSmallestPage,
   PageButtons,
@@ -14,6 +16,12 @@ import {
 import { useSlots } from "./shell-context";
 import useLabels from "./use-labels";
 import useTableProps from "./use-table-props";
+
+/** Whether a person can select rows with a checkbox or with a click on a row. */
+function hasRowSelection(table: Table): boolean {
+  if (selectsRowOnClick(table)) return true;
+  return hasCheckboxSelection(table.store.getProps());
+}
 
 /**
  * Says how many rows are selected. On a narrow table it has its own line, which stays there while it
