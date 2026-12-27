@@ -34,9 +34,12 @@ const HIDDEN_ICON = { icon: "hidden" };
 
 /**
  * The arrow of an unsorted column is invisible, so it gives its place to a long title. With a
- * smaller number, the text would lose a part of a pixel too, and end with three dots.
+ * smaller number, the text would lose a part of a pixel too, and end with three dots. On hover and
+ * focus it shows faintly, at 25%, so it does not look like the full arrow of a sorted column.
  */
-const IDLE_ICON = { icon: "min-w-0 shrink-[99999]" };
+const IDLE_ICON = {
+  icon: "min-w-0 shrink-[99999] group-hover/sort:opacity-25 group-focus-visible/sort:opacity-25",
+};
 
 /** The name of the function whose result the column shows, under its title. */
 function AggregationName({ field }: { field: string }) {
