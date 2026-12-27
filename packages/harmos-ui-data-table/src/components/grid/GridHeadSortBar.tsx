@@ -11,7 +11,7 @@ import { UnsortIcon } from "../header/menu-icons";
 import isPanelDisabled from "../panels/is-panel-disabled";
 import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
-import getColumnTitle from "./get-column-title";
+import { getFieldTitle } from "./get-column-title";
 import { useHeadSizes } from "./head-sizes";
 
 /** Stands in for the menu if its code did not load. It turns the button back to closed. */
@@ -43,10 +43,7 @@ function canManageColumns(table: Table): boolean {
 /** Says by which column the rows are sorted, for example "Sorted by Name, ascending". */
 function SortText({ field, sort }: SortItem) {
   const { sortedBy } = useLabels();
-  const title = useTableValue((table) => {
-    const column = table.api.getColumn(field);
-    return column == null ? null : getColumnTitle(table, column);
-  });
+  const title = useTableValue((table) => getFieldTitle(table, field));
   if (title == null) return null;
   // `dir` keeps the order of a text in another language than the page.
   return <p dir="auto">{sortedBy(title, sort)}</p>;

@@ -18,3 +18,9 @@ export default function getColumnTitle(
   }
   return [...titles, headerName].join(" · ");
 }
+
+/** Returns the title of the column with a field, or null if the table has no such column. */
+export function getFieldTitle(table: Table, field: string): string | null {
+  const column = table.api.getColumn(field);
+  return column == null ? null : getColumnTitle(table, column);
+}

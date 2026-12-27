@@ -2,7 +2,7 @@ import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import canPersonSort from "../../features/sorting/utils/can-person-sort";
-import getColumnTitle from "../grid/get-column-title";
+import { getFieldTitle } from "../grid/get-column-title";
 import useLabels from "../shell/use-labels";
 import MenuChoice from "./MenuChoice";
 import MenuSection from "./MenuSection";
@@ -14,10 +14,7 @@ import { ColumnsIcon } from "../toolbar/icons";
 function ColumnChoice({ field }: { field: string }) {
   const { api } = useTable();
   const isSortable = useTableValue((table) => canPersonSort(table, field));
-  const title = useTableValue((table) => {
-    const column = table.api.getColumn(field);
-    return column == null ? "" : getColumnTitle(table, column);
-  });
+  const title = useTableValue((table) => getFieldTitle(table, field)) ?? "";
   const items = useTableValue((table) => table.api.getSortModel());
   if (!isSortable) return null;
 
