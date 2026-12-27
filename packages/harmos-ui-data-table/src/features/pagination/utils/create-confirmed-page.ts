@@ -83,6 +83,8 @@ function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
   return {
     mark(page: LoadedPage) {
       if (!isOwner(table)) return;
+      // A "no next page" that is already there came from the app or a server, and stays theirs.
+      if (table.api.getPaginationMeta().hasNextPage === false) return;
       // Before the call, because the app can export the state while the call runs.
       ownEnds.set(table, page);
       table.api.setPaginationMeta(OWN_END);
