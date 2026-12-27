@@ -23,8 +23,8 @@ const NAME = "@romardoinog/harmos-ui-data-table";
 
 /*
  * Measured on 2026-12-27. Before the lazy parts, a plain table took 726,390 bytes. With them it
- * takes 590,622 bytes, and 188,221 bytes more load on demand. The limit is the size plus a margin
- * of 378 bytes. A wanted change of the table also moves the size. Then measure again and set the
+ * takes 590,592 bytes, and 188,221 bytes more load on demand. The limit is the size plus a margin
+ * of 408 bytes. A wanted change of the table also moves the size. Then measure again and set the
  * numbers here.
  */
 const LIMIT = 591_000;
