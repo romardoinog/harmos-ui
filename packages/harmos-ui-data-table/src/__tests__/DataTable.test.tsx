@@ -407,7 +407,7 @@ describe("DataTable toolbar", () => {
       />,
     );
     await user.click(nextPage());
-    expect(screen.getByText(range(26, 30, 30))).toBeDefined();
+    expect(screen.getByText(range(26, 30, 30), SHOWN)).toBeDefined();
 
     await user.type(searchbox(), "row");
     await waitFor(() =>
@@ -416,7 +416,7 @@ describe("DataTable toolbar", () => {
       ),
     );
 
-    expect(screen.getByText(range(1, 25, 30))).toBeDefined();
+    expect(screen.getByText(range(1, 25, 30), SHOWN)).toBeDefined();
   });
 
   it("keeps a controlled search text until the prop changes", async () => {
@@ -497,7 +497,7 @@ describe("DataTable pages", () => {
 
     await user.click(nextPage());
 
-    expect(screen.getByText(range(26, 30, 30))).toBeDefined();
+    expect(screen.getByText(range(26, 30, 30), SHOWN)).toBeDefined();
     expect(bodyRows()).toHaveLength(5);
     expect(isDisabled(previousPage())).toBe(false);
     expect(isDisabled(nextPage())).toBe(true);
@@ -507,7 +507,7 @@ describe("DataTable pages", () => {
     });
 
     await user.click(previousPage());
-    expect(screen.getByText(range(1, 25, 30))).toBeDefined();
+    expect(screen.getByText(range(1, 25, 30), SHOWN)).toBeDefined();
   });
 
   it.each([
@@ -537,7 +537,7 @@ describe("DataTable pages", () => {
       expect(menu.sizes).toEqual(expect.arrayContaining(sizes));
       await menu.choose(String(size));
 
-      expect(screen.getByText(range(1, size, 30))).toBeDefined();
+      expect(screen.getByText(range(1, size, 30), SHOWN)).toBeDefined();
       expect(bodyRows()).toHaveLength(size);
       expect(onPaginationModelChange).toHaveBeenLastCalledWith({
         page: 0,

@@ -477,7 +477,11 @@ describe("grid selection", () => {
       type: "exclude",
       ids: new Set(),
     });
-    expect(screen.getByText(SHELL_LABELS.selectedRows(30))).toBeDefined();
+    expect(
+      screen.getByText(SHELL_LABELS.selectedRows(30), {
+        ignore: "[aria-live]",
+      }),
+    ).toBeDefined();
     expect(
       within(bodyRow(0)).getByRole("checkbox", {
         name: SHELL_LABELS.unselectRow,
@@ -584,7 +588,9 @@ describe("grid selection", () => {
       screen.getByRole("checkbox", { name: SHELL_LABELS.selectAllRows }),
     );
     expect(selectedRows()).toEqual([0, 2, 3]);
-    expect(screen.getByText(SHELL_LABELS.selectedRows(3))).toBeDefined();
+    expect(
+      screen.getByText(SHELL_LABELS.selectedRows(3), { ignore: "[aria-live]" }),
+    ).toBeDefined();
   });
 
   it("selects the rows of a group with the group and follows them back", async () => {
@@ -895,7 +901,9 @@ describe("grid footer", () => {
       await user.click(rowBox(0));
       await user.click(rowBox(1));
 
-      const count = screen.queryByText(SHELL_LABELS.selectedRows(2));
+      const count = screen.queryByText(SHELL_LABELS.selectedRows(2), {
+        ignore: "[aria-live]",
+      });
       expect(count === null).toBe(hideFooterSelectedRowCount);
     },
   );

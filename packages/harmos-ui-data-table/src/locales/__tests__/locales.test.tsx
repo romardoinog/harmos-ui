@@ -181,7 +181,9 @@ describe("a table with the texts of a language", () => {
       if (first == null) throw new Error("No row has a checkbox.");
       await user.click(first);
 
-      expect(screen.getByText(labels.selectedRows(1))).toBeDefined();
+      expect(
+        screen.getByText(labels.selectedRows(1), { ignore: "[aria-live]" }),
+      ).toBeDefined();
       // The table sets no direction of its own, so it takes the one of the page.
       expect(
         screen.getByRole("grid", { name: "People" }).closest("[dir]"),

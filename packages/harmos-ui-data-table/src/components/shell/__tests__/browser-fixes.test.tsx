@@ -130,7 +130,8 @@ describe("the footer of a server that does not count its rows", () => {
     expect(isNextDisabled()).toBe(true);
   });
 
-  it("keeps the next button while a later page loads", async () => {
+  // Decision 7: with an unknown row count, Next is disabled while a page loads.
+  it("disables the next button while a later page loads", async () => {
     const user = userEvent.setup();
     const { dataSource, getRows, answer } = createSource();
     renderTable({ ...PAGE_PROPS, dataSource });
@@ -148,6 +149,6 @@ describe("the footer of a server that does not count its rows", () => {
     );
     await vi.waitFor(() => expect(getRows).toHaveBeenCalledTimes(2));
 
-    expect(isNextDisabled()).toBe(false);
+    expect(isNextDisabled()).toBe(true);
   });
 });

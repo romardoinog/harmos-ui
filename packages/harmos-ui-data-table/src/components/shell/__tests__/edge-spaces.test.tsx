@@ -244,7 +244,9 @@ describe("end space of the last row", () => {
 
     await user.click(box);
 
-    expect(screen.getByText(SHELL_LABELS.selectedRows(1))).toBeDefined();
+    expect(
+      screen.getByText(SHELL_LABELS.selectedRows(1), { ignore: "[aria-live]" }),
+    ).toBeDefined();
     expect(rowHeights()).toEqual([ROW, ROW, ROW]);
     expect(endSpaces()).toEqual([false, false, false]);
 
