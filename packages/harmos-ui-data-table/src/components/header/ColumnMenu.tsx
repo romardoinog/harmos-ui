@@ -15,22 +15,24 @@ import { TITLE_BUTTON_EVENTS } from "./title-button-events";
 import { KebabIcon } from "../toolbar/icons";
 
 /**
- * The look of the box around the button, which stands in the row of the title. With a mouse, it takes
- * its place only while the title sets `--has-menu` to 1. On a touch screen it always has its place.
+ * The look of the box around the button. It lies over the padding of the title cell, so the text
+ * keeps its place. With a mouse, it shows only while the cell sets `--has-menu` to 1. It has no
+ * `top`, because the cell then centers it in the row, below the added space of the first titles.
  */
 const BUTTON_BOX =
-  "pointer-fine:w-[calc(var(--has-menu)*--spacing(6))] pointer-fine:opacity-(--has-menu) pointer-fine:transition-opacity motion-reduce:transition-none";
+  "absolute pointer-fine:opacity-(--has-menu) pointer-fine:transition-opacity motion-reduce:transition-none";
 
 const TITLE_BUTTON_SIZE = `${ROW_TOUCH_SIZE} pointer-fine:size-6 pointer-fine:rounded-lg`;
 
 /**
- * Puts the button on the free side of the title. The margins take the gap of the row back, and for a
- * finger also a part of the empty space, because the button is wider than its icon.
+ * Puts the button on the free side of the title. The resize handle lies over its outer edge. For a
+ * finger the handle is wider, so the button stands further in and its icon stays clear. `MENU_SPACE`
+ * in `ColumnHeader` keeps the text out of this place.
  */
 function getPlaceClass({ headerAlign }: ColumnState) {
   return headerAlign === "end"
-    ? "order-first pointer-fine:-me-1 pointer-coarse:-ms-3"
-    : "pointer-fine:-ms-1 pointer-coarse:-ms-2 pointer-coarse:-me-1";
+    ? "start-1 pointer-coarse:start-3"
+    : "end-1 pointer-coarse:end-3";
 }
 
 /** Whether a person can open the menu of a column. `api.showColumnMenu` always opens it. */
