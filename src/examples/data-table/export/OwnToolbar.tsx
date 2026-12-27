@@ -34,11 +34,18 @@ function CopyButton() {
   const api = useDataTable();
   const [isCopied, setIsCopied] = useState(false);
 
-  async function copy() {
+  async function getText() {
     // Tabs between the cells, so a spreadsheet takes the text as cells.
     // The method returns a promise, because the table loads the CSV code at the first use.
     const text = await api.getDataAsCsv({ delimiter: "\t" });
-    await navigator.clipboard.writeText(text);
+    return new Blob([text], { type: "text/plain" });
+  }
+
+  async function copy() {
+    // The clipboard takes the promise. Safari allows a write only while it handles the press,
+    // so a write after the wait would fail.
+    const item = new ClipboardItem({ "text/plain": getText() });
+    await navigator.clipboard.write([item]);
     setIsCopied(true);
   }
 
