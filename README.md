@@ -15,7 +15,8 @@ The packages are not published yet, so `vendor` holds them as files. The install
 |---|---|
 | `bun run dev` | Writes the API data and starts the site |
 | `bun run api` | Writes only the API data and the agent guides |
-| `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page has its HTML file |
+| `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page and `404.html` have their HTML file |
+| `bun run pages` | The build without the API data: `vite build`, then `404.html`, then the check of the files |
 | `bun run preview` | Serves `dist/client` at `http://localhost:4350` as a static host does |
 | `bun run check` | Runs the API data, the types, the lint, the tests and the build, as the `Check` workflow does |
 
@@ -39,7 +40,7 @@ The packages are not published yet, so `vendor` holds them as files. The install
 
 A component that the build renders must not read `window`, `document`, `navigator` or `localStorage` while it renders. Read them in an event handler, in an effect, or with `useSyncExternalStore`, as `src/hooks/useColorMode.ts` does. An example is free of this rule, because only the browser renders it.
 
-The host must serve `dist/client`. An address without an HTML file gets the 404 of the host. On a static host, the page of `src/components/templates/NotFoundView.tsx` shows only after a link inside the site.
+The host must serve `dist/client`. `vite build` writes a file only for an address that answers 200. So `scripts/writeNotFoundPage.ts` asks the built server for an address without a route, and writes the page of `src/components/templates/NotFoundView.tsx` to `dist/client/404.html`. A static host serves that file for an address without an HTML file, and `bun run preview` does the same.
 
 The data table had its page at `/components/data-table`. No page links to that address, so the build writes no file for it. `public/components/data-table/index.html` sends an old link to `/data-table`.
 
