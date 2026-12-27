@@ -142,3 +142,50 @@ describe("sort rank badge in multi-column sort", () => {
     },
   );
 });
+
+function getSortIcon(title: string) {
+  const button = within(getTitle(title)).getByRole("button", { name: title });
+  const icon = button.querySelector("svg");
+  if (icon === null) throw new Error(`no sort icon for ${title}`);
+  return icon;
+}
+
+describe("idle sort arrow opacity", () => {
+  it("uses 25% opacity on hover and focus-visible for an unsorted sortable title", () => {
+    renderTable();
+
+    for (const title of ["Name", "City", "Age"]) {
+      const icon = getSortIcon(title);
+
+      expect(icon.classList.contains("group-hover/sort:opacity-25")).toBe(true);
+      expect(
+        icon.classList.contains("group-focus-visible/sort:opacity-25"),
+      ).toBe(true);
+    }
+  });
+
+  it.each(["asc", "desc"] as const)(
+    "drops the 25% opacity classes on a %s sorted title",
+    (sort) => {
+      renderTable({
+        initialState: { sorting: { sortModel: [{ field: "name", sort }] } },
+      });
+
+      const sortedIcon = getSortIcon("Name");
+      const idleIcon = getSortIcon("Age");
+
+      expect(sortedIcon.classList.contains("group-hover/sort:opacity-25")).toBe(
+        false,
+      );
+      expect(
+        sortedIcon.classList.contains("group-focus-visible/sort:opacity-25"),
+      ).toBe(false);
+      expect(idleIcon.classList.contains("group-hover/sort:opacity-25")).toBe(
+        true,
+      );
+      expect(
+        idleIcon.classList.contains("group-focus-visible/sort:opacity-25"),
+      ).toBe(true);
+    },
+  );
+});
