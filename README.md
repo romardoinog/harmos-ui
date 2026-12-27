@@ -41,6 +41,8 @@ A component that the build renders must not read `window`, `document`, `navigato
 
 The host must serve `dist/client`. An address without an HTML file gets the 404 of the host. On a static host, the page of `src/components/templates/NotFoundView.tsx` shows only after a link inside the site.
 
+The data table had its page at `/components/data-table`. No page links to that address, so the build writes no file for it. `public/components/data-table/index.html` sends an old link to `/data-table`.
+
 ## Add an example
 
 1. Add `src/examples/<page>/<Name>.tsx` with a default export that takes no props.
