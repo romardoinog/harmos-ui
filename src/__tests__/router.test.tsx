@@ -151,3 +151,35 @@ describe("the pages of the site", () => {
     expect(html).toContain(title);
   });
 });
+
+/** Returns every `<button>` inside a `<nav aria-label="On this page">`. */
+function getSectionPickerButtons(html: string): Array<string> {
+  const navs = Array.from(
+    html.matchAll(/<nav\b[^>]*aria-label="On this page"[^>]*>[\s\S]*?<\/nav>/g),
+    (match) => match[0],
+  );
+  return navs.flatMap((nav) =>
+    Array.from(
+      nav.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g),
+      (match) => match[0],
+    ),
+  );
+}
+
+describe("the section picker", () => {
+  it.each([
+    { kind: "a component page", path: "/components/button" },
+    { kind: "a data table page", path: "/data-table/sorting" },
+    { kind: "a guide", path: "/guides/theme" },
+    { kind: "an agent guide", path: "/guides/agent-guide" },
+  ])("renders a closed section picker on $kind ($path)", async ({ path }) => {
+    const html = await renderPage(path);
+    const trigger = getSectionPickerButtons(html).find(
+      (button) =>
+        /^<button\b[^>]*aria-expanded="false"[^>]*>/.test(button) &&
+        button.includes("On this page"),
+    );
+
+    expect(trigger).toBeDefined();
+  });
+});
