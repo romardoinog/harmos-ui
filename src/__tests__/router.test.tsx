@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
+import buttonDoc from "../content/components/button";
 import { getRouter } from "../router";
 
 /** Renders one address to an HTML string without a browser, as the build does. */
@@ -181,5 +182,39 @@ describe("the section picker", () => {
     );
 
     expect(trigger).toBeDefined();
+  });
+});
+
+/** Returns the HTML of `<section ... id="...">` for `id`, or null if missing. */
+function getSectionById(html: string, id: string): string | null {
+  for (const match of html.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)) {
+    const section = match[0];
+    if (section.slice(0, section.indexOf(">")).includes(`id="${id}"`)) {
+      return section;
+    }
+  }
+  return null;
+}
+
+describe("deferred example cards", () => {
+  it("defers example demos on the server while keeping each section, title and description", async () => {
+    const html = await renderPage("/components/button");
+
+    expect(html).not.toContain('role="tabpanel"');
+    expect(html).not.toContain('role="tablist"');
+    expect(html).not.toContain('aria-label="Preview width"');
+
+    expect(buttonDoc.examples.length).toBeGreaterThan(0);
+    for (const { file, title, text } of buttonDoc.examples) {
+      const section = getSectionById(html, file);
+      expect(section).not.toBeNull();
+      if (section == null) continue;
+
+      const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
+
+      const plainText = section.replace(/<[^>]+>/g, "");
+      expect(plainText).toContain(text.replaceAll("`", ""));
+    }
   });
 });
