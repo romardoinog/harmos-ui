@@ -1,8 +1,11 @@
 /** The pairs of objects that the running comparison has reached. */
 type ReachedPairs = Map<object, Set<object>>;
 
-/** An instance of a class can hold private state, so its keys do not tell whether it is equal. */
-function isPlainObject(value: unknown): value is object {
+/**
+ * Whether a value is an object without a class. An instance of a class can hold private state, so
+ * its keys do not tell whether it is equal.
+ */
+export function isPlainObject(value: unknown): value is object {
   if (typeof value !== "object" || value === null) return false;
   const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;

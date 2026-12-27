@@ -2,7 +2,7 @@ import { type Table } from "../../../core/table";
 import { type DataSource } from "../../data-source/types";
 import { type RowId, type RowReplacement } from "../../rows/types";
 import applyValues from "./apply-values";
-import isSameValue from "./is-same-value";
+import isSameValue, { isPlainObject } from "./is-same-value";
 
 /**
  * The row before and after a save. Both are the same object if no value changed, if the app kept
@@ -119,9 +119,8 @@ function isSameClass(value: unknown, other: unknown): boolean {
   if (typeof other !== "object" || other === null) return false;
   // `isSameValue` compares these by their content, so its answer holds for them.
   if (Array.isArray(value) || value instanceof Date) return false;
-  const prototype: unknown = Object.getPrototypeOf(value);
-  if (prototype === Object.prototype || prototype === null) return false;
-  return prototype === Object.getPrototypeOf(other);
+  if (isPlainObject(value)) return false;
+  return Object.getPrototypeOf(value) === Object.getPrototypeOf(other);
 }
 
 /**
