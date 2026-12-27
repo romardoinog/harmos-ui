@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTable } from "../../core/table-context";
 import { type SortItem, type SortModel } from "../../features/sorting/types";
 import { useShell } from "./shell-context";
+import useCountAnnouncements from "./use-count-announcements";
 import useLabels from "./use-labels";
 
 /** Returns the column whose sort is new, or the one that left the sort. */
@@ -22,11 +23,12 @@ function getChange(
   return gone == null ? null : { field: gone.field, sort: null };
 }
 
-/** The element that a screen reader watches. It also says each new sort. */
+/** The element that a screen reader watches. It also says each new sort, selected count and page. */
 export default function LiveRegion() {
   const { api, events } = useTable();
   const { announce, liveRegionRef } = useShell();
   const { sortedBy } = useLabels();
+  useCountAnnouncements();
 
   useEffect(() => {
     let last = api.getSortModel();
