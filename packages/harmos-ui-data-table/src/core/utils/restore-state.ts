@@ -1,3 +1,6 @@
+import loadFormulaRuntime, {
+  getFormulaRuntime,
+} from "../../features/formulas/utils/load-formula-runtime";
 import { scrollTo } from "../../features/row-layout/utils/scroll-table";
 import { type DataTableInitialState } from "../../types/state";
 import { type Table } from "../table";
@@ -75,18 +78,10 @@ function restoreView(table: Table, state: DataTableInitialState) {
   if (scroll != null) scrollTo(table, scroll);
 }
 
-/**
- * Restores a saved state through the public methods, so a controlled model asks the app. The keys
- * that `saved` lacks, and the ones whose shape does not fit, stay as they are.
- */
-export default function restoreState(
-  table: Table,
-  saved: DataTableInitialState,
-): void {
+function restore(table: Table, state: DataTableInitialState) {
   const { api } = table;
-  const state = dropDamagedState(saved);
   const { columns, pinnedColumns, sorting, filter, pagination } = state;
-  const restore = () => {
+  const restoreParts = () => {
     restoreStructure(table, state);
     if (columns != null) restoreColumns(table, columns);
     if (pinnedColumns != null) api.setPinnedColumns(pinnedColumns);
@@ -98,7 +93,52 @@ export default function restoreState(
   };
   const hasPage = pagination?.paginationModel?.page != null;
   table.store.batch(() => {
-    if (hasPage) runPageRestore(table, restore);
-    else restore();
+    if (hasPage) runPageRestore(table, restoreParts);
+    else restoreParts();
   });
+}
+
+/** The states of a table that wait for the code of the formulas, in the order of their calls. */
+const waitingStates = new WeakMap<Table, Array<DataTableInitialState>>();
+
+async function restoreWithFormulas(table: Table) {
+  const wasInPage = table.elements.root != null;
+  try {
+    await loadFormulaRuntime();
+  } catch (error) {
+    // The states are restored anyway. Their computed columns then have no values.
+    console.error(error);
+  }
+  const states = waitingStates.get(table) ?? [];
+  waitingStates.delete(table);
+  // The table left the page while it waited, so no callback of the app must run for it.
+  if (wasInPage && table.elements.root == null) return;
+  for (const state of states) restore(table, state);
+}
+
+/**
+ * Restores a saved state through the public methods, so a controlled model asks the app. The keys
+ * that `saved` lacks, and the ones whose shape does not fit, stay as they are.
+ *
+ * A state with computed columns waits for the code of the formulas, if the page has not loaded it.
+ * Without their values, the filter, the page and the selection of the state would count other rows.
+ */
+export default function restoreState(
+  table: Table,
+  saved: DataTableInitialState,
+): void {
+  const state = dropDamagedState(saved);
+  const waiting = waitingStates.get(table) ?? null;
+  if (waiting != null) {
+    // A later state must not come before one that waits, or the older one would win.
+    waiting.push(state);
+    return;
+  }
+  const hasFormulas = (state.computedColumns?.model?.length ?? 0) > 0;
+  if (!hasFormulas || getFormulaRuntime() != null) {
+    restore(table, state);
+    return;
+  }
+  waitingStates.set(table, [state]);
+  void restoreWithFormulas(table);
 }

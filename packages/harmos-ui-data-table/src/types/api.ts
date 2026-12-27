@@ -107,7 +107,8 @@ export interface CoreApi<Row extends object = object> {
   exportState(options?: { onlyChanges?: boolean }): DataTableInitialState;
   /**
    * Applies a state of `exportState`. A setting that is missing in it stays as it is. For a model
-   * that the app controls, only the callback runs.
+   * that the app controls, only the callback runs. A state with computed columns is applied when
+   * the code of the formulas has loaded, which can be after the call returns.
    */
   restoreState(state: DataTableInitialState): void;
   /**
