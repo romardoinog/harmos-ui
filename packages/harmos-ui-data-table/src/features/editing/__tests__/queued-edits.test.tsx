@@ -49,6 +49,21 @@ function setupValueTable(props: Partial<DataTableProps> = {}) {
   return { api: controller.table.api, update };
 }
 
+type ValueTableFixture = ReturnType<typeof setupValueTable>;
+
+const ROW_REMOVALS: ReadonlyArray<
+  readonly [string, (fixture: ValueTableFixture) => void]
+> = [
+  ["rows prop", ({ update }) => update({ rows: [] })],
+  [
+    "updateRows delete",
+    ({ api }) => {
+      const removal = { id: 1, _action: "delete" as const };
+      api.updateRows([removal]);
+    },
+  ],
+];
+
 afterEach(cleanup);
 
 describe("queued edits on a replaced or deleted row", () => {
@@ -250,6 +265,65 @@ describe("queued edits on a replaced or deleted row", () => {
     expect(firstSaved.newRow).toBe(firstSaved.oldRow);
     expect(secondSaved.newRow).toBe(secondSaved.oldRow);
     expect(processRowUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(ROW_REMOVALS)(
+    "resolves a queued edit as unchanged when the row is deleted via %s while waiting",
+    async (_method, deleteRow) => {
+      const { processRowUpdate, calls, call } = createPendingUpdates();
+      const fixture = setupValueTable({ processRowUpdate });
+      const { api } = fixture;
+
+      const first = api.saveCellValues(1, { value: 3 });
+      const second = api.saveCellValues(1, { value: 4 });
+      await vi.waitFor(() => expect(calls).toHaveLength(1));
+
+      deleteRow(fixture);
+      call(0).resolve();
+
+      const [firstSaved, secondSaved] = await Promise.all([first, second]);
+
+      expect(api.getRow(1)).toBeNull();
+      expect(firstSaved.oldRow).toEqual({ id: 1, value: 1 });
+      expect(firstSaved.newRow).toBe(firstSaved.oldRow);
+      expect(secondSaved.oldRow).toEqual({ id: 1, value: 1 });
+      expect(secondSaved.newRow).toBe(secondSaved.oldRow);
+      expect(processRowUpdate).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(ROW_REMOVALS)(
+    "does not call onProcessRowUpdateError when a queued edit loses its row via %s while waiting",
+    async (_method, deleteRow) => {
+      const { processRowUpdate, calls, call } = createPendingUpdates();
+      const onProcessRowUpdateError = vi.fn();
+      const fixture = setupValueTable({
+        processRowUpdate,
+        onProcessRowUpdateError,
+      });
+      const { api } = fixture;
+
+      const first = api.saveCellValues(1, { value: 3 });
+      const second = api.saveCellValues(1, { value: 4 });
+      await vi.waitFor(() => expect(calls).toHaveLength(1));
+
+      deleteRow(fixture);
+      call(0).resolve();
+
+      const [, secondSaved] = await Promise.all([first, second]);
+
+      expect(secondSaved.oldRow).toEqual({ id: 1, value: 1 });
+      expect(secondSaved.newRow).toBe(secondSaved.oldRow);
+      expect(onProcessRowUpdateError).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects when saving an id that never existed in the table", async () => {
+    const { api } = setupValueTable();
+
+    await expect(api.saveCellValues(999, { value: 2 })).rejects.toThrow(
+      "There is no row with the id 999.",
+    );
   });
 
   it("keeps the save when processRowUpdate calls updateRows itself", async () => {
