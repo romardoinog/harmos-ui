@@ -108,7 +108,11 @@ const theme = createTheme({
 
 `DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
-A table with a formula column or a computed column waits for the formula engine before it starts. Until then it shows its frame and its column titles in the loading state, and `apiRef.current` is `null`. A table without formulas starts at once.
+A table with a formula column or a computed column waits for the formula engine before it starts. Until then it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
+
+`DataTable` waits in its own `Suspense` boundary. That boundary also catches a component of the app that suspends inside a cell, so the table then shows its loading state and not the fallback of the app.
+
+`restoreState` with computed columns waits for the engine too, if the page has not loaded it. The state is then applied after the call returns. `addComputedColumn` and `setComputedColumns` do not wait: the first computed column of a table shows when the engine is here, and a filter that the app sets on it before that counts no row. To set a computed column together with a filter, a page or a selection, use `restoreState`.
 
 To publish a new version:
 

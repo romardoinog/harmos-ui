@@ -22,7 +22,7 @@ async function preload() {
   try {
     await loadFormulaEditor();
   } catch (error) {
-    // The editor fails again when it opens, and React then gives the error to the app.
+    // If the load fails again when the editor opens, `EditCell` shows the field for a text.
     console.error(error);
   }
 }
