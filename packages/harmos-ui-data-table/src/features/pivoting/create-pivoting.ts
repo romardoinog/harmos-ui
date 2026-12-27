@@ -44,18 +44,20 @@ const selectAppColumns = createSelector(
       columns,
       computedColDef,
       model: table.api.getComputedColumns(),
+      hasRows: dataSource == null,
       hasComputed: disableComputedColumns !== true && dataSource == null,
       formulaEngine: table.store.getState().formulaEngine,
     };
   },
   (input, table): ReadonlyArray<DataTableColumn> => {
-    const { columns, model, hasComputed, formulaEngine } = input;
+    const { columns, model, hasRows, hasComputed, formulaEngine } = input;
+    const isWaiting = formulaEngine === "loading" || formulaEngine === "failed";
     // While the code of the formulas is not here, a formula is a text and no computed column shows.
     // The columns change when it arrives, so everything that has read a cell computes again.
     // "idle" hides nothing: the change that brings the first formula also places its column.
-    if (formulaEngine === "loading" || formulaEngine === "failed") {
-      return withoutFormulas(columns);
-    }
+    // A data source computes no formula. Its columns stay the same, or the editor of an open cell
+    // would change when the code arrives and end the edit.
+    if (isWaiting && hasRows) return withoutFormulas(columns);
     if (!hasComputed || model.length === 0) return columns;
     // A computed column must not replace a column of the app that has the same field.
     const fields = new Set(columns.map((column) => column.field));

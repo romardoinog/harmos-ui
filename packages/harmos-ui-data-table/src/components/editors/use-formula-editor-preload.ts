@@ -28,14 +28,15 @@ async function preload() {
 }
 
 /**
- * Loads the formula editor as soon as the table computes formulas. A person who starts a formula
- * types on at once, so the editor must not wait for its code then.
+ * Loads the formula editor as soon as the table has a formula. A person who starts a formula
+ * types on at once, so the editor must not wait for its code then. It does not wait for the
+ * engine: a table with a data source shows its rows, and takes an edit, before the engine is here.
  */
 export default function useFormulaEditorPreload(): void {
-  const hasEngine = useTableValue(
-    ({ store }) => store.getState().formulaEngine === "ready",
+  const hasFormulas = useTableValue(
+    ({ store }) => store.getState().formulaEngine !== "idle",
   );
   useEffect(() => {
-    if (hasEngine) void preload();
-  }, [hasEngine]);
+    if (hasFormulas) void preload();
+  }, [hasFormulas]);
 }
