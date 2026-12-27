@@ -3,6 +3,7 @@ import { CHECK_FIELD, DETAIL_FIELD, REORDER_FIELD } from "../../../core/fields";
 import { type Table } from "../../../core/table";
 import { ROWS_LABELS } from "../../../labels/rows";
 import { type DataTableColumn } from "../../../types/column";
+import hasCheckboxSelection from "../../selection/utils/has-checkbox-selection";
 import getGroupingColumns from "./get-grouping-columns";
 
 // A column with one control in each row. It holds no data, so nothing can be done with it.
@@ -59,8 +60,7 @@ const selectAddedColumns = createSelector(
     const props = table.store.getProps();
     return {
       hasReorder: props.rowReordering === true,
-      hasCheck:
-        props.checkboxSelection === true && props.rowSelection !== false,
+      hasCheck: hasCheckboxSelection(props),
       hasDetail: props.getDetailPanelContent != null,
       groupingColumns: selectGroupingColumns(table),
     };
