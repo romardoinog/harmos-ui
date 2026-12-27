@@ -1,7 +1,9 @@
 import { build } from "vite";
 
+import packageJson from "../package.json" with { type: "json" };
+
 import { execFileSync } from "node:child_process";
-import { globSync } from "node:fs";
+import { existsSync, globSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 
 /*
@@ -10,6 +12,18 @@ import { isAbsolute, join } from "node:path";
  */
 
 const ROOT = join(import.meta.dirname, "..");
+
+/** Returns every file that `exports` names. An entry is a path, or a path per condition. */
+function listExportTargets(
+  exports: Readonly<Record<string, string | Readonly<Record<string, string>>>>,
+): ReadonlyArray<string> {
+  const targets: Array<string> = [];
+  for (const entry of Object.values(exports)) {
+    if (typeof entry === "string") targets.push(entry);
+    else targets.push(...Object.values(entry));
+  }
+  return targets;
+}
 
 const entry = globSync("src/**/*.{ts,tsx}", { cwd: ROOT })
   .filter((file) => !file.includes("__tests__"))
@@ -40,3 +54,15 @@ execFileSync("bunx", ["tsc", "-p", "tsconfig.build.json"], {
   stdio: "inherit",
 });
 console.log(`Built ${entry.length} files.`);
+
+// Each path of `exports` names a file by hand. A moved source file would leave a path that an
+// app cannot import, and no type error shows it.
+const missing = listExportTargets(packageJson.exports).filter(
+  (target) => !target.includes("*") && !existsSync(join(ROOT, target)),
+);
+if (missing.length > 0) {
+  console.error(
+    `\`exports\` names files that do not exist: ${missing.join(", ")}`,
+  );
+  process.exit(1);
+}

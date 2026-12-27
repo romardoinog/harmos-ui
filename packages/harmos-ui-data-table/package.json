@@ -27,6 +27,78 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./ActionsCell": {
+      "types": "./dist/components/cells/ActionsCell.d.ts",
+      "default": "./dist/components/cells/ActionsCell.js"
+    },
+    "./ActionsCellItem": {
+      "types": "./dist/components/cells/ActionsCellItem.d.ts",
+      "default": "./dist/components/cells/ActionsCellItem.js"
+    },
+    "./ColumnMenuItems": {
+      "types": "./dist/components/header/ColumnMenuItems.d.ts",
+      "default": "./dist/components/header/ColumnMenuItems.js"
+    },
+    "./ColumnsPanelTrigger": {
+      "types": "./dist/components/toolbar/ColumnsPanelTrigger.d.ts",
+      "default": "./dist/components/toolbar/ColumnsPanelTrigger.js"
+    },
+    "./ComputedColumnsPanelTrigger": {
+      "types": "./dist/components/toolbar/ComputedColumnsPanelTrigger.d.ts",
+      "default": "./dist/components/toolbar/ComputedColumnsPanelTrigger.js"
+    },
+    "./DataTable": {
+      "types": "./dist/DataTable.d.ts",
+      "default": "./dist/DataTable.js"
+    },
+    "./DensityMenu": {
+      "types": "./dist/components/toolbar/DensityMenu.d.ts",
+      "default": "./dist/components/toolbar/DensityMenu.js"
+    },
+    "./ExportCsvTrigger": {
+      "types": "./dist/components/toolbar/ExportCsvTrigger.d.ts",
+      "default": "./dist/components/toolbar/ExportCsvTrigger.js"
+    },
+    "./ExportExcelTrigger": {
+      "types": "./dist/components/toolbar/ExportExcelTrigger.d.ts",
+      "default": "./dist/components/toolbar/ExportExcelTrigger.js"
+    },
+    "./ExportMenu": {
+      "types": "./dist/components/toolbar/ExportMenu.d.ts",
+      "default": "./dist/components/toolbar/ExportMenu.js"
+    },
+    "./ExportPrintTrigger": {
+      "types": "./dist/components/toolbar/ExportPrintTrigger.d.ts",
+      "default": "./dist/components/toolbar/ExportPrintTrigger.js"
+    },
+    "./FilterPanelTrigger": {
+      "types": "./dist/components/toolbar/FilterPanelTrigger.d.ts",
+      "default": "./dist/components/toolbar/FilterPanelTrigger.js"
+    },
+    "./PivotPanelTrigger": {
+      "types": "./dist/components/toolbar/PivotPanelTrigger.d.ts",
+      "default": "./dist/components/toolbar/PivotPanelTrigger.js"
+    },
+    "./QuickFilter": {
+      "types": "./dist/components/toolbar/QuickFilter.d.ts",
+      "default": "./dist/components/toolbar/QuickFilter.js"
+    },
+    "./RedoButton": {
+      "types": "./dist/components/toolbar/RedoButton.d.ts",
+      "default": "./dist/components/toolbar/RedoButton.js"
+    },
+    "./Toolbar": {
+      "types": "./dist/components/toolbar/Toolbar.d.ts",
+      "default": "./dist/components/toolbar/Toolbar.js"
+    },
+    "./ToolbarButton": {
+      "types": "./dist/components/toolbar/ToolbarButton.d.ts",
+      "default": "./dist/components/toolbar/ToolbarButton.js"
+    },
+    "./UndoButton": {
+      "types": "./dist/components/toolbar/UndoButton.d.ts",
+      "default": "./dist/components/toolbar/UndoButton.js"
+    },
     "./locales/*": {
       "types": "./dist/locales/*.d.ts",
       "default": "./dist/locales/*.js"
