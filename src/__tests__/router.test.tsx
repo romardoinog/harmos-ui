@@ -218,3 +218,69 @@ describe("deferred example cards", () => {
     }
   });
 });
+
+const HEADER_SECTION_HREFS = [
+  "/components",
+  "/data-table",
+  "/guides/installation",
+] as const;
+
+/** Returns the HTML of `<nav aria-label="Main">...</nav>`, or null if missing. */
+function getMainNav(html: string): string | null {
+  const match = html.match(/<nav\b[^>]*aria-label="Main"[^>]*>[\s\S]*?<\/nav>/);
+  return match?.[0] ?? null;
+}
+
+/** Returns the opening `<a ...>` tag for `href` inside `nav`, or null if missing. */
+function getAnchorOpenTag(nav: string, href: string): string | null {
+  for (const match of nav.matchAll(/<a\b[^>]*>/g)) {
+    const tag = match[0];
+    if (tag.includes(`href="${href}"`)) return tag;
+  }
+  return null;
+}
+
+describe("the header section links", () => {
+  it.each([
+    { path: "/components/button", activeHref: "/components" },
+    { path: "/data-table/sorting", activeHref: "/data-table" },
+    { path: "/guides/theme", activeHref: "/guides/installation" },
+  ])(
+    "marks only $activeHref as current in the main nav on $path",
+    async ({ path, activeHref }) => {
+      const html = await renderPage(path);
+      const nav = getMainNav(html);
+
+      expect(nav).not.toBeNull();
+      if (nav == null) return;
+
+      for (const href of HEADER_SECTION_HREFS) {
+        const tag = getAnchorOpenTag(nav, href);
+        expect(tag).not.toBeNull();
+        if (tag == null) continue;
+
+        if (href === activeHref) {
+          expect(tag).toContain("aria-current=");
+        } else {
+          expect(tag).not.toContain("aria-current");
+        }
+      }
+    },
+  );
+
+  it.each(["/", "/no-such-page"])(
+    "renders the three main nav links with no active section on %s",
+    async (path) => {
+      const html = await renderPage(path);
+      const nav = getMainNav(html);
+
+      expect(nav).not.toBeNull();
+      if (nav == null) return;
+
+      for (const href of HEADER_SECTION_HREFS) {
+        expect(getAnchorOpenTag(nav, href)).not.toBeNull();
+      }
+      expect(nav).not.toContain("aria-current");
+    },
+  );
+});
