@@ -53,6 +53,30 @@ function toFittingModel(
 }
 
 /**
+ * Keeps the mark "no next page" that the table sets itself after a walk behind the last page. The
+ * mark holds for one page with one sort and filter, so `drop` takes it back when another one shows.
+ */
+function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
+  let marked: LoadedPage | null = null;
+  // An app that passes `paginationMeta` says itself where the rows end.
+  const isOwner = () => table.store.getProps().paginationMeta === undefined;
+  return {
+    mark(page: LoadedPage) {
+      if (!isOwner()) return;
+      marked = page;
+      table.api.setPaginationMeta({ hasNextPage: false });
+    },
+    drop() {
+      if (marked == null) return;
+      const isSamePage = isSameModel(marked.model, pages.get());
+      if (isSamePage && marked.order === readOrder(table)) return;
+      marked = null;
+      if (isOwner()) table.api.setPaginationMeta({});
+    },
+  };
+}
+
+/**
  * Creates the memory of the confirmed page. It is no state, because `onStateChange` would then run
  * for it. A selector may read it, because it changes only while the table does not load, and `get`
  * returns the model then.
@@ -68,6 +92,7 @@ export default function createConfirmedPage(
   let hasEmptyAnswer = false;
   // The page before an empty one. Its own answer can still say that a next page exists.
   let lastPage: PaginationModel | null = null;
+  const ownEnd = createOwnEnd(table, pages);
 
   function confirm(model: PaginationModel) {
     const order = readOrder(table);
@@ -77,9 +102,7 @@ export default function createConfirmedPage(
       confirmed?.order === order;
     lastPage = null;
     confirmed = { model, order };
-    if (isEnd && getProps().paginationMeta === undefined) {
-      table.api.setPaginationMeta({ hasNextPage: false });
-    }
+    if (isEnd) ownEnd.mark(confirmed);
   }
 
   return {
@@ -89,6 +112,8 @@ export default function createConfirmedPage(
     },
     note() {
       if (!hasServerPages(table)) return;
+      // Before the loading check, because the request of another page can start with the change.
+      ownEnd.drop();
       if (isTableLoading(table)) {
         wasLoading = true;
         hasEmptyAnswer = false;
@@ -98,8 +123,7 @@ export default function createConfirmedPage(
       // A request starts a moment after the model changes. Until then, the old rows are still here.
       if (rowsById === notedRows) return;
       notedRows = rowsById;
-      const { dataSource } = getProps();
-      const isAnswer = wasLoading || dataSource != null;
+      const isAnswer = wasLoading || getProps().dataSource != null;
       wasLoading = false;
       // A failed request leaves no rows either, but it says nothing about the page.
       if (branchErrors.has(ROOT_ROW_ID)) return;
