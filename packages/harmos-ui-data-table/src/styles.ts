@@ -169,6 +169,9 @@ export const DATA_TABLE_STYLES = createStyles({
     hasColumnLines: { true: { headCell: VERTICAL_LINES } },
     density: {
       compact: {
+        // `--frame-corner` is the inner corner of the border, so it follows the smaller radius.
+        frame:
+          "rounded-2xl [--frame-corner:calc(var(--radius-2xl)-var(--default-border-width)*var(--corner-scale,1))]",
         cell: "[--auto-padding:--spacing(1)] group-data-auto/row:py-(--auto-padding)",
       },
       standard: {
