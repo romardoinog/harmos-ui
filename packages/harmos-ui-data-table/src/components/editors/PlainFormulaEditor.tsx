@@ -3,9 +3,10 @@ import { useEffect } from "react";
 import { type Table } from "../../core/table";
 import { useTable } from "../../core/table-context";
 import { getDraft } from "../../features/editing/utils/draft-state";
-import { getValueToSave } from "../../features/editing/utils/entered-values";
 import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
 import { type CellCoordinates } from "../../features/selection/types";
+import isPickable from "../formulas/is-pickable";
+import isSaving from "./is-saving";
 import TextEditor from "./TextEditor";
 import { type EditorProps } from "./types";
 import { preloadFormulaEditor } from "./use-formula-editor-preload";
@@ -16,25 +17,33 @@ const PRESSES = ["cellPointerDown", "cellClick", "cellDoubleClick"] as const;
 const FIRST = { isFirst: true } as const;
 
 /**
- * Whether a press on another cell leaves the edit of this cell open. The formula editor would
- * write a reference there, or replace a typed name. This field can do neither, and the end of
- * the edit would save a formula that the person has not finished.
+ * Whether a press on the cell `pressed` leaves the edit of the cell `owner` open. The formula
+ * editor could write a reference there, but this field would save an unfinished formula.
  */
-function isHeld(table: Table, { id, field }: CellCoordinates): boolean {
+function isHeld(
+  table: Table,
+  owner: CellCoordinates,
+  pressed: CellCoordinates,
+): boolean {
   const { api, store } = table;
+  const { id, field } = owner;
   if (store.getProps().formulaReferencePicking !== true) return false;
   // Without rows for the formulas, a click writes no reference in the formula editor either.
   if (!hasFormulaRows(table)) return false;
   const value = getDraft(table, id, field)?.value;
   if (typeof value !== "string" || !value.startsWith("=")) return false;
+  // The formula editor takes no reference while its save runs, and the focus moves on after it.
+  if (isSaving(table, owner)) return false;
   const cell = api.getCellElement(id, field);
   // In row mode each field of the row asks. Only the one with the focus would take a reference.
   if (cell?.contains(cell.ownerDocument.activeElement) !== true) return false;
-  const column = api.getColumn(field);
+  // A press on any other cell ends the edit in the formula editor too, for example on a group.
+  if (!isPickable(table, owner, pressed)) return false;
   const row = api.getRow(id);
-  if (column == null || row == null) return false;
-  // An unchanged formula ends on a click, as in the formula editor: the row keeps its text.
-  return getValueToSave(table, id, column, value) !== Reflect.get(row, field);
+  const saved = api.getRowWithUpdatedValues(id);
+  if (row == null || saved == null) return false;
+  // An untouched formula ends on a click: its save would leave the row as it is.
+  return Reflect.get(saved, field) !== Reflect.get(row, field);
 }
 
 /** Keeps the edit and the focus of a cell on a press that `isHeld` names. Returns the stop. */
@@ -54,12 +63,8 @@ function holdFormula(table: Table, cell: CellCoordinates): () => void {
   const stops = PRESSES.map((name) =>
     table.events.subscribe(
       name,
-      ({ params, event }) => {
-        // A press inside of the edit goes on, and so does one on a button of the row.
-        if (params.cellMode === "edit" || params.colDef.type === "actions") {
-          return;
-        }
-        if (!isHeld(table, cell)) return;
+      ({ params: { id, field }, event }) => {
+        if (!isHeld(table, cell, { id, field })) return;
         event.defaultTablePrevented = true;
         isPressed = true;
       },

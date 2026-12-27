@@ -70,21 +70,6 @@ export function getPickPlace(
   return getPlace({ start: from, end: to }, true);
 }
 
-/** Whether a formula can read a cell that the person points at. */
-export function isPickable(
-  table: Table,
-  { cell }: FormulaSession,
-  { id, field }: CellCoordinates,
-): boolean {
-  const { api } = table;
-  const isOwn = id === cell.id && field === cell.field;
-  if (isOwn || api.getCellMode(id, field) === "edit") return false;
-  if (api.getColumn(field)?.type === "actions") return false;
-  const view = selectFormulaView(table);
-  if (view.pinnedIds.has(id) || view.getRowPosition(id) == null) return false;
-  return view.getColumnPosition(field) != null;
-}
-
 /** Writes the reference to one cell, or to the block between two cells. */
 export function printPicked(
   table: Table,

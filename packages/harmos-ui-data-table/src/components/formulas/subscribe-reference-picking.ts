@@ -5,12 +5,8 @@ import { type Table } from "../../core/table";
 import { type CellCoordinates } from "../../features/selection/types";
 import { getSessionStore } from "./formula-session";
 import getFormulaTargets from "./get-formula-targets";
-import {
-  getPickPlace,
-  isPickable,
-  type PickPlace,
-  printPicked,
-} from "./picked-text";
+import isPickable from "./is-pickable";
+import { getPickPlace, type PickPlace, printPicked } from "./picked-text";
 
 type PickEvent = (MouseEvent | PointerEvent) & TableDomEvent;
 
@@ -27,7 +23,7 @@ function createPicker(table: Table) {
   function findPlace(cell: CellCoordinates): PickPlace | null {
     const { session, picked } = getState();
     if (table.store.getProps().formulaReferencePicking !== true) return null;
-    if (session == null || !isPickable(table, session, cell)) return null;
+    if (session == null || !isPickable(table, session.cell, cell)) return null;
     return getPickPlace(table, session, picked);
   }
 
