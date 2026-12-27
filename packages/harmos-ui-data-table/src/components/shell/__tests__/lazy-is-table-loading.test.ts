@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
+import isTableLoading from "../../../core/utils/is-table-loading";
 import { type DataSource } from "../../../features/data-source/types";
 import { ROOT_ROW_ID } from "../../../features/rows/types";
 import { type DataTableColumn } from "../../../types/column";
-import isTableLoading from "../is-table-loading";
 
 // The test meets the code of the formulas cold, so this file loads nothing before it.
 

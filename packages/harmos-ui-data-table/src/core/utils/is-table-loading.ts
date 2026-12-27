@@ -1,5 +1,5 @@
-import { type Table } from "../../core/table";
 import { ROOT_ROW_ID } from "../../features/rows/types";
+import { type Table } from "../table";
 
 /**
  * Whether the rows load now: the app says so, the data source asks for the first rows, or the code

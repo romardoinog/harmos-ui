@@ -9,6 +9,7 @@ import LinearProgress from "@romardoinog/harmos-ui/LinearProgress";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
+import isTableLoading from "../../core/utils/is-table-loading";
 import showsCards from "../../core/utils/shows-cards";
 import { getPinnedEndSpace } from "../../features/row-layout/utils/edge-spaces";
 import { ROOT_ROW_ID } from "../../features/rows/types";
@@ -17,7 +18,6 @@ import { hasShownColumn } from "../grid/control-columns";
 import { useHeadSizes } from "../grid/head-sizes";
 import { selectFilterCounts } from "../header/column-marks";
 import isPanelDisabled from "../panels/is-panel-disabled";
-import isTableLoading from "../shell/is-table-loading";
 import { useAnnounce, useSlots } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
 import useTableProps from "../shell/use-table-props";

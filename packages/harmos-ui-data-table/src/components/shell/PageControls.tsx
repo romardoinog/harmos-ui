@@ -3,12 +3,12 @@ import Select from "@romardoinog/harmos-ui/Select";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
+import isTableLoading from "../../core/utils/is-table-loading";
 import { type PaginationProps } from "../../features/pagination/types";
 import { hasPages } from "../../features/pagination/utils/create-pages";
 import { ROOT_ROW_ID } from "../../features/rows/types";
 import { type DataTableLabels } from "../../types/labels";
 import getDescendantCount from "../rows/get-descendant-count";
-import isTableLoading from "./is-table-loading";
 import useLabels from "./use-labels";
 import useTableProps from "./use-table-props";
 
