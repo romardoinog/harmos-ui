@@ -6,9 +6,14 @@ The site is a TanStack Start app. The build writes one HTML file per page, so a 
 
 ## Run it
 
-The packages are not published yet, so `vendor` holds them as files. The install needs no token.
+The two packages are private packages in GitHub Packages, the npm registry of GitHub. The install needs a GitHub token with the scope `read:packages`, and read access to both packages. The `.npmrc` of this repository reads the token from `GITHUB_PACKAGES_TOKEN`. Pass the token in the environment of the one command, for example with the GitHub CLI. Never write the token into a file.
 
-1. Run `bun install`.
+1. Install the packages:
+
+   ```bash
+   GITHUB_PACKAGES_TOKEN=$(gh auth token) bun install
+   ```
+
 2. Run `bun run dev`, and open `http://localhost:4350`.
 
 | Command | What it does |
@@ -53,9 +58,8 @@ A page of the data table works the same way, in the two `data-table` folders. Li
 
 ## Show a new version of Harmos UI
 
-1. Raise the `version` in the `package.json` of each package that changed. With the same version, `bun install` keeps the old build, and the frozen install of the `Check` workflow fails.
-2. Run `bun pm pack` in `packages/harmos-ui` of [harmos-ui](https://github.com/romardoinog/harmos-ui), and in [harmos-ui-data-table](https://github.com/romardoinog/harmos-ui-data-table).
-3. Put the new `.tgz` files into `vendor`, beside the old ones. Write the new file names in `package.json`, in `dependencies` and in `overrides`.
-4. Run `bun install` while the old files are still there, because `bun.lock` names them. Then delete the old files.
-5. Run `bun run dev`. The API tables follow the new types.
-6. If the version adds a component, add its page as above.
+1. Publish the new version from the repository of the package: [harmos-ui](https://github.com/romardoinog/harmos-ui) or [harmos-ui-data-table](https://github.com/romardoinog/harmos-ui-data-table). The registry holds a version only after its publish.
+2. Write the new version in `dependencies` in `package.json`, as an exact version.
+3. Run `bun install` with the token, as in [Run it](#run-it). Commit `package.json` and `bun.lock`.
+4. Run `bun run dev`. The API tables follow the new types.
+5. If the version adds a component, add its page as above.

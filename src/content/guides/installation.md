@@ -5,34 +5,9 @@ Harmos UI has two packages. Each package has its own repository and its own vers
 | `@romardoinog/harmos-ui`            | The components and the theme  |
 | `@romardoinog/harmos-ui-data-table` | The [data table](/data-table) |
 
-## Install from a file
-
-The packages are private and not published yet. Until then, an app installs them from files. If your app shows no data table, omit its repository, its file, its line in `dependencies` and the full `overrides` block.
-
-1. Clone the repositories `romardoinog/harmos-ui` and `romardoinog/harmos-ui-data-table`. Run `bun install` in each repository.
-2. Run `bun pm pack` in the folder `packages/harmos-ui` of `harmos-ui`. Also run it in the main folder of `harmos-ui-data-table`. Each command builds the package and writes a `.tgz` file into the folder where you run it.
-3. Put the files into a folder `vendor` in your app.
-4. Add these lines to the `package.json` of your app, with the names of your files. Then run `bun install`. The entry in `overrides` gives the data table the same file. Without this entry, Bun searches for `@romardoinog/harmos-ui` in the npm registry.
-
-   ```json
-   {
-     "dependencies": {
-       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.3.tgz",
-       "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.3.tgz"
-     },
-     "overrides": {
-       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.3.tgz"
-     }
-   }
-   ```
-
-Then continue with [the styles](#add-the-styles). The next two sections apply when the packages are published.
-
-If a package changes later, increase the `version` in its `package.json` before you pack it again. Then write the new file name everywhere in the `package.json` of your app. If the version stays the same, `bun install` keeps the old build. Then `bun install --frozen-lockfile` also fails on another computer. Keep the old file until `bun install` is complete, because `bun.lock` still names it. Then delete the old file.
-
 ## Get access
 
-The packages will be in GitHub Packages, the npm registry of GitHub. You need read access to both repositories and a GitHub token with the scope `read:packages`. Without the data table, access to `romardoinog/harmos-ui` is enough.
+The packages are private packages in GitHub Packages, the npm registry of GitHub. The public npm registry does not have them. You need read access to both packages and a GitHub token with the scope `read:packages`. Without the data table, access to `@romardoinog/harmos-ui` is enough.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
