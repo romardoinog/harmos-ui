@@ -102,8 +102,11 @@ const theme = createTheme({
 
 | Command | Effect |
 |---|---|
-| `bun run check` | Runs the type-check, the lint, the tests and the build |
+| `bun run check` | Runs the type-check, the lint, the tests, the build and the size check |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
+| `bun run size` | Bundles a plain table from `dist` and fails over the byte limit in `scripts/check-size.ts` |
+
+`DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
 To publish a new version:
 

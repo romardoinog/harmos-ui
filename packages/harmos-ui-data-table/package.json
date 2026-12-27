@@ -111,7 +111,8 @@
     "format": "biome check --write",
     "test": "vitest run",
     "build": "bun run scripts/build-package.ts",
-    "check": "bun run typecheck && bun run lint && bun run test && bun run build",
+    "size": "bun run scripts/check-size.ts",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run size",
     "prepack": "bun run build"
   },
   "peerDependencies": {
