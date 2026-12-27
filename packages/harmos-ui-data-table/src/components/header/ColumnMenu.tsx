@@ -42,6 +42,11 @@ export function canPersonOpenMenu({ api, store }: Table, field: string) {
   return column != null && column.disableColumnMenu !== true;
 }
 
+/** Whether the title of a column has a menu button. Above the cards, no title has one. */
+export function hasMenuButton(table: Table, field: string): boolean {
+  return !showsCards(table) && canPersonOpenMenu(table, field);
+}
+
 interface ColumnMenuProps {
   column: ColumnState;
   /** The menu opens here if the title has no button. */
@@ -62,9 +67,7 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const isOpen = useTableValue(
     ({ store }) => store.getState().openColumnMenu === field,
   );
-  const hasButton = useTableValue(
-    (table) => !showsCards(table) && canPersonOpenMenu(table, field),
-  );
+  const hasButton = useTableValue((table) => hasMenuButton(table, field));
   const OwnItems = useTableValue(
     ({ store }) => store.getProps().slots?.columnMenu ?? null,
   );

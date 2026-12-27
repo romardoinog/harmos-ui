@@ -7,7 +7,7 @@ import { type ColumnAlign } from "../../features/columns/types";
 import ColumnLetter from "../formulas/ColumnLetter";
 import { JUSTIFY } from "../shell/align-classes";
 import { ComputedBadge, FilterBadge } from "./ColumnBadges";
-import ColumnMenu, { canPersonOpenMenu } from "./ColumnMenu";
+import ColumnMenu, { hasMenuButton } from "./ColumnMenu";
 import ColumnResizeHandle, { canPersonResize } from "./ColumnResizeHandle";
 import ColumnTitle from "./ColumnTitle";
 import startColumnDrag from "./start-column-drag";
@@ -95,15 +95,14 @@ export default function ColumnHeader({
     const current = source.api.getColumn(field);
     return current != null && canPersonResize(source, current);
   });
-  const hasMenu = useTableValue((source) => canPersonOpenMenu(source, field));
+  const hasMenu = useTableValue((source) => hasMenuButton(source, field));
   const dragRole = useTableValue((source) => getDragRole(source, field));
   const { ref, element } = useTouchDragRef();
   if (column == null) return null;
 
   // Above the cards the titles stand in a line of text, so they line up with no value.
   const align = isCard ? "start" : column.headerAlign;
-  // Above the cards, a title has no menu button.
-  const menuSpace = hasMenu && !isCard ? MENU_SPACE[align] : "";
+  const menuSpace = hasMenu ? MENU_SPACE[align] : "";
   const badges = (
     <>
       <ComputedBadge field={field} />
