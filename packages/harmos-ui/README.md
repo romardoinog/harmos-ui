@@ -102,8 +102,9 @@ Not included: `freeSolo` on `Autocomplete`, the Material icons, and the charts, 
 | Command | Effect |
 |---|---|
 | `bun install` | Installs the workspace |
-| `bun run check` | Runs the type-check, the lint, the tests and the build |
+| `bun run check` | Runs the type-check, the lint, the tests, the build and the size check |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
+| `bun run size` | Bundles one import of `Button` from `dist` and fails if the bundle is over the byte limit in `scripts/checkSize.ts` |
 
 To publish a new version:
 
