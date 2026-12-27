@@ -71,7 +71,9 @@ export default function GridHeadSortBar() {
   return (
     <div
       data-top-space={topSpace > 0 ? "" : undefined}
-      className="flex items-center gap-2 px-(--edge-padding) pt-1 data-top-space:pt-2 print:hidden"
+      // The focus ring of the button reaches out of this line. `z-1` keeps it over the background of
+      // the titles below, which come later and would cover it.
+      className="relative z-1 flex items-center gap-2 px-(--edge-padding) pt-1 data-top-space:pt-2 print:hidden"
     >
       <Button
         ref={setButton}
