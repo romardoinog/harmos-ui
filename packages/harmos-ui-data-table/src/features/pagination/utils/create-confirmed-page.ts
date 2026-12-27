@@ -168,7 +168,8 @@ export default function createConfirmedPage(
       const target = toFittingModel(table, confirmed.model, shown.pageSize);
       if (isSameModel(target, shown)) return;
       // An empty page after a jump says nothing about the page before the jump.
-      lastPage = shown.page === target.page + 1 ? target : null;
+      const isSameSize = shown.pageSize === target.pageSize;
+      lastPage = isSameSize && shown.page === target.page + 1 ? target : null;
       pages.set(target);
     },
   };
