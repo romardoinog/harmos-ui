@@ -221,7 +221,8 @@ export interface EditingApi<Row extends object = object> {
    * Runs `valueSetter` for each value, then `processRowUpdate`, and stores the result. The paste,
    * the fill, the undo and the formula bar save through it. It rejects if the save fails. If no
    * value changes, it saves nothing, and `newRow` is `oldRow`. The same is true if the row leaves
-   * the table during the save, because the table then has no row to change.
+   * the table during the save, or if the app replaces it with a row that has another value in an
+   * edited field, because the values then belong to a row that is gone.
    */
   saveCellValues(
     id: RowId,
