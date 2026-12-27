@@ -198,6 +198,7 @@ const french: DataTableLabels = {
     });
     return `${formatNumber(shown)} sur ${rows}`;
   },
+  closeSearch: "Fermer la recherche",
   searchColumns: "Rechercher des colonnes",
   showAllColumns: "Tout afficher ou masquer",
   resetColumns: "Réinitialiser",

@@ -20,10 +20,24 @@ interface SearchFieldProps {
   onChange: (text: string) => void;
   /** Runs for the clear button and for Escape. */
   onClear: () => void;
+  /** With it, the button at the end stays in an empty field and closes the search there. */
+  onClose?: (() => void) | null;
   className?: string;
   /** Replaces the outline that the theme gives a text field. */
   outlineClassName?: string;
 }
+
+/**
+ * The button in a field of the library: its corner runs parallel to the one of the field, and its
+ * icon stands as far from the edge as the one at the start.
+ */
+const BUTTON_CLASSES = "-me-1 size-6 rounded-lg text-muted hover:text-ink";
+
+/** The size for a finger: 36px as in the library, or 40px for the button that also closes. */
+const TOUCH_CLASSES = {
+  clear: "pointer-coarse:-me-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9",
+  close: "pointer-coarse:-me-3 pointer-coarse:min-h-10 pointer-coarse:min-w-10",
+} as const;
 
 /** A search box that its clear button and the Escape key empty. */
 export default function SearchField({
@@ -34,12 +48,14 @@ export default function SearchField({
   value,
   onChange,
   onClear,
+  onClose = null,
   className,
   outlineClassName = "",
 }: SearchFieldProps) {
-  const { clearSearch } = useLabels();
+  const { clearSearch, closeSearch } = useLabels();
   const ownRef = useRef<HTMLInputElement | null>(null);
   const inputRef = outerRef ?? ownRef;
+  const isEmpty = value === "";
 
   function clear() {
     onClear();
@@ -48,7 +64,7 @@ export default function SearchField({
   }
 
   function clearOnEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape" || value === "") return;
+    if (event.key !== "Escape" || isEmpty) return;
     event.preventDefault();
     // The next Escape closes the panel around the field.
     event.stopPropagation();
@@ -68,14 +84,13 @@ export default function SearchField({
       onKeyDown={clearOnEscape}
       startAdornment={<SearchIcon className="shrink-0 text-muted" />}
       endAdornment={
-        value === "" ? null : (
+        isEmpty && onClose == null ? null : (
+          // One button does both, in the order of the Escape key: it empties the field, then closes.
           <IconButton
             size="small"
-            aria-label={clearSearch}
-            // The button in a field of the library: its corner runs parallel to the one of the field,
-            // and its icon stands as far from the edge as the one at the start.
-            className="-me-1 size-6 rounded-lg text-muted hover:text-ink pointer-coarse:-me-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9"
-            onClick={clear}
+            aria-label={isEmpty ? closeSearch : clearSearch}
+            className={`${BUTTON_CLASSES} ${TOUCH_CLASSES[onClose == null ? "clear" : "close"]}`}
+            onClick={() => (isEmpty ? onClose?.() : clear())}
             onKeyDown={clearOnEscape}
           >
             <CloseIcon />

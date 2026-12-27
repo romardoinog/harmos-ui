@@ -196,6 +196,7 @@ const spanish: DataTableLabels = {
     });
     return `${formatNumber(shown)} de ${rows}`;
   },
+  closeSearch: "Cerrar búsqueda",
   searchColumns: "Buscar columnas",
   showAllColumns: "Mostrar u ocultar todas",
   resetColumns: "Restablecer",

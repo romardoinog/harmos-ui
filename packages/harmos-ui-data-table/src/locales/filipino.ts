@@ -171,6 +171,7 @@ const filipino: DataTableLabels = {
   filterCount: (count) => `${formatNumber(count)} filter`,
   resultCount: (shown, total) =>
     `${formatNumber(shown)} ng ${formatNumber(total)} row`,
+  closeSearch: "Isara ang paghahanap",
   searchColumns: "Maghanap ng column",
   showAllColumns: "Ipakita o itago lahat",
   resetColumns: "I-reset",

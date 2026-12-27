@@ -179,6 +179,7 @@ const german: DataTableLabels = {
     const rows = formatCount(total, { one: "# Zeile", other: "# Zeilen" });
     return `${formatNumber(shown)} von ${rows}`;
   },
+  closeSearch: "Suche schließen",
   searchColumns: "Spalten suchen",
   showAllColumns: "Alle ein- oder ausblenden",
   resetColumns: "Zurücksetzen",

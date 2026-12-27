@@ -50,6 +50,8 @@ export interface PanelsLabels {
   filterCount: (count: number) => string;
   /** Shown in the toolbar while a filter or a search is active: the rows that it leaves of all. */
   resultCount: (shown: number, total: number) => string;
+  /** The button in the open, empty search of the toolbar. */
+  closeSearch: string;
   searchColumns: string;
   showAllColumns: string;
   resetColumns: string;
@@ -127,6 +129,7 @@ export const PANELS_LABELS: PanelsLabels = {
     count === 1 ? "1 filter" : `${formatNumber(count)} filters`,
   resultCount: (shown, total) =>
     `${formatNumber(shown)} of ${totalRows(total)}`,
+  closeSearch: "Close search",
   searchColumns: "Search columns",
   showAllColumns: "Show or hide all",
   resetColumns: "Reset",

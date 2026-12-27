@@ -112,13 +112,13 @@ interface CollapsibleSearchProps {
   /** The classes for the width of the open search. */
   className: string;
   inputRef: RefObject<HTMLInputElement | null>;
-  /** Returns the field with the given classes. */
-  renderField: (className: string) => ReactNode;
+  /** Returns the field with the given classes. With `onClose`, it has a close button while empty. */
+  renderField: (className: string, onClose: (() => void) | null) => ReactNode;
 }
 
 /**
- * The search in a toolbar. It is an icon button, and a click opens the field. A press outside, Tab
- * and Escape close it, and the table keeps the search.
+ * The search in a toolbar. It is an icon button, and a click opens the field. The close button, a
+ * press outside, Tab and Escape close it, and the table keeps the search.
  */
 function CollapsibleSearch({
   text,
@@ -138,14 +138,19 @@ function CollapsibleSearch({
     inputRef.current?.focus();
   }
 
+  function closeToButton() {
+    // The button must be on the page before it can take the focus.
+    flushSync(close);
+    openButtonRef.current?.focus();
+  }
+
   function closeOnEscape(event: KeyboardEvent) {
     // The first Escape empties the field, and the field keeps that event to itself.
     if (event.key !== "Escape" || !isOpen) return;
     // A dialog around the table would close too.
     event.preventDefault();
     event.stopPropagation();
-    flushSync(close);
-    openButtonRef.current?.focus();
+    closeToButton();
   }
 
   function closeOnTab({ currentTarget, relatedTarget }: FocusEvent) {
@@ -169,7 +174,9 @@ function CollapsibleSearch({
       {isOpen ? null : (
         <SearchButton buttonRef={openButtonRef} text={text} onClick={open} />
       )}
-      {renderField(`min-w-0 flex-1 ${isOpen ? "" : "hidden"}`)}
+      {isOpen
+        ? renderField("min-w-0 flex-1", closeToButton)
+        : renderField("min-w-0 flex-1 hidden", null)}
     </div>
   );
 }
@@ -211,7 +218,10 @@ export default function QuickFilter({
   const isInToolbar = useContext(ToolbarContext) != null;
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const renderField = (fieldClassName: string) => (
+  const renderField = (
+    fieldClassName: string,
+    onClose: (() => void) | null,
+  ) => (
     <SearchField
       inputRef={inputRef}
       label={search}
@@ -219,6 +229,7 @@ export default function QuickFilter({
       value={text}
       onChange={changeText}
       onClear={() => applyText("")}
+      onClose={onClose}
       // The field stands in the frame of the table, so both have the same outline.
       outlineClassName="border-edge"
       // The copy of the toolbar in a print shows no controls.
@@ -226,7 +237,7 @@ export default function QuickFilter({
     />
   );
 
-  if (!isInToolbar) return renderField(className ?? DEFAULT_WIDTH);
+  if (!isInToolbar) return renderField(className ?? DEFAULT_WIDTH, null);
   return (
     <CollapsibleSearch
       text={text}

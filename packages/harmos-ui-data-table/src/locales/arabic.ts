@@ -208,6 +208,7 @@ const arabic: DataTableLabels = {
     });
     return `${formatNumber(shown)} من ${rows}`;
   },
+  closeSearch: "إغلاق البحث",
   searchColumns: "البحث في الأعمدة",
   showAllColumns: "إظهار الكل أو إخفاؤه",
   resetColumns: "إعادة تعيين",
