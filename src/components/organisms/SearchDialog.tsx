@@ -1,0 +1,110 @@
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Kbd,
+  Skeleton,
+} from "@romardoinog/harmos-ui";
+
+import { Search } from "lucide-react";
+
+// The form builds the index of every page, so it loads when the dialog opens for the first time.
+const SearchForm = lazy(() => import("./SearchForm"));
+
+/** On a Mac, the shortcut is ⌘K. On another computer, it is Ctrl K. */
+function getIsMac(): boolean {
+  return /Mac|iPhone|iPad/.test(navigator.userAgent);
+}
+
+/** The build renders each page without a browser, so the HTML file holds the Ctrl K label. */
+function getIsMacInBuild(): boolean {
+  return false;
+}
+
+/** The kind of computer never changes, so there is nothing to listen to. */
+function subscribeToNothing() {
+  return () => {};
+}
+
+function isShortcut(event: KeyboardEvent): boolean {
+  // With Shift or Alt, ⌘K and Ctrl K belong to the browser. Firefox opens its console with them.
+  // Caps Lock turns the key into a capital letter.
+  const isK = event.key === "k" || event.key === "K";
+  if (isK && !event.shiftKey && !event.altKey) {
+    return getIsMac() ? event.metaKey : event.ctrlKey;
+  }
+  const isTyping =
+    event.target instanceof HTMLElement &&
+    event.target.closest("input, textarea, [contenteditable]") != null;
+  return event.key === "/" && !isTyping;
+}
+
+/** The search of the site. ⌘K, Ctrl K or `/` opens it, and Enter opens the first result. */
+export default function SearchDialog() {
+  const [isOpen, setIsOpen] = useState(false);
+  // React reads the browser after it has taken over the HTML of the build, so both start equal.
+  const isMac = useSyncExternalStore(
+    subscribeToNothing,
+    getIsMac,
+    getIsMacInBuild,
+  );
+  useEffect(() => {
+    const openOnShortcut = (event: KeyboardEvent) => {
+      if (!isShortcut(event)) return;
+      event.preventDefault();
+      setIsOpen(true);
+    };
+    window.addEventListener("keydown", openOnShortcut);
+    return () => window.removeEventListener("keydown", openOnShortcut);
+  }, []);
+  return (
+    <>
+      <Button
+        aria-label="Search"
+        aria-keyshortcuts={isMac ? "Meta+K /" : "Control+K /"}
+        variant="outlined"
+        color="secondary"
+        size="small"
+        startIcon={<Search />}
+        onClick={() => setIsOpen(true)}
+        // The space after the tag is the same as above and below it.
+        className="border-field sm:pointer-fine:pe-[calc(0.25rem-var(--default-border-width))]"
+      >
+        <span className="hidden sm:inline">Search</span>
+        {/* A phone has no keyboard, so its button stays small. */}
+        <Kbd className="hidden rounded-[calc(var(--radius-xl)-0.25rem*var(--corner-scale,1))] sm:inline-flex">
+          {isMac ? "⌘K" : "Ctrl K"}
+        </Kbd>
+      </Button>
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        classes={{ backdrop: "backdrop-blur-xs" }}
+      >
+        <DialogTitle>Search</DialogTitle>
+        <DialogContent>
+          <Suspense
+            fallback={
+              <Skeleton
+                variant="rounded"
+                width="100%"
+                // The height of the search field, which is higher where a finger points.
+                className="h-10 pointer-coarse:h-11"
+              />
+            }
+          >
+            <SearchForm onClose={() => setIsOpen(false)} />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

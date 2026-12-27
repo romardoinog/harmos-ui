@@ -1,0 +1,75 @@
+import { useState } from "react";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSlots,
+  ExportCsvTrigger,
+  ExportExcelTrigger,
+  Toolbar,
+  ToolbarButton,
+  useDataTable,
+} from "@romardoinog/harmos-ui-data-table";
+
+import { Copy } from "lucide-react";
+
+interface Word {
+  id: string;
+  english: string;
+  tagalog: string;
+}
+
+const COLUMNS: ReadonlyArray<DataTableColumn<Word>> = [
+  { field: "english", headerName: "English" },
+  { field: "tagalog", headerName: "Tagalog" },
+];
+
+const WORDS: ReadonlyArray<Word> = [
+  { id: "1", english: "water", tagalog: "tubig" },
+  { id: "2", english: "house", tagalog: "bahay" },
+  { id: "3", english: "road", tagalog: "daan" },
+  { id: "4", english: "friend", tagalog: "kaibigan" },
+];
+
+function CopyButton() {
+  const api = useDataTable();
+  const [isCopied, setIsCopied] = useState(false);
+
+  async function copy() {
+    // Tabs between the cells, so a spreadsheet takes the text as cells.
+    // The method returns a promise, because the table loads the CSV code at the first use.
+    const text = await api.getDataAsCsv({ delimiter: "\t" });
+    await navigator.clipboard.writeText(text);
+    setIsCopied(true);
+  }
+
+  return (
+    <ToolbarButton startIcon={<Copy />} onClick={copy}>
+      {isCopied ? "Copied" : "Copy the table"}
+    </ToolbarButton>
+  );
+}
+
+function ExportToolbar() {
+  return (
+    <Toolbar>
+      <ExportCsvTrigger>CSV</ExportCsvTrigger>
+      <ExportExcelTrigger>Excel</ExportExcelTrigger>
+      <CopyButton />
+    </Toolbar>
+  );
+}
+
+const SLOTS: DataTableSlots = { toolbar: ExportToolbar };
+
+export default function OwnToolbar() {
+  return (
+    <DataTable
+      label="Words"
+      rows={WORDS}
+      columns={COLUMNS}
+      slots={SLOTS}
+      showToolbar
+      hideFooter
+    />
+  );
+}

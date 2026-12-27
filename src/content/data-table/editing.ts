@@ -1,0 +1,80 @@
+import { type DataTableDoc } from "../../types/docs.types";
+
+export default {
+  slug: "editing",
+  title: "Editing",
+  group: "Editing",
+  order: 1,
+  summary:
+    "A person changes a value directly in its cell, or changes a whole row at once. Use it for short changes, because a separate form takes more time.",
+  api: ["DataTable"],
+  examples: [
+    {
+      file: "Cells",
+      title: "Edit a cell",
+      text: "Set `editable` on a column. To open the editor, double-click a cell, or press Enter or a letter key. Enter saves the value, and Escape restores the old one.",
+    },
+    {
+      file: "EditorTypes",
+      title: "An editor for each type",
+      text: "The `type` of a column decides its editor. `valueOptions` lists the choices of a `singleSelect` or a `multiSelect` column. In a `longText` cell, Shift with Enter starts a new line.",
+    },
+    {
+      file: "Save",
+      title: "Save on a server",
+      text: "`processRowUpdate` gets the new row and the old row. It runs only if a value changed. Return the row that the server stored. The table shows that row, here with its new version number.",
+    },
+    {
+      file: "RowMode",
+      title: "Edit a whole row",
+      text: 'With `editMode="row"`, all editable cells of a row open together, and one save stores them. The buttons of each row use `startRowEditMode` and `stopRowEditMode`.',
+    },
+    {
+      file: "LockedRows",
+      title: "Lock some cells",
+      text: "`isCellEditable` decides for each cell. Here, a person can change a draft, but not a sent invoice. The column still needs `editable`.",
+    },
+    {
+      file: "AddRow",
+      title: "Add a row and edit it",
+      text: "`updateRows` adds a row with a new id. `startCellEditMode` then opens its first cell, so a person can immediately type the name.",
+    },
+  ],
+  props: [
+    "editMode",
+    "processRowUpdate",
+    "onProcessRowUpdateError",
+    "isCellEditable",
+    "cellModesModel",
+    "onCellModesModelChange",
+    "rowModesModel",
+    "onRowModesModelChange",
+    "onCellEditStart",
+    "onCellEditStop",
+    "onRowEditStart",
+    "onRowEditStop",
+  ],
+  columnOptions: ["editable", "type", "valueOptions", "separator"],
+  methods: [
+    "startCellEditMode",
+    "stopCellEditMode",
+    "startRowEditMode",
+    "stopRowEditMode",
+    "getCellMode",
+    "getRowMode",
+    "isCellEditable",
+    "getRowWithUpdatedValues",
+    "saveCellValues",
+    "updateRows",
+  ],
+  types: [
+    "CellMode",
+    "EditMode",
+    "CellModesModel",
+    "RowModesModel",
+    "EditStartReason",
+    "EditStopReason",
+    "RowReplacement",
+    "ValueOption",
+  ],
+} satisfies DataTableDoc;

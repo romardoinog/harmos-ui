@@ -1,0 +1,45 @@
+{
+  "name": "harmos-ui-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "bun run scripts/generateApi.ts && bun run scripts/copyAgentGuides.ts",
+    "dev": "bun run api && vite dev --port 4350 --strictPort",
+    "build": "bun run api && vite build && bun run scripts/checkPages.ts",
+    "preview": "vite preview --config static.config.ts --port 4350 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "test": "vitest run",
+    "check": "bun run api && bun run typecheck && bun run lint && bun run test && vite build && bun run scripts/checkPages.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz",
+    "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.4.tgz",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sugar-high": "^2.8.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz"
+  }
+}

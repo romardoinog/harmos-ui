@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "@fontsource-variable/mona-sans";
+@import "@romardoinog/harmos-ui/styles.css";
+@import "@romardoinog/harmos-ui/baseline.css";
+@import "@romardoinog/harmos-ui-data-table/styles.css";
+
+/* The colours of code. Each one is a colour of the theme, so dark mode needs no second set. */
+@layer base {
+  :root {
+    --code-keyword: var(--color-accent);
+    --code-string: var(--color-pass);
+    --code-property: var(--color-review);
+    --code-comment: var(--color-muted);
+    --code-sign: var(--color-muted);
+
+    /* An almost white bar would disappear on the light grey behind the logo in light mode. */
+    --logo-bar: var(--color-midnight);
+
+    @variant mode-dark {
+      /* A grey page without the blue of the default. */
+      --color-surface: #121214;
+      --logo-bar: #f4f6fa;
+    }
+  }
+
+  /* The app bar is sticky, so a link to a heading must stop below it. */
+  :is(h2, h3, section)[id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+/* A new colour for the guide "Colours and dark mode". */
+@layer components {
+  .tone-brand {
+    --tone: var(--color-ink);
+    --tone-hover: var(--color-muted);
+    --on-tone: var(--color-surface);
+    --tone-text: var(--color-ink);
+  }
+}

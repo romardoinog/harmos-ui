@@ -1,0 +1,65 @@
+import { type DataTableDoc } from "../../types/docs.types";
+
+export default {
+  slug: "toolbar",
+  title: "Toolbar",
+  group: "Customize",
+  order: 1,
+  summary:
+    "The toolbar is above the table and has the search, the dropdown buttons and the export. Its default buttons show only icons, and a tooltip gives the name of each button. Add your own buttons to it, or build another toolbar from the same parts.",
+  api: [
+    "Toolbar",
+    "ToolbarButton",
+    "QuickFilter",
+    "ColumnsPanelTrigger",
+    "FilterPanelTrigger",
+    "PivotPanelTrigger",
+    "ComputedColumnsPanelTrigger",
+    "DensityMenu",
+    "ExportMenu",
+    "ExportCsvTrigger",
+    "ExportExcelTrigger",
+    "ExportPrintTrigger",
+    "UndoButton",
+    "RedoButton",
+  ],
+  props: ["showToolbar", "toolbarActions", "slots"],
+  methods: [
+    "showPanel",
+    "hidePanel",
+    "showFilterPanel",
+    "setQuickFilterValues",
+    "setDensity",
+    "exportDataAsCsv",
+    "exportDataAsExcel",
+    "exportDataAsPrint",
+  ],
+  types: ["DataTableSlots", "PanelName"],
+  examples: [
+    {
+      file: "Actions",
+      title: "Add a button",
+      text: "Set `showToolbar`. Pass your button to `toolbarActions`. Your button stands after the buttons of the table and before the search.",
+    },
+    {
+      file: "OwnToolbar",
+      title: "Choose the parts",
+      text: "Put the necessary parts into a `Toolbar`. Pass that component to `slots.toolbar`. The parts find their table without help. Keep `showToolbar`, because it also shows your toolbar.",
+    },
+    {
+      file: "OwnButton",
+      title: "Your own button",
+      text: "`ToolbarButton` looks like the other buttons, and the arrow keys reach it. `useDataTable` returns the methods of the table. `useDataTableValue` reads one value. If the value changes, the button renders again.",
+    },
+    {
+      file: "ExportButtons",
+      title: "Change a part",
+      text: "Each trigger takes the props of a `Button`. If you pass children, they replace the text of the button. An export trigger also takes `options`, for example the name of the file. To download two of the three columns, click the first button.",
+    },
+    {
+      file: "SelectionToolbar",
+      title: "Another toolbar for selected rows",
+      text: "A toolbar can change with the state of the table. If you select a message, the number of selected rows and a delete button replace the search.",
+    },
+  ],
+} satisfies DataTableDoc;

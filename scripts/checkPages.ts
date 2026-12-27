@@ -1,0 +1,62 @@
+import { GUIDE_DOCS } from "../src/content/guideDocs";
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/*
+ * Checks the build: every page of the site has its own HTML file in `dist/client`, so a static
+ * host can serve the site. Run it after `vite build`.
+ */
+
+const CONTENT = new URL("../src/content/", import.meta.url);
+const OUTPUT = new URL("../dist/client/", import.meta.url);
+/** The heading of `NotFoundView`. A file with it holds no page. */
+const NOT_FOUND_TEXT = "This page does not exist";
+
+/** Loads the slugs of the pages in a content folder. The site uses `import.meta.glob`, which exists only in Vite. */
+async function readSlugs(folder: string): Promise<ReadonlyArray<string>> {
+  const base = new URL(`${folder}/`, CONTENT);
+  const files = readdirSync(base).filter((file) => file.endsWith(".ts"));
+  return Promise.all(
+    files.map(async (file) => {
+      const page: { default: { slug: string } } = await import(
+        new URL(file, base).href
+      );
+      return page.default.slug;
+    }),
+  );
+}
+
+/** Returns the message of a page without a good HTML file, or null. */
+function findProblem(path: string): string | null {
+  const file = new URL(`.${path}/index.html`.replace("//", "/"), OUTPUT);
+  if (!existsSync(file)) return `${path}: the build wrote no HTML file.`;
+  const html = readFileSync(file, "utf8");
+  if (!html.includes("<h1")) return `${path}: the HTML file has no heading.`;
+  if (html.includes(NOT_FOUND_TEXT)) {
+    return `${path}: the HTML file holds the "not found" page.`;
+  }
+  return null;
+}
+
+const [components, dataTablePages] = await Promise.all([
+  readSlugs("components"),
+  readSlugs("data-table"),
+]);
+const paths = [
+  "/",
+  "/components",
+  "/data-table",
+  ...GUIDE_DOCS.map(({ slug }) => `/guides/${slug}`),
+  ...components.map((slug) => `/components/${slug}`),
+  ...dataTablePages.map((slug) => `/data-table/${slug}`),
+];
+
+if (!existsSync(OUTPUT)) {
+  console.error(`There is no build in ${fileURLToPath(OUTPUT)}.`);
+  process.exit(1);
+}
+const problems = paths.map(findProblem).filter((problem) => problem != null);
+for (const problem of problems) console.error(problem);
+if (problems.length > 0) process.exit(1);
+console.log(`Each of the ${paths.length} pages has its own HTML file.`);

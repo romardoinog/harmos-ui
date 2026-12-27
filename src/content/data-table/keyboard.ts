@@ -1,0 +1,73 @@
+import { type DataTableDoc } from "../../types/docs.types";
+
+export default {
+  slug: "keyboard",
+  title: "Keyboard and accessibility",
+  group: "Customize",
+  order: 7,
+  summary:
+    "A person can use every part of the table without a mouse. The table is one stop of the Tab key, and the arrow keys move inside it. A screen reader announces each change.",
+  api: ["DataTable"],
+  props: [
+    "label",
+    "tabNavigation",
+    "onCellKeyDown",
+    "disableColumnMenu",
+    "disableColumnSelector",
+    "disableColumnPinning",
+    "disableColumnReorder",
+    "disableColumnResize",
+    "disableAutosize",
+    "disableColumnSorting",
+    "disableMultipleColumnsSorting",
+    "disableColumnFilter",
+    "disableMultipleColumnsFiltering",
+    "disableDensitySelector",
+    "disableRowGrouping",
+    "disableAggregation",
+    "disablePivoting",
+    "disableComputedColumns",
+    "disableFormulas",
+    "disableMultipleRowSelection",
+    "disableClipboardPaste",
+    "historyStackSize",
+  ],
+  columnOptions: [
+    "sortable",
+    "filterable",
+    "hideable",
+    "pinnable",
+    "resizable",
+    "disableReorder",
+    "disableColumnMenu",
+  ],
+  methods: ["setCellFocus", "setColumnHeaderFocus"],
+  types: ["TabNavigation", "FocusTarget"],
+  examples: [
+    {
+      file: "MoveKeys",
+      title: "Keys to move and to change columns",
+      text: "To find a line, type a key or a place in the search. On a Mac, press the Command key instead of Ctrl. On a right-to-left page, the left and right arrow keys switch their functions.",
+    },
+    {
+      file: "EditKeys",
+      title: "Keys to select and to edit",
+      text: "If the table allows the action, these keys work. An edit needs `editable` on the column. The keys for a range of cells need `cellSelection`.",
+    },
+    {
+      file: "TabKey",
+      title: "Walk through the cells with Tab",
+      text: "With `tabNavigation`, the Tab key goes from cell to cell. `content` covers the cells, `header` covers the column titles, and `all` covers both. To compare the modes, click a cell and press Tab. With `none`, the default, Tab leaves the table.",
+    },
+    {
+      file: "OwnKey",
+      title: "Your own key",
+      text: "`onCellKeyDown` gets the cell and the event of the key. Set `event.defaultTablePrevented` for your key. Without it, a letter also starts the edit in a cell that a person can edit.",
+    },
+    {
+      file: "LessChoice",
+      title: "Take actions away",
+      text: "Each `disable` prop removes one action from the menus, the toolbar and the keys. A column option does the same for one column. This table keeps the search, the export and the list of columns. A person cannot hide the column Line or sort by the column Stop.",
+    },
+  ],
+} satisfies DataTableDoc;

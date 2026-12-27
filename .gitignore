@@ -9,3 +9,8 @@ dist
 .tanstack
 *.local
 coverage
+# Written by `bun run api` from the types of the installed packages.
+src/generated
+# Written by `bun run api` from the guides of the installed packages.
+public/harmos-ui
+public/harmos-ui-data-table
