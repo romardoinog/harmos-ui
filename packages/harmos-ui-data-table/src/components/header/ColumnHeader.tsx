@@ -102,7 +102,7 @@ export default function ColumnHeader({
 
   // Above the cards the titles stand in a line of text, so they line up with no value.
   const align = isCard ? "start" : column.headerAlign;
-  // Above the cards, the button stands in the line of the title and needs no added space.
+  // Above the cards, a title has no menu button.
   const menuSpace = hasMenu && !isCard ? MENU_SPACE[align] : "";
   const badges = (
     <>

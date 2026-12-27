@@ -34,6 +34,7 @@ const LAZY_FILES: ReadonlyArray<string> = [
   "dist/components/panels/columns/ColumnsPanel.js",
   "dist/components/panels/filters/FilterPanel.js",
   "dist/components/panels/pivot/PivotPanel.js",
+  "dist/components/header/CardSortMenu.js",
   "dist/components/formulas/ComputedColumnForm.js",
   "dist/components/formulas/FormulaBar.js",
   "dist/components/formulas/FormulaHighlights.js",

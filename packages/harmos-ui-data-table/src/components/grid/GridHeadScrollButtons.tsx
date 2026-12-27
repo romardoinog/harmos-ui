@@ -5,6 +5,7 @@ import { createResizeObserver } from "../../core/utils/observe-resize";
 import { HAS_LAYOUT } from "../shell/has-layout";
 import useLabels from "../shell/use-labels";
 import { useColumnPlaces } from "./column-places";
+import { useHeadSizes } from "./head-sizes";
 
 import {
   ChevronLeftIcon,
@@ -15,11 +16,11 @@ import {
 const ROUNDING = 1;
 
 /**
- * Stands over the padding below the titles, so it ends where they end. It is as wide as the part of
- * the line that `CARD_TITLES` clears for a button, and as wide as a finger needs.
+ * The distance from the top is the padding of the line, which `headRow` in the styles sets. The
+ * button is as wide as the part of the line that `CARD_TITLES` clears for it, and as a finger needs.
  */
 const BUTTON =
-  "absolute bottom-1 text-muted pointer-coarse:min-h-10 pointer-coarse:min-w-10";
+  "absolute top-1 text-muted [[data-top-space]>&]:top-2 pointer-coarse:min-h-10 pointer-coarse:min-w-10";
 
 /** Says at which ends of the line titles are out of view. It measures again after each change. */
 function useHiddenTitles(rowRef: RefObject<HTMLDivElement | null>) {
@@ -67,8 +68,9 @@ function scrollByView(row: HTMLElement | null, isForward: boolean) {
 
 /**
  * The arrow buttons at the two ends of the titles above the cards. Each one shows only while titles
- * are out of view at its end. Render it right after the line, which reads the attributes of this
- * element to make room for a button. The Tab key skips the buttons, because the arrow keys move
+ * are out of view at its end. A grid may hold only rows, so the buttons stand outside of it and lie
+ * over its first line. Render this right before the grid, because the line reads the attributes of
+ * this element to make room for a button. The Tab key skips the buttons, because the arrow keys move
  * through the titles and scroll the line.
  */
 export default function GridHeadScrollButtons({
@@ -78,12 +80,14 @@ export default function GridHeadScrollButtons({
   rowRef: RefObject<HTMLDivElement | null>;
 }) {
   const { previousColumns, nextColumns } = useLabels();
+  const { topSpace } = useHeadSizes();
   const { hasBefore, hasAfter } = useHiddenTitles(rowRef);
   return (
     <div
+      data-top-space={topSpace > 0 ? "" : undefined}
       data-titles-before={hasBefore || undefined}
       data-titles-after={hasAfter || undefined}
-      className="relative h-0 print:hidden"
+      className="relative z-1 h-0 print:hidden"
     >
       {hasBefore ? (
         <IconButton

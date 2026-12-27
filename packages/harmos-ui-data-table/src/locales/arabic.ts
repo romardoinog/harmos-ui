@@ -57,6 +57,7 @@ const arabic: DataTableLabels = {
   columnMenu: (title) => `قائمة العمود ${title}`,
   previousColumns: "الأعمدة السابقة",
   nextColumns: "الأعمدة التالية",
+  sortAndColumns: "الفرز والأعمدة",
   sortAscending: "فرز تصاعدي",
   sortDescending: "فرز تنازلي",
   unsort: "إلغاء الفرز",

@@ -48,7 +48,11 @@ interface ColumnMenuProps {
   titleElement: HTMLElement | null;
 }
 
-/** The button with the menu of a column: the actions of the table, or the menu of the app. */
+/**
+ * The button with the menu of a column: the actions of the table, or the menu of the app. Above the
+ * cards there is no button, because `GridHeadSortBar` has one for all columns. The menu itself still
+ * opens there with Ctrl and Enter on a title, and with `api.showColumnMenu`.
+ */
 export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const { api } = useTable();
   const labels = useLabels();
@@ -58,18 +62,20 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const isOpen = useTableValue(
     ({ store }) => store.getState().openColumnMenu === field,
   );
-  const hasButton = useTableValue((table) => canPersonOpenMenu(table, field));
-  const isCard = useTableValue(showsCards);
+  const hasButton = useTableValue(
+    (table) => !showsCards(table) && canPersonOpenMenu(table, field),
+  );
   const OwnItems = useTableValue(
     ({ store }) => store.getProps().slots?.columnMenu ?? null,
   );
   const Items = OwnItems ?? ColumnMenuItems;
 
-  const boxClass = isCard ? "" : `${BUTTON_BOX} ${getPlaceClass(column)}`;
   return (
     <>
       {hasButton ? (
-        <span className={`flex shrink-0 items-center ${boxClass}`}>
+        <span
+          className={`flex shrink-0 items-center ${BUTTON_BOX} ${getPlaceClass(column)}`}
+        >
           <IconButton
             {...TITLE_BUTTON_EVENTS}
             ref={setButton}
@@ -77,8 +83,8 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
             aria-haspopup="menu"
             aria-expanded={isOpen}
             tabIndex={-1}
-            size={isCard ? "medium" : "small"}
-            className={`text-muted ${isCard ? "" : TITLE_BUTTON_SIZE}`}
+            size="small"
+            className={`text-muted ${TITLE_BUTTON_SIZE}`}
             onClick={(event) => {
               event.stopPropagation();
               if (isOpen) api.hideColumnMenu();

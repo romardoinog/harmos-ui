@@ -155,7 +155,7 @@ export const DATA_TABLE_STYLES = createStyles({
         head: "border-b border-line",
         headRow:
           "flex items-center gap-x-4 px-(--edge-padding) py-1 data-top-space:py-1.5",
-        // The short line shows which menu button belongs to which title.
+        // The short line shows where one title ends, because its marks stand beside its text.
         headCell:
           "relative flex min-h-10 shrink-0 items-center gap-1 after:absolute after:-end-2 after:h-4 after:w-px after:bg-line last:after:hidden data-control:after:hidden",
         // The first grid column holds the controls of the row, and it is empty without one. `dense`

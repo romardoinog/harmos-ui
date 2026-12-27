@@ -1,4 +1,4 @@
-import { type FocusEvent, useCallback } from "react";
+import { type FocusEvent, type RefObject, useCallback, useRef } from "react";
 
 import { CHECK_FIELD } from "../../core/fields";
 import { type Table } from "../../core/table";
@@ -12,6 +12,8 @@ import { getRowHeight } from "../rows/LoadingOverlay";
 import { useSlots } from "../shell/shell-context";
 import GridBody from "./GridBody";
 import GridHead from "./GridHead";
+import GridHeadScrollButtons from "./GridHeadScrollButtons";
+import GridHeadSortBar from "./GridHeadSortBar";
 import { selectHeadSizes } from "./head-sizes";
 import { selectRowCounts } from "./row-counts";
 
@@ -75,6 +77,27 @@ function isInGrid(grid: Element, element: EventTarget | null): boolean {
   return panel == null || !grid.contains(panel);
 }
 
+/** Whether titles stand above cards. `listView` takes the titles away, also with `layout="cards"`. */
+function hasCardTitles(table: Table): boolean {
+  return showsCards(table) && selectHeadSizes(table).rowCount > 0;
+}
+
+/** The buttons for the titles of the cards. A grid may hold only rows, so they stand before it. */
+function CardTitleButtons({
+  titlesRef,
+}: {
+  titlesRef: RefObject<HTMLDivElement | null>;
+}) {
+  const hasTitles = useTableValue(hasCardTitles);
+  if (!hasTitles) return null;
+  return (
+    <>
+      <GridHeadSortBar />
+      <GridHeadScrollButtons rowRef={titlesRef} />
+    </>
+  );
+}
+
 /** The scroll area with the grid: its role, its counts, its titles and its rows. */
 export default function GridView() {
   const { elements, store } = useTable();
@@ -88,6 +111,7 @@ export default function GridView() {
   const width = useTableValue(getGridWidth);
   const isBusy = useTableValue(isTableLoading);
   const isCards = useTableValue(showsCards);
+  const titlesRef = useRef<HTMLDivElement | null>(null);
   const hasCellSelection = useTableValue((table) => {
     return table.store.getProps().cellSelection === true;
   });
@@ -110,11 +134,13 @@ export default function GridView() {
     <div
       ref={setViewport}
       className={
+        // `isolate` keeps the buttons over the titles below the loading cover and other layers.
         isCards
-          ? "min-h-0 flex-auto overflow-x-hidden overflow-y-auto"
+          ? "isolate min-h-0 flex-auto overflow-x-hidden overflow-y-auto"
           : `min-h-0 flex-auto overflow-auto overscroll-x-contain ${corners}`
       }
     >
+      <CardTitleButtons titlesRef={titlesRef} />
       {/* biome-ignore lint/a11y/noStaticElementInteractions: both roles are interactive. */}
       {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name. */}
       <div
@@ -128,7 +154,7 @@ export default function GridView() {
         style={{ width }}
         onBlur={handleBlur}
       >
-        <GridHead />
+        <GridHead titlesRef={titlesRef} />
         <GridBody />
       </div>
     </div>

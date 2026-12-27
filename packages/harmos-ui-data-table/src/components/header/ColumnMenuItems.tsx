@@ -1,4 +1,3 @@
-import { type ReactNode } from "react";
 import { MenuItem } from "@romardoinog/harmos-ui/Menu";
 
 import { type Table } from "../../core/table";
@@ -13,6 +12,7 @@ import AggregationMenu from "./AggregationMenu";
 import { canPersonResize } from "./ColumnResizeHandle";
 import { selectComputedMarks } from "./column-marks";
 import GroupingMenuItems from "./GroupingMenuItems";
+import MenuSection from "./MenuSection";
 import {
   AutosizeIcon,
   DeleteIcon,
@@ -27,15 +27,6 @@ import { ColumnsIcon, FilterIcon, FormulaIcon } from "../toolbar/icons";
 
 interface ItemsProps {
   column: ColumnState;
-}
-
-/** Keeps the items of one subject together, with a line above it if something stands before. */
-function Section({ children }: { children: ReactNode }) {
-  return (
-    <div className="border-line empty:hidden [:not(:empty)~&]:mt-1.5 [:not(:empty)~&]:border-t [:not(:empty)~&]:pt-1.5">
-      {children}
-    </div>
-  );
 }
 
 /** Gives the focus to the neighbour of a column that is about to leave the table. */
@@ -201,26 +192,26 @@ export default function ColumnMenuItems({ field }: { field: string }) {
   if (column == null) return null;
   return (
     <>
-      <Section>
+      <MenuSection>
         <ColumnInfo column={column} />
-      </Section>
-      <Section>
+      </MenuSection>
+      <MenuSection>
         <SortMenuItems column={column} />
-      </Section>
-      <Section>
+      </MenuSection>
+      <MenuSection>
         <PinItems column={column} />
-      </Section>
-      <Section>
+      </MenuSection>
+      <MenuSection>
         <FilterItem column={column} />
         <AggregationMenu column={column} />
         <GroupingMenuItems column={column} />
-      </Section>
-      <Section>
+      </MenuSection>
+      <MenuSection>
         <ComputedColumnItems column={column} />
-      </Section>
-      <Section>
+      </MenuSection>
+      <MenuSection>
         <LayoutItems column={column} />
-      </Section>
+      </MenuSection>
     </>
   );
 }

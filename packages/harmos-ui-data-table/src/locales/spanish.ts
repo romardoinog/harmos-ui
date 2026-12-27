@@ -48,6 +48,7 @@ const spanish: DataTableLabels = {
   columnMenu: (title) => `Menú de la columna ${title}`,
   previousColumns: "Columnas anteriores",
   nextColumns: "Columnas siguientes",
+  sortAndColumns: "Orden y columnas",
   sortAscending: "Orden ascendente",
   sortDescending: "Orden descendente",
   unsort: "Quitar orden",

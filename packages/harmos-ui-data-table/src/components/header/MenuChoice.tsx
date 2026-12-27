@@ -6,6 +6,8 @@ interface MenuChoiceProps {
   label: string;
   isChosen: boolean;
   onChoose: () => void;
+  /** Whether the menu closes after the choice. Default true. */
+  closeOnClick?: boolean;
 }
 
 /** One of several choices in a menu, with a check mark if it is the current one. */
@@ -13,10 +15,12 @@ export default function MenuChoice({
   label,
   isChosen,
   onChoose,
+  closeOnClick = true,
 }: MenuChoiceProps) {
   return (
     <MenuItem
       role="menuitemradio"
+      closeOnClick={closeOnClick}
       aria-checked={isChosen}
       // The hidden mark keeps the texts in one line.
       icon={<CheckIcon className={isChosen ? undefined : "invisible"} />}
