@@ -38,11 +38,12 @@ const selectResultCount = createSelector(
 );
 
 /**
- * On a table below 768px, the text takes a line of its own under the buttons, so the search stays
- * beside them. On a wider table, it takes only free room and cuts its end.
+ * On a table below 896px, the text takes a line of its own under the buttons, because an open search
+ * beside the actions of an app would cut its numbers. On a wider table, it takes only free room and
+ * cuts its end.
  */
 const PLACE =
-  "order-last w-full @3xl:order-none @3xl:max-w-max @3xl:flex-1 @3xl:truncate";
+  "order-last w-full @4xl:order-none @4xl:max-w-max @4xl:flex-1 @4xl:truncate";
 
 /**
  * Says how many filters are active and how many rows they and the search leave, for example
