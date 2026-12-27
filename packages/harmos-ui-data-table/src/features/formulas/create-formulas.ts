@@ -2,7 +2,6 @@ import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
 import { type DataTableProps } from "../../types/props";
 import { type ComputedColumnsModel } from "../computed-columns/types";
-import { type FormulaRuntime } from "./create-formula-runtime";
 import {
   type FormulaFunction,
   type FormulasApi,
@@ -12,6 +11,12 @@ import checkFunctionNames from "./utils/check-function-names";
 import loadFormulaRuntime, {
   getFormulaRuntime,
 } from "./utils/load-formula-runtime";
+
+// Read from the module without an import statement. An import of the type alone stays in the file
+// as an import of the module, which loads the code of the formulas with the table.
+type FormulaRuntime = ReturnType<
+  typeof import("./create-formula-runtime").default
+>;
 
 // The built-in functions have names that a formula can call, so a table without the prop checks none.
 const NO_FUNCTIONS: ReadonlyArray<FormulaFunction> = [];
