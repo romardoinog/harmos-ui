@@ -41,6 +41,8 @@ const german: DataTableLabels = {
 
   // The column titles and their menus
   columnMenu: (title) => `Spaltenmenü für „${title}“`,
+  previousColumns: "Vorherige Spalten",
+  nextColumns: "Nächste Spalten",
   sortAscending: "Aufsteigend sortieren",
   sortDescending: "Absteigend sortieren",
   unsort: "Sortierung aufheben",

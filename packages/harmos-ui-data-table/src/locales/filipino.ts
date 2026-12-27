@@ -37,6 +37,8 @@ const filipino: DataTableLabels = {
 
   // The column titles and their menus
   columnMenu: (title) => `Menu ng column na ${title}`,
+  previousColumns: "Mga nakaraang column",
+  nextColumns: "Mga susunod na column",
   sortAscending: "I-sort nang pataas",
   sortDescending: "I-sort nang pababa",
   unsort: "Alisin ang pag-sort",

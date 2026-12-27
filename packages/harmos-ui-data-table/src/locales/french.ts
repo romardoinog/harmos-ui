@@ -46,6 +46,8 @@ const french: DataTableLabels = {
 
   // The column titles and their menus
   columnMenu: (title) => `Menu de la colonne ${title}`,
+  previousColumns: "Colonnes précédentes",
+  nextColumns: "Colonnes suivantes",
   sortAscending: "Tri croissant",
   sortDescending: "Tri décroissant",
   unsort: "Annuler le tri",

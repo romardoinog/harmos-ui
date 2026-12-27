@@ -1,6 +1,9 @@
 /** The texts of the column titles, their menus and the header filters. */
 export interface HeaderLabels {
   columnMenu: (title: string) => string;
+  /** The names of the buttons that scroll the titles above the cards. */
+  previousColumns: string;
+  nextColumns: string;
   sortAscending: string;
   sortDescending: string;
   unsort: string;
@@ -42,6 +45,8 @@ export interface HeaderLabels {
 
 export const HEADER_LABELS: HeaderLabels = {
   columnMenu: (title) => `${title} column menu`,
+  previousColumns: "Previous columns",
+  nextColumns: "Next columns",
   sortAscending: "Sort ascending",
   sortDescending: "Sort descending",
   unsort: "Unsort",

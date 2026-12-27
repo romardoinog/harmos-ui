@@ -37,6 +37,8 @@ const japanese: DataTableLabels = {
 
   // The column titles and their menus
   columnMenu: (title) => `「${title}」の列メニュー`,
+  previousColumns: "前の列",
+  nextColumns: "次の列",
   sortAscending: "昇順で並べ替え",
   sortDescending: "降順で並べ替え",
   unsort: "並べ替えを解除",
