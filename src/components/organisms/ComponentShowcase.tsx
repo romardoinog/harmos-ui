@@ -19,17 +19,30 @@ import {
 
 import InviteCard from "../../examples/home/InviteCard";
 
-const TEAM = [
-  { name: "Ana Reyes", role: "Editor", status: "Active" },
-  { name: "Ben Cruz", role: "Viewer", status: "Invited" },
-  { name: "Carla Santos", role: "Admin", status: "Active" },
-] as const;
+interface Member {
+  id: number;
+  /** The full name, or the address that the invite card sent. */
+  name: string;
+  role: string;
+  status: "Active" | "Invited";
+}
 
-function TeamCard() {
+const SEAT_COUNT = 5;
+
+const TEAM: ReadonlyArray<Member> = [
+  { id: 1, name: "Ana Reyes", role: "Editor", status: "Active" },
+  { id: 2, name: "Ben Cruz", role: "Viewer", status: "Invited" },
+  { id: 3, name: "Carla Santos", role: "Admin", status: "Active" },
+];
+
+function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   const [tab, setTab] = useState("members");
   return (
     <Card>
-      <CardHeader title="Team" subheader="3 of 5 seats" />
+      <CardHeader
+        title="Team"
+        subheader={`${members.length} of ${SEAT_COUNT} seats`}
+      />
       <CardContent>
         <Tabs
           aria-label="Team"
@@ -43,9 +56,9 @@ function TeamCard() {
           }
         >
           <TabPanel value="members" className="flex flex-col gap-4 pt-4">
-            {TEAM.map(({ name, role, status }) => (
-              <div key={name} className="flex items-center gap-3">
-                <Avatar>{name.charAt(0)}</Avatar>
+            {members.map(({ id, name, role, status }) => (
+              <div key={id} className="flex items-center gap-3">
+                <Avatar>{name.charAt(0).toUpperCase()}</Avatar>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="truncate font-medium">{name}</p>
                   <p className="text-muted">{role}</p>
@@ -98,13 +111,23 @@ function SettingsCard() {
 
 /** Running components on the home page. */
 export default function ComponentShowcase() {
+  const [members, setMembers] = useState(TEAM);
+
+  const addMember = (email: string, role: string) => {
+    const id = members.length + 1;
+    setMembers([...members, { id, name: email, role, status: "Invited" }]);
+  };
+
   return (
     <section
       aria-label="Components in use"
       className="grid items-start gap-5 rounded-5xl border border-line bg-panel p-4 sm:p-8 lg:grid-cols-3"
     >
-      <InviteCard />
-      <TeamCard />
+      <InviteCard
+        seatsLeft={SEAT_COUNT - members.length}
+        onInvite={addMember}
+      />
+      <TeamCard members={members} />
       <div className="flex flex-col gap-5">
         <Alert severity="success">Your changes are saved.</Alert>
         <SettingsCard />
