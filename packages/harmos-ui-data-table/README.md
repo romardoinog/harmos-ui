@@ -6,31 +6,7 @@ The documentation is on the documentation site, in the repository [harmos-ui-doc
 
 ## Install it
 
-### Before it is published
-
-The package is not published yet. Until then, install it from a file:
-
-1. Run `bun pm pack` in this repository, and in `packages/harmos-ui` of [harmos-ui](https://github.com/romardoinog/harmos-ui). Each command writes a `.tgz` file.
-2. Put the two files into a folder `vendor` in the app.
-3. Name them in `package.json`, and run `bun install`. The entry in `overrides` gives the data table the same file. Without it, Bun looks for `@romardoinog/harmos-ui` in the npm registry.
-
-   ```json
-   {
-     "dependencies": {
-       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz",
-       "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.4.tgz"
-     },
-     "overrides": {
-       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz"
-     }
-   }
-   ```
-
-To take a newer build of `@romardoinog/harmos-ui`, raise its `version` before you pack it, and change the file name everywhere in `package.json` (the dependency and `overrides`). With the same version, Bun keeps the old build, and a frozen install fails because `bun.lock` holds the old checksum. Keep the old file until `bun install` has run, because `bun.lock` still names it. Then delete it.
-
-### After it is published
-
-The package will be in GitHub Packages, the npm registry of GitHub. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
+The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -98,7 +74,13 @@ const theme = createTheme({
 
 ## Work on it
 
-`vendor` holds the packed `@romardoinog/harmos-ui` for the tests and the type-check, because that package is not published yet. To test against a newer one, replace the file as in [Before it is published](#before-it-is-published). Here the dependency stands in `devDependencies`.
+The tests and the type-check use `@romardoinog/harmos-ui` from GitHub Packages, so the install needs a token with the scope `read:packages`. The `.npmrc` of this repository reads it from `GITHUB_PACKAGES_TOKEN`. Pass the token in the environment of the one command, for example with the GitHub CLI, and never write it into a file:
+
+```bash
+GITHUB_PACKAGES_TOKEN=$(gh auth token) bun install
+```
+
+To test against a newer version, change the version in `devDependencies` and run the install again. The peer range in `peerDependencies` stays.
 
 | Command | Effect |
 |---|---|
