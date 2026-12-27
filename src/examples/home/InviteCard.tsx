@@ -110,6 +110,8 @@ export default function InviteCard({ seatsLeft, onInvite }: InviteCardProps) {
         title="Invite a member"
         subheader="Valid for 7 days"
         action={<Chip label={seatLabel} color={seatColor} size="small" />}
+        // On a small phone, the title takes a second line beside the chip.
+        classes={{ title: "whitespace-normal" }}
       />
       <InviteFields invite={invite} hasError={hasError} onChange={change} />
       <CardActions>
