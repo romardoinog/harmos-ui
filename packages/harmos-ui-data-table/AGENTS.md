@@ -183,6 +183,18 @@ Inside of a part in `slots`, call `useDataTable()` for the methods and `useDataT
 - `layout="table"` keeps the columns, and a person scrolls to the side. Use it only if people compare the values of a column.
 - `listView` with a `listViewColumn` draws your own short row.
 - Don't hide columns by width with classes, and don't build a second list for the phone.
+- Above the cards, one "Sort and columns" button holds the sort and the columns panel, and a text names the active sort. The titles have no menu button there. The other actions of a column menu open with Ctrl and Enter on a title, or with `showColumnMenu` of `apiRef`.
+
+## What the table decides itself
+
+Don't build these parts again, and don't work against them:
+
+- **Footer with a count only.** If the number of rows is known and fits the smallest option of `pageSizeOptions`, the footer shows only the count. The page controls return when the rows need a second page.
+- **Unknown number of rows.** With `rowCount={-1}`, the Next button is disabled while a page loads.
+- **Line of the selected count.** On a table narrower than 480 pixels with the selection on, the footer keeps one line for the selected count. The line is empty without a selection, so the height of the footer stays the same.
+- **Text of the filter.** While a filter or the search is active, the toolbar says how many rows are left, for example "2 filters · 14 of 240 rows".
+- **Rules of the selection.** `setRowSelectionModel`, the `rowSelectionModel` prop, `initialState` and a restored state all follow `isRowSelectable` and `disableMultipleRowSelection`. The table drops the id of a loaded row that `isRowSelectable` rejects. With `disableMultipleRowSelection`, it keeps only the first id, and an `exclude` model becomes an empty selection.
+- **Corner of a compact table.** `density="compact"` gives the frame a corner of 16 pixels. The other densities have 24 pixels. A class in `classes.frame` wins.
 
 ## Change the look
 

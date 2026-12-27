@@ -1,6 +1,6 @@
 {
   "name": "@romardoinog/harmos-ui-data-table",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "description": "A data table in the way of the MUI X Data Grid, built on @romardoinog/harmos-ui.",
   "license": "UNLICENSED",
   "repository": {
