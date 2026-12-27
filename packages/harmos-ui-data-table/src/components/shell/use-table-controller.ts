@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import createTable from "../../core/create-table";
 import { type Table } from "../../core/table";
+import { setTableGone } from "../../core/utils/restore-state";
 import { type DataTableProps } from "../../types/props";
 
 /**
@@ -31,5 +32,12 @@ export default function useTableController(props: DataTableProps): Table {
 
   // The refs of the elements are set before this effect of the root.
   useLayoutEffect(start, [start]);
+
+  // A layout effect also ends while React hides the table for a wait. This effect ends only when
+  // the table leaves the page, and starts again if React brings the table back.
+  useEffect(() => {
+    setTableGone(table, false);
+    return () => setTableGone(table, true);
+  }, [table]);
   return table;
 }

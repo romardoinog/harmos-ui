@@ -101,8 +101,19 @@ function restore(table: Table, state: DataTableInitialState) {
 /** The states of a table that wait for the code of the formulas, in the order of their calls. */
 const waitingStates = new WeakMap<Table, Array<DataTableInitialState>>();
 
+/** The tables that left the page. A table that React only hides for a wait is not one of them. */
+const goneTables = new WeakSet<Table>();
+
+/**
+ * Says whether the table left the page. A state that waits for the code of the formulas is not
+ * restored for a table that is gone then, so no callback of the app runs for it.
+ */
+export function setTableGone(table: Table, isGone: boolean): void {
+  if (isGone) goneTables.add(table);
+  else goneTables.delete(table);
+}
+
 async function restoreWithFormulas(table: Table) {
-  const wasInPage = table.elements.root != null;
   try {
     await loadFormulaRuntime();
   } catch (error) {
@@ -111,8 +122,7 @@ async function restoreWithFormulas(table: Table) {
   }
   const states = waitingStates.get(table) ?? [];
   waitingStates.delete(table);
-  // The table left the page while it waited, so no callback of the app must run for it.
-  if (wasInPage && table.elements.root == null) return;
+  if (goneTables.has(table)) return;
   for (const state of states) restore(table, state);
 }
 
@@ -134,7 +144,10 @@ export default function restoreState(
     waiting.push(state);
     return;
   }
-  const hasFormulas = (state.computedColumns?.model?.length ?? 0) > 0;
+  // A table with a data source computes no formula, so its state has nothing to wait for.
+  const hasFormulas =
+    (state.computedColumns?.model?.length ?? 0) > 0 &&
+    table.store.getProps().dataSource == null;
   if (!hasFormulas || getFormulaRuntime() != null) {
     restore(table, state);
     return;
