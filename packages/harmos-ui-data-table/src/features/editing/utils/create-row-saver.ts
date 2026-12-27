@@ -156,7 +156,9 @@ interface KeptRows {
  * Creates the rows with a save. A kept row goes away together with its row, so a new row with the
  * same id gets its own one, and not the old edit.
  */
-function createKeptRows({ events, selectors, store }: Table): KeptRows {
+function createKeptRows(table: Table): KeptRows {
+  // The selectors do not exist yet while the table creates its features, so each read comes later.
+  const { events, store } = table;
   const keptById = new Map<RowId, KeptRow>();
 
   function lose(id: RowId) {
@@ -172,7 +174,7 @@ function createKeptRows({ events, selectors, store }: Table): KeptRows {
     // A row of a server also leaves with its page, and it can come back as the same row.
     if (store.getProps().dataSource != null) return;
     for (const id of keptById.keys()) {
-      if (selectors.latestRow(id) == null) lose(id);
+      if (table.selectors.latestRow(id) == null) lose(id);
     }
   });
 
