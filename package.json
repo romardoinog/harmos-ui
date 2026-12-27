@@ -5,13 +5,14 @@
   "scripts": {
     "api": "bun run scripts/generateApi.ts && bun run scripts/copyAgentGuides.ts",
     "dev": "bun run api && vite dev --port 4350 --strictPort",
-    "build": "bun run api && vite build && bun run scripts/checkPages.ts",
+    "build": "bun run api && bun run pages",
+    "pages": "vite build && bun run scripts/writeNotFoundPage.ts && bun run scripts/checkPages.ts",
     "preview": "vite preview --config static.config.ts --port 4350 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "biome check",
     "format": "biome check --write",
     "test": "vitest run",
-    "check": "bun run api && bun run typecheck && bun run lint && bun run test && vite build && bun run scripts/checkPages.ts"
+    "check": "bun run api && bun run typecheck && bun run lint && bun run test && bun run pages"
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.1",

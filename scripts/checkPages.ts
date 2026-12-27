@@ -4,8 +4,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /*
- * Checks the build: every page of the site has its own HTML file in `dist/client`, so a static
- * host can serve the site. Run it after `vite build`.
+ * Checks the build: every page of the site has its own HTML file in `dist/client`, and `404.html`
+ * holds the "not found" page, so a static host can serve the site. Run it after `vite build` and
+ * `writeNotFoundPage.ts`.
  */
 
 const CONTENT = new URL("../src/content/", import.meta.url);
@@ -39,6 +40,18 @@ function findProblem(path: string): string | null {
   return null;
 }
 
+/** Returns the message of a missing or wrong `404.html`, or null. A static host serves that file for an unknown address. */
+function findNotFoundProblem(): string | null {
+  const file = new URL("404.html", OUTPUT);
+  if (!existsSync(file)) {
+    return "404.html: the build wrote no page for an unknown address.";
+  }
+  if (!readFileSync(file, "utf8").includes(NOT_FOUND_TEXT)) {
+    return '404.html: the file does not hold the "not found" page.';
+  }
+  return null;
+}
+
 const [components, dataTablePages] = await Promise.all([
   readSlugs("components"),
   readSlugs("data-table"),
@@ -56,7 +69,9 @@ if (!existsSync(OUTPUT)) {
   console.error(`There is no build in ${fileURLToPath(OUTPUT)}.`);
   process.exit(1);
 }
-const problems = paths.map(findProblem).filter((problem) => problem != null);
+const problems = [...paths.map(findProblem), findNotFoundProblem()].filter(
+  (problem) => problem != null,
+);
 for (const problem of problems) console.error(problem);
 if (problems.length > 0) process.exit(1);
 console.log(`Each of the ${paths.length} pages has its own HTML file.`);
