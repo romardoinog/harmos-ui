@@ -122,6 +122,56 @@ describe("place of the column menu button", () => {
       expect(getBox(title).classList.contains("order-first")).toBe(false);
     }
   });
+
+  it.each([
+    {
+      title: "Name",
+      classes: [
+        "pointer-fine:pe-[calc(var(--has-menu)*(--spacing(7)-var(--cell-end)))]",
+        "pointer-coarse:pe-[calc(--spacing(10)-var(--cell-end))]",
+      ],
+    },
+    {
+      title: "City",
+      classes: [
+        "pointer-fine:px-[calc(var(--has-menu)*(--spacing(7)-var(--cell-end)))]",
+        "pointer-fine:[:not([style*=--has-menu])>&[data-narrow]]:ps-0",
+        "pointer-coarse:pe-[calc(--spacing(10)-var(--cell-end))]",
+      ],
+    },
+    {
+      title: "Age",
+      classes: [
+        "pointer-fine:ps-[calc(var(--has-menu)*(--spacing(7)-var(--cell-start)))]",
+        "pointer-coarse:ps-[calc(--spacing(10)-var(--cell-start))]",
+      ],
+    },
+  ])(
+    "gives the title content of $title the menu space classes of its alignment",
+    ({ title, classes }) => {
+      renderTable();
+      const content = getTitle(title).firstElementChild;
+      if (content === null) throw new Error(`no title content for ${title}`);
+
+      for (const className of classes) {
+        expect(content.classList.contains(className)).toBe(true);
+      }
+    },
+  );
+
+  it("omits the menu space classes when the column menu is disabled", () => {
+    renderTable({ disableColumnMenu: true });
+
+    for (const title of TITLES) {
+      const content = getTitle(title).firstElementChild;
+      if (content === null) throw new Error(`no title content for ${title}`);
+
+      const spaceClasses = getClasses(content).filter((name) =>
+        name.includes("--spacing(7)-var(--cell-"),
+      );
+      expect(spaceClasses).toEqual([]);
+    }
+  });
 });
 
 describe("autosize of a column with a menu button", () => {
