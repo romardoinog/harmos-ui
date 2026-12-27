@@ -22,6 +22,7 @@ import { DataTable } from "../../../index";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Person = {
   id: number;
@@ -68,7 +69,7 @@ const GROUP = {
 const DELAY = 400;
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 beforeEach(() => {

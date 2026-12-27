@@ -8,6 +8,7 @@ import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Item = { id: number; price: number; total: string };
 
@@ -28,7 +29,7 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Item>> = [
 ];
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);

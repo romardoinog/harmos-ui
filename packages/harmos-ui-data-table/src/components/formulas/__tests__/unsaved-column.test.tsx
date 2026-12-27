@@ -19,6 +19,7 @@ import { PANELS_LABELS } from "../../../labels/panels";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Item = { id: number; name: string; price: number; qty: number };
 
@@ -51,7 +52,7 @@ const NEW = EDITING_LABELS.newComputedColumn;
 const EXISTING = EDITING_LABELS.computedColumn;
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);

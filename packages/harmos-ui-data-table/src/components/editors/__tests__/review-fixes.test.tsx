@@ -9,6 +9,7 @@ import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { loadFormulaEditor } from "../use-formula-editor-preload";
 
 interface Person {
   id: number;
@@ -32,7 +33,7 @@ const AGE: DataTableColumn<Person> = {
 };
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);

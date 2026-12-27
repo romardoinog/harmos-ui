@@ -23,6 +23,7 @@ import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
 import { type PanelName } from "../../../types/state";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Item = { id: number; name: string; price: number; qty: number };
 
@@ -72,7 +73,7 @@ const PANELS: ReadonlyArray<{
 ];
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);

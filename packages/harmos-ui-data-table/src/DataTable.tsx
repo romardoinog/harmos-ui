@@ -1,7 +1,10 @@
 import { type ReactNode, Suspense, use, useMemo, useState } from "react";
 import useThemeProps from "@romardoinog/harmos-ui/useThemeProps";
 
-import { loadFormulaEditor } from "./components/editors/use-formula-editor-preload";
+import {
+  getFormulaEditor,
+  loadFormulaEditor,
+} from "./components/editors/use-formula-editor-preload";
 import ShellProvider from "./components/shell/ShellProvider";
 import TableLayout from "./components/shell/TableLayout";
 import useTableController from "./components/shell/use-table-controller";
@@ -37,18 +40,13 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
 ]);
 
 let formulaCode: Promise<void> | null = null;
-// True while that load runs. The engine can be here before the editor, and a table that started
-// in between would take its first formula in the field for a text.
-let isCodeLoading = false;
 
 async function loadBoth() {
-  isCodeLoading = true;
   // Both must end before a table starts: with the engine still on its way, it would start early.
   const results = await Promise.allSettled([
     loadFormulaRuntime(),
     loadFormulaEditor(),
   ]);
-  isCodeLoading = false;
   for (const result of results) {
     if (result.status === "fulfilled") continue;
     console.error(result.reason);
@@ -97,7 +95,9 @@ function TableWithFormulas({ props, wait }: TableWithFormulasProps) {
   // New props that bring the first formula wait here too, so the table never gets them early.
   // Props without a formula never wait, also if a render that React threw away has set the wait.
   if (needsFormulas(props)) {
-    const isMissing = getFormulaRuntime() == null || isCodeLoading;
+    // Another path can load the engine alone, for example a table with a `dataSource`. A table
+    // that started then would take its first formula in the plain field, so it asks for both.
+    const isMissing = getFormulaRuntime() == null || getFormulaEditor() == null;
     if (wait.promise == null && isMissing) wait.promise = loadFormulaCode();
     // React expects `use` again in the render after a wait. A table waits one time: if the load
     // failed, it starts without the code, asks for it once more and shows each formula as text.

@@ -1,5 +1,12 @@
 import { createRef } from "react";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -7,10 +14,9 @@ import DataTable from "../DataTable";
 import loadFormulaRuntime from "../features/formulas/utils/load-formula-runtime";
 import { type DataTableApi } from "../types/api";
 import { type DataTableColumn } from "../types/column";
-import { type DataTableProps } from "../types/props";
 
-// The test holds the import of the formula editor, so the code arrives in the middle of an edit. A
-// static import of that module here would wait for the gate too, and the run would never end.
+// The test holds the import of the formula editor, so the engine is here before it. A static import
+// of that module here would wait for the gate too, and the run would never end.
 
 const editorCode = vi.hoisted(() => {
   let open = () => {};
@@ -56,14 +62,15 @@ afterEach(async () => {
   await vi.dynamicImportSettled();
 });
 
-/** Renders a table that has the engine at its start, so it does not wait for the held import. */
-async function renderItems(props: Partial<DataTableProps<Item>> = {}) {
+/** Renders a table with rows after the engine has loaded, and before the editor if it is held. */
+async function renderItems() {
   const user = userEvent.setup();
   const apiRef = createRef<DataTableApi<Item>>();
-  const processRowUpdate = vi.fn((newRow: Item) => newRow);
+  // Not `vi.dynamicImportSettled()`, which would also wait for the held import.
   await act(async () => {
     await loadFormulaRuntime();
   });
+  // Each render is awaited, because React drops the work of a suspended render in a sync `act`.
   await act(async () => {
     render(
       <DataTable
@@ -71,88 +78,43 @@ async function renderItems(props: Partial<DataTableProps<Item>> = {}) {
         rows={ITEMS}
         columns={COLUMNS}
         apiRef={apiRef}
-        processRowUpdate={processRowUpdate}
         formulaReferencePicking
-        {...props}
       />,
     );
   });
-  const grid = screen.getByRole("grid", { name: "Items" });
-  expect(grid.closest("[inert]")).toBeNull();
-
-  function api() {
-    const { current } = apiRef;
-    if (current == null) throw new Error("The table gave no api.");
-    return current;
-  }
 
   function cell(id: number, field: string) {
-    const element = api().getCellElement(id, field);
+    const element = apiRef.current?.getCellElement(id, field) ?? null;
     if (element == null) throw new Error(`There is no cell ${id}, ${field}.`);
     return element;
   }
 
-  return { user, api, cell, processRowUpdate };
+  return { user, cell };
 }
 
-/** Opens the total cell of the first row with `=` and types the rest of a formula. */
-async function typeFormula(
-  { user, cell }: Awaited<ReturnType<typeof renderItems>>,
-  rest: string,
-) {
-  await user.click(cell(1, "total"));
-  await user.keyboard("=");
-  await waitFor(() =>
-    expect(cell(1, "total").contains(document.activeElement)).toBe(true),
-  );
-  await user.keyboard(rest);
-}
+describe("A DataTable with formulas whose engine is here before the formula editor", () => {
+  it("waits for the formula editor although the engine is here", async () => {
+    await renderItems();
 
-async function deliverEditorCode() {
-  await act(async () => {
-    editorCode.open();
-    await vi.dynamicImportSettled();
-  });
-}
-
-/** Runs the timers that a press has set, so a late save cannot pass unseen. */
-async function runPendingTimers() {
-  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
-}
-
-// The first test needs the code to be missing, so it stays the first one of this file.
-describe("An edit of a formula while the code of the formula editor arrives", () => {
-  it("keeps the plain field and the edit when the code arrives before the click", async () => {
-    const table = await renderItems();
-    await typeFormula(table, "1+");
-    const field = document.activeElement;
-    if (!(field instanceof HTMLInputElement)) {
-      throw new Error("The focus is not in a plain text field.");
-    }
-    expect(field.value).toBe("=1+");
-
-    await deliverEditorCode();
-    await table.user.click(table.cell(2, "price"));
-    await runPendingTimers();
-
-    expect(table.processRowUpdate).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(field);
-    expect(field.value).toBe("=1+");
+    const grid = screen.getByRole("grid", { name: "Items" });
+    expect(grid.closest("[inert]")).not.toBeNull();
+    expect(within(grid).queryAllByRole("gridcell")).toHaveLength(0);
+    expect(screen.queryByText("=price*2")).toBeNull();
   });
 
-  it("gives the next cell the formula editor", async () => {
-    // Without the list of suggestions, Escape goes to the edit.
-    const table = await renderItems({ disableFormulaAutocomplete: true });
-    await typeFormula(table, "1+");
-    await deliverEditorCode();
-    await table.user.click(table.cell(2, "price"));
-    await runPendingTimers();
-    await table.user.keyboard("{Escape}");
+  it("gives the first edit the formula editor after the wait", async () => {
+    const { user, cell } = await renderItems();
+    await act(async () => {
+      editorCode.open();
+      await vi.dynamicImportSettled();
+    });
+    await screen.findByRole("gridcell", { name: "7" });
+
+    await user.click(cell(1, "total"));
+    await user.keyboard("=");
     await waitFor(() =>
-      expect(table.api().getCellMode(1, "total")).toBe("view"),
+      expect(cell(1, "total").contains(document.activeElement)).toBe(true),
     );
-
-    await typeFormula(table, "1");
 
     expect(document.activeElement).toBeInstanceOf(HTMLTextAreaElement);
   });

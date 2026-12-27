@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { loadFormulaEditor } from "../../../components/editors/use-formula-editor-preload";
 import createTable from "../../../core/create-table";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
@@ -18,7 +19,7 @@ import { type DataTableProps } from "../../../types/props";
 import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
 
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 type Person = { id: number; name: string; city: string };
