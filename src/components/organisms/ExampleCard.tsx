@@ -28,7 +28,10 @@ type ExampleKind = keyof typeof BOX_CLASSES;
 
 type LoadingExample = ReturnType<typeof loadExample>;
 
-/** The widths in pixels that the preview can take beside the full width: a phone and a tablet. */
+/**
+ * The widths in pixels that the preview can take beside the full width: a phone and a tablet.
+ * The smallest comes first, because `useFittingWidths` keeps the start of the list.
+ */
 const PREVIEW_WIDTHS = [390, 768] as const;
 
 /** An example starts to load 600 pixels before it is in view, so it is often ready when the reader reaches it. */
@@ -50,20 +53,25 @@ const PLACEHOLDER = (
   />
 );
 
-/** Returns the width of an element in pixels, and follows its changes. The first render gets 0. */
-function useWidth(ref: RefObject<HTMLElement | null>) {
-  const [width, setWidth] = useState(0);
+/** Returns the `PREVIEW_WIDTHS` that fit in an element, and follows its size. The first render gets none. */
+function useFittingWidths(ref: RefObject<HTMLElement | null>) {
+  // The state is a count and not the width in pixels, so a resize renders the example again only
+  // when an option appears or disappears.
+  const [count, setCount] = useState(0);
   // A layout effect measures before the first paint, so the width switch does not appear late.
   useLayoutEffect(() => {
     const element = ref.current;
     if (element == null) return;
-    const measure = () => setWidth(element.clientWidth);
+    const measure = () => {
+      const available = element.clientWidth;
+      setCount(PREVIEW_WIDTHS.filter((option) => option <= available).length);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, [ref]);
-  return width;
+  return PREVIEW_WIDTHS.slice(0, count);
 }
 
 function RunningExample({
@@ -80,9 +88,8 @@ function RunningExample({
   const rootRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState("preview");
   const [chosenWidth, setChosenWidth] = useState<number | null>(null);
-  const availableWidth = useWidth(rootRef);
+  const widths = useFittingWidths(rootRef);
   const isPreview = tab === "preview";
-  const widths = PREVIEW_WIDTHS.filter((option) => option <= availableWidth);
   // If the page gets too narrow for the chosen width, the preview is full until there is room again.
   const width = widths.find((option) => option === chosenWidth) ?? null;
   return (
