@@ -92,11 +92,7 @@ export interface PaginationApi {
   setRowCount(count: number): void;
   /** Returns what is known about the next page. */
   getPaginationMeta(): PaginationMeta;
-  /**
-   * Sets if there is a next page. `hasNextPage: false` counts for the page, sort and filter that
-   * show at the call. With server pages, the table takes it back when the rows of another page
-   * arrive, unless the app passes `paginationMeta`.
-   */
+  /** Sets if there is a next page. It does nothing if `hasNextPage` stays the same. */
   setPaginationMeta(meta: PaginationMeta): void;
   /**
    * Returns the number of rows over all pages, after the filter. In a table with groups or a tree, it

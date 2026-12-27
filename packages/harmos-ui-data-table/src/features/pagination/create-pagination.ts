@@ -65,7 +65,7 @@ function createMetaModel(table: Table) {
 function createApi(
   table: Table,
   pages: Pages,
-  confirmedPage: Pick<ConfirmedPage, "get" | "takeMeta">,
+  confirmedPage: Pick<ConfirmedPage, "get" | "forgetEnd">,
 ): PaginationApi {
   const count = createCountModel(table);
   const meta = createMetaModel(table);
@@ -77,8 +77,8 @@ function createApi(
     setRowCount: count.set,
     getPaginationMeta: meta.get,
     setPaginationMeta(next) {
-      // Before the check, because an equal value can count for another page than the last one.
-      confirmedPage.takeMeta(next);
+      // Before the check, because an equal value from the app or a server is not the table's mark.
+      confirmedPage.forgetEnd(next);
       if (next.hasNextPage !== meta.get().hasNextPage) meta.set(next);
     },
     getRowCount() {

@@ -20,8 +20,8 @@ export interface ConfirmedPage {
   note: () => void;
   /** Opens the confirmed page again if the last requested page does not exist. */
   goBack: () => void;
-  /** Runs on each `setPaginationMeta`. A "no next page" counts for the page that shows then. */
-  takeMeta: (meta: PaginationMeta) => void;
+  /** Runs on each `setPaginationMeta`. A value from the app or a server is not the table's mark. */
+  forgetEnd: (meta: PaginationMeta) => void;
 }
 
 /** A page whose rows arrived, with the sort and the filter that they follow. */
@@ -54,32 +54,47 @@ function toFittingModel(
   return { page: getPageOfFirstRow(model, pageSize), pageSize };
 }
 
+/** The page that each table marked itself as its last one. */
+const ownEnds = new WeakMap<Table, LoadedPage>();
+
+/** The value of the table's own mark. `forget` knows the table's own call by this object. */
+const OWN_END: PaginationMeta = { hasNextPage: false };
+
+/** An app that passes `paginationMeta` says itself where the rows end. */
+const isOwner = (table: Table) =>
+  table.store.getProps().paginationMeta === undefined;
+
 /**
- * Knows for which page the state says "no next page". The mark counts for one page with one sort
- * and filter, whoever set it, so `settle` takes it back when another page, sort or filter shows.
+ * Whether the "no next page" in the state is the table's own mark. The mark holds for one page of
+ * this visit, so `exportState` leaves it out.
  */
-function createEndMark(table: Table, pages: Pick<Pages, "get">) {
-  let home: LoadedPage | null = null;
-  // An app that passes `paginationMeta` says itself where the rows end.
-  const isOwner = () => table.store.getProps().paginationMeta === undefined;
-  const readHere = () => ({ model: pages.get(), order: readOrder(table) });
+export function hasOwnEnd(table: Table): boolean {
+  return ownEnds.has(table) && isOwner(table);
+}
+
+/**
+ * Keeps the mark "no next page" that the table sets itself after a walk behind the last page. The
+ * mark holds for one page with one sort and filter, so `drop` takes it back when another one shows.
+ */
+function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
   return {
-    take({ hasNextPage }: PaginationMeta) {
-      home = hasNextPage === false ? readHere() : null;
+    mark(page: LoadedPage) {
+      if (!isOwner(table)) return;
+      // Before the call, because the app can export the state while the call runs.
+      ownEnds.set(table, page);
+      table.api.setPaginationMeta(OWN_END);
     },
-    mark() {
-      if (isOwner()) table.api.setPaginationMeta({ hasNextPage: false });
+    /** A value that the app or a server sets is not the table's mark, also if it is equal. */
+    forget(next: PaginationMeta) {
+      if (next !== OWN_END) ownEnds.delete(table);
     },
-    settle() {
-      if (!isOwner()) return;
-      if (table.api.getPaginationMeta().hasNextPage !== false) return;
-      const here = readHere();
-      // A mark from `initialState` never came through `take`. It counts for the first page.
-      home ??= here;
-      if (isSameModel(home.model, here.model) && home.order === here.order) {
-        return;
-      }
-      table.api.setPaginationMeta({});
+    drop() {
+      const marked = ownEnds.get(table);
+      if (marked == null) return;
+      const isSamePage = isSameModel(marked.model, pages.get());
+      if (isSamePage && marked.order === readOrder(table)) return;
+      ownEnds.delete(table);
+      if (isOwner(table)) table.api.setPaginationMeta({});
     },
   };
 }
@@ -100,7 +115,7 @@ export default function createConfirmedPage(
   let hasEmptyAnswer = false;
   // The page before an empty one. Its own answer can still say that a next page exists.
   let lastPage: PaginationModel | null = null;
-  const endMark = createEndMark(table, pages);
+  const ownEnd = createOwnEnd(table, pages);
 
   function confirm(model: PaginationModel) {
     const order = readOrder(table);
@@ -110,11 +125,11 @@ export default function createConfirmedPage(
       confirmed?.order === order;
     lastPage = null;
     confirmed = { model, order };
-    if (isEnd) endMark.mark();
+    if (isEnd) ownEnd.mark(confirmed);
   }
 
   return {
-    takeMeta: endMark.take,
+    forgetEnd: ownEnd.forget,
     get() {
       if (!hasServerPages(table) || !isTableLoading(table)) return pages.get();
       return confirmed?.model ?? pages.get();
@@ -122,7 +137,7 @@ export default function createConfirmedPage(
     note() {
       if (!hasServerPages(table)) return;
       // Before the loading check, because the request of another page can start with the change.
-      endMark.settle();
+      ownEnd.drop();
       if (isTableLoading(table)) {
         wasLoading = true;
         hasEmptyAnswer = false;
