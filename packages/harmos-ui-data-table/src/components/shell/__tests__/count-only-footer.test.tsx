@@ -1,7 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { DataTable } from "../../../index";
+import {
+  type DataSource,
+  DataTable,
+  type DataTableInitialState,
+} from "../../../index";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableColumn } from "../../../types/column";
 
@@ -18,6 +22,13 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Item>> = [
 ];
 
 const OPTIONS = [10, 25, 50];
+const SERVER_OPTIONS = [5, 10];
+const SERVER_INITIAL_STATE: DataTableInitialState = {
+  pagination: { paginationModel: { pageSize: 5 } },
+};
+const EMPTY_DATA_SOURCE: DataSource<Item> = {
+  getRows: async () => ({ rows: [], rowCount: 0 }),
+};
 
 afterEach(cleanup);
 
@@ -175,5 +186,151 @@ describe("count-only footer for a single page", () => {
     expect(
       screen.getByRole("button", { name: SHELL_LABELS.nextPage }),
     ).toBeDefined();
+  });
+});
+
+describe("footer pagination controls on a count of zero", () => {
+  it("keeps the page buttons and page-size select when app-paged server rows drop to 0 without loading", () => {
+    const { rerender } = render(
+      <DataTable
+        label="Items"
+        rows={makeItems(5)}
+        columns={COLUMNS}
+        paginationMode="server"
+        rowCount={12}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    rerender(
+      <DataTable
+        label="Items"
+        rows={[]}
+        columns={COLUMNS}
+        paginationMode="server"
+        rowCount={0}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("combobox", { name: SHELL_LABELS.rowsPerPage }),
+    ).toBeDefined();
+  });
+
+  it("keeps the focused Next button connected when app-paged server rows drop to 0 without loading", () => {
+    const { rerender } = render(
+      <DataTable
+        label="Items"
+        rows={makeItems(5)}
+        columns={COLUMNS}
+        paginationMode="server"
+        rowCount={12}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    const nextButton = screen.getByRole("button", {
+      name: SHELL_LABELS.nextPage,
+    });
+    nextButton.focus();
+    expect(document.activeElement).toBe(nextButton);
+
+    rerender(
+      <DataTable
+        label="Items"
+        rows={[]}
+        columns={COLUMNS}
+        paginationMode="server"
+        rowCount={0}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    expect(nextButton.isConnected).toBe(true);
+    expect(screen.getByRole("button", { name: SHELL_LABELS.nextPage })).toBe(
+      nextButton,
+    );
+  });
+
+  it("shows only the row count for client-paged 0 rows when not loading", () => {
+    render(
+      <DataTable
+        label="Items"
+        rows={[]}
+        columns={COLUMNS}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    expect(screen.getByText(SHELL_LABELS.totalRows(0))).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: SHELL_LABELS.rowsPerPage }),
+    ).toBeNull();
+  });
+
+  it("shows only the row count once a dataSource resolves with 0 rows and rowCount 0", async () => {
+    render(
+      <DataTable
+        label="Items"
+        columns={COLUMNS}
+        dataSource={EMPTY_DATA_SOURCE}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    expect(await screen.findByText(SHELL_LABELS.totalRows(0))).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: SHELL_LABELS.rowsPerPage }),
+    ).toBeNull();
+  });
+
+  it("shows only the row count for app-paged server rows when a positive rowCount fits the smallest page size", () => {
+    render(
+      <DataTable
+        label="Items"
+        rows={makeItems(3)}
+        columns={COLUMNS}
+        paginationMode="server"
+        rowCount={3}
+        pageSizeOptions={SERVER_OPTIONS}
+        initialState={SERVER_INITIAL_STATE}
+      />,
+    );
+
+    expect(screen.getByText(SHELL_LABELS.totalRows(3))).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: SHELL_LABELS.rowsPerPage }),
+    ).toBeNull();
   });
 });
