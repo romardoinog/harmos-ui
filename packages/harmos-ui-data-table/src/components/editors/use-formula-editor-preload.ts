@@ -6,7 +6,7 @@ type FormulaEditorModule = typeof import("./FormulaEditor");
 
 let loadedEditor: FormulaEditorModule["default"] | null = null;
 
-/** Loads the code of the formula editor. `EditCell` and the preload share it, so it loads once. */
+/** Loads the code of the formula editor. `DataTable` and the preload share it, so it loads once. */
 export async function loadFormulaEditor(): Promise<FormulaEditorModule> {
   const loadedModule = await import("./FormulaEditor");
   loadedEditor = loadedModule.default;
@@ -18,11 +18,14 @@ export function getFormulaEditor(): FormulaEditorModule["default"] | null {
   return loadedEditor;
 }
 
-async function preload() {
+/**
+ * Loads the formula editor for the next edit. It never rejects: until the code is here, `EditCell`
+ * shows the field for a text, and asks again with each such edit.
+ */
+export async function preloadFormulaEditor(): Promise<void> {
   try {
     await loadFormulaEditor();
   } catch (error) {
-    // If the load fails again when the editor opens, `EditCell` shows the field for a text.
     console.error(error);
   }
 }
@@ -37,6 +40,6 @@ export default function useFormulaEditorPreload(): void {
     ({ store }) => store.getState().formulaEngine !== "idle",
   );
   useEffect(() => {
-    if (hasFormulas) void preload();
+    if (hasFormulas) void preloadFormulaEditor();
   }, [hasFormulas]);
 }

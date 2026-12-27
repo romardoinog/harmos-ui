@@ -1,6 +1,6 @@
 import {
   type ReactNode,
-  Suspense,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -17,7 +17,6 @@ import { isUnfitNumber } from "../../features/editing/utils/entered-values";
 import { type CellParams, type ColumnState } from "../../types/column";
 import { type DataTableLabels } from "../../types/labels";
 import { JUSTIFY } from "../shell/align-classes";
-import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
 import createEditorEvents from "./create-editor-events";
 import ErrorMessage from "./ErrorMessage";
@@ -31,18 +30,23 @@ import TextEditor from "./TextEditor";
 import { type EditorProps } from "./types";
 import {
   getFormulaEditor,
-  loadFormulaEditor,
+  preloadFormulaEditor,
 } from "./use-formula-editor-preload";
 import WaitingMark from "./WaitingMark";
 
-// The formula editor brings the code that reads a formula, so it loads on demand. If that code
-// does not arrive, the field for a text takes the formula.
-const LazyFormulaEditor = lazyPart(loadFormulaEditor, TextEditor);
-
-/** The formula editor. With its code here it renders in the first pass, which `lazy` never does. */
+/**
+ * The formula editor, which brings the code that reads a formula and so loads on demand. An edit
+ * never waits for that code: without it, the field for a text takes the formula. A cell that
+ * waited would show no field, and the keys typed in between would be lost.
+ */
 function FormulaEditor(props: EditorProps) {
   // Chosen once per cell: another component would mount the field again and lose the caret.
-  const [Editor] = useState(() => getFormulaEditor() ?? LazyFormulaEditor);
+  const [Editor] = useState(() => getFormulaEditor() ?? TextEditor);
+  const isMissing = Editor === TextEditor;
+  // Asks again, for example after a failed load, so the next cell gets the formula editor.
+  useEffect(() => {
+    if (isMissing) void preloadFormulaEditor();
+  }, [isMissing]);
   return <Editor {...props} />;
 }
 
@@ -230,10 +234,5 @@ export default function EditCell({ params }: { params: CellParams }) {
   const draft = useTableValue((source) => getDraft(source, id, field));
   if (draft == null) return null;
   const kind = getEditorKind(table, colDef, draft.value);
-  return (
-    // Around the whole field, so it appears with its editor and can give the focus to it.
-    <Suspense fallback={null}>
-      <EditField params={params} draft={draft} kind={kind} />
-    </Suspense>
-  );
+  return <EditField params={params} draft={draft} kind={kind} />;
 }

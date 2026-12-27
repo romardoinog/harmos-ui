@@ -14,6 +14,7 @@ import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Person = { id: number; name: string; city: string };
 
@@ -35,8 +36,9 @@ const READ_ONLY: ReadonlyArray<DataTableColumn<Person>> = [
 
 const OUTLINE = "focus:outline-(length:--focus-width)";
 
+// An edit that opens without the code of the formula editor keeps the field for a text.
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);

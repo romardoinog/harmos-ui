@@ -19,6 +19,7 @@ import { HEADER_LABELS } from "../../../labels/header";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 interface Item {
   id: number;
@@ -61,8 +62,9 @@ const ZED_FUNCTIONS: ReadonlyArray<FormulaFunction> = [
   apply: () => 1,
 }));
 
+// An edit that opens without the code of the formula editor keeps the field for a text.
 beforeAll(async () => {
-  await loadFormulaRuntime();
+  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
 });
 
 afterEach(cleanup);
@@ -119,7 +121,7 @@ const queryEditor = () => screen.queryByLabelText(editorName, TEXT_FIELD);
 
 const bar = () => screen.getByLabelText(EDITING_LABELS.formulaBar, TEXT_FIELD);
 
-// The editor and the bar load their code at the first use, so a test waits for the first one.
+// The bar loads its code at the first use, so a test waits for it.
 const findEditor = () => screen.findByLabelText(editorName, TEXT_FIELD);
 
 const findBar = () =>
