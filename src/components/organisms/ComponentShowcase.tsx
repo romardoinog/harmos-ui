@@ -113,6 +113,8 @@ function PauseControls({ pause, onChange }: PauseControlsProps) {
             variant={item === pause ? "contained" : "outlined"}
             aria-pressed={item === pause}
             onClick={() => onChange(item)}
+            // The three buttons stand in one row, and a small phone has no room for the full padding.
+            className="max-[22.5rem]:px-3"
           >
             {item.label}
           </Button>
