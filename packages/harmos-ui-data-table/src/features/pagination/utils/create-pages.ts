@@ -27,8 +27,11 @@ export function isPagedByServer(table: Table): boolean {
   return paginationMode === "server" || dataSource != null;
 }
 
-/** Whether the app passes the rows of each server page itself, without a `dataSource`. */
-function isPagedByApp(table: Table): boolean {
+/**
+ * Whether the app passes the rows of each server page itself, without a `dataSource`. Such an app
+ * can pass a count of 0 between two pages without `loading`, so its 0 is never taken as final.
+ */
+export function isPagedByApp(table: Table): boolean {
   const { paginationMode, dataSource } = table.store.getProps();
   return paginationMode === "server" && dataSource == null;
 }
@@ -102,7 +105,6 @@ function createPageMemory(table: Table) {
     },
     /** Whether the table had rows and lost all of them, so that only the first page is left. */
     hasLostRows(page: number) {
-      // An app that pages on its server can pass a count of 0 between two pages without `loading`.
       if (!hadRows || isPagedByApp(table)) return false;
       if (!isTableLoading(table)) return true;
       // The app can pass its new page after a data source asked for the first one. If the old page

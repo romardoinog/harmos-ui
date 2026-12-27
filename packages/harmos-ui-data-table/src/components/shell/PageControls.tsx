@@ -5,7 +5,10 @@ import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import isTableLoading from "../../core/utils/is-table-loading";
 import { type PaginationProps } from "../../features/pagination/types";
-import { getKnownCount } from "../../features/pagination/utils/create-pages";
+import {
+  getKnownCount,
+  isPagedByApp,
+} from "../../features/pagination/utils/create-pages";
 import selectPageRange from "../../features/pagination/utils/select-page-range";
 import { ROOT_ROW_ID } from "../../features/rows/types";
 import { type DataTableLabels } from "../../types/labels";
@@ -84,7 +87,8 @@ export function fitsSmallestPage(table: Table): boolean {
   const { pageSizeOptions = DEFAULT_PAGE_SIZES } = table.store.getProps();
   const count = table.api.getRowCount();
   // An app often passes 0 until its rows arrive, so this number is not final.
-  if (count < 0 || (count === 0 && isTableLoading(table))) return false;
+  const isEarly = isTableLoading(table) || isPagedByApp(table);
+  if (count < 0 || (count === 0 && isEarly)) return false;
   // The app can set a size below each option, and the other rows then need the page buttons.
   let smallest = table.api.getPaginationModel().pageSize;
   if (smallest < 0) smallest = Number.POSITIVE_INFINITY;
