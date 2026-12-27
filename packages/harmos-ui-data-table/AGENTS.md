@@ -72,6 +72,15 @@ export default function OrderTable({
 8. **Set a `height` if the table must scroll inside itself.** Without it, the table is as high as its rows.
 9. **Turn off the selection if nothing uses it:** `rowSelection={false}`. By default, a click on a row selects it.
 10. **Check the kind of a row in a table with groups, totals or a pivot.** The table makes rows there, and `row` is an empty object in them. In `renderCell`, read `rowNode.type` first.
+11. **Mark the text of a `renderCell` that can be cut off.** The table shows a tooltip with the whole text only for a text it draws itself. In a `renderCell`, put `data-cell-text` on the element that holds the text. That element must hold text only, with no element inside, and must be a block element that cuts the text itself with `min-w-0 truncate`. The tooltip then shows on hover and on keyboard focus of the cell, if the text is cut.
+
+   ```tsx
+   renderCell: ({ formattedValue }) => (
+     <div data-cell-text="" className="min-w-0 truncate font-medium">
+       {formattedValue}
+     </div>
+   ),
+   ```
 
 ## Columns
 

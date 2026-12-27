@@ -392,3 +392,51 @@ export default function SalesByShop({ sales }: { sales: ReadonlyArray<Sale> }) {
   );
 }
 ```
+
+## A cell with its own text
+
+- `renderCell` draws the name with a class of its own. The table marks only a text that it draws itself, so this cell would get no tooltip if the name is cut off.
+- `data-cell-text` on the element marks its text. The table then shows the whole name in a tooltip on hover and on keyboard focus of the cell.
+- The marked element holds text only, with no element inside. It is a block element that cuts the text itself with `min-w-0 truncate`, because an inline element has no width to cut at.
+
+```tsx
+import {
+  DataTable,
+  type DataTableColumn,
+} from "@romardoinog/harmos-ui-data-table";
+
+interface Customer {
+  id: string;
+  name: string;
+  city: string;
+}
+
+const COLUMNS: ReadonlyArray<DataTableColumn<Customer>> = [
+  {
+    field: "name",
+    headerName: "Customer",
+    width: 160,
+    renderCell: ({ formattedValue }) => (
+      <div data-cell-text="" className="min-w-0 truncate font-medium">
+        {formattedValue}
+      </div>
+    ),
+  },
+  { field: "city", headerName: "City" },
+];
+
+export default function Customers({
+  customers,
+}: {
+  customers: ReadonlyArray<Customer>;
+}) {
+  return (
+    <DataTable
+      label="Customers"
+      rows={customers}
+      columns={COLUMNS}
+      rowSelection={false}
+    />
+  );
+}
+```
