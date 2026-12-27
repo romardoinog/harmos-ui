@@ -1,3 +1,112 @@
-# harmos-ui-data-table
+# Harmos UI data table
 
-The data table package `@romardoinog/harmos-ui-data-table`.
+The data table of Harmos UI, in the way of the MUI X Data Grid. The package is `@romardoinog/harmos-ui-data-table`. It is private.
+
+The documentation is on the documentation site, in the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs).
+
+## Install it
+
+### Before it is published
+
+The package is not published yet. Until then, install it from a file:
+
+1. Run `bun pm pack` in this repository, and in `packages/harmos-ui` of [harmos-ui](https://github.com/romardoinog/harmos-ui). Each command writes a `.tgz` file.
+2. Put the two files into a folder `vendor` in the app.
+3. Name them in `package.json`, and run `bun install`. The entry in `overrides` gives the data table the same file. Without it, Bun looks for `@romardoinog/harmos-ui` in the npm registry.
+
+   ```json
+   {
+     "dependencies": {
+       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz",
+       "@romardoinog/harmos-ui-data-table": "file:vendor/romardoinog-harmos-ui-data-table-0.2.3.tgz"
+     },
+     "overrides": {
+       "@romardoinog/harmos-ui": "file:vendor/romardoinog-harmos-ui-0.2.4.tgz"
+     }
+   }
+   ```
+
+To take a newer build of `@romardoinog/harmos-ui`, raise its `version` before you pack it, and change the file name everywhere in `package.json` (the dependency and `overrides`). With the same version, Bun keeps the old build, and a frozen install fails because `bun.lock` holds the old checksum. Keep the old file until `bun install` has run, because `bun.lock` still names it. Then delete it.
+
+### After it is published
+
+The package will be in GitHub Packages, the npm registry of GitHub. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
+
+1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
+
+   ```ini
+   @romardoinog:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+   ```
+
+2. Set `GITHUB_PACKAGES_TOKEN` in the environment. Never write the token into the file.
+3. Install the package and its base.
+
+   ```bash
+   bun add @romardoinog/harmos-ui @romardoinog/harmos-ui-data-table
+   ```
+
+### Add the styles
+
+Import the styles after the ones of Harmos UI.
+
+```css
+@import "tailwindcss";
+@import "@romardoinog/harmos-ui/styles.css";
+@import "@romardoinog/harmos-ui-data-table/styles.css";
+```
+
+## Let an AI agent use it
+
+The package brings a guide for AI agents, for example Claude Code: [AGENTS.md](./AGENTS.md), [EXAMPLES.md](./EXAMPLES.md) and `llms.txt`. Add this line to the `AGENTS.md` or `CLAUDE.md` file of the app:
+
+```md
+Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` and follow it.
+```
+
+If you change a prop, a column option or a default, correct these files in the same change.
+
+## Change the language
+
+The texts are English. `locales` has them in Arabic, Filipino, French, German, Japanese and Spanish. An app loads only the languages that it imports.
+
+For one table, set `localeText`:
+
+```tsx
+import { DataTable } from "@romardoinog/harmos-ui-data-table";
+import filipino from "@romardoinog/harmos-ui-data-table/locales/filipino";
+
+<DataTable label="Orders" rows={rows} columns={columns} localeText={filipino} />;
+```
+
+For every table, set it once in the theme:
+
+```tsx
+import { createTheme, ThemeProvider } from "@romardoinog/harmos-ui";
+
+const theme = createTheme({
+  components: { DataTable: { defaultProps: { localeText: filipino } } },
+});
+
+<ThemeProvider theme={theme}>{app}</ThemeProvider>;
+```
+
+- To change one text, spread the language: `{ ...filipino, noRows: "Walang order" }`. Create the object outside of the component.
+- Arabic also needs `dir="rtl"` on the page.
+- The dates and the numbers in the cells follow the language of the browser. A `valueFormatter` changes them.
+- The messages about an error in a formula stay English. The descriptions of the built-in functions also stay English, unless the app replaces the functions with `formulaFunctions`.
+
+## Work on it
+
+`vendor` holds the packed `@romardoinog/harmos-ui` for the tests and the type-check, because that package is not published yet. To test against a newer one, replace the file as in [Before it is published](#before-it-is-published). Here the dependency stands in `devDependencies`.
+
+| Command | Effect |
+|---|---|
+| `bun run check` | Runs the type-check, the lint, the tests and the build |
+| `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
+
+To publish a new version:
+
+1. Change `version` in `package.json`.
+2. Merge the change.
+3. Start the `Publish` workflow on GitHub. It runs the full check first, and it skips a version that is already published.

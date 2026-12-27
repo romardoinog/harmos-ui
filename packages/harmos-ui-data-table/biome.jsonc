@@ -1,0 +1,82 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["src/**", "scripts/**", "*.css", "*.ts", "!**/dist"]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            // React, then packages, then files of this repo, then icons.
+            "groups": [
+              ["react", "react-dom", "react-dom/**"],
+              [":PACKAGE:", "!@romardoinog/harmos-ui/icons"],
+              ":BLANK_LINE:",
+              [":PATH:", "!**/icons"],
+              ":BLANK_LINE:",
+              ["@romardoinog/harmos-ui/icons", "**/icons"]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "linter": {
+    "rules": {
+      "a11y": {
+        // On a phone the CSS takes the table layout away, and the browser then drops the roles
+        // of the table elements. The explicit roles keep the table readable for a screen reader.
+        "noRedundantRoles": "off"
+      },
+      "style": {
+        "useImportType": {
+          "level": "error",
+          "options": {
+            "style": "inlineType"
+          }
+        }
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["*.css"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      // The grid places its rows one by one, which table elements cannot do. So it draws `div`
+      // elements with the roles of a grid, and its cells take the focus instead of its rows.
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useFocusableInteractive": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    }
+  ]
+}

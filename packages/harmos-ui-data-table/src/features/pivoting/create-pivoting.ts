@@ -1,0 +1,102 @@
+import createModel from "../../core/create-model";
+import createSelector from "../../core/create-selector";
+import { type FeaturePart } from "../../core/feature";
+import { type InitialStateInput, type Table } from "../../core/table";
+import { type ColumnState, type DataTableColumn } from "../../types/column";
+import { type ColumnGroup } from "../columns/types";
+import { type PivotingApi, type PivotingState } from "./types";
+import getComputedColumns from "./utils/get-computed-columns";
+import getPivotFields from "./utils/get-pivot-fields";
+import selectPivot from "./utils/select-pivot";
+
+const NO_COLUMN_GROUPS: ReadonlyArray<ColumnGroup> = [];
+
+/** Returns the state of the pivot from the initial state. */
+export function getPivotingInitialState(
+  input: InitialStateInput,
+): PivotingState {
+  const initial = input.initialState.pivoting;
+  return {
+    pivotModel: initial?.model ?? { rows: [], columns: [], values: [] },
+    pivotActive: initial?.active ?? false,
+  };
+}
+
+/** Returns the columns of the app, with the ones that a formula fills after them. */
+const selectAppColumns = createSelector(
+  (table: Table) => {
+    const { columns, computedColDef, disableComputedColumns, dataSource } =
+      table.store.getProps();
+    return {
+      columns,
+      computedColDef,
+      model: table.api.getComputedColumns(),
+      hasComputed: disableComputedColumns !== true && dataSource == null,
+    };
+  },
+  ({ columns, model, hasComputed }, table): ReadonlyArray<DataTableColumn> => {
+    if (!hasComputed || model.length === 0) return columns;
+    // A computed column must not replace a column of the app that has the same field.
+    const fields = new Set(columns.map((column) => column.field));
+    const added = model.filter(({ field }) => !fields.has(field));
+    return [...columns, ...getComputedColumns(table, added)];
+  },
+);
+
+const selectPivotableColumns = createSelector(
+  (table: Table) => {
+    const { columns, dataSource, getPivotDerivedColumns } =
+      table.store.getProps();
+    return { columns, dataSource, getPivotDerivedColumns };
+  },
+  (_input, table): ReadonlyArray<ColumnState> => {
+    const columns: Array<ColumnState> = [];
+    for (const field of getPivotFields(table.store.getProps()).values()) {
+      if (field.isPivotable) columns.push(field.column);
+    }
+    return columns;
+  },
+);
+
+/** Creates the pivot, which replaces the columns and the rows of the app while it is active. */
+export default function createPivoting(
+  table: Table,
+): FeaturePart<PivotingApi, "sourceColumns" | "columnGroups" | "sourceRows"> {
+  const { getState, getProps, setState } = table.store;
+  const model = createModel(table, {
+    readProp: () => getProps().pivotModel,
+    readState: () => getState().pivotModel,
+    writeState: (pivotModel) => setState({ pivotModel }),
+    onChange: (next) => getProps().onPivotModelChange?.(next),
+    event: { name: "pivotModelChange", toParams: (next) => next },
+  });
+  const active = createModel(table, {
+    readProp: () => getProps().pivotActive,
+    readState: () => getState().pivotActive,
+    writeState: (pivotActive) => setState({ pivotActive }),
+    onChange: (next) => getProps().onPivotActiveChange?.(next),
+    event: { name: "pivotActiveChange", toParams: (next) => next },
+  });
+  const isPivotActive = () =>
+    getProps().disablePivoting !== true && active.get();
+
+  return {
+    api: {
+      getPivotModel: model.get,
+      setPivotModel: model.set,
+      isPivotActive,
+      setPivotActive: active.set,
+      getPivotFields: () => selectPivotableColumns(table),
+    },
+    selectors: {
+      sourceColumns: () =>
+        isPivotActive() ? selectPivot(table).columns : selectAppColumns(table),
+      columnGroups: () =>
+        isPivotActive()
+          ? selectPivot(table).columnGroups
+          : (getProps().columnGroupingModel ?? NO_COLUMN_GROUPS),
+      sourceRows: () =>
+        isPivotActive() ? selectPivot(table).rows : getState().rowsById,
+    },
+  };
+}

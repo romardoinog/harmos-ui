@@ -1,0 +1,61 @@
+import { type Table } from "../../../core/table";
+import { type RowId } from "../../rows/types";
+import { type ClipboardPasteEnd } from "../types";
+import { type PasteData } from "./get-paste-targets";
+
+/** The new values per row, by field. */
+export type RowValues = ReadonlyMap<RowId, Readonly<Record<string, unknown>>>;
+
+/** Collects the changed rows while a paste or a fill runs. */
+export interface PasteResult {
+  oldRows: Map<RowId, object>;
+  newRows: Map<RowId, object>;
+  createdRows: Map<RowId, object>;
+}
+
+/** Saves the rows at the same time. A row that the app refuses keeps its values. */
+export async function saveRowValues(
+  { api }: Table,
+  values: RowValues,
+  { oldRows, newRows }: PasteResult,
+): Promise<void> {
+  const ids = [...values.keys()];
+  const results = await Promise.allSettled(
+    ids.map((id) => api.saveCellValues(id, values.get(id) ?? {})),
+  );
+  ids.forEach((id, index) => {
+    const result = results[index];
+    // `onProcessRowUpdateError` or `onDataSourceError` has the reason of a refusal.
+    if (result?.status !== "fulfilled") return;
+    const { oldRow, newRow } = result.value;
+    if (Object.is(oldRow, newRow)) return;
+    oldRows.set(id, oldRow);
+    newRows.set(id, newRow);
+  });
+}
+
+/**
+ * Runs a paste or a fill between its two events, so the history records it as one step. The
+ * second event also comes after an error, because the history waits for it.
+ */
+export default async function runPasteStep(
+  { events }: Table,
+  data: PasteData,
+  run: (result: PasteResult) => Promise<void>,
+): Promise<ClipboardPasteEnd> {
+  const result: PasteResult = {
+    oldRows: new Map(),
+    newRows: new Map(),
+    createdRows: new Map(),
+  };
+  events.publish("clipboardPasteStart", { data });
+  try {
+    await run(result);
+  } catch (error) {
+    // A callback of the app failed, for example `pastedValueParser`.
+    console.error(error);
+  } finally {
+    events.publish("clipboardPasteEnd", result);
+  }
+  return result;
+}

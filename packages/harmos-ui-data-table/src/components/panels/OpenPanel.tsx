@@ -1,0 +1,78 @@
+import { type ComponentType, useState } from "react";
+
+import { useTable, useTableValue } from "../../core/table-context";
+import { type DataTableSlots } from "../../types/props";
+import { type PanelName } from "../../types/state";
+import useLabels from "../shell/use-labels";
+import ColumnsPanel from "./columns/ColumnsPanel";
+import Dropdown from "./Dropdown";
+import FilterPanel from "./filters/FilterPanel";
+import isPanelDisabled from "./is-panel-disabled";
+import PivotPanel from "./pivot/PivotPanel";
+import useIsReady from "./use-is-ready";
+import useLastButton from "./use-last-button";
+
+type PanelSlot = Extract<
+  keyof DataTableSlots,
+  "columnsPanel" | "filterPanel" | "pivotPanel"
+>;
+
+interface PanelParts {
+  slot: PanelSlot;
+  Content: ComponentType;
+  className: string;
+}
+
+const PANELS: Readonly<Record<PanelName, PanelParts>> = {
+  columns: { slot: "columnsPanel", Content: ColumnsPanel, className: "w-80" },
+  // Wide enough for the three fields of a rule in one line.
+  filters: {
+    slot: "filterPanel",
+    Content: FilterPanel,
+    className: "w-[40rem]",
+  },
+  pivot: { slot: "pivotPanel", Content: PivotPanel, className: "w-80" },
+};
+
+/** The open panel: the columns, the filters or the pivot, as a dropdown at its button. */
+export default function OpenPanel() {
+  const { api } = useTable();
+  const labels = useLabels();
+  const isReadyRef = useIsReady();
+  const lastButtonRef = useLastButton();
+  const chosenPanel = useTableValue(({ store }) => store.getState().openPanel);
+  const openPanel = useTableValue((table) =>
+    chosenPanel == null || isPanelDisabled(table, chosenPanel)
+      ? null
+      : chosenPanel,
+  );
+  // A panel of `initialState` can wait for the columns. Nobody has opened it when they arrive.
+  const [waitingPanel, setWaitingPanel] = useState(
+    openPanel == null ? chosenPanel : null,
+  );
+  if (waitingPanel != null && waitingPanel !== chosenPanel) {
+    setWaitingPanel(null);
+  }
+  const Own = useTableValue(({ store }) =>
+    openPanel == null
+      ? null
+      : (store.getProps().slots?.[PANELS[openPanel].slot] ?? null),
+  );
+  if (openPanel == null) return null;
+  const { Content, className } = PANELS[openPanel];
+  const Shown = Own ?? Content;
+  return (
+    <Dropdown
+      key={openPanel}
+      name={openPanel}
+      label={labels[openPanel]}
+      onClose={api.hidePanel}
+      isReadyRef={isReadyRef}
+      hasWaited={openPanel === waitingPanel}
+      lastButtonRef={lastButtonRef}
+      className={className}
+    >
+      <Shown />
+    </Dropdown>
+  );
+}

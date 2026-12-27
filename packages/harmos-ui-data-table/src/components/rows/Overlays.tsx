@@ -1,0 +1,222 @@
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+} from "react";
+import Button from "@romardoinog/harmos-ui/Button";
+import LinearProgress from "@romardoinog/harmos-ui/LinearProgress";
+
+import { type Table } from "../../core/table";
+import { useTable, useTableValue } from "../../core/table-context";
+import showsCards from "../../core/utils/shows-cards";
+import { getPinnedEndSpace } from "../../features/row-layout/utils/edge-spaces";
+import { ROOT_ROW_ID } from "../../features/rows/types";
+import { type DataTableSlots } from "../../types/props";
+import { hasShownColumn } from "../grid/control-columns";
+import { useHeadSizes } from "../grid/head-sizes";
+import { selectFilterCounts } from "../header/column-marks";
+import isPanelDisabled from "../panels/is-panel-disabled";
+import isTableLoading from "../shell/is-table-loading";
+import { useAnnounce, useSlots } from "../shell/shell-context";
+import useLabels from "../shell/use-labels";
+import useTableProps from "../shell/use-table-props";
+import LoadingOverlay, { getRowHeight } from "./LoadingOverlay";
+import retryRows from "./retry-rows";
+
+type EmptyState = "noColumns" | "emptyPivot" | "noRows" | "noResults";
+type OverlayName = "loading" | "loadingNext" | "error" | EmptyState;
+
+const SLOT_NAMES = {
+  loading: "loadingOverlay",
+  loadingNext: null,
+  error: null,
+  noColumns: "noColumnsOverlay",
+  emptyPivot: "emptyPivotOverlay",
+  noRows: "noRowsOverlay",
+  noResults: "noResultsOverlay",
+} as const satisfies Record<OverlayName, keyof DataTableSlots | null>;
+
+/**
+ * The wheel, a finger and the scroll bar reach the grid below, so a person can still see the other
+ * columns. A content with a button takes the pointer back. `overflow-clip` cuts like `hidden`, but
+ * lets the circle inside stick to the view.
+ */
+const COVER_CLASS =
+  "pointer-events-none absolute inset-x-0 bottom-0 grid grid-rows-[minmax(0,1fr)] overflow-clip *:min-h-0";
+
+/** Whether a filter can be the reason for no rows. A server sends only the rows that pass. */
+function hasFilter(table: Table) {
+  if (table.selectors.rowTree().nodes.size > 1) return true;
+  const { quickFilterValues = [] } = table.api.getFilterModel();
+  if (quickFilterValues.length > 0) return true;
+  // `isEmpty` counts without a value. A rule that still waits for its value does not.
+  return selectFilterCounts(table).size > 0;
+}
+
+/** Returns what the table says instead of its rows, or on top of them. Null if nothing. */
+function getOverlayName(table: Table): OverlayName | null {
+  const { api, selectors, store } = table;
+  if (isTableLoading(table)) return "loading";
+  const { branchErrors, loadingBranches, serverBranches } = store.getState();
+  if (branchErrors.has(ROOT_ROW_ID)) return "error";
+  // With a known number of rows, skeletons stand at the end of the list.
+  const isEndOpen = serverBranches?.get(ROOT_ROW_ID)?.rowCount === -1;
+  if (isEndOpen && loadingBranches.has(ROOT_ROW_ID)) return "loadingNext";
+  // Without a field for the rows, a pivot has no lines.
+  if (api.isPivotActive() && api.getRowGroupingModel().length === 0) {
+    return "emptyPivot";
+  }
+  if (!hasShownColumn(table)) return "noColumns";
+  if (selectors.pageRowIds().length > 0) return null;
+  return hasFilter(table) ? "noResults" : "noRows";
+}
+
+/** Says that the rows did not load. Under rows that loaded before, it is one line. */
+function LoadError({ hasRows }: { hasRows: boolean }) {
+  const table = useTable();
+  const slot = useSlots();
+  const { loadError, retry } = useLabels();
+  const { height } = useTableProps();
+  let className = `${slot.empty} content-center gap-3 *:pointer-events-auto`;
+  if (hasRows) {
+    className =
+      "bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-card px-(--edge-padding) py-2 text-sm";
+    // With a `height`, the line covers the last rows. In a place of its own, it would make the
+    // scroll area smaller, and `lazyLoading` would take that for a scroll and ask again and again.
+    // Without one, it stays in view while the page scrolls along the rows.
+    className += height == null ? " sticky" : " absolute inset-x-0";
+  }
+  return (
+    <div role="alert" className={className}>
+      <p className="text-stop">{loadError}</p>
+      <Button
+        variant="outlined"
+        size="small"
+        onClick={() => {
+          // The button goes away, and its focus would go to the page.
+          table.store.setState({ hasFocus: true });
+          retryRows(table, ROOT_ROW_ID);
+        }}
+      >
+        {retry}
+      </Button>
+    </div>
+  );
+}
+
+/** A line at the end of a list that loads its next rows. */
+function NextRowsProgress() {
+  const { loading } = useLabels();
+  return (
+    <div className="absolute inset-x-0 bottom-0">
+      <LinearProgress aria-label={loading} className="w-full" />
+    </div>
+  );
+}
+
+/** Says why no rows show, also to a screen reader. */
+function EmptyText({ name }: { name: EmptyState }) {
+  const { api } = useTable();
+  const labels = useLabels();
+  const announce = useAnnounce();
+  const canShowColumns = useTableValue(
+    (table) => !isPanelDisabled(table, "columns"),
+  );
+  const text = labels[name];
+  // `announce` is a new function after each change of the look, which must not repeat the text.
+  const announceText = useEffectEvent(announce);
+  useEffect(() => announceText(text), [text]);
+  return (
+    <div className="grid justify-items-center gap-3 text-center text-balance">
+      <p>{text}</p>
+      {name === "noColumns" && canShowColumns ? (
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => api.showPanel("columns")}
+        >
+          {labels.showColumns}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Returns the distance of the rows from the top of the table: the titles and the pinned rows. */
+function useRowsTop(hasRows: boolean): number {
+  const { totalHeight } = useHeadSizes();
+  const isCards = useTableValue(showsCards);
+  const rowHeight = useTableValue(getRowHeight);
+  const pinnedEndSpace = useTableValue(getPinnedEndSpace);
+  const pinnedCount = useTableValue(({ store }) => {
+    const { top = [], bottom = [] } = store.getProps().pinnedRows ?? {};
+    return top.length + bottom.length;
+  });
+  // `placeBelowCardTitles` measures the titles above the cards.
+  if (isCards) return 0;
+  if (hasRows) return totalHeight;
+  return totalHeight + pinnedCount * rowHeight + pinnedEndSpace;
+}
+
+/** Moves the cover of the cards below their titles, which have no fixed height and can scroll away. */
+function placeBelowCardTitles(cover: HTMLDivElement | null) {
+  const frame = cover?.parentElement ?? null;
+  const title = frame?.querySelector('[role="columnheader"]') ?? null;
+  const head = title?.closest('[role="rowgroup"]') ?? null;
+  if (cover == null || frame == null || head == null) return;
+  const { bottom } = head.getBoundingClientRect();
+  const top = Math.max(0, bottom - frame.getBoundingClientRect().top);
+  cover.style.top = `${top}px`;
+}
+
+/** What stands in place of the rows while they load, or if there are none. */
+export default function Overlays() {
+  const slot = useSlots();
+  const { slots, height } = useTableProps();
+  const name = useTableValue(getOverlayName);
+  const isCards = useTableValue(showsCards);
+  const hasRows = useTableValue(
+    ({ selectors }) => selectors.pageRowIds().length > 0,
+  );
+  const top = useRowsTop(hasRows);
+  if (name == null) return null;
+  if (name === "loadingNext") return <NextRowsProgress />;
+
+  const slotName = SLOT_NAMES[name];
+  const Own: ComponentType | null =
+    slotName == null ? null : (slots?.[slotName] ?? null);
+  let content: ReactNode = null;
+  if (name === "error") {
+    content = <LoadError hasRows={hasRows} />;
+  } else if (name !== "loading") {
+    content = (
+      <div className={`${slot.empty} *:pointer-events-auto`}>
+        {Own == null ? <EmptyText name={name} /> : <Own />}
+      </div>
+    );
+  } else if (Own == null) {
+    content = <LoadingOverlay hasRows={hasRows} />;
+  } else {
+    content = (
+      <div className="contents *:pointer-events-auto">
+        <Own />
+      </div>
+    );
+  }
+  // With a `height`, the grid fills it also without rows, and the text covers its empty part.
+  const isCover = hasRows
+    ? name !== "error"
+    : height != null && name !== "noColumns" && !isCards;
+  return (
+    // This box also stands around a content that covers nothing. Without it, a change of the layout
+    // would mount `EmptyText` again, and a screen reader would say the text twice.
+    <div
+      ref={isCover && isCards ? placeBelowCardTitles : null}
+      className={isCover ? COVER_CLASS : "contents"}
+      style={isCover ? { top } : undefined}
+    >
+      {content}
+    </div>
+  );
+}

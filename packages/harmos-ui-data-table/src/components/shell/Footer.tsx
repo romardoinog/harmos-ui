@@ -1,0 +1,57 @@
+import { useTableValue } from "../../core/table-context";
+import { FOOTER_ATTRIBUTE } from "../../features/exporting/utils/print-table";
+import { hasPages } from "../../features/pagination/utils/create-pages";
+import { hasFooter } from "../../features/row-layout/utils/edge-spaces";
+import selectSelectedCount from "../../features/selection/utils/select-selected-count";
+import {
+  PageButtons,
+  PageSizeSelect,
+  RowCountText,
+  RowRangeText,
+} from "./PageControls";
+import { useSlots } from "./shell-context";
+import useLabels from "./use-labels";
+import useTableProps from "./use-table-props";
+
+function DefaultFooter() {
+  const {
+    autoPageSize,
+    hideFooterPagination,
+    hideFooterRowCount,
+    hideFooterSelectedRowCount,
+  } = useTableProps();
+  const { selectedRows } = useLabels();
+  const isPaged = useTableValue(hasPages);
+  const selectedCount = useTableValue((table) =>
+    hideFooterSelectedRowCount === true ? 0 : selectSelectedCount(table),
+  );
+  const hasControls = isPaged && hideFooterPagination !== true;
+  const hasRowCount = hideFooterRowCount !== true;
+  const CountText = isPaged ? RowRangeText : RowCountText;
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+      {selectedCount === 0 ? null : (
+        // `dir` keeps the order of a text in another language than the page.
+        <span dir="auto">{selectedRows(selectedCount)}</span>
+      )}
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+        {hasControls && autoPageSize !== true ? <PageSizeSelect /> : null}
+        {hasRowCount ? <CountText /> : null}
+        {hasControls ? <PageButtons /> : null}
+      </div>
+    </div>
+  );
+}
+
+/** The part below the grid: the selected rows and the pages, or the footer of the app. */
+export default function Footer() {
+  const { slots } = useTableProps();
+  const slot = useSlots();
+  if (!useTableValue(hasFooter)) return null;
+  const Content = slots?.footer ?? DefaultFooter;
+  return (
+    <div {...{ [FOOTER_ATTRIBUTE]: "" }} className={slot.footer}>
+      <Content />
+    </div>
+  );
+}

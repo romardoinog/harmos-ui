@@ -1,0 +1,213 @@
+# Harmos UI data table for AI agents
+
+`DataTable` shows many rows that a person sorts, searches, filters, edits, groups and exports. It has the API of the MUI X Data Grid, with the features of Pro and Premium in one component and without a license key. Read this file before you write or change a table in an app that uses `@romardoinog/harmos-ui-data-table`.
+
+The table is built with Harmos UI. Read `node_modules/@romardoinog/harmos-ui/AGENTS.md` first: its main rule, "the theme owns the look", also counts here.
+
+## Set up the app once
+
+Import the styles after the ones of Harmos UI. Without the last line, the table has missing styles, and no build error tells you.
+
+```css
+@import "tailwindcss";
+@import "@romardoinog/harmos-ui/styles.css";
+@import "@romardoinog/harmos-ui/baseline.css";
+@import "@romardoinog/harmos-ui-data-table/styles.css";
+```
+
+The table needs no provider and no license.
+
+## Pick the right table
+
+| Need | Use |
+|---|---|
+| A few rows to read | `Table` of `@romardoinog/harmos-ui` |
+| Up to about 30 rows with one search or one filter | `Table`, with a `TextField` and a `Select` above it |
+| Rows to sort, filter, page, select, edit or export | `DataTable` with `rows` |
+| Rows that stay on a server | `DataTable` with a `dataSource` |
+
+## The smallest table
+
+```tsx
+import {
+  DataTable,
+  type DataTableColumn,
+} from "@romardoinog/harmos-ui-data-table";
+
+interface Order {
+  id: string;
+  customer: string;
+  total: number;
+  orderedOn: Date;
+}
+
+const COLUMNS: ReadonlyArray<DataTableColumn<Order>> = [
+  { field: "customer", headerName: "Customer" },
+  { field: "total", headerName: "Total", type: "number" },
+  { field: "orderedOn", headerName: "Ordered on", type: "date" },
+];
+
+export default function OrderTable({
+  orders,
+}: {
+  orders: ReadonlyArray<Order>;
+}) {
+  return (
+    <DataTable label="Orders" rows={orders} columns={COLUMNS} showToolbar />
+  );
+}
+```
+
+`label` and `columns` are required. `label` is the name of the table for a screen reader. It does not show on the screen, so add a heading above the table if the page needs one.
+
+## Rules that prevent most mistakes
+
+1. **Keep `columns`, `rows`, `dataSource` and `slots` stable.** Create them outside of the component, or with `useMemo`. A new `columns` array resets the order and the widths that a person chose. A new `dataSource` loads everything again. A new component in `slots` starts again on each render.
+2. **Give each row an `id`.** If the id has another name, set `getRowId={(row) => row.orderNumber}`.
+3. **Set the `type` of each column** that is not a short text. It decides the sort, the filter and the editor.
+4. **Give a `date` or `dateTime` column `Date` objects.** Turn a text into one with `valueGetter: (value) => (value == null ? null : new Date(String(value)))`.
+5. **Keep the value and the look apart.** `valueGetter` returns the value, `valueFormatter` returns the shown text, and `renderCell` returns a component. The sort and the filter use the value. The search and a CSV file use the text. The search skips `date`, `dateTime` and `boolean` columns, and in a `number` column a word must equal the whole text. `getApplyQuickFilterFn` of the column changes that.
+6. **Call no hook inside `renderCell`.** Return a component, and call the hook in that component.
+7. **Pass a `…Model` prop only together with its callback.** Without the prop, the table keeps that state itself. To set only the start, use `initialState`.
+8. **Set a `height` if the table must scroll inside itself.** Without it, the table is as high as its rows.
+9. **Turn off the selection if nothing uses it:** `rowSelection={false}`. By default, a click on a row selects it.
+10. **Check the kind of a row in a table with groups, totals or a pivot.** The table makes rows there, and `row` is an empty object in them. In `renderCell`, read `rowNode.type` first.
+
+## Columns
+
+| `type` | The value | Its filter operators |
+|---|---|---|
+| `string`, the default | a text | `contains`, `doesNotContain`, `equals`, `doesNotEqual`, `startsWith`, `endsWith`, `isEmpty`, `isNotEmpty`, `isAnyOf` |
+| `longText` | a text that opens in full | the same as `string` |
+| `number` | a number | `=`, `!=`, `>`, `>=`, `<`, `<=`, `isEmpty`, `isNotEmpty`, `isAnyOf` |
+| `date`, `dateTime` | a `Date` | `is`, `not`, `after`, `onOrAfter`, `before`, `onOrBefore`, `isEmpty`, `isNotEmpty` |
+| `boolean` | `true` or `false` | `is` |
+| `singleSelect` | one of `valueOptions` | `is`, `not`, `isAnyOf` |
+| `multiSelect` | an array of `valueOptions` | `contains`, `doesNotContain`, `isAnyOf`, `isEmpty`, `isNotEmpty` |
+| `actions` | none: buttons in an `ActionsCell` | none |
+| `custom` | anything, drawn by `renderCell` | the same as `string` |
+
+- `valueOptions` is a list of values, or of `{ value, label }` if the value is a code.
+- A column without `width` and `flex` shares the free space, and is at least 100 pixels wide. `flex` sets its share, and `width` fixes it.
+- `editable: true` lets a person edit the cells. `sortable`, `filterable`, `hideable`, `groupable` and `resizable` are true by default.
+- For a price, use `type: "number"` with a `valueFormatter`. Don't put a formatted text into the row, because the sort then compares letters.
+
+## Pick a feature
+
+| Need | Use |
+|---|---|
+| Search box, column and filter dropdowns, density, export | `showToolbar` |
+| An "Add" button beside them | `toolbarActions={<Button>…</Button>}` |
+| A sort, a filter or a page size at the start | `initialState`, see [below](#the-state-at-the-start) |
+| Checkboxes and an action on several rows | `checkboxSelection`, `disableRowSelectionOnClick`, and `getSelectedRows` of `apiRef` |
+| Buttons in each row | a column with `type: "actions"`, whose `renderCell` returns one `<ActionsCell {...params}>` with an `ActionsCellItem` per action. Each one has a `label` and an `onClick`. With an `icon`, it is an icon button. With `showInMenu`, it is in a menu |
+| Open the details of a row | `onRowClick` for a page or a `Drawer`, with `rowSelection={false}`. Also put a link or a button in the row. In a table with `editable` cells or checkboxes, use only that link or button, because a click on the row has another meaning there |
+| Details under the row | `getDetailPanelContent` |
+| Edit in the cell | `editable` on the column and `processRowUpdate` on the table |
+| Edit a whole row at once | `editMode="row"` |
+| Rows from a server | `dataSource` |
+| Rows from a server that load during the scroll | `dataSource` and `lazyLoading` |
+| One long list without pages | `pagination={false}` and a `height` |
+| Groups of rows | `initialState.rowGrouping.model`, for example `["category"]`. The table adds a column for the groups and keeps the grouped one, so hide that with `initialState.columns.columnVisibilityModel`, for example `{ category: false }` |
+| A total | `initialState.aggregation.model`, for example `{ total: "sum" }` |
+| A tree | `treeData` and `getTreeDataPath` |
+| A pivot table | `initialState.pivoting` with a `model` and `active: true` |
+| Columns that stay in view | `initialState.pinnedColumns`, for example `{ end: ["actions"] }`. The column of the groups has the exported name `GROUPING_FIELD` |
+| Rows that stay in view | `pinnedRows` |
+| A person moves the rows | `rowReordering` and `onRowOrderChange` |
+| A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Excel and print return a promise |
+| Keep the settings of a person | `exportState` of `apiRef`, and `initialState` at the next visit |
+| Loading | `loading`. A `dataSource` shows it itself |
+| Another text for an empty table | `localeText={{ noRows: "No orders yet." }}` |
+| Another language | `localeText` with a default import: `import filipino from "@romardoinog/harmos-ui-data-table/locales/filipino"`. The others are `arabic`, `french`, `german`, `japanese` and `spanish`. For every table, set it in the theme: `DataTable: { defaultProps: { localeText: filipino } }` |
+
+[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, and groups with totals. Read the one that is closest to your screen first.
+
+## The state at the start
+
+```tsx
+import { type DataTableInitialState } from "@romardoinog/harmos-ui-data-table";
+
+const START: DataTableInitialState = {
+  sorting: { sortModel: [{ field: "total", sort: "desc" }] },
+  filter: {
+    filterModel: { items: [{ field: "total", operator: ">", value: 100 }] },
+  },
+  pagination: { paginationModel: { pageSize: 10 } },
+  columns: { columnVisibilityModel: { orderedOn: false } },
+  pinnedColumns: { end: ["actions"] },
+};
+```
+
+The page size must be one of `pageSizeOptions`, which is 10, 25, 50 and 100 by default. A table starts with 25. If there is more than one filter rule, give each one an `id`.
+
+## Methods
+
+Create the ref in the component, pass it to the table, and use it in an event handler or an effect. It is null during the first render.
+
+```tsx
+const apiRef = useDataTableApiRef<Order>();
+const removeSelected = () => {
+  const api = apiRef.current;
+  if (api == null) return;
+  const selected = [...api.getSelectedRows().values()];
+  api.updateRows(selected.map((row) => ({ ...row, _action: "delete" })));
+};
+```
+
+Inside of a part in `slots`, call `useDataTable()` for the methods and `useDataTableValue(selector)` for a value that must stay current. The selector must return the same object while nothing changes, so let it return a part of the state or a single value, such as a count. `updateRows` changes only the table. If the app keeps the rows in its own state, change them there.
+
+## Rows from a server
+
+- `getRows` gets `sortModel`, `filterModel`, `start` and `end`. The words of the search box are in `filterModel.quickFilterValues`.
+- A rule without a `value` is not complete yet. Ignore it, except for `isEmpty` and `isNotEmpty`. With `isAnyOf`, the value is an array.
+- Save an edit with `updateRow` of the `dataSource`. If it throws, the cell stays open, and `onDataSourceError` gets `{ type: "updateRow", cause }`. `processRowUpdate` and `onProcessRowUpdateError` then do not run.
+- After any other change on the server, call `apiRef.current?.dataSource.clearCache()` and then `apiRef.current?.dataSource.fetchRows()`. With groups or a tree, call `fetchRows(undefined, { keepChildrenExpanded: false })`. It closes the open groups and drops their old rows.
+- Set `disableRowGrouping` and `disablePivoting`, unless the server handles `groupFields`, `groupKeys` and `pivotModel`.
+- `getSelectedRows` knows only the loaded rows. The checkbox in the title gives the model `{ type: "exclude", ids }`, which means every row that matches the search and the filter, except these. For an action on them, send the model together with `getFilterModel()`. Otherwise the server also changes rows that the filter hides. To let the checkbox take only the page, set `checkboxSelectionVisibleOnly`.
+- With `isRowSelectable` or `disableRowSelectionExcludeModel`, the model is `{ type: "include", ids }` and holds only loaded rows.
+- To keep a selection while a person changes the page, set `keepNonExistentRowsSelected` and read `getRowSelectionModel()`.
+
+## On a phone
+
+- A table that is narrower than 672 pixels shows each row as a card, with the title of each column beside its value. You write nothing for it.
+- `layout="table"` keeps the columns, and a person scrolls to the side. Use it only if people compare the values of a column.
+- `listView` with a `listViewColumn` draws your own short row.
+- Don't hide columns by width with classes, and don't build a second list for the phone.
+
+## Change the look
+
+Take the first step that works:
+
+1. The style settings of Harmos UI. The table follows its colours, corners, borders, `--cell-padding` and focus ring.
+2. `density`, which is `compact`, `standard` or `comfortable`, and `showCellVerticalBorder` and `showColumnVerticalBorder`. `density` without `onDensityChange` is fixed, so add `disableDensitySelector`. To set only the start, use `initialState={{ density: "compact" }}`.
+3. `DataTable` in the theme, with `defaultProps`, `classes` and `variants`. Every table follows.
+4. `getRowClassName={({ row }) => …}` on the table, and `cellClassName: ({ row, value }) => …` on a column, if the look depends on the data. To colour a row, set `--row-bg` to a solid colour, for example `[--row-bg:color-mix(in_srgb,var(--color-stop)_12%,var(--color-card))]`.
+5. `classes` on one table. Its parts are `root`, `toolbar`, `frame`, `table`, `head`, `headRow`, `headCell`, `body`, `row`, `cell`, `cellLabel`, `detailPanel`, `empty` and `footer`.
+
+For a state such as "Paid", return a `Chip` with a `color` from `renderCell`. Don't write colours into a cell.
+
+## What differs from MUI X
+
+| MUI X | Harmos UI |
+|---|---|
+| `DataGrid`, `DataGridPro`, `DataGridPremium` | `DataTable` |
+| `GridColDef` | `DataTableColumn<Row>` |
+| `useGridApiRef` | `useDataTableApiRef<Row>` |
+| `GridActionsCellItem` | `ActionsCellItem`, with all items of a row inside one `<ActionsCell {...params}>` |
+| `aria-label` | `label`, which is required |
+| `left` and `right` of `pinnedColumns` | `start` and `end` |
+| `event.defaultMuiPrevented` | `event.defaultTablePrevented` |
+| `sx`, `slotProps` | `classes`, the theme, and `slots` |
+| A box with a height around the grid | the `height` prop |
+| `LicenseInfo` | nothing |
+| The charts panel and the AI assistant | not available |
+
+This guide does not name every prop. `./dist/types/props.d.ts` leads to all of them, and `./dist/types/column.d.ts` to the options of a column. Each one has a comment. Read them before you use a prop that is not here, and don't guess a name from MUI X.
+
+## Check your work
+
+1. Run the type-check. It finds an unknown prop and an unknown option of a column. It does not find a wrong `field` or a wrong filter operator.
+2. Look for `columns`, `dataSource` or `slots` that a component creates on each render.
+3. Sort, filter and search the table once in the browser, and open the last page.
+4. Look at it at 375 pixels, where the rows are cards, and in dark mode.
