@@ -73,6 +73,7 @@ function NavMenuGroup({
   onToggle,
   onNavigate,
 }: NavMenuGroupProps) {
+  const isActive = group.items.some(({ path }) => path === pathname);
   return (
     <Collapsible
       open={isOpen}
@@ -82,7 +83,7 @@ function NavMenuGroup({
           fullWidth
           color="secondary"
           size="small"
-          className="group justify-between text-start text-xs font-semibold text-muted"
+          className={`group justify-between text-start text-xs font-semibold ${isActive ? "text-ink" : "text-muted"}`}
           endIcon={
             <ChevronDown className="transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none" />
           }
