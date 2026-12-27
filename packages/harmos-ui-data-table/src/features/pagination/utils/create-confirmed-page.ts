@@ -64,12 +64,15 @@ const OWN_END: PaginationMeta = { hasNextPage: false };
 const isOwner = (table: Table) =>
   table.store.getProps().paginationMeta === undefined;
 
+/** An app can mirror the mark into its `paginationMeta` prop, so the object tells whose it is. */
+const hasOwnValue = (table: Table) => table.api.getPaginationMeta() === OWN_END;
+
 /**
- * Whether the "no next page" in the state is the table's own mark. The mark holds for one page of
- * this visit, so `exportState` leaves it out.
+ * Whether the "no next page" of the table is its own mark. The mark holds for one page of this
+ * visit, so `exportState` leaves it out.
  */
 export function hasOwnEnd(table: Table): boolean {
-  return ownEnds.has(table) && isOwner(table);
+  return ownEnds.has(table) && hasOwnValue(table);
 }
 
 /**
@@ -94,7 +97,7 @@ function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
       const isSamePage = isSameModel(marked.model, pages.get());
       if (isSamePage && marked.order === readOrder(table)) return;
       ownEnds.delete(table);
-      if (isOwner(table)) table.api.setPaginationMeta({});
+      if (hasOwnValue(table)) table.api.setPaginationMeta({});
     },
   };
 }
@@ -119,10 +122,8 @@ export default function createConfirmedPage(
 
   function confirm(model: PaginationModel) {
     const order = readOrder(table);
-    const isEnd =
-      lastPage != null &&
-      isSameModel(lastPage, model) &&
-      confirmed?.order === order;
+    const isBack = lastPage != null && isSameModel(lastPage, model);
+    const isEnd = isBack && confirmed?.order === order;
     lastPage = null;
     confirmed = { model, order };
     if (isEnd) ownEnd.mark(confirmed);
