@@ -43,12 +43,12 @@ const MENU_SPACE = {
  */
 const NARROW_WIDTH = 128;
 
-/** The line where the dragged column would land. */
+/** The line where the dragged column would land. It covers the line of the resize handle. */
 function DropMark({ dragRole }: { dragRole: ReturnType<typeof getDragRole> }) {
   if (dragRole !== "dropAtStart" && dragRole !== "dropAtEnd") return null;
   return (
     <span
-      className={`absolute inset-y-0 z-1 w-0.5 bg-accent ${dragRole === "dropAtEnd" ? "end-0" : "start-0"}`}
+      className={`absolute inset-y-0 z-2 w-0.5 bg-accent ${dragRole === "dropAtEnd" ? "end-0" : "start-0"}`}
     />
   );
 }

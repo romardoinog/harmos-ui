@@ -71,7 +71,8 @@ const FOCUS_RING =
 
 /**
  * Whether a title shows its menu button, as 1 or 0. A click leaves the focus in the title, so only
- * `focus-visible` counts. The button also stays while its menu is open.
+ * `focus-visible` counts. The button also stays while its menu is open. The line of
+ * `ColumnResizeHandle` reads the same value, so a title without a button sets it too.
  */
 const HAS_MENU =
   "[--has-menu:0] hover:[--has-menu:1] focus-visible:[--has-menu:1] has-focus-visible:[--has-menu:1] has-aria-expanded:[--has-menu:1]";
