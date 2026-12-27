@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -19,7 +21,7 @@ import {
 } from "../../features/row-layout/utils/edge-spaces";
 import selectRowSizes from "../../features/row-layout/utils/select-row-sizes";
 import { type RowId } from "../../features/rows/types";
-import FormulaHighlights from "../formulas/FormulaHighlights";
+import { useHasFormulaSession } from "../formulas/formula-session";
 import RowDropMark from "../rows/RowDropMark";
 import { useSlots } from "../shell/shell-context";
 import BodyRow from "./BodyRow";
@@ -35,6 +37,19 @@ import useShownRows from "./use-shown-rows";
 const TOP_CLASS = "sticky z-2 bg-card [box-shadow:0_-1px_0_var(--color-card)]";
 const BOTTOM_CLASS =
   "sticky z-2 bg-card [box-shadow:0_calc(var(--default-border-width)*-1)_0_var(--color-line),0_1px_0_var(--color-card)]";
+
+const FormulaHighlights = lazy(() => import("../formulas/FormulaHighlights"));
+
+/** The frames of the formula in edit mode. Their code loads when a formula field takes the focus. */
+function OpenFormulaHighlights() {
+  const hasSession = useHasFormulaSession();
+  if (!hasSession) return null;
+  return (
+    <Suspense fallback={null}>
+      <FormulaHighlights />
+    </Suspense>
+  );
+}
 
 /** The rows that stay in view at one edge while the others scroll. */
 function PinnedRows({
@@ -170,7 +185,7 @@ export default function GridBody() {
           );
         })}
         <RowDropMark />
-        <FormulaHighlights />
+        <OpenFormulaHighlights />
       </div>
       <PinnedRows
         ids={counts.bottomIds}

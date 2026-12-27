@@ -5,7 +5,7 @@ import {
   isIdentifier,
 } from "../../features/formulas/utils/formula-text";
 import { isFormulaError } from "../../features/formulas/utils/formula-values";
-import { RESERVED_NAMES } from "../../features/formulas/utils/parse-reference";
+import RESERVED_NAMES from "../../features/formulas/utils/reserved-names";
 import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
 import { selectFormulaView } from "../../features/formulas/utils/select-formula-view";
 import { type RowId } from "../../features/rows/types";

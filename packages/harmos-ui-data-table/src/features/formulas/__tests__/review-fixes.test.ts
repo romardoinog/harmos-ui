@@ -1,15 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableProps } from "../../../types/props";
 import { type FormulaFunction } from "../types";
 import { isFormulaError } from "../utils/formula-values";
+import loadFormulaRuntime from "../utils/load-formula-runtime";
 
 // Each value of a range that a formula walks goes through this check, so its calls measure the work.
 vi.mock("../utils/formula-values", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../utils/formula-values")>();
   return { ...actual, isFormulaError: vi.fn(actual.isFormulaError) };
+});
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
 });
 
 function setup(props: Partial<DataTableProps> & Pick<DataTableProps, "rows">) {

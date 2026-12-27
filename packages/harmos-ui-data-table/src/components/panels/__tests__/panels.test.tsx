@@ -121,17 +121,22 @@ function renderTable(props: Partial<DataTableProps<Person>> = {}) {
   return { api, user: userEvent.setup() };
 }
 
-function renderFilters(
+// A panel loads its code at the first use, so a test waits for its dialog.
+const findPanel = (name: string) => screen.findByRole("dialog", { name });
+
+async function renderFilters(
   items: ReadonlyArray<FilterItem> = [],
   props: Partial<DataTableProps<Person>> = {},
 ) {
-  return renderTable({
+  const table = renderTable({
     initialState: {
       filter: { filterModel: { items } },
       openPanel: "filters",
     },
     ...props,
   });
+  await findPanel(PANELS_LABELS.filters);
+  return table;
 }
 
 const shownNames = () =>
@@ -243,12 +248,13 @@ describe("panels", () => {
 
   it("shows one panel at a time, as the state says", async () => {
     const { api } = renderTable({ initialState: { openPanel: "columns" } });
+    await findPanel(PANELS_LABELS.columns);
     expect(getToggle("Name")).toBeDefined();
 
     act(() => api().showPanel("filters"));
     await waitFor(() => expect(queryToggle("Name")).toBeNull());
     expect(
-      screen.getByRole("button", { name: PANELS_LABELS.addFilter }),
+      await screen.findByRole("button", { name: PANELS_LABELS.addFilter }),
     ).toBeDefined();
 
     act(() => api().hidePanel());
@@ -280,19 +286,24 @@ describe("panels", () => {
 });
 
 describe("columns panel", () => {
-  function renderColumns(props: Partial<DataTableProps<Person>> = {}) {
-    return renderTable({ initialState: { openPanel: "columns" }, ...props });
+  async function renderColumns(props: Partial<DataTableProps<Person>> = {}) {
+    const table = renderTable({
+      initialState: { openPanel: "columns" },
+      ...props,
+    });
+    await findPanel(PANELS_LABELS.columns);
+    return table;
   }
 
-  it("has a toggle per column of the app and none for the table", () => {
-    renderColumns({ checkboxSelection: true });
+  it("has a toggle per column of the app and none for the table", async () => {
+    await renderColumns({ checkboxSelection: true });
 
     for (const title of TITLES) expect(getToggle(title)).toBeDefined();
     expect(queryToggle(SHELL_LABELS.selectionColumn)).toBeNull();
   });
 
   it("hides and shows a column", async () => {
-    const { user } = renderColumns();
+    const { user } = await renderColumns();
 
     await user.click(getToggle("Age"));
     expect(queryHeader("Age")).toBeNull();
@@ -303,7 +314,7 @@ describe("columns panel", () => {
   });
 
   it("searches the columns and says if none match", async () => {
-    const { user } = renderColumns();
+    const { user } = await renderColumns();
     const search = getField(PANELS_LABELS.searchColumns);
 
     await user.type(search, "ni");
@@ -318,7 +329,7 @@ describe("columns panel", () => {
   });
 
   it("hides and shows every column, also the ones that the search leaves out", async () => {
-    const { user } = renderColumns();
+    const { user } = await renderColumns();
     await user.type(getField(PANELS_LABELS.searchColumns), "name");
     await waitFor(() => expect(queryToggle("Age")).toBeNull());
 
@@ -330,7 +341,7 @@ describe("columns panel", () => {
   });
 
   it("keeps a column that is not hideable", async () => {
-    const { user } = renderColumns({
+    const { user } = await renderColumns({
       columns: [
         { field: "name", headerName: "Name", hideable: false },
         { field: "age", headerName: "Age" },
@@ -352,6 +363,7 @@ describe("columns panel", () => {
         columns: { columnVisibilityModel: { age: false } },
       },
     });
+    await findPanel(PANELS_LABELS.columns);
     await user.click(getToggle("Age"));
     await user.click(getToggle("Name"));
 
@@ -363,8 +375,8 @@ describe("columns panel", () => {
     expect(queryHeader("Age")).toBeNull();
   });
 
-  it("lists the columns in the order of the table", () => {
-    const { api } = renderColumns();
+  it("lists the columns in the order of the table", async () => {
+    const { api } = await renderColumns();
 
     act(() => api().setColumnIndex("age", 0));
 
@@ -393,7 +405,7 @@ describe("filter panel inputs", () => {
   ])(
     "filters %s while the person types",
     async (field, operator, text, names) => {
-      const { user } = renderFilters([{ id: 1, field, operator }]);
+      const { user } = await renderFilters([{ id: 1, field, operator }]);
       expect(shownNames()).toEqual(NAMES);
 
       await user.type(getField(PANELS_LABELS.filterValue), text);
@@ -408,7 +420,7 @@ describe("filter panel inputs", () => {
   ])(
     "filters %s by a choice of its options",
     async (field, operator, option, names) => {
-      const { user } = renderFilters([{ id: 1, field, operator }]);
+      const { user } = await renderFilters([{ id: 1, field, operator }]);
 
       await choose(user, control(PANELS_LABELS.filterValue), option);
 
@@ -417,7 +429,7 @@ describe("filter panel inputs", () => {
   );
 
   it("filters a yes-or-no column and lets the person allow any value", async () => {
-    const { user } = renderFilters([
+    const { user } = await renderFilters([
       { id: 1, field: "active", operator: "is" },
     ]);
 
@@ -430,7 +442,7 @@ describe("filter panel inputs", () => {
   });
 
   it("takes a day for a date column", async () => {
-    const { user } = renderFilters([
+    const { user } = await renderFilters([
       { id: 1, field: "joined", operator: "before", value: "2024-03-01" },
     ]);
     expect(shownNames()).toEqual(["Carol"]);
@@ -450,7 +462,7 @@ describe("filter panel inputs", () => {
   });
 
   it("takes several options for isAnyOf", async () => {
-    const { user } = renderFilters([
+    const { user } = await renderFilters([
       { id: 1, field: "role", operator: "isAnyOf" },
     ]);
 
@@ -464,7 +476,7 @@ describe("filter panel inputs", () => {
   });
 
   it("has no value field for an operator without a value", async () => {
-    const { user } = renderFilters([
+    const { user } = await renderFilters([
       { id: 1, field: "nick", operator: "contains" },
     ]);
 
@@ -514,7 +526,7 @@ describe("filter panel inputs", () => {
   ])("offers the operators of the type of %s", async (field, operators) => {
     const [first] = operators;
     if (first === undefined) throw new Error("no operator");
-    const { user } = renderFilters([{ id: 1, field, operator: first }]);
+    const { user } = await renderFilters([{ id: 1, field, operator: first }]);
 
     const choices = await readChoices(
       user,
@@ -543,7 +555,7 @@ describe("filter panel inputs", () => {
         </button>
       ),
     };
-    const { api, user } = renderFilters(
+    const { api, user } = await renderFilters(
       [{ id: 1, field: "age", operator: "atLeast" }],
       {
         columns: [
@@ -584,7 +596,7 @@ describe("filter panel rules", () => {
   };
 
   it("adds a rule and combines the rules with and or with or", async () => {
-    const { api, user } = renderFilters([OVER_45]);
+    const { api, user } = await renderFilters([OVER_45]);
     expect(shownNames()).toEqual(["Carol"]);
 
     await user.click(
@@ -624,7 +636,7 @@ describe("filter panel rules", () => {
     [PANELS_LABELS.removeFilter, ["name"], ["Alice"]],
     [PANELS_LABELS.removeAllFilters, [], NAMES],
   ])("removes rules with %s", async (name, fields, names) => {
-    const { api, user } = renderFilters([OVER_45, ALI]);
+    const { api, user } = await renderFilters([OVER_45, ALI]);
     expect(shownNames()).toEqual([]);
 
     const [first] = screen.getAllByRole("button", { name });
@@ -636,7 +648,7 @@ describe("filter panel rules", () => {
   });
 
   it("changes the column of a rule to one of its operators", async () => {
-    const { api, user } = renderFilters([ALI]);
+    const { api, user } = await renderFilters([ALI]);
 
     await choose(user, control(PANELS_LABELS.filterColumnField), "Age");
 
@@ -651,7 +663,7 @@ describe("filter panel rules", () => {
   });
 
   it("shows the value that the app sets", async () => {
-    const { api } = renderFilters([ALI]);
+    const { api } = await renderFilters([ALI]);
 
     act(() => api().upsertFilterItem({ ...ALI, value: "bob" }));
 
@@ -663,7 +675,7 @@ describe("filter panel rules", () => {
   });
 
   it("offers only the columns that a person can filter", async () => {
-    const { user } = renderFilters([ALI], {
+    const { user } = await renderFilters([ALI], {
       checkboxSelection: true,
       columns: [
         ...COLUMNS,
@@ -680,8 +692,8 @@ describe("filter panel rules", () => {
     expect(choices.toSorted()).toEqual(TITLES.toSorted());
   });
 
-  it("shows a rule of a column that is not filterable without letting a person change it", () => {
-    renderFilters([ALI], {
+  it("shows a rule of a column that is not filterable without letting a person change it", async () => {
+    await renderFilters([ALI], {
       columns: [{ field: "name", headerName: "Name", filterable: false }],
     });
 
@@ -693,8 +705,8 @@ describe("filter panel rules", () => {
     expect(remove === null || isDisabled(remove)).toBe(true);
   });
 
-  it("adds no second rule with disableMultipleColumnsFiltering", () => {
-    renderFilters([ALI], { disableMultipleColumnsFiltering: true });
+  it("adds no second rule with disableMultipleColumnsFiltering", async () => {
+    await renderFilters([ALI], { disableMultipleColumnsFiltering: true });
 
     const add = screen.queryByRole("button", { name: PANELS_LABELS.addFilter });
     expect(add === null || isDisabled(add)).toBe(true);
@@ -753,7 +765,7 @@ const FUNCTIONS: Readonly<Record<string, AggregationFunction<Sale>>> = {
   lowest: { label: "Lowest", apply: countValues },
 };
 
-function renderPivot(model: Partial<PivotModel> = {}) {
+async function renderPivot(model: Partial<PivotModel> = {}) {
   const apiRef = createRef<DataTableApi<Sale>>();
   render(
     <DataTable
@@ -777,6 +789,7 @@ function renderPivot(model: Partial<PivotModel> = {}) {
     api()
       .getPivotModel()
       [area].map((entry) => entry.field);
+  await findPanel(PANELS_LABELS.pivot);
   return { api, fields, user: userEvent.setup() };
 }
 
@@ -812,7 +825,7 @@ async function pickFromFieldMenu(
 
 describe("pivot panel", () => {
   it("turns the pivot table on and off", async () => {
-    const { api, user } = renderPivot({
+    const { api, user } = await renderPivot({
       rows: [{ field: "region" }],
       values: [{ field: "sales", aggFunc: "total" }],
     });
@@ -826,8 +839,8 @@ describe("pivot panel", () => {
     expect(queryHeader("Product")).not.toBeNull();
   });
 
-  it("says that each empty area has no fields", () => {
-    renderPivot();
+  it("says that each empty area has no fields", async () => {
+    await renderPivot();
 
     expect(screen.getAllByText(PANELS_LABELS.emptyPivotArea)).toHaveLength(3);
   });
@@ -837,7 +850,7 @@ describe("pivot panel", () => {
     ["columns", PANELS_LABELS.addToColumns, "Product", "product"],
     ["values", PANELS_LABELS.addToValues, "Sales", "sales"],
   ])("adds a field to the %s", async (area, action, title, field) => {
-    const { fields, user } = renderPivot();
+    const { fields, user } = await renderPivot();
 
     await pickFromFieldMenu(user, title, action);
 
@@ -848,7 +861,7 @@ describe("pivot panel", () => {
     [PANELS_LABELS.moveUp, "Product"],
     [PANELS_LABELS.moveDown, "Region"],
   ])("changes the order of the fields with %s", async (action, title) => {
-    const { fields, user } = renderPivot({
+    const { fields, user } = await renderPivot({
       rows: [{ field: "region" }, { field: "product" }],
     });
 
@@ -858,7 +871,9 @@ describe("pivot panel", () => {
   });
 
   it("moves a field to another area and removes it", async () => {
-    const { fields, user } = renderPivot({ rows: [{ field: "product" }] });
+    const { fields, user } = await renderPivot({
+      rows: [{ field: "product" }],
+    });
 
     await pickFromFieldMenu(user, "Product", PANELS_LABELS.addToColumns);
     expect(fields("rows")).toEqual([]);
@@ -868,8 +883,8 @@ describe("pivot panel", () => {
     expect(fields("columns")).toEqual([]);
   });
 
-  it("lists the fields that can pivot, with the year and the quarter of a date", () => {
-    renderPivot();
+  it("lists the fields that can pivot, with the year and the quarter of a date", async () => {
+    await renderPivot();
 
     for (const title of ["Region", "Day (Year)", "Day (Quarter)"]) {
       expect(queryFieldMenus(title)).not.toHaveLength(0);
@@ -878,7 +893,7 @@ describe("pivot panel", () => {
   });
 
   it("searches the fields", async () => {
-    const { user } = renderPivot();
+    const { user } = await renderPivot();
 
     await user.type(getField(PANELS_LABELS.searchFields), "regi");
 
@@ -887,7 +902,9 @@ describe("pivot panel", () => {
   });
 
   it("sorts a column field from the last value to the first", async () => {
-    const { api, user } = renderPivot({ columns: [{ field: "product" }] });
+    const { api, user } = await renderPivot({
+      columns: [{ field: "product" }],
+    });
 
     // The control is a button for the new or the current direction, or a menu item.
     const sort =
@@ -905,7 +922,7 @@ describe("pivot panel", () => {
   });
 
   it("changes the function of a value among the ones of its column", async () => {
-    const { api, user } = renderPivot({
+    const { api, user } = await renderPivot({
       values: [{ field: "sales", aggFunc: "total" }],
     });
     const name = new RegExp(HEADER_LABELS.aggregation, "i");

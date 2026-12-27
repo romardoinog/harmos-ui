@@ -52,6 +52,8 @@ describe("Reset with a controlled columnVisibilityModel", () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(model: ColumnVisibilityModel) => void>();
     render(<ControlledTable onChange={onChange} />);
+    // The panel loads its code at the first use.
+    await screen.findByRole("dialog", { name: PANELS_LABELS.columns });
     await user.click(toggle("Age"));
     await user.click(toggle("Name"));
 

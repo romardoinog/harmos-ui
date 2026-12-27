@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
 import { type CsvExportOptions, type ExcelExportOptions } from "../types";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 const COLUMNS: ReadonlyArray<DataTableColumn> = [
   { field: "name", headerName: "Name" },
@@ -55,16 +60,21 @@ function parseCsv(text: string, delimiter = ",") {
   return rows;
 }
 
-function csv(props: Partial<DataTableProps>, options?: CsvExportOptions) {
-  return parseCsv(setup(props).getDataAsCsv(options), options?.delimiter);
+async function csv(props: Partial<DataTableProps>, options?: CsvExportOptions) {
+  const text = await setup(props).getDataAsCsv(options);
+  return parseCsv(text, options?.delimiter);
 }
 
-function names(props: Partial<DataTableProps>, options?: CsvExportOptions) {
-  return csv(props, {
+async function names(
+  props: Partial<DataTableProps>,
+  options?: CsvExportOptions,
+) {
+  const rows = await csv(props, {
     ...options,
     fields: ["name"],
     includeHeaders: false,
-  }).map(([name]) => name);
+  });
+  return rows.map(([name]) => name);
 }
 
 const GROUPED: Partial<DataTableProps> = {
@@ -77,8 +87,8 @@ const GROUPED: Partial<DataTableProps> = {
 };
 
 describe("CSV text", () => {
-  it("writes the titles and every row, without a byte order mark", () => {
-    const text = setup().getDataAsCsv();
+  it("writes the titles and every row, without a byte order mark", async () => {
+    const text = await setup().getDataAsCsv();
 
     expect(text.startsWith("\uFEFF")).toBe(false);
     expect(parseCsv(text)).toEqual([
@@ -91,11 +101,11 @@ describe("CSV text", () => {
 
   it.each([",", ";", "\t"])(
     "keeps delimiters, quotes and line breaks in a cell with %j",
-    (delimiter) => {
+    async (delimiter) => {
       const name = `a,b;c\td "e"\nf`;
       const rows = [{ id: 1, name, price: 1, qty: 1 }];
 
-      expect(csv({ rows }, { delimiter })[1]).toEqual([name, "1", "1"]);
+      expect((await csv({ rows }, { delimiter }))[1]).toEqual([name, "1", "1"]);
     },
   );
 
@@ -113,8 +123,8 @@ describe("CSV text", () => {
       { fields: ["qty", "price"] },
       ["qty", "price"],
     ],
-  ])("exports %s", (_case, options, titles) => {
-    const [header] = csv(
+  ])("exports %s", async (_case, options, titles) => {
+    const [header] = await csv(
       { columns, columnVisibilityModel: { qty: false } },
       options,
     );
@@ -122,8 +132,8 @@ describe("CSV text", () => {
     expect(header).toEqual(titles);
   });
 
-  it("exports the rows after the filter and the sort, on every page", () => {
-    const rows = names({
+  it("exports the rows after the filter and the sort, on every page", async () => {
+    const rows = await names({
       initialState: {
         filter: {
           filterModel: {
@@ -141,15 +151,17 @@ describe("CSV text", () => {
   it.each<["include" | "exclude", ReadonlyArray<string>]>([
     ["include", ["Banana"]],
     ["exclude", ["Apple", "Cherry"]],
-  ])("exports the rows of an %s selection", (type, expected) => {
-    const rows = names({ rowSelectionModel: { type, ids: new Set([2]) } });
+  ])("exports the rows of an %s selection", async (type, expected) => {
+    const rows = await names({
+      rowSelectionModel: { type, ids: new Set([2]) },
+    });
 
     expect(rows).toHaveLength(expected.length);
     expect(rows).toEqual(expect.arrayContaining([...expected]));
   });
 
-  it("lets getRowsToExport win over the selection", () => {
-    const rows = names(
+  it("lets getRowsToExport win over the selection", async () => {
+    const rows = await names(
       { rowSelectionModel: { type: "include", ids: new Set([2]) } },
       { getRowsToExport: () => [3, 1] },
     );
@@ -158,15 +170,17 @@ describe("CSV text", () => {
     expect(rows).toEqual(expect.arrayContaining(["Cherry", "Apple"]));
   });
 
-  it("leaves the titles out with includeHeaders false", () => {
-    expect(csv({}, { includeHeaders: false })[0]).toEqual(["Apple", "10", "2"]);
+  it("leaves the titles out with includeHeaders false", async () => {
+    const [first] = await csv({}, { includeHeaders: false });
+
+    expect(first).toEqual(["Apple", "10", "2"]);
   });
 
   it.each<[boolean | undefined, number]>([
     [undefined, 5],
     [false, 4],
-  ])("writes the group titles with %s", (include, lines) => {
-    const table = csv(GROUPED, { includeColumnGroupsHeaders: include });
+  ])("writes the group titles with %s", async (include, lines) => {
+    const table = await csv(GROUPED, { includeColumnGroupsHeaders: include });
 
     expect(table).toHaveLength(lines);
     expect(table[0]?.includes("Product")).toBe(lines === 5);
@@ -174,11 +188,11 @@ describe("CSV text", () => {
 
   it.each(["=1+1", "+1+1", "-cmd", "@SUM(A1)"])(
     "stops a spreadsheet from running %s",
-    (name) => {
+    async (name) => {
       const rows = [{ id: 1, name, price: -5, qty: 1 }];
 
-      const [, escaped] = csv({ rows });
-      const [, raw] = csv({ rows }, { escapeFormulas: false });
+      const [, escaped] = await csv({ rows });
+      const [, raw] = await csv({ rows }, { escapeFormulas: false });
 
       expect(escaped?.[0]).toContain(name);
       expect(escaped?.[0]).not.toMatch(/^[=+\-@]/);
@@ -192,8 +206,8 @@ describe("CSV text", () => {
     [true, "10"],
     [{ csvExport: true }, "10"],
     [{ clipboardExport: true }, "$10"],
-  ])("uses the formatter with ignore %j: %s", (ignore, expected) => {
-    const table = csv({
+  ])("uses the formatter with ignore %j: %s", async (ignore, expected) => {
+    const table = await csv({
       columns: [
         {
           field: "price",
@@ -207,8 +221,8 @@ describe("CSV text", () => {
     expect(table[1]).toEqual([expected]);
   });
 
-  it("writes computed, read, empty and listed values", () => {
-    const table = csv({
+  it("writes computed, read, empty and listed values", async () => {
+    const table = await csv({
       columns: [
         { field: "total", allowFormulas: true },
         { field: "size", valueGetter: (value) => `${String(value)} cm` },

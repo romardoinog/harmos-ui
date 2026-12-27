@@ -429,7 +429,9 @@ describe("export menu", () => {
     await findMenuItem(PANELS_LABELS.exportPrint);
     await user.click(await findMenuItem(PANELS_LABELS.exportCsv));
 
-    expect(downloads).toEqual([expect.stringMatching(/\.csv$/)]);
+    await waitFor(() =>
+      expect(downloads).toEqual([expect.stringMatching(/\.csv$/)]),
+    );
     const [file] = createObjectURL.mock.calls[0] ?? [];
     if (file === undefined) throw new Error("no file");
     const text = await readText(file);

@@ -63,6 +63,13 @@ export function getSessionStore(table: Table): SessionStore {
   return store;
 }
 
+/** Returns whether a formula field has the focus. It does not render again while a person types. */
+export function useHasFormulaSession(): boolean {
+  const { getState, subscribe } = getSessionStore(useTable());
+  const getSnapshot = () => getState().session != null;
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 /** Returns the formula field with the focus, and renders again with each change of its text. */
 export function useFormulaSession(): SessionState {
   const { getState, subscribe } = getSessionStore(useTable());

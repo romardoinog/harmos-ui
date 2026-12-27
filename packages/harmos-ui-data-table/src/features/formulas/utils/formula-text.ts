@@ -7,7 +7,7 @@ import {
   type TextSpan,
 } from "../nodes";
 import { toColumnLetters } from "./column-letters";
-import { RESERVED_NAMES } from "./parse-reference";
+import RESERVED_NAMES from "./reserved-names";
 
 const PLAIN_FIELD = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 const ADDRESS_LIKE = /^[A-Z]{1,3}\d+$/i;

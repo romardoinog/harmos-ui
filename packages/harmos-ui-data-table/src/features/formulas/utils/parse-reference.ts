@@ -7,27 +7,6 @@ import {
 } from "../nodes";
 import { type TokenReader } from "./create-token-reader";
 
-/** The names that belong to the language, so no function can have one of them. */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([
-  "REF",
-  "COLUMN",
-  "ROW",
-  "COLUMN_POSITION",
-  "ROW_POSITION",
-  "FIELD",
-  "RANGE_REF",
-  "COLUMN_FROM",
-  "ROW_FROM",
-  "COLUMN_TO",
-  "ROW_TO",
-  "FIXED",
-  "ANCHOR",
-  "COLUMN_VALUES",
-  "FORMATTED",
-  "TRUE",
-  "FALSE",
-]);
-
 function peekWord(reader: TokenReader) {
   const token = reader.peek();
   return token.kind === "word" ? token.text.toUpperCase() : "";

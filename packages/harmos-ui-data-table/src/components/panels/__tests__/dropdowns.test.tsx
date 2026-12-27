@@ -9,10 +9,11 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type ComputedColumn } from "../../../features/computed-columns/types";
 import { type FormulaFunction } from "../../../features/formulas/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { HEADER_LABELS } from "../../../labels/header";
@@ -69,6 +70,10 @@ const PANELS: ReadonlyArray<{
   { panel: "filters", title: PANELS_LABELS.filters, button: FILTERS_BUTTON },
   { panel: "pivot", title: PANELS_LABELS.pivot, button: PANELS_LABELS.pivot },
 ];
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

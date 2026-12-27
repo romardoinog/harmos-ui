@@ -2,12 +2,7 @@ import { type Table } from "../../../core/table";
 import { type PrintExportOptions } from "../types";
 import copyPageStyles from "./copy-page-styles";
 import createPrintTable from "./create-print-table";
-
-/** Marks the toolbar of a table, so a print can show a copy of it. */
-export const TOOLBAR_ATTRIBUTE = "data-table-toolbar";
-
-/** Marks the footer of a table, so a print can show a copy of it. */
-export const FOOTER_ATTRIBUTE = "data-table-footer";
+import { FOOTER_ATTRIBUTE, TOOLBAR_ATTRIBUTE } from "./print-attributes";
 
 const PRINT_STYLE = `
 table { border-collapse: collapse; width: 100%; }

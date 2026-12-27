@@ -1,14 +1,15 @@
 import { type FeaturePart } from "../../core/feature";
 import { type Table } from "../../core/table";
 import { type ExportingApi } from "./types";
-import createCsv from "./utils/create-csv";
 import downloadFile from "./utils/download-file";
-import printTable from "./utils/print-table";
 
 /** Shows a spreadsheet which text encoding the file has. */
 const BYTE_ORDER_MARK = "\uFEFF";
 
-/** Creates the CSV, the Excel and the print export. */
+/**
+ * Creates the CSV, the Excel and the print export. The code of each export loads at its first use,
+ * because most visits export nothing.
+ */
 export default function createExporting(
   table: Table,
 ): FeaturePart<ExportingApi> {
@@ -17,12 +18,16 @@ export default function createExporting(
     table.events.publish("excelExportStateChange", state);
   }
 
+  const getDataAsCsv: ExportingApi["getDataAsCsv"] = async (options = {}) => {
+    const { default: createCsv } = await import("./utils/create-csv");
+    return createCsv(table, options);
+  };
+
   const getDataAsExcel: ExportingApi["getDataAsExcel"] = async (
     options = {},
   ) => {
     reportExcelState("pending");
     try {
-      // Loaded at the first export, because most visits need no Excel file.
       const { default: createExcelFile } = await import(
         "./utils/create-excel-file"
       );
@@ -34,15 +39,18 @@ export default function createExporting(
 
   return {
     api: {
-      getDataAsCsv: (options = {}) => createCsv(table, options),
-      exportDataAsCsv(options = {}) {
+      getDataAsCsv,
+      async exportDataAsCsv(options = {}) {
         const { fileName, utf8WithBom } = options;
         const start = utf8WithBom === false ? "" : BYTE_ORDER_MARK;
-        const text = `${start}${createCsv(table, options)}`;
+        const text = `${start}${await getDataAsCsv(options)}`;
         const file = new Blob([text], { type: "text/csv;charset=utf-8" });
         downloadFile(file, { fileName, extension: "csv" });
       },
-      exportDataAsPrint: (options = {}) => printTable(table, options),
+      async exportDataAsPrint(options = {}) {
+        const { default: printTable } = await import("./utils/print-table");
+        return printTable(table, options);
+      },
       getDataAsExcel,
       async exportDataAsExcel(options = {}) {
         const file = await getDataAsExcel(options);

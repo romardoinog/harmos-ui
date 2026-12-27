@@ -1,8 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
+import { EDITING_LABELS } from "../../../labels/editing";
 import { PANELS_LABELS } from "../../../labels/panels";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableColumn } from "../../../types/column";
@@ -24,6 +26,10 @@ const OWN_SLOTS = {
   toolbar: () => <div data-testid="own-toolbar">Own toolbar</div>,
   footer: () => <div data-testid="own-footer">Own footer</div>,
 };
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 
@@ -72,6 +78,11 @@ describe("one frame", () => {
     await user.click(
       screen.getByRole("button", { name: PANELS_LABELS.columns }),
     );
+    // The panel and the formula bar load their code at the first use.
+    await screen.findByRole("dialog", { name: PANELS_LABELS.columns });
+    await screen.findByLabelText(EDITING_LABELS.formulaBar, {
+      selector: "input, textarea",
+    });
 
     const frame = getFrame();
     for (const name of ["border-edge", "flex-col"]) {

@@ -7,8 +7,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableColumn } from "../../../types/column";
@@ -33,6 +34,10 @@ const READ_ONLY: ReadonlyArray<DataTableColumn<Person>> = [
 ];
 
 const OUTLINE = "focus:outline-(length:--focus-width)";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

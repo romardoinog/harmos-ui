@@ -8,9 +8,10 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type ComputedColumn } from "../../../features/computed-columns/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { HEADER_LABELS } from "../../../labels/header";
@@ -48,6 +49,10 @@ const OTHER: ComputedColumn = {
 
 const NEW = EDITING_LABELS.newComputedColumn;
 const EXISTING = EDITING_LABELS.computedColumn;
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

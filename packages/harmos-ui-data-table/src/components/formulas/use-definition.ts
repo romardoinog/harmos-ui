@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useTable } from "../../core/table-context";
 import { type ComputedColumn } from "../../features/computed-columns/types";
+import getComputedColumnIssues from "../../features/computed-columns/utils/get-computed-column-issues";
 import {
   type ColumnDraft,
   type ColumnDrafts,
@@ -46,7 +47,9 @@ export default function useDefinition(
     description: description.trim() === "" ? undefined : description.trim(),
   };
   const hasFormat = isNumberFormat(definition.numberFormat ?? {});
-  const { isValid, issues } = table.api.validateComputedColumn(definition);
+  // Not `validateComputedColumn`: its promise would show each message one render late.
+  const issues = getComputedColumnIssues(table, definition);
+  const isValid = issues.length === 0;
   const messages = new Set(issues.map((issue) => issue.message));
   return {
     title,

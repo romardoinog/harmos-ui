@@ -1,6 +1,5 @@
 import { useTableValue } from "../../core/table-context";
-import selectFormulaDefinitions from "../../features/formulas/utils/select-formula-definitions";
-import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
+import { hasA1Positions } from "../../features/formulas/utils/select-formula-rows";
 import { selectFormulaView } from "../../features/formulas/utils/select-formula-view";
 import { type RowId } from "../../features/rows/types";
 import RowNumberPlace from "../grid/RowNumberPlace";
@@ -11,9 +10,7 @@ import RowNumberPlace from "../grid/RowNumberPlace";
  */
 export default function RowNumber({ id }: { id: RowId }) {
   const position = useTableValue((table) => {
-    if (!selectFormulaDefinitions(table).isA1 || !hasFormulaRows(table)) {
-      return null;
-    }
+    if (!hasA1Positions(table)) return null;
     return selectFormulaView(table).getRowPosition(id);
   });
   return (

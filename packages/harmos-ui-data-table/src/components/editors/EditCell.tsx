@@ -1,5 +1,7 @@
 import {
+  lazy,
   type ReactNode,
+  Suspense,
   useId,
   useLayoutEffect,
   useMemo,
@@ -19,7 +21,6 @@ import { JUSTIFY } from "../shell/align-classes";
 import useLabels from "../shell/use-labels";
 import createEditorEvents from "./create-editor-events";
 import ErrorMessage from "./ErrorMessage";
-import FormulaEditor from "./FormulaEditor";
 import getEditorKind, {
   type EditorKind,
   isEditorFloating,
@@ -28,7 +29,24 @@ import readIsSaving from "./is-saving";
 import { OptionEditor, OptionsEditor } from "./OptionEditors";
 import TextEditor from "./TextEditor";
 import { type EditorProps } from "./types";
+import {
+  getFormulaEditor,
+  loadFormulaEditor,
+} from "./use-formula-editor-preload";
 import WaitingMark from "./WaitingMark";
+
+// The formula editor brings the code that reads a formula, so it loads on demand.
+const LazyFormulaEditor = lazy(loadFormulaEditor);
+
+/**
+ * The formula editor. With its code here, it renders in the first pass. `lazy` always waits one
+ * pass, and React can keep the empty cell for 300 ms then, while the person types on.
+ */
+function FormulaEditor(props: EditorProps) {
+  // Chosen once per cell: another component would mount the field again and lose the caret.
+  const [Editor] = useState(() => getFormulaEditor() ?? LazyFormulaEditor);
+  return <Editor {...props} />;
+}
 
 const EDITORS = {
   text: TextEditor,
@@ -214,5 +232,10 @@ export default function EditCell({ params }: { params: CellParams }) {
   const draft = useTableValue((source) => getDraft(source, id, field));
   if (draft == null) return null;
   const kind = getEditorKind(table, colDef, draft.value);
-  return <EditField params={params} draft={draft} kind={kind} />;
+  return (
+    // Around the whole field, so it appears with its editor and can give the focus to it.
+    <Suspense fallback={null}>
+      <EditField params={params} draft={draft} kind={kind} />
+    </Suspense>
+  );
 }

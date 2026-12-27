@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import createTable from "../../../core/create-table";
 
 describe("explicit export fields with actions and disableExport columns", () => {
-  it("omits an actions column even when listed in fields, while still exporting a named disableExport data column", () => {
+  it("omits an actions column even when listed in fields, while still exporting a named disableExport data column", async () => {
     const { table, start } = createTable({
       label: "Orders",
       rows: [{ id: 1, name: "Order A", secret: "S-1" }],
@@ -21,11 +21,11 @@ describe("explicit export fields with actions and disableExport columns", () => 
     const stop = start();
     try {
       // Default export skips both disableExport and actions.
-      expect(table.api.getDataAsCsv()).toBe("Name\r\nOrder A");
+      expect(await table.api.getDataAsCsv()).toBe("Name\r\nOrder A");
 
       // Explicit fields still omit actions, but include the named disableExport data column.
       expect(
-        table.api.getDataAsCsv({ fields: ["name", "secret", "actions"] }),
+        await table.api.getDataAsCsv({ fields: ["name", "secret", "actions"] }),
       ).toBe("Name,Secret\r\nOrder A,S-1");
     } finally {
       stop();

@@ -13,6 +13,7 @@ import getFormulaHelp, {
   type FormulaHelp,
   type Suggestion,
 } from "./get-formula-help";
+import subscribeReferencePicking from "./subscribe-reference-picking";
 
 type AreaRef = RefObject<HTMLTextAreaElement | null>;
 
@@ -45,7 +46,10 @@ function useCaret(ref: AreaRef, onChange: (text: string) => void) {
   return { caret, setCaret, replaceText };
 }
 
-/** Shares the text with the grid while the field has the focus, so a click can write into it. */
+/**
+ * Shares the text with the grid while the field has the focus, and lets a click on a cell write its
+ * reference into it.
+ */
 function useSharedSession(
   ref: AreaRef,
   { text, initialText, cell, isReadOnly }: FormulaFieldOptions,
@@ -82,6 +86,11 @@ function useSharedSession(
       setState({ session: null, picked: null });
     };
   }, [table, ref, isShared]);
+  // With the field and not with the frames: their code loads later, and a click must not wait for it.
+  useLayoutEffect(
+    () => (isShared ? subscribeReferencePicking(table) : undefined),
+    [table, isShared],
+  );
 }
 
 /** The open list: which option is marked, and the keys that mark, pick and close. */

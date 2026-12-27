@@ -2,7 +2,7 @@ import { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
 
 import { type Table } from "../../core/table";
-import { useTable, useTableValue } from "../../core/table-context";
+import { useTableValue } from "../../core/table-context";
 import useLabels from "../shell/use-labels";
 import getTriggerContent from "./get-trigger-content";
 import ToolbarButton from "./ToolbarButton";
@@ -24,8 +24,7 @@ function canExport({ store }: Table) {
  * no column can be exported.
  */
 export default function ExportMenu({ children, ...props }: ButtonProps) {
-  const { api } = useTable();
-  const { isExportingExcel, exportExcel, print } = useExports();
+  const { isExportingExcel, exportCsv, exportExcel, print } = useExports();
   const labels = useLabels();
   const isShown = useTableValue(canExport);
   if (!isShown) return null;
@@ -40,9 +39,7 @@ export default function ExportMenu({ children, ...props }: ButtonProps) {
         />
       }
     >
-      <MenuItem onClick={() => api.exportDataAsCsv()}>
-        {labels.exportCsv}
-      </MenuItem>
+      <MenuItem onClick={() => void exportCsv()}>{labels.exportCsv}</MenuItem>
       <MenuItem onClick={() => void exportExcel()}>
         {labels.exportExcel}
       </MenuItem>

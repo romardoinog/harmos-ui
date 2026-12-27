@@ -8,11 +8,12 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type AggregationFunction } from "../../../features/aggregation/types";
 import { type ColumnGroup } from "../../../features/columns/types";
 import { type ComputedColumn } from "../../../features/computed-columns/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { HEADER_LABELS } from "../../../labels/header";
 import { PANELS_LABELS } from "../../../labels/panels";
@@ -56,6 +57,10 @@ const PERSON_GROUP: ColumnGroup = {
   headerName: "Person",
   children: [{ field: "name" }, { field: "age" }],
 };
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

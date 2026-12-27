@@ -160,10 +160,10 @@ describe("the remove button of a filter rule", () => {
         },
       },
     ],
-  ])("is there but disabled for %s", (_case, props) => {
+  ])("is there but disabled for %s", async (_case, props) => {
     renderTable(props);
 
-    const remove = screen.getByRole("button", {
+    const remove = await screen.findByRole("button", {
       name: PANELS_LABELS.removeFilter,
     });
 
@@ -172,10 +172,10 @@ describe("the remove button of a filter rule", () => {
 });
 
 describe("the scroll area of a panel", () => {
-  it("holds the search of the columns, without a title above it", () => {
+  it("holds the search of the columns, without a title above it", async () => {
     renderTable({ initialState: { openPanel: "columns" } });
     const panel = within(
-      screen.getByRole("dialog", { name: PANELS_LABELS.columns }),
+      await screen.findByRole("dialog", { name: PANELS_LABELS.columns }),
     );
 
     const search = panel.getByLabelText(PANELS_LABELS.searchColumns);

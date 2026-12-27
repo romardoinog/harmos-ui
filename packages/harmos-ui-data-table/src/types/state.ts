@@ -17,6 +17,7 @@ import {
   type FilteringState,
 } from "../features/filtering/types";
 import { type FocusState } from "../features/focus/types";
+import { type FormulasState } from "../features/formulas/types";
 import { type HistoryState } from "../features/history/types";
 import {
   type PaginationInitialState,
@@ -66,6 +67,7 @@ export interface DataTableState
     DataSourceState,
     HistoryState,
     ComputedColumnsState,
+    FormulasState,
     FocusState,
     PanelState {}
 

@@ -48,7 +48,7 @@ async function downloadCsv(options?: CsvExportOptions) {
   });
   // The download frees its URL after a delay.
   vi.useFakeTimers();
-  table.api.exportDataAsCsv(options);
+  await table.api.exportDataAsCsv(options);
   vi.runAllTimers();
   vi.useRealTimers();
   const [file] = createObjectURL.mock.calls[0] ?? [];

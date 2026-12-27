@@ -1,9 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
 import { type ComputedColumn, type ComputedColumnIssue } from "../types";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 const COLUMNS: ReadonlyArray<DataTableColumn> = [
   { field: "name" },
@@ -40,11 +45,15 @@ function setup(
   return { ...controller, api: controller.table.api, props: base };
 }
 
-function exportColumn(api: ReturnType<typeof setup>["api"], field: string) {
-  return api
-    .getDataAsCsv({ fields: [field], includeHeaders: false })
-    .split(/\r?\n/)
-    .filter((line) => line !== "");
+async function exportColumn(
+  api: ReturnType<typeof setup>["api"],
+  field: string,
+) {
+  const text = await api.getDataAsCsv({
+    fields: [field],
+    includeHeaders: false,
+  });
+  return text.split(/\r?\n/).filter((line) => line !== "");
 }
 
 describe("computed columns in the table", () => {
@@ -142,18 +151,21 @@ describe("computed columns in the table", () => {
     ["=NOPE(1)", "number", "#NAME?"],
     ["=revenue", "number", "#CYCLE!"],
     ["=name", "number", "#VALUE!"],
-  ])("keeps the column of %s as %s and shows %s", (formula, type, code) => {
-    const definition = { ...REVENUE, formula, type };
-    const { api } = setup([definition]);
+  ])(
+    "keeps the column of %s as %s and shows %s",
+    async (formula, type, code) => {
+      const definition = { ...REVENUE, formula, type };
+      const { api } = setup([definition]);
 
-    expect(api.getComputedColumns()).toEqual([definition]);
-    expect(exportColumn(api, "revenue")).toEqual([code, code, code]);
-  });
+      expect(api.getComputedColumns()).toEqual([definition]);
+      expect(await exportColumn(api, "revenue")).toEqual([code, code, code]);
+    },
+  );
 
-  it("shows a runtime error only in the cell that fails", () => {
+  it("shows a runtime error only in the cell that fails", async () => {
     const { api } = setup([{ ...REVENUE, formula: "=price/(qty-1)" }]);
 
-    const cells = exportColumn(api, "revenue");
+    const cells = await exportColumn(api, "revenue");
 
     expect(cells[0]).toBe("10");
     expect(cells[2]).toBe("#DIV/0!");
@@ -196,15 +208,15 @@ describe("computed columns in the table", () => {
 });
 
 describe("validateComputedColumn", () => {
-  it("accepts a new definition and a replacement of a computed column", () => {
+  it("accepts a new definition and a replacement of a computed column", async () => {
     const { api } = setup([REVENUE]);
     const fresh = { ...REVENUE, field: "margin", formula: "=revenue-price" };
 
-    expect(api.validateComputedColumn(fresh)).toEqual({
+    expect(await api.validateComputedColumn(fresh)).toEqual({
       isValid: true,
       issues: [],
     });
-    expect(api.validateComputedColumn(REVENUE).isValid).toBe(true);
+    expect((await api.validateComputedColumn(REVENUE)).isValid).toBe(true);
     expect(api.getComputedColumns()).toEqual([REVENUE]);
   });
 
@@ -218,10 +230,10 @@ describe("validateComputedColumn", () => {
     ["=ROUND()", "#VALUE!"],
     ["=margin+1", "#CYCLE!"],
     ["=IF(FALSE,margin,1)", "#CYCLE!"],
-  ])("refuses the formula %s with %s", (formula, code) => {
+  ])("refuses the formula %s with %s", async (formula, code) => {
     const { api } = setup();
 
-    const result = api.validateComputedColumn({
+    const result = await api.validateComputedColumn({
       ...REVENUE,
       field: "margin",
       formula,
@@ -231,16 +243,20 @@ describe("validateComputedColumn", () => {
     expect(result.issues.map((issue) => issue.code)).toContain(code);
   });
 
-  it("finds a circle through another computed column", () => {
+  it("finds a circle through another computed column", async () => {
     const first = { ...REVENUE, field: "a", formula: "=b" };
     const second = { ...REVENUE, field: "b", formula: "=a" };
     const { api } = setup([first]);
 
-    const result = api.validateComputedColumn(second);
+    const result = await api.validateComputedColumn(second);
     expect(result.issues.map((issue) => issue.code)).toContain("#CYCLE!");
 
     api.addComputedColumn(second);
-    expect(exportColumn(api, "a")).toEqual(["#CYCLE!", "#CYCLE!", "#CYCLE!"]);
+    expect(await exportColumn(api, "a")).toEqual([
+      "#CYCLE!",
+      "#CYCLE!",
+      "#CYCLE!",
+    ]);
   });
 
   it.each<[string, boolean, boolean]>([
@@ -248,10 +264,10 @@ describe("validateComputedColumn", () => {
     ["price", false, false],
     ["q1", true, false],
     ["q1", false, true],
-  ])("checks the field %s with A1 %s: valid %s", (field, a1, isValid) => {
+  ])("checks the field %s with A1 %s: valid %s", async (field, a1, isValid) => {
     const { api } = setup([], { formulaA1Notation: a1 });
 
-    const result = api.validateComputedColumn({
+    const result = await api.validateComputedColumn({
       ...REVENUE,
       field,
       formula: "=1",

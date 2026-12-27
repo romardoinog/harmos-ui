@@ -1,70 +1,96 @@
 import { type FeaturePart } from "../../core/feature";
-import { type Table } from "../../core/table";
-import { type FormulasApi } from "./types";
-import { toA1Formula, toStoredFormula } from "./utils/convert-a1-formula";
-import createFormulaEngine from "./utils/create-formula-engine";
-import getFunctionMap from "./utils/get-function-map";
-import selectFormulaDefinitions from "./utils/select-formula-definitions";
-import { hasFormulaRows } from "./utils/select-formula-rows";
-import { selectFormulaView } from "./utils/select-formula-view";
-import shiftFormula from "./utils/shift-formula";
+import { type InitialStateInput, type Table } from "../../core/table";
+import { type DataTableProps } from "../../types/props";
+import { type ComputedColumnsModel } from "../computed-columns/types";
+import { type FormulaRuntime } from "./create-formula-runtime";
+import {
+  type FormulaFunction,
+  type FormulasApi,
+  type FormulasState,
+} from "./types";
+import checkFunctionNames from "./utils/check-function-names";
+import loadFormulaRuntime, {
+  getFormulaRuntime,
+} from "./utils/load-formula-runtime";
 
-/** Whether the table can have a formula. A table without one does no work for them. */
-function hasFormulas(table: Table) {
-  const { columns, computedColumns } = table.store.getProps();
+// The built-in functions have names that a formula can call, so a table without the prop checks none.
+const NO_FUNCTIONS: ReadonlyArray<FormulaFunction> = [];
+
+/** Whether the table can have a formula. A table without one never loads the code for them. */
+function hasFormulas(
+  { columns, computedColumns }: DataTableProps,
+  model: ComputedColumnsModel,
+) {
   if (computedColumns != null && computedColumns.length > 0) return true;
-  if (table.store.getState().computedColumns.length > 0) return true;
+  if (model.length > 0) return true;
   return columns.some((column) => column.allowFormulas === true);
 }
 
-/** Creates the methods that rewrite the text of a formula, by the order that the table shows. */
-function createTextApi(
-  table: Table,
-): Pick<FormulasApi, "toStoredFormula" | "toShownFormula" | "shiftFormula"> {
-  const hasAddresses = () =>
-    hasFormulaRows(table) && selectFormulaDefinitions(table).isA1;
-
-  return {
-    toStoredFormula(source, cell) {
-      if (!hasAddresses()) return source;
-      return toStoredFormula(source, { view: selectFormulaView(table), cell });
-    },
-    toShownFormula(source, cell) {
-      if (!hasAddresses()) return source;
-      return toA1Formula(source, { view: selectFormulaView(table), cell });
-    },
-    shiftFormula(source, from, to) {
-      if (!hasFormulaRows(table)) return source;
-      const { isA1 } = selectFormulaDefinitions(table);
-      const view = selectFormulaView(table);
-      return shiftFormula(source, { from, to, view, isA1 });
-    },
-  };
+/** Returns the state of the formulas: whether their code is here, on its way or not asked for. */
+export function getFormulasInitialState(
+  input: InitialStateInput,
+): FormulasState {
+  if (getFormulaRuntime() != null) return { formulaEngine: "ready" };
+  const model = input.initialState.computedColumns?.model ?? [];
+  const isNeeded = hasFormulas(input.props, model);
+  return { formulaEngine: isNeeded ? "loading" : "idle" };
 }
 
-/** Creates the formulas of a table: each result, and the event after some of them changed. */
+/**
+ * Creates the formulas of a table. Their code loads at the first formula or computed column. Until
+ * then no cell has a result, and the text of a formula stays as it is.
+ */
 export default function createFormulas(table: Table): FeaturePart<FormulasApi> {
-  const { getProps, subscribe } = table.store;
-  const engine = createFormulaEngine(table);
+  const { getProps, getState, setState, subscribe } = table.store;
   // Throws here, and not in the first cell, if a function has a name it cannot have.
-  getFunctionMap(getProps().formulaFunctions);
+  checkFunctionNames(getProps().formulaFunctions ?? NO_FUNCTIONS);
+  // A second table of the page finds the code and starts with it.
+  let runtime: FormulaRuntime | null =
+    getFormulaRuntime()?.default(table) ?? null;
+
+  async function load() {
+    try {
+      const { default: createFormulaRuntime } = await loadFormulaRuntime();
+      runtime = createFormulaRuntime(table);
+    } catch (error) {
+      console.error(error);
+      // The rows must not wait any longer. A formula stays a text.
+      setState({ formulaEngine: "failed" });
+      return;
+    }
+    // The columns read this key, so every value that came from a formula text is computed again.
+    setState({ formulaEngine: "ready" });
+  }
+
+  if (getState().formulaEngine === "loading") void load();
 
   // The subscription lives as long as the store.
   subscribe(() => {
-    if (!hasFormulas(table)) return;
-    const changedCells = engine.refresh();
-    if (changedCells.length > 0) {
-      table.events.publish("formulaEvaluated", { changedCells });
+    const { formulaEngine, computedColumns } = getState();
+    if (!hasFormulas(getProps(), computedColumns)) return;
+    if (runtime != null) runtime.refresh();
+    else if (formulaEngine === "idle") {
+      setState({ formulaEngine: "loading" });
+      void load();
     }
   });
 
   return {
-    api: { getFormulaResult: engine.getResult, ...createTextApi(table) },
+    api: {
+      getFormulaResult: (id, field) =>
+        runtime == null ? null : runtime.api.getFormulaResult(id, field),
+      toStoredFormula: (source, cell) =>
+        runtime == null ? source : runtime.api.toStoredFormula(source, cell),
+      toShownFormula: (source, cell) =>
+        runtime == null ? source : runtime.api.toShownFormula(source, cell),
+      shiftFormula: (source, from, to) =>
+        runtime == null ? source : runtime.api.shiftFormula(source, from, to),
+    },
     selectors: {},
     onPropsChange(previous) {
       const { formulaFunctions } = getProps();
       if (formulaFunctions !== previous.formulaFunctions) {
-        getFunctionMap(formulaFunctions);
+        checkFunctionNames(formulaFunctions ?? NO_FUNCTIONS);
       }
     },
   };

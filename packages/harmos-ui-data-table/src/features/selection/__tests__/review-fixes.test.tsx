@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { DataTable } from "../../../index";
@@ -15,6 +15,11 @@ import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
+import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 type Person = { id: number; name: string; city: string };
 
@@ -426,7 +431,7 @@ describe("a text that starts like a formula, inside the table", () => {
 
     await user.click(cell("name"));
 
-    const bar = screen.getByLabelText<HTMLTextAreaElement>(
+    const bar = await screen.findByLabelText<HTMLTextAreaElement>(
       EDITING_LABELS.formulaBar,
       { selector: "textarea" },
     );

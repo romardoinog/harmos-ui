@@ -1,8 +1,8 @@
 import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
+import loadFormulaRuntime from "../formulas/utils/load-formula-runtime";
 import { type ComputedColumnsApi, type ComputedColumnsState } from "./types";
 import createModelChanges from "./utils/create-model-changes";
-import getComputedColumnIssues from "./utils/get-computed-column-issues";
 
 /** Returns the state of the computed columns from the initial state. */
 export function getComputedColumnsInitialState(
@@ -55,7 +55,9 @@ export default function createComputedColumns(
         const next = columns.filter((column) => column.field !== field);
         if (next.length < columns.length) model.change(next, options ?? {});
       },
-      validateComputedColumn(definition) {
+      async validateComputedColumn(definition) {
+        // The check reads the formula, and that code loads on demand.
+        const { getComputedColumnIssues } = await loadFormulaRuntime();
         const issues = getComputedColumnIssues(table, definition);
         return { isValid: issues.length === 0, issues };
       },

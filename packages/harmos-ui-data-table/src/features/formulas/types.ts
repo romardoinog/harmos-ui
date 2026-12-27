@@ -107,6 +107,19 @@ export interface FormulasProps {
   showFormulaBar?: boolean;
 }
 
+/**
+ * Where the code that computes formulas is. It loads when a table first has a formula or a computed
+ * column, because most tables have none: "idle" before that, "loading" on its way, "ready" when it
+ * runs, and "failed" if it did not arrive.
+ */
+export type FormulaEngineStatus = "idle" | "loading" | "ready" | "failed";
+
+/** The part of the state about formulas. */
+export interface FormulasState {
+  /** Until it is "ready", a formula stays a text and no computed column shows. */
+  formulaEngine: FormulaEngineStatus;
+}
+
 /** The result of a formula cell. */
 export interface FormulaResult {
   /** What the row stores, for example `=price * 2`. */

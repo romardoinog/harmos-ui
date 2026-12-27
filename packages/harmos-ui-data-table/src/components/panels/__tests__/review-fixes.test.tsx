@@ -52,7 +52,7 @@ const SOON_MS = 300;
 const afterDelay = () =>
   act(() => new Promise((resolve) => setTimeout(resolve, SOON_MS * 2)));
 
-function renderFilter(item: FilterItem, filterDebounceMs: number) {
+async function renderFilter(item: FilterItem, filterDebounceMs: number) {
   const table = renderTable({
     filterDebounceMs,
     initialState: {
@@ -67,12 +67,14 @@ function renderFilter(item: FilterItem, filterDebounceMs: number) {
       .api()
       .getFilterModel()
       .items.map(({ value }) => value);
+  // The panel loads its code at the first use.
+  await screen.findByRole("textbox", { name: PANELS_LABELS.filterValue });
   return { ...table, field, values };
 }
 
 describe("tools-9: a filter text that still waits for its delay", () => {
   it("is applied when the field loses the focus", async () => {
-    const { user, field, values } = renderFilter(RULE, NEVER_MS);
+    const { user, field, values } = await renderFilter(RULE, NEVER_MS);
     await user.type(field(), "alice");
 
     await user.tab();
@@ -83,7 +85,7 @@ describe("tools-9: a filter text that still waits for its delay", () => {
   it.each(["Escape", "hidePanel"])(
     "is applied when the panel closes with %s",
     async (way) => {
-      const { api, user, field, values } = renderFilter(RULE, NEVER_MS);
+      const { api, user, field, values } = await renderFilter(RULE, NEVER_MS);
       await user.type(field(), "alice");
 
       if (way === "Escape") await user.keyboard("{Escape}");
@@ -95,7 +97,10 @@ describe("tools-9: a filter text that still waits for its delay", () => {
   );
 
   it("does not bring a rule back after Remove all", async () => {
-    const { api, user, field } = renderFilter({ ...RULE, value: "x" }, SOON_MS);
+    const { api, user, field } = await renderFilter(
+      { ...RULE, value: "x" },
+      SOON_MS,
+    );
     await user.type(field(), "y");
 
     await user.click(
@@ -111,7 +116,7 @@ describe("tools-9: a filter text that still waits for its delay", () => {
     ["removes the rule", [], []],
     ["sets another value", [{ ...RULE, value: "bob" }], ["bob"]],
   ])("is dropped when the app %s", async (_case, items, expected) => {
-    const { api, user, field, values } = renderFilter(
+    const { api, user, field, values } = await renderFilter(
       { ...RULE, value: "x" },
       SOON_MS,
     );
@@ -141,6 +146,7 @@ describe("Reset of the columns with a saved initialState", () => {
       columns: JSON.parse(columns),
     };
     const { user } = renderTable({ columns: TWO_COLUMNS, initialState });
+    await screen.findByRole("dialog", { name: PANELS_LABELS.columns });
     await user.click(
       screen.queryByRole("checkbox", { name: "Name" }) ??
         screen.getByRole("switch", { name: "Name" }),

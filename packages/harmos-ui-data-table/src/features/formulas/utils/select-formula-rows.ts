@@ -20,6 +20,16 @@ export function hasFormulaRows(table: Table): boolean {
   return dataSource == null && !table.api.isPivotActive();
 }
 
+/**
+ * Whether the table shows column letters and row numbers, so a formula can say `B2`. It reads the
+ * props alone, so the titles and the rows need no code of the formulas for it.
+ */
+export function hasA1Positions(table: Table): boolean {
+  const { formulaA1Notation, disableFormulas } = table.store.getProps();
+  if (formulaA1Notation !== true || disableFormulas === true) return false;
+  return hasFormulaRows(table);
+}
+
 /** Returns the rows of the app and the pinned rows. */
 const selectFormulaRows = createSelector(
   (table: Table) => ({

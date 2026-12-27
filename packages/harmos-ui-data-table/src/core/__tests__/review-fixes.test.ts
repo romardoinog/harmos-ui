@@ -1,12 +1,17 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { type FilterModel } from "../../features/filtering/types";
+import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runtime";
 import { type PaginationModel } from "../../features/pagination/types";
 import { type SortModel } from "../../features/sorting/types";
 import { type DataTableColumn } from "../../types/column";
 import { type DataTableProps } from "../../types/props";
 import { type DataTableInitialState } from "../../types/state";
 import createTable from "../create-table";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 const COLUMNS: ReadonlyArray<DataTableColumn> = [
   { field: "name" },

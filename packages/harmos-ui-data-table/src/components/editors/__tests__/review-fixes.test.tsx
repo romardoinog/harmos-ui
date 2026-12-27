@@ -1,8 +1,9 @@
 import { createRef } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableApi } from "../../../types/api";
@@ -29,6 +30,10 @@ const AGE: DataTableColumn<Person> = {
   type: "number",
   editable: true,
 };
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 
@@ -135,7 +140,7 @@ describe("an edit that ends because the focus left", () => {
       column: NAME,
       async enter(user: UserEvent) {
         await user.click(
-          screen.getByLabelText(EDITING_LABELS.formulaBar, {
+          await screen.findByLabelText(EDITING_LABELS.formulaBar, {
             selector: "textarea",
           }),
         );

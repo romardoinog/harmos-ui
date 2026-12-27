@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect } from "react";
+import { type CSSProperties } from "react";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
@@ -7,7 +7,6 @@ import { type PinnedSide } from "../../features/columns/types";
 import { type FormulaArea } from "../../features/formulas/utils/resolve-reference";
 import { type FormulaSession, useFormulaSession } from "./formula-session";
 import getFormulaTargets from "./get-formula-targets";
-import subscribeReferencePicking from "./subscribe-reference-picking";
 
 /** The columns of an area at one edge or in the middle, in pixels. */
 interface ColumnFrame {
@@ -131,19 +130,14 @@ function TargetFrames({
   });
 }
 
-/**
- * The frames around the cells that the formula in edit mode reads. It also lets a click on a cell
- * write its reference into that formula.
- */
+/** The frames around the cells that the formula in edit mode reads. */
 export default function FormulaHighlights() {
-  const table = useTable();
   const { session, picked } = useFormulaSession();
   // Cards and the list view have no columns to put a frame around.
   const hasColumns = useTableValue(
     (source) =>
       !showsCards(source) && source.store.getProps().listView !== true,
   );
-  useEffect(() => subscribeReferencePicking(table), [table]);
   if (session == null || !hasColumns) return null;
   const pickedStart = picked?.text === session.text ? picked.start : null;
   return <TargetFrames session={session} pickedStart={pickedStart} />;

@@ -1,5 +1,5 @@
 import { useTableValue } from "../../core/table-context";
-import { FOOTER_ATTRIBUTE } from "../../features/exporting/utils/print-table";
+import { FOOTER_ATTRIBUTE } from "../../features/exporting/utils/print-attributes";
 import { hasPages } from "../../features/pagination/utils/create-pages";
 import { hasFooter } from "../../features/row-layout/utils/edge-spaces";
 import selectSelectedCount from "../../features/selection/utils/select-selected-count";

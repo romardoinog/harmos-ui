@@ -184,7 +184,7 @@ describe("a field or a row id with the name of an object member", () => {
     },
   );
 
-  it("exports a grouped table with a `constructor` column", () => {
+  it("exports a grouped table with a `constructor` column", async () => {
     const { api } = setup({
       rows: [{ id: 1, team: "red", total: 2, constructor: "Ferrari" }],
       columns: [
@@ -196,7 +196,7 @@ describe("a field or a row id with the name of an object member", () => {
       aggregationModel: { total: "sum" },
     });
 
-    expect(() => api.getDataAsCsv()).not.toThrow();
+    await expect(api.getDataAsCsv()).resolves.toEqual(expect.any(String));
   });
 });
 

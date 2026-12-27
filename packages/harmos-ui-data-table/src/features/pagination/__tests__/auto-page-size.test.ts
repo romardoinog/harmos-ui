@@ -1,7 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableProps } from "../../../types/props";
+import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 const ROWS = Array.from({ length: 30 }, (_, index) => ({ id: index + 1 }));
 

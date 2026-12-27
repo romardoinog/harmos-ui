@@ -8,10 +8,11 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type ComputedColumn } from "../../../features/computed-columns/types";
 import { type FormulaFunction } from "../../../features/formulas/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { HEADER_LABELS } from "../../../labels/header";
@@ -59,6 +60,10 @@ const ZED_FUNCTIONS: ReadonlyArray<FormulaFunction> = [
   signature: `${functionName}(value)`,
   apply: () => 1,
 }));
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 
@@ -114,6 +119,12 @@ const queryEditor = () => screen.queryByLabelText(editorName, TEXT_FIELD);
 
 const bar = () => screen.getByLabelText(EDITING_LABELS.formulaBar, TEXT_FIELD);
 
+// The editor and the bar load their code at the first use, so a test waits for the first one.
+const findEditor = () => screen.findByLabelText(editorName, TEXT_FIELD);
+
+const findBar = () =>
+  screen.findByLabelText(EDITING_LABELS.formulaBar, TEXT_FIELD);
+
 function readValue(element: HTMLElement) {
   if (
     element instanceof HTMLInputElement ||
@@ -155,7 +166,7 @@ describe("formula cells", () => {
     expect(cell(11, "total").textContent).toBe("30");
 
     await user.dblClick(cell(11, "total"));
-    expect(readValue(editor())).toBe("=price*qty");
+    expect(readValue(await findEditor())).toBe("=price*qty");
     await user.keyboard("{Enter}");
 
     await waitFor(() => expect(queryEditor()).toBeNull());
@@ -261,15 +272,18 @@ describe("formula bar", () => {
     { field: "note", headerName: "Note" },
   ];
 
-  const renderBar = () =>
-    renderItems({
+  async function renderBar() {
+    const table = renderItems({
       columns: BAR_COLUMNS,
       showFormulaBar: true,
       disableFormulaAutocomplete: true,
     });
+    await findBar();
+    return table;
+  }
 
   it("shows the source or the value of the focused cell", async () => {
-    const { user, cell } = renderBar();
+    const { user, cell } = await renderBar();
 
     await user.click(cell(11, "total"));
     expect(readValue(bar())).toBe("=price*qty");
@@ -299,7 +313,7 @@ describe("formula bar", () => {
       focused: [12, "name"],
     },
   ])("saves the draft with $way", async ({ commit, focused }) => {
-    const { user, cell, processRowUpdate } = renderBar();
+    const { user, cell, processRowUpdate } = await renderBar();
     await user.click(cell(11, "total"));
     await user.clear(bar());
     await user.type(bar(), "=price*2");
@@ -313,7 +327,7 @@ describe("formula bar", () => {
   });
 
   it("throws the draft away on Escape", async () => {
-    const { user, cell, processRowUpdate } = renderBar();
+    const { user, cell, processRowUpdate } = await renderBar();
     await user.click(cell(11, "total"));
     await user.clear(bar());
 
@@ -325,7 +339,7 @@ describe("formula bar", () => {
   });
 
   it("does not change a cell that is not editable", async () => {
-    const { user, cell, processRowUpdate } = renderBar();
+    const { user, cell, processRowUpdate } = await renderBar();
     await user.click(cell(11, "qty"));
 
     await user.type(bar(), "9");
@@ -335,10 +349,10 @@ describe("formula bar", () => {
   });
 
   it("follows what a person types in the cell editor", async () => {
-    const { user, cell } = renderBar();
+    const { user, cell } = await renderBar();
     await user.dblClick(cell(11, "total"));
 
-    await user.type(editor(), "+1");
+    await user.type(await findEditor(), "+1");
 
     expect(readValue(bar())).toBe("=price*qty+1");
   });
@@ -421,7 +435,7 @@ describe("A1 notation", () => {
     });
     await table.user.dblClick(table.cell(12, "total"));
 
-    expect(readValue(editor())).toBe("=B1*2");
+    expect(readValue(await findEditor())).toBe("=B1*2");
   });
 });
 
@@ -462,6 +476,10 @@ describe("computed columns", () => {
   const titleField = () =>
     screen.getByLabelText(EDITING_LABELS.computedColumnTitle, TEXT_FIELD);
 
+  // The form loads its code at the first use, so a test waits for its first field.
+  const findTitleField = () =>
+    screen.findByLabelText(EDITING_LABELS.computedColumnTitle, TEXT_FIELD);
+
   const formulaField = () =>
     screen.getByLabelText(EDITING_LABELS.computedColumnFormula, TEXT_FIELD);
 
@@ -488,7 +506,9 @@ describe("computed columns", () => {
     const { user, api, cell, onComputedColumnsChange } = renderComputed({}, []);
 
     await choose(user, "Price", HEADER_LABELS.addComputedColumn);
-    expect(screen.getByText(EDITING_LABELS.newComputedColumn)).toBeDefined();
+    expect(
+      await screen.findByText(EDITING_LABELS.newComputedColumn),
+    ).toBeDefined();
     await fillField(user, titleField(), "Sum");
     await fillField(user, formulaField(), "=price*qty");
     await fillField(user, descriptionField(), "Money");
@@ -512,7 +532,7 @@ describe("computed columns", () => {
     const { user, api, onComputedColumnsChange } = renderComputed({}, []);
     act(() => api().showComputedColumnEditor());
 
-    await fillField(user, titleField(), "Label");
+    await fillField(user, await findTitleField(), "Label");
     // The result of the formula is a number, so the choice has to change the type.
     await fillField(user, formulaField(), "=price");
     await user.click(
@@ -542,7 +562,7 @@ describe("computed columns", () => {
   ])("throws a new column away with $way", async ({ discard }) => {
     const { user, api, onComputedColumnsChange } = renderComputed({}, []);
     act(() => api().showComputedColumnEditor());
-    await fillField(user, titleField(), "Sum");
+    await fillField(user, await findTitleField(), "Sum");
     await fillField(user, formulaField(), "=price");
     expect(screen.getByText(EDITING_LABELS.newComputedColumn)).toBeDefined();
 
@@ -556,14 +576,16 @@ describe("computed columns", () => {
 
   it("shows why a formula is wrong and does not save it", async () => {
     const { user, api, onComputedColumnsChange } = renderComputed({}, []);
-    const [issue] = api().validateComputedColumn({
+    const {
+      issues: [issue],
+    } = await api().validateComputedColumn({
       ...TOTAL,
       formula: "=missing*2",
-    }).issues;
+    });
     if (issue === undefined) throw new Error("The engine found no issue.");
     act(() => api().showComputedColumnEditor());
 
-    await fillField(user, titleField(), "Sum");
+    await fillField(user, await findTitleField(), "Sum");
     await fillField(user, formulaField(), "=missing*2");
 
     expect(
@@ -577,7 +599,7 @@ describe("computed columns", () => {
     const { user, cell, onComputedColumnsChange } = renderComputed();
 
     await choose(user, "Sum", HEADER_LABELS.editComputedColumn);
-    expect(readValue(titleField())).toBe("Sum");
+    expect(readValue(await findTitleField())).toBe("Sum");
     expect(readValue(formulaField())).toBe("=price*qty");
     await user.clear(formulaField());
     await fillField(user, formulaField(), "=price+qty");

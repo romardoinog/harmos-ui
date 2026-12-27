@@ -1,8 +1,9 @@
 import { createRef } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { type DataTableApi } from "../../../types/api";
@@ -26,9 +27,13 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Item>> = [
   },
 ];
 
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
+
 afterEach(cleanup);
 
-function renderItems() {
+async function renderItems() {
   const user = userEvent.setup();
   const apiRef = createRef<DataTableApi<Item>>();
   render(
@@ -46,6 +51,10 @@ function renderItems() {
     if (element == null) throw new Error(`There is no cell ${field}.`);
     return element;
   };
+  // The bar loads its code at the first use.
+  await screen.findByLabelText(EDITING_LABELS.formulaBar, {
+    selector: "textarea",
+  });
   return { user, cell };
 }
 
@@ -56,8 +65,8 @@ const queryResult = () =>
   screen.queryByText(EDITING_LABELS.formulaResult, { exact: false });
 
 describe("the formula bar", () => {
-  it("shows its placeholder without a focused cell", () => {
-    renderItems();
+  it("shows its placeholder without a focused cell", async () => {
+    await renderItems();
 
     expect(screen.getByPlaceholderText(EDITING_LABELS.formulaBarHint)).toBe(
       bar(),
@@ -65,7 +74,7 @@ describe("the formula bar", () => {
   });
 
   it("shows the result of a draft, and an error in its place", async () => {
-    const { user, cell } = renderItems();
+    const { user, cell } = await renderItems();
     await user.click(cell("total"));
     expect(queryResult()).toBeNull();
 
@@ -90,7 +99,7 @@ describe("the formula bar", () => {
     { text: "a formula", field: "total", dir: "ltr" },
     { text: "another text", field: "price", dir: null },
   ])("sets dir to $dir for $text", async ({ field, dir }) => {
-    const { user, cell } = renderItems();
+    const { user, cell } = await renderItems();
 
     await user.click(cell(field));
 

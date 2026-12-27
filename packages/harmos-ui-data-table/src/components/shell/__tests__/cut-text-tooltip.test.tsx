@@ -6,8 +6,17 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { GROUPING_FIELD } from "../../../features/tree/types";
 import { DataTable } from "../../../index";
 import { type DataTableApi } from "../../../types/api";
@@ -57,6 +66,10 @@ const GROUP = {
 
 /** The rest of the mouse on a part before its tooltip shows, in milliseconds. */
 const DELAY = 400;
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 beforeEach(() => {
   vi.useFakeTimers();

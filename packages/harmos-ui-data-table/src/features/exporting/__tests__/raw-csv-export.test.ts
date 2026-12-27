@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import createTable from "../../../core/create-table";
 
 describe("raw CSV export skips value formatters for scalar cells", () => {
-  it("succeeds with raw scalar values and zero formatter calls when ignoreValueFormatterDuringExport is true", () => {
+  it("succeeds with raw scalar values and zero formatter calls when ignoreValueFormatterDuringExport is true", async () => {
     const throwingFormatter = vi.fn(() => {
       throw new Error("formatter must not run for raw CSV");
     });
@@ -19,7 +19,7 @@ describe("raw CSV export skips value formatters for scalar cells", () => {
     });
     const stop = start();
     try {
-      const csv = table.api.getDataAsCsv({ includeHeaders: false });
+      const csv = await table.api.getDataAsCsv({ includeHeaders: false });
 
       expect(csv).toBe("42,true,plain");
       expect(throwingFormatter).toHaveBeenCalledTimes(0);
@@ -28,7 +28,7 @@ describe("raw CSV export skips value formatters for scalar cells", () => {
     }
   });
 
-  it("also skips formatters when configured via { csvExport: true }", () => {
+  it("also skips formatters when configured via { csvExport: true }", async () => {
     const formatter = vi.fn((value: unknown) => `$${String(value)}`);
     const { table, start } = createTable({
       label: "RawCsvObj",
@@ -38,14 +38,16 @@ describe("raw CSV export skips value formatters for scalar cells", () => {
     });
     const stop = start();
     try {
-      expect(table.api.getDataAsCsv({ includeHeaders: false })).toBe("99");
+      expect(await table.api.getDataAsCsv({ includeHeaders: false })).toBe(
+        "99",
+      );
       expect(formatter).toHaveBeenCalledTimes(0);
     } finally {
       stop();
     }
   });
 
-  it("calls the formatter once per cell and uses its output when raw export is off", () => {
+  it("calls the formatter once per cell and uses its output when raw export is off", async () => {
     const formatter = vi.fn((value: unknown) => `$${String(value)}`);
     const { table, start } = createTable({
       label: "FormattedCsv",
@@ -58,7 +60,7 @@ describe("raw CSV export skips value formatters for scalar cells", () => {
     });
     const stop = start();
     try {
-      const csv = table.api.getDataAsCsv({ includeHeaders: false });
+      const csv = await table.api.getDataAsCsv({ includeHeaders: false });
 
       expect(csv).toBe("$42\r\n$10");
       expect(formatter).toHaveBeenCalledTimes(2);

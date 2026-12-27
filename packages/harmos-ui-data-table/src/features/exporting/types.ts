@@ -107,12 +107,12 @@ export interface ExportingProps {
   onExcelExportStateChange?(state: "pending" | "finished"): void;
 }
 
-/** The methods about exports. */
+/** The methods about exports. Each one returns a promise, because its code loads at the first use. */
 export interface ExportingApi {
   /** Returns the CSV text, without the mark of `utf8WithBom`. */
-  getDataAsCsv(options?: CsvExportOptions): string;
+  getDataAsCsv(options?: CsvExportOptions): Promise<string>;
   /** Downloads a CSV file. */
-  exportDataAsCsv(options?: CsvExportOptions): void;
+  exportDataAsCsv(options?: CsvExportOptions): Promise<void>;
   /** Opens the print dialog of the browser. It rejects if the browser does not open the page. */
   exportDataAsPrint(options?: PrintExportOptions): Promise<void>;
   /** Returns the Excel file, for example to send it to a server. */

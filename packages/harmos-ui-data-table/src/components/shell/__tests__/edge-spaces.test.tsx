@@ -1,8 +1,9 @@
 import { createRef } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DEFAULT_ROW_HEIGHT } from "../../../features/row-layout/constants";
 import { DataTable } from "../../../index";
 import { SHELL_LABELS } from "../../../labels/shell";
@@ -41,6 +42,10 @@ const TITLE = "44px";
 const TALL_TITLE = `${44 + TOP_SPACE}px`;
 const ROW = `${DEFAULT_ROW_HEIGHT}px`;
 const TALL_ROW = `${DEFAULT_ROW_HEIGHT + END_SPACE}px`;
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

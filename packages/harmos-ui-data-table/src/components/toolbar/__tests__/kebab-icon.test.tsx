@@ -111,8 +111,12 @@ describe("icon of a menu button", () => {
   it.each<{ state: string; model: Partial<PivotModel> }>([
     { state: "an unused", model: {} },
     { state: "a used", model: { rows: [{ field: "product" }] } },
-  ])("is the kebab on the menu of $state pivot field", ({ model }) => {
+  ])("is the kebab on the menu of $state pivot field", async ({ model }) => {
     renderPivot(model);
+    // The panel loads its code at the first use.
+    await screen.findByRole("button", {
+      name: PANELS_LABELS.pivotFieldMenu("Product"),
+    });
 
     expectKebab(PANELS_LABELS.pivotFieldMenu("Product"));
   });

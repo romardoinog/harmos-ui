@@ -2,7 +2,7 @@ import { type LocatedReference } from "../../features/formulas/nodes";
 import FormulaSyntaxError from "../../features/formulas/utils/formula-syntax-error";
 import { isFormulaError } from "../../features/formulas/utils/formula-values";
 import parseFormula from "../../features/formulas/utils/parse-formula";
-import { RESERVED_NAMES } from "../../features/formulas/utils/parse-reference";
+import RESERVED_NAMES from "../../features/formulas/utils/reserved-names";
 import tokenizeFormula, {
   type FormulaToken,
 } from "../../features/formulas/utils/tokenize-formula";

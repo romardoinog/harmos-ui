@@ -89,11 +89,14 @@ export interface ComputedColumnsApi {
   ): void;
   /** Removes a computed column. It does nothing if no computed column has the field. */
   removeComputedColumn(field: string, options?: { undoable?: boolean }): void;
-  /** Checks the field and the formula of a definition. It adds no column. */
-  validateComputedColumn(definition: ComputedColumn): {
+  /**
+   * Checks the field and the formula of a definition. It adds no column. It returns a promise,
+   * because the code that reads a formula loads at the first use.
+   */
+  validateComputedColumn(definition: ComputedColumn): Promise<{
     isValid: boolean;
     issues: ReadonlyArray<ComputedColumnIssue>;
-  };
+  }>;
   /**
    * Opens the editor of a computed column. Without a field, the editor makes a new column at
    * `columnIndex`, or at the end.

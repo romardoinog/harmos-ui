@@ -1,8 +1,9 @@
 import { createRef } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { EDITING_LABELS } from "../../../labels/editing";
 import { PANELS_LABELS } from "../../../labels/panels";
@@ -27,9 +28,13 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Item>> = [
   { field: "price", headerName: "Price", type: "number", editable: true },
 ];
 
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
+
 afterEach(cleanup);
 
-function renderItems(props: Partial<DataTableProps<Item>> = {}) {
+async function renderItems(props: Partial<DataTableProps<Item>> = {}) {
   const user = userEvent.setup();
   const apiRef = createRef<DataTableApi<Item>>();
   render(
@@ -56,6 +61,10 @@ function renderItems(props: Partial<DataTableProps<Item>> = {}) {
     return element;
   }
 
+  // The bar loads its code at the first use.
+  await screen.findByLabelText(EDITING_LABELS.formulaBar, {
+    selector: "textarea",
+  });
   return { user, api, cell };
 }
 
@@ -69,7 +78,7 @@ const settle = () =>
 
 describe("a row with the id of an object member", () => {
   it("shows the value of its cell in the formula bar", async () => {
-    const { user, cell } = renderItems({
+    const { user, cell } = await renderItems({
       rows: [{ id: "constructor", name: "Ann", price: 1 }],
     });
 
@@ -83,7 +92,7 @@ describe("a text that is not a number in the formula bar", () => {
   it.each(["1,234", "abc"])(
     "keeps %s in the bar with a message, and keeps the value",
     async (text) => {
-      const { user, api, cell } = renderItems();
+      const { user, api, cell } = await renderItems();
       await user.click(cell(1, "price"));
       await user.clear(bar());
 
@@ -102,7 +111,7 @@ describe("a check that rejects in the formula bar", () => {
       Promise.resolve(props),
     );
     check.mockRejectedValueOnce(new Error("offline"));
-    const { user, api, cell } = renderItems({
+    const { user, api, cell } = await renderItems({
       columns: [
         {
           field: "name",
@@ -135,7 +144,7 @@ describe("a slow save from the formula bar", () => {
           save.finish = () => resolve(newRow);
         }),
     );
-    const table = renderItems({ processRowUpdate, showToolbar: true });
+    const table = await renderItems({ processRowUpdate, showToolbar: true });
     await table.user.click(table.cell(1, "name"));
     await table.user.clear(bar());
     await table.user.type(bar(), "Anna{Enter}");

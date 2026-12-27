@@ -115,7 +115,7 @@ export default function OrderTable({
 | Columns that stay in view | `initialState.pinnedColumns`, for example `{ end: ["actions"] }`. The column of the groups has the exported name `GROUPING_FIELD` |
 | Rows that stay in view | `pinnedRows` |
 | A person moves the rows | `rowReordering` and `onRowOrderChange` |
-| A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Excel and print return a promise |
+| A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Each one returns a promise, because its code loads at the first use |
 | Keep the settings of a person | `exportState` of `apiRef`, and `initialState` at the next visit |
 | Loading | `loading`. A `dataSource` shows it itself |
 | Another text for an empty table | `localeText={{ noRows: "No orders yet." }}` |

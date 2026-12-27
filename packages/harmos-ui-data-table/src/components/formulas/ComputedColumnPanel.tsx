@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
@@ -6,8 +6,10 @@ import Dropdown from "../panels/Dropdown";
 import useIsReady from "../panels/use-is-ready";
 import useLastButton from "../panels/use-last-button";
 import useLabels from "../shell/use-labels";
-import ComputedColumnForm from "./ComputedColumnForm";
 import { type ColumnDrafts } from "./computed-definition";
+
+// The form brings the code that reads a formula, so it loads when the dropdown opens first.
+const ComputedColumnForm = lazy(() => import("./ComputedColumnForm"));
 
 /** The dropdown that adds or changes a computed column. */
 export default function ComputedColumnPanel() {
@@ -38,22 +40,25 @@ export default function ComputedColumnPanel() {
   const title =
     saved == null ? labels.newComputedColumn : labels.computedColumn;
   return (
-    <Dropdown
-      // The fields read the saved column only when they appear.
-      key={editor.field}
-      name="computedColumn"
-      label={title}
-      onClose={api.hideComputedColumnEditor}
-      isReadyRef={isReadyRef}
-      lastButtonRef={lastButtonRef}
-      className="w-lg"
-    >
-      <ComputedColumnForm
-        title={title}
-        saved={saved}
-        columnIndex={editor.columnIndex}
-        drafts={drafts}
-      />
-    </Dropdown>
+    // Around the dropdown, so it appears with its form and gives the focus to a field of it.
+    <Suspense fallback={null}>
+      <Dropdown
+        // The fields read the saved column only when they appear.
+        key={editor.field}
+        name="computedColumn"
+        label={title}
+        onClose={api.hideComputedColumnEditor}
+        isReadyRef={isReadyRef}
+        lastButtonRef={lastButtonRef}
+        className="w-lg"
+      >
+        <ComputedColumnForm
+          title={title}
+          saved={saved}
+          columnIndex={editor.columnIndex}
+          drafts={drafts}
+        />
+      </Dropdown>
+    </Suspense>
   );
 }

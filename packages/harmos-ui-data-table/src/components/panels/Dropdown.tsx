@@ -15,7 +15,7 @@ import getScrollArea from "../../core/utils/get-scroll-area";
 import {
   FOOTER_ATTRIBUTE,
   TOOLBAR_ATTRIBUTE,
-} from "../../features/exporting/utils/print-table";
+} from "../../features/exporting/utils/print-attributes";
 import { findInTable } from "../../features/focus/utils/find-element";
 import { PANEL_PLACE_ATTRIBUTE } from "./PanelPlace";
 import useCloseOutside from "./use-close-outside";

@@ -13,7 +13,6 @@ import { getDraft } from "../../features/editing/utils/draft-state";
 import { toColumnLetters } from "../../features/formulas/utils/column-letters";
 import selectFormulaDefinitions from "../../features/formulas/utils/select-formula-definitions";
 import { selectFormulaView } from "../../features/formulas/utils/select-formula-view";
-import { hasFormulaBar } from "../../features/row-layout/utils/edge-spaces";
 import { type CellCoordinates } from "../../features/selection/types";
 import { type CellParams } from "../../types/column";
 import { type DataTableLabels } from "../../types/labels";
@@ -178,7 +177,11 @@ function EditBar({ params, value }: { params: CellParams; value: unknown }) {
   );
 }
 
-function ShownBar() {
+/**
+ * The field above the grid with the formula of the focused cell. `TableLayout` draws it only while
+ * `hasFormulaBar` holds, because its code loads on demand.
+ */
+export default function FormulaBar() {
   const cell = useTableValue(({ store }) => {
     const { focused } = store.getState();
     return focused?.kind === "cell" ? focused : null;
@@ -191,12 +194,4 @@ function ShownBar() {
   const params = api.getCellParams(cell.id, cell.field);
   if (params == null) return <ViewBar cell={cell} />;
   return <EditBar params={params} value={draft.value} />;
-}
-
-/**
- * The field above the grid with the formula of the focused cell. Formulas do not work with a data
- * source or while a pivot is active, so the bar does not show then.
- */
-export default function FormulaBar() {
-  return useTableValue(hasFormulaBar) ? <ShownBar /> : null;
 }

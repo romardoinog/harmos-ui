@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableProps } from "../../../types/props";
 import { type FormulaFunction } from "../../formulas/types";
 import { FORMULA_FUNCTIONS } from "../../formulas/utils/get-function-map";
+import loadFormulaRuntime from "../../formulas/utils/load-formula-runtime";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 /** Writes the one cell of a number column as CSV. `shown` is the text of its `valueFormatter`. */
 function csvCell(
@@ -30,7 +35,7 @@ function csvCell(
 }
 
 describe("a CSV cell that shows another text than its number", () => {
-  it("escapes the label of an option with a number as its value", () => {
+  it("escapes the label of an option with a number as its value", async () => {
     const { table } = createTable({
       label: "Items",
       columns: [
@@ -43,7 +48,7 @@ describe("a CSV cell that shows another text than its number", () => {
       rows: [{ id: 1, kind: 7 }],
     });
 
-    const text = table.api.getDataAsCsv({ includeHeaders: false });
+    const text = await table.api.getDataAsCsv({ includeHeaders: false });
 
     expect(text).toBe(`"'=HYPERLINK(""http://x"",""y"")"`);
   });
@@ -57,8 +62,8 @@ describe("a CSV cell that shows another text than its number", () => {
     "-cmd|x!A0",
     "-A1!B2",
     "-1=1",
-  ])("escapes the formatted text %s", (shown) => {
-    expect(csvCell(5, shown)).toBe(`'${shown}`);
+  ])("escapes the formatted text %s", async (shown) => {
+    expect(await csvCell(5, shown)).toBe(`'${shown}`);
   });
 
   it.each<[number, string | null, string]>([
@@ -76,14 +81,14 @@ describe("a CSV cell that shows another text than its number", () => {
     [-12, "-12‰", "-12‰"],
     [-1.2e-5, "-1.2E-5", "-1.2E-5"],
     [-0.012, "-0.012°", "-0.012°"],
-  ])("adds no apostrophe to %s shown as %s", (value, shown, expected) => {
-    expect(csvCell(value, shown)).toBe(expected);
+  ])("adds no apostrophe to %s shown as %s", async (value, shown, expected) => {
+    expect(await csvCell(value, shown)).toBe(expected);
   });
 
   it.each(["-5 km/h(1)", "-1.2E-5|A1", "-10°C!A1", "-12‰=1", "-0.012°[1]"])(
     "escapes %s, which holds more than a number",
-    (shown) => {
-      expect(csvCell(-5, shown)).toBe(`'${shown}`);
+    async (shown) => {
+      expect(await csvCell(-5, shown)).toBe(`'${shown}`);
     },
   );
 
@@ -91,32 +96,32 @@ describe("a CSV cell that shows another text than its number", () => {
     ["slashes between letters", `-${"a/".repeat(150_000)}(`],
     ["exponents", `-${"1E-".repeat(100_000)}(`],
     ["units", `-${"1°C ".repeat(75_000)}(`],
-  ])("checks a hostile text of %s at once", (_case, shown) => {
+  ])("checks a hostile text of %s at once", async (_case, shown) => {
     const start = performance.now();
 
-    const text = csvCell(-1, shown);
+    const text = await csvCell(-1, shown);
 
     // The check takes milliseconds. The limit leaves room for a busy computer.
     expect(performance.now() - start).toBeLessThan(1000);
     expect(text.startsWith("'-")).toBe(true);
   });
 
-  it("adds no apostrophe to a text that starts with one", () => {
+  it("adds no apostrophe to a text that starts with one", async () => {
     // Only the clipboard adds one here, because only a paste takes it away again.
-    expect(csvCell(5, "'=1+1")).toBe("'=1+1");
+    expect(await csvCell(5, "'=1+1")).toBe("'=1+1");
   });
 
-  it("writes the formatted text as it is with escapeFormulas false", () => {
-    expect(csvCell(5, "=1+1", false)).toBe("=1+1");
+  it("writes the formatted text as it is with escapeFormulas false", async () => {
+    expect(await csvCell(5, "=1+1", false)).toBe("=1+1");
   });
 
   it.each<[string, string]>([
     ["digits", `-${"1".repeat(200_000)}(`],
     ["spaces", `-${" ".repeat(200_000)}(`],
-  ])("checks a long text of %s in a short time", (_case, shown) => {
+  ])("checks a long text of %s in a short time", async (_case, shown) => {
     const start = performance.now();
 
-    const text = csvCell(-1, shown);
+    const text = await csvCell(-1, shown);
 
     expect(performance.now() - start).toBeLessThan(2000);
     expect(text.startsWith("'-")).toBe(true);
@@ -233,7 +238,7 @@ describe("a live formula in an Excel file", () => {
 });
 
 describe("off-page retained selections in default exports", () => {
-  it("exports zero data rows when all selected rows are unloaded, only selected rows when loaded, and filtered rows when nothing is selected", () => {
+  it("exports zero data rows when all selected rows are unloaded, only selected rows when loaded, and filtered rows when nothing is selected", async () => {
     const base: DataTableProps = {
       label: "Server",
       columns: [{ field: "name", headerName: "Name" }],
@@ -255,12 +260,12 @@ describe("off-page retained selections in default exports", () => {
     controller.updateProps({ ...base, rows: [{ id: 2, name: "Bob" }] });
 
     // All selected rows (id 1) are unloaded -> default export has zero data rows.
-    expect(api.getDataAsCsv({ includeHeaders: false })).toBe("");
-    expect(api.getDataAsCsv()).toBe("Name");
+    expect(await api.getDataAsCsv({ includeHeaders: false })).toBe("");
+    expect(await api.getDataAsCsv()).toBe("Name");
 
     // Selecting a loaded row exports only that loaded selection.
     api.selectRow(2, true);
-    expect(api.getDataAsCsv({ includeHeaders: false })).toBe("Bob");
+    expect(await api.getDataAsCsv({ includeHeaders: false })).toBe("Bob");
 
     // Clearing the selection exports the filtered rows.
     const client = createTable({
@@ -275,7 +280,7 @@ describe("off-page retained selections in default exports", () => {
       },
     });
     client.start();
-    expect(client.table.api.getDataAsCsv({ includeHeaders: false })).toBe(
+    expect(await client.table.api.getDataAsCsv({ includeHeaders: false })).toBe(
       "Alice",
     );
   });

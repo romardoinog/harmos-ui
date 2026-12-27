@@ -5,6 +5,7 @@ import { getDataSourceInitialState } from "../../features/data-source/create-dat
 import { getEditingInitialState } from "../../features/editing/create-editing";
 import { getFilteringInitialState } from "../../features/filtering/create-filtering";
 import { getFocusInitialState } from "../../features/focus/create-focus";
+import { getFormulasInitialState } from "../../features/formulas/create-formulas";
 import { getHistoryInitialState } from "../../features/history/create-history";
 import { getPaginationInitialState } from "../../features/pagination/create-pagination";
 import { getPivotingInitialState } from "../../features/pivoting/create-pivoting";
@@ -35,6 +36,7 @@ export default function getInitialState(
     ...getDataSourceInitialState(input),
     ...getHistoryInitialState(input),
     ...getComputedColumnsInitialState(input),
+    ...getFormulasInitialState(input),
     ...getFocusInitialState(input),
     openPanel: input.initialState.openPanel ?? null,
   };

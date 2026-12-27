@@ -1,16 +1,18 @@
-import { type ComponentType, useState } from "react";
+import { type ComponentType, lazy, Suspense, useState } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import { type DataTableSlots } from "../../types/props";
 import { type PanelName } from "../../types/state";
 import useLabels from "../shell/use-labels";
-import ColumnsPanel from "./columns/ColumnsPanel";
 import Dropdown from "./Dropdown";
-import FilterPanel from "./filters/FilterPanel";
 import isPanelDisabled from "./is-panel-disabled";
-import PivotPanel from "./pivot/PivotPanel";
 import useIsReady from "./use-is-ready";
 import useLastButton from "./use-last-button";
+
+// The code of a panel loads when the panel opens first, because most visits open none.
+const ColumnsPanel = lazy(() => import("./columns/ColumnsPanel"));
+const FilterPanel = lazy(() => import("./filters/FilterPanel"));
+const PivotPanel = lazy(() => import("./pivot/PivotPanel"));
 
 type PanelSlot = Extract<
   keyof DataTableSlots,
@@ -62,17 +64,20 @@ export default function OpenPanel() {
   const { Content, className } = PANELS[openPanel];
   const Shown = Own ?? Content;
   return (
-    <Dropdown
-      key={openPanel}
-      name={openPanel}
-      label={labels[openPanel]}
-      onClose={api.hidePanel}
-      isReadyRef={isReadyRef}
-      hasWaited={openPanel === waitingPanel}
-      lastButtonRef={lastButtonRef}
-      className={className}
-    >
-      <Shown />
-    </Dropdown>
+    // Around the dropdown, so it appears with its content and gives the focus to a control of it.
+    <Suspense fallback={null}>
+      <Dropdown
+        key={openPanel}
+        name={openPanel}
+        label={labels[openPanel]}
+        onClose={api.hidePanel}
+        isReadyRef={isReadyRef}
+        hasWaited={openPanel === waitingPanel}
+        lastButtonRef={lastButtonRef}
+        className={className}
+      >
+        <Shown />
+      </Dropdown>
+    </Suspense>
   );
 }

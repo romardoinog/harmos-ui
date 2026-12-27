@@ -2,6 +2,7 @@ import createSelector from "../../core/create-selector";
 import { type Table } from "../../core/table";
 import { type AggregationFunction } from "../../features/aggregation/types";
 import getActiveAggregations from "../../features/aggregation/utils/get-active-aggregations";
+import { getFormulaRuntime } from "../../features/formulas/utils/load-formula-runtime";
 
 /** What the title of a computed column shows. */
 export interface ComputedMark {
@@ -43,17 +44,20 @@ export const selectComputedMarks = createSelector(
       functions: props.formulaFunctions,
       isA1: props.formulaA1Notation,
       isOff: props.disableComputedColumns === true,
+      // A computed column shows only after the code of the formulas has loaded.
+      hasEngine: table.store.getState().formulaEngine === "ready",
     };
   },
-  ({ definitions, columns, isOff }, { api }) => {
+  ({ definitions, columns, isOff }, table) => {
     const marks = new Map<string, ComputedMark>();
-    if (isOff || definitions.length === 0) return marks;
+    const runtime = getFormulaRuntime();
+    if (isOff || definitions.length === 0 || runtime == null) return marks;
     const appFields = new Set(columns.map(({ field }) => field));
     for (const definition of definitions) {
       const { field, formula, editable } = definition;
       // With the same field, the table shows the column of the app and not the computed one.
       if (appFields.has(field)) continue;
-      const [issue] = api.validateComputedColumn(definition).issues;
+      const [issue] = runtime.getComputedColumnIssues(table, definition);
       marks.set(field, {
         formula,
         problem: issue?.message ?? null,

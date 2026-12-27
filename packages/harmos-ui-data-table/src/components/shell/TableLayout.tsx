@@ -1,10 +1,11 @@
-import { memo, useCallback } from "react";
+import { lazy, memo, Suspense, useCallback } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
-import { TOOLBAR_ATTRIBUTE } from "../../features/exporting/utils/print-table";
+import { TOOLBAR_ATTRIBUTE } from "../../features/exporting/utils/print-attributes";
 import { ROOT_ATTRIBUTE } from "../../features/focus/utils/find-element";
+import { hasFormulaBar } from "../../features/row-layout/utils/edge-spaces";
+import useFormulaEditorPreload from "../editors/use-formula-editor-preload";
 import ComputedColumnPanel from "../formulas/ComputedColumnPanel";
-import FormulaBar from "../formulas/FormulaBar";
 import GridView from "../grid/GridView";
 import OpenPanel from "../panels/OpenPanel";
 import PanelPlace from "../panels/PanelPlace";
@@ -14,6 +15,20 @@ import CutTextTooltip from "./CutTextTooltip";
 import Footer from "./Footer";
 import LiveRegion from "./LiveRegion";
 import { useSlots } from "./shell-context";
+
+// The code of the bar loads when a table first shows one, because most tables have no formulas.
+const FormulaBar = lazy(() => import("../formulas/FormulaBar"));
+
+/** The formula bar. Formulas do not work with a data source or while a pivot is active. */
+function FormulaBarArea() {
+  const isShown = useTableValue(hasFormulaBar);
+  if (!isShown) return null;
+  return (
+    <Suspense fallback={null}>
+      <FormulaBar />
+    </Suspense>
+  );
+}
 
 function ToolbarArea() {
   const slot = useSlots();
@@ -37,6 +52,7 @@ function TableLayout() {
   const { elements } = useTable();
   const slot = useSlots();
   const height = useTableValue((table) => table.store.getProps().height);
+  useFormulaEditorPreload();
   const setRoot = useCallback(
     (element: HTMLDivElement | null) => {
       elements.root = element;
@@ -52,7 +68,7 @@ function TableLayout() {
     >
       <div className={slot.frame}>
         <ToolbarArea />
-        <FormulaBar />
+        <FormulaBarArea />
         {/* The cells reach a corner of the frame only where no other part stands in it. */}
         <div className="flex min-h-0 min-w-0 flex-auto [--frame-bottom-corner:var(--frame-corner)] [--top-corner:var(--frame-corner)] has-[~:not(:empty)]:[--frame-bottom-corner:0px] [:not(:empty)~&]:[--top-corner:0px]">
           <div className="relative flex min-h-0 min-w-0 flex-auto flex-col [--frame-end-corner:var(--frame-corner)]">

@@ -8,9 +8,10 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { type FilterItem } from "../../../features/filtering/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { HEADER_LABELS } from "../../../labels/header";
 import { PANELS_LABELS } from "../../../labels/panels";
@@ -30,6 +31,10 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Person>> = [
   { field: "name", headerName: "Name" },
   { field: "age", headerName: "Age", type: "number" },
 ];
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 

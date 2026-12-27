@@ -9,7 +9,8 @@ import { type FormulaError } from "../types";
 import createTokenReader, { type TokenReader } from "./create-token-reader";
 import FormulaSyntaxError from "./formula-syntax-error";
 import { createFormulaError } from "./formula-values";
-import parseReference, { RESERVED_NAMES } from "./parse-reference";
+import parseReference from "./parse-reference";
+import RESERVED_NAMES from "./reserved-names";
 import tokenizeFormula from "./tokenize-formula";
 
 /** A deeper formula could overflow the stack. A spreadsheet stops at 64 levels. */

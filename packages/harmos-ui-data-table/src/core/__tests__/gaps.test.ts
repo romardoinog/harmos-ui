@@ -1,7 +1,8 @@
 import { type KeyboardEvent } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type FilterOperator } from "../../features/filtering/types";
+import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runtime";
 import { type RowOrderChange } from "../../features/row-layout/types";
 import { ROOT_ROW_ID, type RowId } from "../../features/rows/types";
 import { GROUPING_FIELD } from "../../features/tree/types";
@@ -12,6 +13,10 @@ import createTable from "../create-table";
 import { getGroupingField } from "../fields";
 
 type Controller = ReturnType<typeof createTable>;
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 function setup(props: Partial<DataTableProps> = {}) {
   const controller = createTable({
@@ -646,11 +651,9 @@ function readText(blob: Blob) {
   });
 }
 
-function csvLines(api: Controller["table"]["api"]) {
-  return api
-    .getDataAsCsv()
-    .split("\r\n")
-    .map((line) => line.split(","));
+async function csvLines(api: Controller["table"]["api"]) {
+  const text = await api.getDataAsCsv();
+  return text.split("\r\n").map((line) => line.split(","));
 }
 
 describe("export of a grouping column", () => {
@@ -662,10 +665,10 @@ describe("export of a grouping column", () => {
     groupingColDef: { headerName: "Region" },
   };
 
-  it("writes the names of generated parents to the CSV of tree data", () => {
+  it("writes the names of generated parents to the CSV of tree data", async () => {
     const { api } = setup(tree);
 
-    const [header = [], ...lines] = csvLines(api);
+    const [header = [], ...lines] = await csvLines(api);
 
     const column = header.indexOf("Region");
     expect(column).toBeGreaterThanOrEqual(0);
@@ -683,7 +686,7 @@ describe("export of a grouping column", () => {
     expect(file).toContain(">Europe<");
   });
 
-  it("leaves the grouping column out with row grouping", () => {
+  it("leaves the grouping column out with row grouping", async () => {
     const { api } = setup({
       columns: SALES_COLUMNS,
       rows: SALES,
@@ -691,7 +694,7 @@ describe("export of a grouping column", () => {
       groupingColDef: { headerName: "Region" },
     });
 
-    const [header] = csvLines(api);
+    const [header] = await csvLines(api);
 
     expect(header).toEqual(["country", "city", "amount"]);
   });

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { type DataTableColumn } from "../../../types/column";
@@ -9,6 +9,11 @@ import {
   type FormulaFunction,
   type FormulaScalar,
 } from "../types";
+import loadFormulaRuntime from "../utils/load-formula-runtime";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 interface Item {
   id: number;

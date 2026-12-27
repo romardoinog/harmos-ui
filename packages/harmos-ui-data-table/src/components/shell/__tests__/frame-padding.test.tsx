@@ -55,6 +55,8 @@ describe("grid from edge to edge", () => {
       await user.click(
         screen.getByRole("button", { name: PANELS_LABELS.columns }),
       );
+      // The panel loads its code at the first use.
+      await screen.findByRole("dialog", { name: PANELS_LABELS.columns });
 
       const { viewport, gridContainer } = getGridAndViewport();
       const body = gridContainer.parentElement;

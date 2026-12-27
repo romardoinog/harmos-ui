@@ -22,6 +22,19 @@ export function getPivotingInitialState(
   };
 }
 
+const allowsFormulas = (column: DataTableColumn) =>
+  column.allowFormulas === true;
+
+/** Returns the columns as ones that hold no formula. A list without such a column stays the same. */
+function withoutFormulas(
+  columns: ReadonlyArray<DataTableColumn>,
+): ReadonlyArray<DataTableColumn> {
+  if (!columns.some(allowsFormulas)) return columns;
+  return columns.map((column) =>
+    allowsFormulas(column) ? { ...column, allowFormulas: false } : column,
+  );
+}
+
 /** Returns the columns of the app, with the ones that a formula fills after them. */
 const selectAppColumns = createSelector(
   (table: Table) => {
@@ -32,9 +45,14 @@ const selectAppColumns = createSelector(
       computedColDef,
       model: table.api.getComputedColumns(),
       hasComputed: disableComputedColumns !== true && dataSource == null,
+      hasEngine: table.store.getState().formulaEngine === "ready",
     };
   },
-  ({ columns, model, hasComputed }, table): ReadonlyArray<DataTableColumn> => {
+  (input, table): ReadonlyArray<DataTableColumn> => {
+    const { columns, model, hasComputed, hasEngine } = input;
+    // Until the code of the formulas has loaded, a formula is a text and no computed column shows.
+    // The columns change when it arrives, so everything that has read a cell computes again.
+    if (!hasEngine) return withoutFormulas(columns);
     if (!hasComputed || model.length === 0) return columns;
     // A computed column must not replace a column of the app that has the same field.
     const fields = new Set(columns.map((column) => column.field));

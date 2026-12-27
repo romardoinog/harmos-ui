@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runtime";
 import { ROOT_ROW_ID } from "../../features/rows/types";
 import { type DataTableColumn } from "../../types/column";
 import { type DataTableProps } from "../../types/props";
 import { type DataTableInitialState } from "../../types/state";
 import createTable from "../create-table";
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 const ROWS = [
   { id: 1, name: "Ana", price: 1, team: "A" },

@@ -218,7 +218,7 @@ describe("client select all after filtering", () => {
     { id: 2, name: "Bob" },
   ];
 
-  it("prunes filtered-out rows from selection and export when keepNonExistentRowsSelected is false", () => {
+  it("prunes filtered-out rows from selection and export when keepNonExistentRowsSelected is false", async () => {
     const { api } = setup({
       rows: TWO_PEOPLE,
       cellSelection: false,
@@ -231,7 +231,7 @@ describe("client select all after filtering", () => {
     expect([...api.getSelectedRows().keys()]).toEqual([1]);
     expect(api.isRowSelected(1)).toBe(true);
     expect(api.isRowSelected(2)).toBe(false);
-    expect(api.getDataAsCsv({ includeHeaders: false })).toBe("Alice");
+    expect(await api.getDataAsCsv({ includeHeaders: false })).toBe("Alice");
   });
 
   it("keeps hidden rows selected when keepNonExistentRowsSelected is true", () => {

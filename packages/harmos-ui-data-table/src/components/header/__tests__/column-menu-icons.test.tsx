@@ -1,8 +1,9 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { type ComputedColumn } from "../../../features/computed-columns/types";
+import loadFormulaRuntime from "../../../features/formulas/utils/load-formula-runtime";
 import { DataTable } from "../../../index";
 import { HEADER_LABELS } from "../../../labels/header";
 import { type DataTableColumn } from "../../../types/column";
@@ -26,6 +27,10 @@ const DOUBLE: ComputedColumn = {
   formula: "=age * 2",
   type: "number",
 };
+
+beforeAll(async () => {
+  await loadFormulaRuntime();
+});
 
 afterEach(cleanup);
 
