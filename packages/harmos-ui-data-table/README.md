@@ -6,7 +6,7 @@ The documentation is on the documentation site, in the repository [harmos-ui-doc
 
 ## Install it
 
-The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
+The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The registry holds a version of this package only after that workflow has run for it. Until then, `bun add` answers 404 for the version. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -80,7 +80,7 @@ The tests and the type-check use `@romardoinog/harmos-ui` from GitHub Packages, 
 GITHUB_PACKAGES_TOKEN=$(gh auth token) bun install
 ```
 
-To test against a newer version, change the version in `devDependencies` and run the install again. The peer range in `peerDependencies` stays.
+To test against a newer version, change the version in `devDependencies` and run the install again. If the new version is outside the range in `peerDependencies`, widen the range too.
 
 | Command | Effect |
 |---|---|
