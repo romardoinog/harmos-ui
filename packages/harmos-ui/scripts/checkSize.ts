@@ -18,12 +18,12 @@ const NAME = "@romardoinog/harmos-ui";
 
 /*
  * Measured on 2026-12-27: one import of `Button` takes 91,867 bytes, and `tailwind-merge` is
- * 62,447 of them. The limit is the size plus a margin of 433 bytes. The margin is smaller than
- * the 599 bytes that `Box` adds, so `Button` with `Box` goes over the limit.
+ * 62,447 of them. The limit is the size plus a margin of 133 bytes. `NoSsr` adds the fewest bytes
+ * of all component families, 267. The margin is smaller, so one more family goes over the limit.
  * A wanted change of `Button` or a new version of a dependency also moves the size. Then measure
  * again and set both numbers here.
  */
-const LIMIT = 92_300;
+const LIMIT = 92_000;
 
 // The path of the app file. The file does not exist: the plugin below gives its content. The
 // path is inside the package, so the bundler finds the package by its own name and `exports`.
@@ -90,10 +90,10 @@ if (size > LIMIT) {
 }
 
 // Proves on each run that the limit is still close enough to show one more component family.
-const withBox = await measure(["Button", "Box"]);
-if (withBox <= LIMIT) {
+const withNoSsr = await measure(["Button", "NoSsr"]);
+if (withNoSsr <= LIMIT) {
   console.error(
-    `Button with Box takes ${format(withBox)} bytes, which is inside the limit. Lower the limit.`,
+    `Button with NoSsr takes ${format(withNoSsr)} bytes, which is inside the limit. Lower the limit.`,
   );
   process.exit(1);
 }
