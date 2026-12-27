@@ -4,7 +4,7 @@ import { type FormulasApi } from "./types";
 import { toA1Formula, toStoredFormula } from "./utils/convert-a1-formula";
 import createFormulaEngine from "./utils/create-formula-engine";
 import selectFormulaDefinitions from "./utils/select-formula-definitions";
-import { hasFormulaRows } from "./utils/select-formula-rows";
+import { hasA1Positions, hasFormulaRows } from "./utils/select-formula-rows";
 import { selectFormulaView } from "./utils/select-formula-view";
 import shiftFormula from "./utils/shift-formula";
 
@@ -28,16 +28,13 @@ export { getComputedColumnIssues };
 function createTextApi(
   table: Table,
 ): Pick<FormulasApi, "toStoredFormula" | "toShownFormula" | "shiftFormula"> {
-  const hasAddresses = () =>
-    hasFormulaRows(table) && selectFormulaDefinitions(table).isA1;
-
   return {
     toStoredFormula(source, cell) {
-      if (!hasAddresses()) return source;
+      if (!hasA1Positions(table)) return source;
       return toStoredFormula(source, { view: selectFormulaView(table), cell });
     },
     toShownFormula(source, cell) {
-      if (!hasAddresses()) return source;
+      if (!hasA1Positions(table)) return source;
       return toA1Formula(source, { view: selectFormulaView(table), cell });
     },
     shiftFormula(source, from, to) {
