@@ -32,6 +32,7 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
   "apiRef",
   "dataSource",
   "rows",
+  "pinnedRows",
   "loading",
 ]);
 
@@ -89,16 +90,15 @@ interface TableWithFormulasProps {
  */
 function TableWithFormulas({ props, wait }: TableWithFormulasProps) {
   // New props that bring the first formula wait here too, so the table never gets them early.
-  if (
-    wait.promise == null &&
-    getFormulaRuntime() == null &&
-    needsFormulas(props)
-  ) {
-    wait.promise = loadFormulaCode();
+  // Props without a formula never wait, also if a render that React threw away has set the wait.
+  if (needsFormulas(props)) {
+    if (wait.promise == null && getFormulaRuntime() == null) {
+      wait.promise = loadFormulaCode();
+    }
+    // React expects `use` again in the render after a wait. A table waits one time: if the load
+    // failed, it starts without the code, asks for it once more and shows each formula as text.
+    if (wait.promise != null) use(wait.promise);
   }
-  // React expects `use` again in each render after a wait. A table waits one time: if the load
-  // failed, it starts without the code, asks for it once more and shows each formula as text.
-  if (wait.promise != null) use(wait.promise);
   return <StartedTable props={props} />;
 }
 
