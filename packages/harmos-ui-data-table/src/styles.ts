@@ -31,6 +31,14 @@ const BOTTOM_CORNERS =
 const EDGE_PADDING = "[--edge-padding:1.125rem]";
 
 /**
+ * How far an icon button at a side of the toolbar or the footer reaches into the edge padding. Its
+ * hover background then stands 12px from the frame at both sides, or 6px on a touch screen, where
+ * the button is larger.
+ */
+const EDGE_SHIFT =
+  "[--edge-shift:--spacing(1.5)] pointer-coarse:[--edge-shift:--spacing(3)]";
+
+/**
  * The space at the start and the end inside a cell. The first and the last cell of a row have more at
  * their outer side only, so their lines reach the frame and their columns stay in line with the group
  * titles. A control stands in the middle of its cell, so it moves by half of the added space.
@@ -111,10 +119,10 @@ export const DATA_TABLE_STYLES = createStyles({
     root: "@container relative flex w-full min-w-0 flex-col text-ink",
     // The copy of the toolbar in a print has no buttons, so it needs no line and no space.
     toolbar:
-      "flex flex-wrap items-center gap-2 border-b border-line px-(--edge-padding) pt-4 pb-2 empty:hidden print:border-0 print:p-0",
+      "flex flex-wrap items-center gap-2 border-b border-line px-(--edge-padding) py-3 empty:hidden print:border-0 print:p-0",
     frame:
       // `hidden` would make a scroll container, and `sticky` would then ignore the scroll of the page.
-      `relative flex min-h-0 min-w-0 flex-auto flex-col overflow-clip rounded-3xl border border-edge bg-card shadow-(--card-shadow) card-filter [--frame-corner:calc(var(--radius-3xl)-var(--default-border-width)*var(--corner-scale,1))] ${EDGE_PADDING}`,
+      `relative flex min-h-0 min-w-0 flex-auto flex-col overflow-clip rounded-3xl border border-edge bg-card shadow-(--card-shadow) card-filter [--frame-corner:calc(var(--radius-3xl)-var(--default-border-width)*var(--corner-scale,1))] ${EDGE_PADDING} ${EDGE_SHIFT}`,
     // `isolate` keeps the layers of the pinned parts under the menus of the page. `--flow` is the
     // width of a line towards the end of a text, for the shadows at the sides of a cell.
     table:

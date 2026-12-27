@@ -144,8 +144,8 @@ export function PageButtons() {
   const isEnd = count >= 0 && (page + 1) * pageSize >= count;
   const isLastPage = pageSize < 0 || isUnknown || isEnd;
   return (
-    // The margin puts the last icon in line with the cells above.
-    <div className="-me-2.5 flex shrink-0">
+    // The margin gives the last button the same gap to the frame as the buttons of the toolbar.
+    <div className="-me-(--edge-shift) flex shrink-0">
       {/* The press that opens the first or the last page disables its own button, and the focus must
           not jump to the page then. */}
       <IconButton

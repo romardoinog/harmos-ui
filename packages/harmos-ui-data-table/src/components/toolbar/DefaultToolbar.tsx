@@ -54,10 +54,10 @@ export default function DefaultToolbar() {
     <Toolbar>
       <div
         data-toolbar-group=""
-        // The margin puts the first icon in line with the cells below. `flex-1` takes only the room
-        // beside the search, so on a small screen the groups wrap there and the search stays beside
-        // them. The app can turn off every button, and the empty box would still take a gap.
-        className="-ms-1.5 inline-flex min-h-8 flex-wrap items-center gap-2 not-has-[button]:hidden max-md:flex-1 pointer-coarse:-ms-3 pointer-coarse:min-h-11 print:hidden max-lg:pointer-coarse:flex-1"
+        // The margin puts the first icon close to the line of the cells below. `flex-1` takes only
+        // the room beside the search, so on a small screen the groups wrap there and the search stays
+        // beside them. The app can turn off every button, and the empty box would still take a gap.
+        className="-ms-(--edge-shift) inline-flex min-h-8 flex-wrap items-center gap-2 not-has-[button]:hidden max-md:flex-1 pointer-coarse:min-h-11 print:hidden max-lg:pointer-coarse:flex-1"
       >
         <div className={GROUP}>
           <ColumnsPanelTrigger />

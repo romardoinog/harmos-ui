@@ -46,14 +46,14 @@ export interface QuickFilterProps {
 /** The field is at least 40 spacing steps wide, but never wider than a narrow row, which would cut it. */
 const DEFAULT_WIDTH = "min-w-[min(--spacing(40),100%)] flex-1 @2xl:max-w-72";
 
-/** Puts the icon of the closed search in line with the cells below. */
-const END_MARGIN = "-me-2 pointer-coarse:-me-3";
+/** Gives the closed search the same gap to the frame as the first button of the toolbar. */
+const END_MARGIN = "-me-(--edge-shift)";
 
 /**
  * On a wide table the open field ends where the button did. A narrow table gives it no margin, so
  * its border has the edge padding of the toolbar at both sides.
  */
-const OPEN_END_MARGIN = "@2xl:-me-2 @2xl:pointer-coarse:-me-3";
+const OPEN_END_MARGIN = "@2xl:-me-(--edge-shift)";
 
 const CLOSED_CLASSES = "ms-auto! w-auto! min-w-0! flex-none!";
 
