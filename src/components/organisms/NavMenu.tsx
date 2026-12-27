@@ -13,6 +13,7 @@ import { getSectionId, SECTIONS } from "../../constants/sections";
 import { DOCS_BY_GROUP } from "../../content/componentDocs";
 import { DATA_TABLE_DOCS_BY_GROUP } from "../../content/dataTableDocs";
 import { GUIDE_DOCS } from "../../content/guideDocs";
+import useSectionId from "../../hooks/useSectionId";
 import { getPageLink } from "../../utils/getPageLink";
 
 import { ChevronDown } from "lucide-react";
@@ -113,7 +114,7 @@ function OverviewLink({
   pathname,
   onNavigate,
 }: Pick<NavMenuGroupProps, "pathname" | "onNavigate">) {
-  const sectionId = getSectionId(pathname);
+  const sectionId = useSectionId();
   const { path } = SECTIONS.find(({ id }) => id === sectionId) ?? SECTIONS[0];
   return (
     <List className="px-0 py-0">
@@ -192,7 +193,7 @@ export default function NavMenu({
   // A static host can add a slash when it serves `components/button/index.html`. Without the
   // slash, the path equals the path of its menu item.
   const pathname = trimPathRight(useLocation().pathname);
-  const sectionId = getSectionId(pathname);
+  const sectionId = useSectionId();
 
   return (
     <nav aria-label="Pages" className="flex flex-col gap-1 px-1.5">

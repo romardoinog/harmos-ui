@@ -77,6 +77,51 @@ describe("the pages of the site", () => {
     },
   );
 
+  // The build writes 404.html from one such page, so the label must not follow the address.
+  it.each([
+    "/no-such-page",
+    "/data-table/no/such/page",
+    "/components/no/such/page",
+  ])(
+    "an address without a route names Harmos UI on the package button: %s",
+    async (path) => {
+      const html = await renderPage(path);
+
+      expect(html).toContain('aria-label="Harmos UI, choose a package"');
+      expect(html).not.toContain('aria-label="Data table, choose a package"');
+      expect(html).toContain("This page does not exist");
+    },
+  );
+
+  it("addresses without a route render the same page", async () => {
+    const nested = await renderPage("/data-table/no/such/page");
+    const flat = await renderPage("/no-such-page");
+
+    expect(nested).toBe(flat);
+  });
+
+  it.each([
+    ["/data-table", 'aria-label="Data table, choose a package"'],
+    ["/data-table/formulas", 'aria-label="Data table, choose a package"'],
+    ["/components/button", 'aria-label="Harmos UI, choose a package"'],
+    ["/", 'aria-label="Harmos UI, choose a package"'],
+  ])(
+    "the package button of a page with a route names its half of the site: %s",
+    async (path, label) => {
+      const html = await renderPage(path);
+
+      expect(html).toContain(label);
+    },
+  );
+
+  // The data-table page route has this address, so the page stays in that half.
+  it("an unknown page name under /data-table keeps the Data table label", async () => {
+    const html = await renderPage("/data-table/nope");
+
+    expect(html).toContain('aria-label="Data table, choose a package"');
+    expect(html).toContain("This page does not exist");
+  });
+
   it("the build renders the home page in light mode with the Ctrl K label", async () => {
     const html = await renderPage("/");
 

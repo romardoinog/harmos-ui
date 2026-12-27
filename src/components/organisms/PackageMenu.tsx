@@ -2,7 +2,8 @@ import { useId, useState } from "react";
 import { Button, Menu, MenuItem } from "@romardoinog/harmos-ui";
 import { Link, useLocation } from "@tanstack/react-router";
 
-import { getSectionId, SECTIONS } from "../../constants/sections";
+import { SECTIONS } from "../../constants/sections";
+import useSectionId from "../../hooks/useSectionId";
 
 import { Check, ChevronDown } from "lucide-react";
 
@@ -13,7 +14,7 @@ export default function PackageMenu() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   // The search can open another page while the menu is open. The menu must not stay on that page.
   if (openPath != null && openPath !== pathname) setOpenPath(null);
-  const currentId = getSectionId(pathname);
+  const currentId = useSectionId();
   const current = SECTIONS.find(({ id }) => id === currentId) ?? SECTIONS[0];
   return (
     <Menu
