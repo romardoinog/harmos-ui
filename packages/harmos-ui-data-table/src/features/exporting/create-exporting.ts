@@ -1,5 +1,6 @@
 import { type FeaturePart } from "../../core/feature";
 import { type Table } from "../../core/table";
+import waitForFormulas from "../formulas/utils/wait-for-formulas";
 import { type ExportingApi } from "./types";
 import downloadFile from "./utils/download-file";
 
@@ -18,8 +19,16 @@ export default function createExporting(
     table.events.publish("excelExportStateChange", state);
   }
 
+  /** Loads the code of an export. It also waits for the formulas, so the export has their results. */
+  async function loadExport<Loaded>(load: () => Promise<Loaded>) {
+    const [loaded] = await Promise.all([load(), waitForFormulas(table)]);
+    return loaded;
+  }
+
   const getDataAsCsv: ExportingApi["getDataAsCsv"] = async (options = {}) => {
-    const { default: createCsv } = await import("./utils/create-csv");
+    const { default: createCsv } = await loadExport(
+      () => import("./utils/create-csv"),
+    );
     return createCsv(table, options);
   };
 
@@ -28,8 +37,8 @@ export default function createExporting(
   ) => {
     reportExcelState("pending");
     try {
-      const { default: createExcelFile } = await import(
-        "./utils/create-excel-file"
+      const { default: createExcelFile } = await loadExport(
+        () => import("./utils/create-excel-file"),
       );
       return createExcelFile(table, options);
     } finally {
@@ -48,7 +57,9 @@ export default function createExporting(
         downloadFile(file, { fileName, extension: "csv" });
       },
       async exportDataAsPrint(options = {}) {
-        const { default: printTable } = await import("./utils/print-table");
+        const { default: printTable } = await loadExport(
+          () => import("./utils/print-table"),
+        );
         return printTable(table, options);
       },
       getDataAsExcel,
