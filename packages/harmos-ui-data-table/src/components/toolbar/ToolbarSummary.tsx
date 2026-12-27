@@ -52,7 +52,10 @@ const PLACE =
 export default function ToolbarSummary() {
   const { filterCount, resultCount } = useLabels();
   const { length: count } = useActiveRules();
-  const result = useTableValue(selectResultCount);
+  // The count walks over every row, and above cards the text does not show.
+  const result = useTableValue((table) =>
+    showsCards(table) ? null : selectResultCount(table),
+  );
   const isHidden = useTableValue(showsCards);
 
   const texts: Array<string> = [];
