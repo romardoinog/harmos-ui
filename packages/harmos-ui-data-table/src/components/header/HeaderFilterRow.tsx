@@ -30,7 +30,7 @@ export default function HeaderFilterRow() {
       }
       style={isCards ? undefined : { height: filterHeight }}
     >
-      <RowNumberPlace className="border-b bg-card" />
+      <RowNumberPlace className="border-b-(length:--head-line) bg-card" />
       {places.map(({ gap, field, index, width, side, inset }) => (
         <Fragment key={field}>
           {isCards ? null : <ColumnGap width={gap} />}

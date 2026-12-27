@@ -39,7 +39,7 @@ export default function GridHead() {
         className={joinClasses(slot.headRow, isCards ? CARD_TITLES : null)}
         style={isCards ? undefined : { height: titleHeight + ownSpace }}
       >
-        <RowNumberPlace className="border-b bg-card" />
+        <RowNumberPlace className="border-b-(length:--head-line) bg-card" />
         {places.map(({ gap, field, index, width, side, inset }) => (
           <Fragment key={field}>
             {isCards ? null : <ColumnGap width={gap} />}
