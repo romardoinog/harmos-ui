@@ -61,31 +61,25 @@ function getBox(title: string) {
 const getClasses = (element: Element) => Array.from(element.classList);
 
 describe("place of the column menu button", () => {
-  it.each(TITLES)("is in the row of the title %s, not on a layer", (title) => {
+  // T2.1: the menu button is anchored over the title padding so the text stays put.
+  it.each(TITLES)("is layered over the title %s", (title) => {
     renderTable();
 
-    const layered = getClasses(getBox(title)).filter((name) =>
-      name.split(":").includes("absolute"),
-    );
-
-    expect(layered).toEqual([]);
+    expect(getBox(title).classList.contains("absolute")).toBe(true);
   });
 
+  // T2.1: the button keeps its opacity rule and drops the width transition.
   it.each(TITLES)(
-    "takes no width while it is hidden in the title %s",
+    "hides with opacity and no width transition in the title %s",
     (title) => {
       renderTable();
 
-      const { classList } = getBox(title);
+      const classes = getClasses(getBox(title));
 
       expect(
-        classList.contains(
-          "pointer-fine:w-[calc(var(--has-menu)*--spacing(6))]",
-        ),
-      ).toBe(true);
-      expect(classList.contains("pointer-fine:opacity-(--has-menu)")).toBe(
-        true,
-      );
+        classes.some((name) => name.includes("w-[calc(var(--has-menu)")),
+      ).toBe(false);
+      expect(classes).toContain("pointer-fine:opacity-(--has-menu)");
     },
   );
 
@@ -117,14 +111,16 @@ describe("place of the column menu button", () => {
     expect(names).toEqual([]);
   });
 
-  it("stands first only in a title aligned at the end", () => {
+  // T2.1: the box is placed with end-1 or start-1 instead of order-first.
+  it("sits at the end of a start or centered title and at the start of an end-aligned title", () => {
     renderTable();
 
-    const isFirst = TITLES.map((title) =>
-      getBox(title).classList.contains("order-first"),
-    );
-
-    expect(isFirst).toEqual([false, false, true]);
+    expect(getBox("Name").classList.contains("end-1")).toBe(true);
+    expect(getBox("City").classList.contains("end-1")).toBe(true);
+    expect(getBox("Age").classList.contains("start-1")).toBe(true);
+    for (const title of TITLES) {
+      expect(getBox(title).classList.contains("order-first")).toBe(false);
+    }
   });
 });
 

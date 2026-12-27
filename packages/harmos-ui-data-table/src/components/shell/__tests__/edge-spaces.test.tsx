@@ -167,6 +167,7 @@ describe("top space of the titles", () => {
 });
 
 describe("resize handle of a title", () => {
+  // T2.4: top padding clears the short line and drops to 0 when --has-menu is 1 or hovered.
   it("has the class that keeps it clear of the top space", () => {
     renderTable();
 
@@ -174,9 +175,16 @@ describe("resize handle of a title", () => {
 
     expect(handles.length).toBeGreaterThan(0);
     for (const handle of handles) {
-      expect(handle.classList.contains("[[data-top-space]>*>&]:pt-1")).toBe(
-        true,
-      );
+      expect(
+        handle.classList.contains(
+          "[[data-top-space]>*>&]:pt-[calc((1-var(--has-menu))*--spacing(1))]",
+        ),
+      ).toBe(true);
+      expect(
+        handle.classList.contains(
+          "[[data-top-space]>*>&:is(:hover,:active)]:pt-0",
+        ),
+      ).toBe(true);
     }
   });
 });
