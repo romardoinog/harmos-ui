@@ -110,7 +110,7 @@ const theme = createTheme({
 
 A table with a formula column or a computed column waits for the formula engine before it starts. Until then it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
 
-An edit never waits for the formula editor. If its code is not here when a cell opens, for example after a failed load, the cell takes the formula in a plain text field for that edit, and the table asks for the code again. That field has no list of functions and no colors, and with `formulaReferencePicking` a click on another cell ends the edit as in any other column: it writes no reference.
+An edit never waits for the formula editor. If its code is not here when a cell opens, for example after a failed load, the cell takes the formula in a plain text field for that edit, and the table asks for the code again. That field has no list of functions and no colors. With `formulaReferencePicking`, a click on another cell writes no reference there. If the formula has changed, that click saves nothing and the edit stays open, and Enter saves the text as it stands.
 
 `DataTable` waits in its own `Suspense` boundary. That boundary also catches a component of the app that suspends inside a cell, so the table then shows its loading state and not the fallback of the app. `apiRef.current` is `null` for that time too.
 

@@ -1,6 +1,5 @@
 import {
   type ReactNode,
-  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -26,27 +25,20 @@ import getEditorKind, {
 } from "./get-editor-kind";
 import readIsSaving from "./is-saving";
 import { OptionEditor, OptionsEditor } from "./OptionEditors";
+import PlainFormulaEditor from "./PlainFormulaEditor";
 import TextEditor from "./TextEditor";
 import { type EditorProps } from "./types";
-import {
-  getFormulaEditor,
-  preloadFormulaEditor,
-} from "./use-formula-editor-preload";
+import { getFormulaEditor } from "./use-formula-editor-preload";
 import WaitingMark from "./WaitingMark";
 
 /**
  * The formula editor, which brings the code that reads a formula and so loads on demand. An edit
- * never waits for that code: without it, the field for a text takes the formula. A cell that
- * waited would show no field, and the keys typed in between would be lost.
+ * never waits for that code: without it, a plain field takes the formula. A cell that waited
+ * would show no field, and the keys typed in between would be lost.
  */
 function FormulaEditor(props: EditorProps) {
   // Chosen once per cell: another component would mount the field again and lose the caret.
-  const [Editor] = useState(() => getFormulaEditor() ?? TextEditor);
-  const isMissing = Editor === TextEditor;
-  // Asks again, for example after a failed load, so the next cell gets the formula editor.
-  useEffect(() => {
-    if (isMissing) void preloadFormulaEditor();
-  }, [isMissing]);
+  const [Editor] = useState(() => getFormulaEditor() ?? PlainFormulaEditor);
   return <Editor {...props} />;
 }
 

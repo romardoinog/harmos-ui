@@ -20,7 +20,7 @@ export function getFormulaEditor(): FormulaEditorModule["default"] | null {
 
 /**
  * Loads the formula editor for the next edit. It never rejects: until the code is here, `EditCell`
- * shows the field for a text, and asks again with each such edit.
+ * shows `PlainFormulaEditor`, which asks again with each such edit.
  */
 export async function preloadFormulaEditor(): Promise<void> {
   try {
