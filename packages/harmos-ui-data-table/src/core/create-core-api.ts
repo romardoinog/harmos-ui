@@ -1,3 +1,4 @@
+import { hasOwnEnd } from "../features/pagination/utils/create-confirmed-page";
 import { type RowId } from "../features/rows/types";
 import { type CoreApi } from "../types/api";
 import { type CellParams } from "../types/column";
@@ -110,6 +111,8 @@ export default function createCoreApi(table: Table): CoreApi {
     exportState: (options) => {
       const selection = table.api.getRowSelectionModel();
       const state = getExportedState(getState(), getProps(), selection);
+      // The table's own "no next page" holds for one page of this visit, so no saved state has it.
+      if (hasOwnEnd(table)) state.pagination.meta = {};
       if (options?.onlyChanges !== true) return state;
       return getStateChanges(state, getDefaultState(getProps()));
     },
