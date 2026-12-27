@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 
+import createSelector from "../../core/create-selector";
 import { type Table } from "../../core/table";
 import { useTable } from "../../core/table-context";
 import isTableLoading from "../../core/utils/is-table-loading";
@@ -31,24 +32,28 @@ function watchSelectedCount(table: Table): () => boolean {
   return takeChange;
 }
 
+/** Returns the sort as text, because an app often passes an equal sort as a new object. */
+const selectSortText = createSelector(
+  (table: Table) => ({ sortModel: table.api.getSortModel() }),
+  ({ sortModel }) => JSON.stringify(sortModel),
+);
+
 /** Watches the page whose rows show. `takeChange` returns whether to say its range. */
 function watchPage(table: Table) {
   const { api, events, selectors, store } = table;
-  // An app often passes an equal sort as a new object, so the text counts.
-  const readSort = () => JSON.stringify(api.getSortModel());
   let last = selectors.confirmedPage();
   let lastRows = store.getState().rowsById;
-  let lastSort = readSort();
+  let lastSort = selectSortText(table);
   /** The page that a new sort opens. It shows later if a server or the app has to answer first. */
   let sortedPage: PaginationModel | null = null;
 
   // The event of a page that a sort opens comes before `takeChange` sees the sort.
   const stop = events.subscribe("paginationModelChange", (model) => {
-    sortedPage = readSort() === lastSort ? null : model;
+    sortedPage = selectSortText(table) === lastSort ? null : model;
   });
 
   function takeChange() {
-    const sort = readSort();
+    const sort = selectSortText(table);
     const requested = api.getPaginationModel();
     // An app that controls both models can pass the new page together with the new sort.
     if (sort !== lastSort && !isSameModel(requested, last)) {
