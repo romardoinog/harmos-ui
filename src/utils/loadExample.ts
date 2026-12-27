@@ -22,13 +22,20 @@ async function load(path: string): Promise<LoadedExample> {
   if (loadComponent == null || loadCode == null) {
     throw new Error(`There is no example at ${path}`);
   }
-  const [Component, code] = await Promise.all([loadComponent(), loadCode()]);
-  return { Component, code: code.trimEnd() };
+  try {
+    const [Component, code] = await Promise.all([loadComponent(), loadCode()]);
+    return { Component, code: code.trimEnd() };
+  } catch (error) {
+    // Without this, each later call would get the same failed promise.
+    cache.delete(path);
+    throw error;
+  }
 }
 
 /**
- * Loads an example. It returns the same promise for the same file, because React's `use` needs
- * one stable promise per example.
+ * Loads an example. It returns the same promise for the same file until the load fails, and the
+ * next call after a failure loads again. Keep the promise in state, and do not call this function
+ * on each render: `use` renders again after a failure, so the calls would load without an end.
  */
 export function loadExample(folder: string, file: string) {
   const path = `../examples/${folder}/${file}.tsx`;
