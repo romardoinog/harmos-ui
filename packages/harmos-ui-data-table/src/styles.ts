@@ -39,6 +39,15 @@ const CELL_SIDES =
   "[--cell-start:var(--cell-padding)] [--cell-end:var(--cell-padding)] not-data-control:first:[--cell-start:var(--edge-padding)] not-data-control:last:[--cell-end:var(--edge-padding)] data-control:first:ps-[calc((var(--edge-padding)-var(--cell-padding))*2)] data-control:last:pe-[calc((var(--edge-padding)-var(--cell-padding))*2)]";
 
 /**
+ * A title in a narrow column, which `ColumnHeader` marks with `data-narrow`, has 12px at each side
+ * where its text does not line up with the values, but not at the edge of the table. It has no idle
+ * sort arrow, which `ColumnTitle` reads from `--idle-arrow`. The automatic width can end above the
+ * limit, so a title keeps its full space while `measureElements` has `--has-menu` in its `style`.
+ */
+const NARROW_TITLE =
+  "not-[[style*=--has-menu]]:has-[>[data-narrow]]:[--idle-arrow:none] not-[[style*=--has-menu]]:has-[>[data-narrow]]:not-data-[align=start]:not-first:[--cell-start:min(var(--cell-padding),--spacing(3))] not-[[style*=--has-menu]]:has-[>[data-narrow]]:not-data-[align=end]:not-last:[--cell-end:min(var(--cell-padding),--spacing(3))]";
+
+/**
  * The space of the first titles and of the last row at the frame, if no toolbar or footer stands
  * there. The rows have the attributes and the added height, so the lines between the columns and the
  * hover colour still reach the frame. A row with an automatic height has a padding
@@ -116,7 +125,7 @@ export const DATA_TABLE_STYLES = createStyles({
         head: "sticky top-0 z-3 [box-shadow:0_-1px_0_var(--color-card)]",
         headRow: "flex min-w-full [--row-bg:var(--color-card)]",
         // `isolate` keeps the resize handle of a title under the pinned titles.
-        headCell: `${PINNED_SIDES} ${CELL_SIDES} ${TOP_CORNERS} ${TOP_SPACE} ${HAS_MENU} relative isolate flex min-w-0 shrink-0 items-center gap-1 overflow-hidden border-b border-line bg-card px-[var(--cell-start)_var(--cell-end)] data-pinned:sticky data-pinned:z-1 data-control:justify-center data-control:px-0 data-[align=center]:justify-center data-[align=end]:justify-end`,
+        headCell: `${PINNED_SIDES} ${CELL_SIDES} ${NARROW_TITLE} ${TOP_CORNERS} ${TOP_SPACE} ${HAS_MENU} relative isolate flex min-w-0 shrink-0 items-center gap-1 overflow-hidden border-b border-line bg-card px-[var(--cell-start)_var(--cell-end)] data-pinned:sticky data-pinned:z-1 data-control:justify-center data-control:px-0 data-[align=center]:justify-center data-[align=end]:justify-end`,
         // The cells have the background and the line, so a cell over several rows stays visible
         // where the rows below it leave a gap.
         row: "flex min-w-full [--row-bg:var(--color-card)] hover:[--row-bg:color-mix(in_srgb,var(--color-ink)_4%,var(--color-card))] data-selected:[--row-bg:color-mix(in_srgb,var(--color-accent)_9%,var(--color-card))]",

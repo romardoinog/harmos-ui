@@ -25,9 +25,20 @@ const ITEMS_ALIGN = {
 /** The side of the arrow and of the sort number. The text itself lines up with the values. */
 const MARKS_SIDE = {
   start: "",
-  // The empty box has the width of the arrow, so the text stays in the middle.
-  center: "before:w-[1em] before:shrink-[99999]",
+  // The empty box has the width of the arrow, so the text stays in the middle. It goes with the arrow.
+  center:
+    "before:w-[1em] before:shrink-[99999] not-data-active:before:[display:var(--idle-arrow,block)]",
   end: "flex-row-reverse",
+} as const satisfies Record<ColumnAlign, string>;
+
+/**
+ * Moves the sort number away from the focus ring, which reaches 4px out of the button before it.
+ * Without the focus, the number stands right beside the arrow.
+ */
+const POSITION_SHIFT = {
+  start: "[:has(:focus-visible)+&]:start-1",
+  center: "[:has(:focus-visible)+&]:start-1",
+  end: "[:has(:focus-visible)+&]:end-1",
 } as const satisfies Record<ColumnAlign, string>;
 
 const HIDDEN_ICON = { icon: "hidden" };
@@ -35,10 +46,11 @@ const HIDDEN_ICON = { icon: "hidden" };
 /**
  * The arrow of an unsorted column is invisible, so it gives its place to a long title. With a
  * smaller number, the text would lose a part of a pixel too, and end with three dots. On hover and
- * focus it shows faintly, at 25%, so it does not look like the full arrow of a sorted column.
+ * focus it shows faintly, at 25%, so it does not look like the full arrow of a sorted column. A narrow
+ * title sets `--idle-arrow` to `none`, because the gap before the arrow never shrinks.
  */
 const IDLE_ICON = {
-  icon: "min-w-0 shrink-[99999] group-hover/sort:opacity-25 group-focus-visible/sort:opacity-25",
+  icon: "min-w-0 shrink-[99999] [display:var(--idle-arrow,block)] group-hover/sort:opacity-25 group-focus-visible/sort:opacity-25",
 };
 
 /** The name of the function whose result the column shows, under its title. */
@@ -56,7 +68,7 @@ function AggregationName({ field }: { field: string }) {
 }
 
 /** The place of a column among the sorted ones. One sorted column needs no number. */
-function SortPosition({ field }: { field: string }) {
+function SortPosition({ field, align }: { field: string; align: ColumnAlign }) {
   const { sortPosition } = useLabels();
   const position = useTableValue(({ api }) => {
     const items = api.getSortModel();
@@ -65,7 +77,9 @@ function SortPosition({ field }: { field: string }) {
   });
   if (position === 0) return null;
   return (
-    <span className="shrink-0 text-[0.6875rem] text-ink tabular-nums">
+    <span
+      className={`relative shrink-0 text-[0.6875rem] text-ink tabular-nums ${POSITION_SHIFT[align]}`}
+    >
       <span aria-hidden="true">{position}</span>
       <span className="sr-only">{sortPosition(position)}</span>
     </span>
@@ -152,8 +166,9 @@ export default function ColumnTitle({
       className={`flex min-w-0 flex-col justify-center gap-0.5 ${ITEMS_ALIGN[align]}`}
     >
       <div
-        // With the name of an aggregation below it, the lower line fits in a compact title too.
-        className={`flex max-w-full min-w-0 items-center gap-1 not-last:leading-4 ${align === "end" ? "flex-row-reverse" : ""}`}
+        // With the name of an aggregation below it, the lower line fits in a compact title too. The
+        // arrow brings the space to the text, so the sort number stands right beside the arrow.
+        className={`flex max-w-full min-w-0 items-center not-last:leading-4 ${align === "end" ? "flex-row-reverse" : ""}`}
       >
         {/* `contents` gives the id to the text alone and changes no layout. */}
         <span id={titleId} className="contents">
@@ -166,10 +181,10 @@ export default function ColumnTitle({
         </span>
         {needsArrow ? (
           <ArrowUpIcon
-            className={`shrink-0 text-ink ${direction === "desc" ? "rotate-180" : ""}`}
+            className={`shrink-0 text-ink ${align === "end" ? "me-1" : "ms-1"} ${direction === "desc" ? "rotate-180" : ""}`}
           />
         ) : null}
-        {hideSortIcons ? null : <SortPosition field={field} />}
+        {hideSortIcons ? null : <SortPosition field={field} align={align} />}
       </div>
       <AggregationName field={field} />
     </div>

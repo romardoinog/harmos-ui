@@ -36,11 +36,19 @@ const MENU_SPACE = {
   end: "pointer-fine:ps-[calc(var(--has-menu)*(--spacing(7)-var(--cell-start)))] pointer-coarse:ps-[calc(--spacing(10)-var(--cell-start))]",
 } as const satisfies Record<ColumnAlign, string>;
 
+/**
+ * A column under this width, in pixels, gives its title less padding and no idle arrow.
+ * The title cell reads `data-narrow` for that. A container query needs a cell whose width ignores
+ * its content, and `autosizeColumns` measures the content through that width.
+ */
+const NARROW_WIDTH = 128;
+
 /** The line where the dragged column would land. */
-function DropMark({ isAtEnd }: { isAtEnd: boolean }) {
+function DropMark({ dragRole }: { dragRole: ReturnType<typeof getDragRole> }) {
+  if (dragRole !== "dropAtStart" && dragRole !== "dropAtEnd") return null;
   return (
     <span
-      className={`absolute inset-y-0 z-1 w-0.5 bg-accent ${isAtEnd ? "end-0" : "start-0"}`}
+      className={`absolute inset-y-0 z-1 w-0.5 bg-accent ${dragRole === "dropAtEnd" ? "end-0" : "start-0"}`}
     />
   );
 }
@@ -105,6 +113,7 @@ export default function ColumnHeader({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys of the cell move it too. */}
       <div
         ref={ref}
+        data-narrow={column.computedWidth < NARROW_WIDTH || undefined}
         className={`flex min-w-0 flex-auto items-center gap-1 self-stretch select-none ${JUSTIFY[align]} ${menuSpace} ${dragRole === "moved" ? "opacity-50" : ""}`}
         onPointerDown={(event) => startColumnDrag(table, field, event)}
         onContextMenu={(event) => {
@@ -119,9 +128,7 @@ export default function ColumnHeader({
         {align === "end" ? null : badges}
       </div>
       <ColumnMenu column={column} titleElement={element} />
-      {dragRole === "dropAtStart" || dragRole === "dropAtEnd" ? (
-        <DropMark isAtEnd={dragRole === "dropAtEnd"} />
-      ) : null}
+      <DropMark dragRole={dragRole} />
     </>
   );
   if (isCard) {
