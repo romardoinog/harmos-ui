@@ -9,6 +9,7 @@ import {
 import { Link, useMatches } from "@tanstack/react-router";
 
 import useColorMode from "../../hooks/useColorMode";
+import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import { getPageLink } from "../../utils/getPageLink";
 import Logo from "../atoms/Logo";
 import NavMenu, { useNavGroups } from "./NavMenu";
@@ -64,18 +65,14 @@ const HEADER_LINKS = [
 ] as const;
 
 function HeaderLinks() {
+  const isUnknown = useIsUnknownPath();
   const openPath = useMatches({
-    select: (matches) => {
-      // The router sets `_notFound` on the root match when no route has the address. The build
-      // writes one `404.html` for every such address, so the page must not follow the address.
-      if (matches[0]?._notFound === true) return "";
-      return matches.at(-1)?.fullPath ?? "";
-    },
+    select: (matches) => matches.at(-1)?.fullPath ?? "",
   });
   return (
     <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
       {HEADER_LINKS.map(({ title, path, link }) => {
-        const isActive = openPath.startsWith(path);
+        const isActive = !isUnknown && openPath.startsWith(path);
         return (
           <Button
             key={path}
