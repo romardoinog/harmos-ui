@@ -466,4 +466,34 @@ describe("tooltip of a cut-off text", () => {
 
     expect(queryTooltips()).toEqual(["Alice"]);
   });
+
+  it("shows for a renderCell element marked with data-cell-text when its text is cut", async () => {
+    renderTable({
+      columns: [
+        NAME,
+        {
+          ...CITY,
+          renderCell: ({ formattedValue }) => (
+            <div data-cell-text="" className="min-w-0 truncate font-medium">
+              {formattedValue}
+            </div>
+          ),
+        },
+      ],
+    });
+    const cell = getCell("city");
+    setWidths(getMark(cell), 100, 100);
+
+    hover(cell);
+    await wait();
+
+    expect(queryTooltips()).toEqual([]);
+
+    leave(cell);
+    cutOff(getMark(cell));
+    hover(cell);
+    await wait();
+
+    expect(queryTooltips()).toEqual(["Oslo"]);
+  });
 });
