@@ -26,13 +26,15 @@ function getDragRole({ api, store }: Table, field: string) {
 /**
  * The space that ends the text before the menu button. The button lies partly over the padding of the
  * cell, so only the rest is added: 28px from the edge with a mouse, and 40px for a finger. With a
- * mouse, a title in the middle gets it at both sides, so its text stays in the middle.
+ * mouse, a title in the middle gets it at both sides, so its text stays in the middle. A narrow one
+ * gets it only at the side of the button: its text moves a little, but both sides would cut it off.
+ * The automatic width measures the space of both sides, as `NARROW_TITLE` in the styles explains.
  */
 const MENU_SPACE = {
   start:
     "pointer-fine:pe-[calc(var(--has-menu)*(--spacing(7)-var(--cell-end)))] pointer-coarse:pe-[calc(--spacing(10)-var(--cell-end))]",
   center:
-    "pointer-fine:px-[calc(var(--has-menu)*(--spacing(7)-var(--cell-end)))] pointer-coarse:pe-[calc(--spacing(10)-var(--cell-end))]",
+    "pointer-fine:px-[calc(var(--has-menu)*(--spacing(7)-var(--cell-end)))] pointer-fine:[:not([style*=--has-menu])>&[data-narrow]]:ps-0 pointer-coarse:pe-[calc(--spacing(10)-var(--cell-end))]",
   end: "pointer-fine:ps-[calc(var(--has-menu)*(--spacing(7)-var(--cell-start)))] pointer-coarse:ps-[calc(--spacing(10)-var(--cell-start))]",
 } as const satisfies Record<ColumnAlign, string>;
 
