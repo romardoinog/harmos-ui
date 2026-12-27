@@ -6,12 +6,19 @@ import { type DataTableDoc } from "../types/docs.types";
 
 /** One page that the search found, or one prop, column option or method on it. */
 export interface SearchResult {
-  kind: "guide" | "component" | "dataTable";
+  /** An `overview` is the first page of a package. Its slug is `components` or `data-table`. */
+  kind: "overview" | "guide" | "component" | "dataTable";
   slug: string;
   /** The id of the place on the page. Null for the page itself. */
   hash: string | null;
   title: string;
   summary: string;
+}
+
+/** A result with the words that a search looks through, in lowercase. */
+interface SearchEntry {
+  result: SearchResult;
+  words: string;
 }
 
 /** Joins the words that find a data table page. `FilterModel` finds the page about filters. */
@@ -20,8 +27,33 @@ function getDataTableWords(doc: DataTableDoc): string {
   return ["data table", title, group, summary, ...api, ...types].join(" ");
 }
 
-/** The pages with the words that a search looks through, in lowercase. */
-const PAGES: ReadonlyArray<{ result: SearchResult; words: string }> = [
+/** The first page of each package. The words hold the package name and other names for it. */
+const OVERVIEWS: ReadonlyArray<SearchEntry> = [
+  {
+    result: {
+      kind: "overview",
+      slug: "components",
+      hash: null,
+      title: "Components",
+      summary: "Every component of Harmos UI, by group.",
+    },
+    words: "components harmos ui @romardoinog/harmos-ui",
+  },
+  {
+    result: {
+      kind: "overview",
+      slug: "data-table",
+      hash: null,
+      title: "Data table",
+      summary: "A running table, every feature and the install.",
+    },
+    words: "data table data grid @romardoinog/harmos-ui-data-table",
+  },
+];
+
+/** The overviews come first, so they also come first among results of the same rank. */
+const PAGES: ReadonlyArray<SearchEntry> = [
+  ...OVERVIEWS,
   ...GUIDE_DOCS.map(({ slug, title, summary }) => ({
     result: { kind: "guide", slug, hash: null, title, summary } as const,
     words: `${title} ${summary}`.toLowerCase(),
@@ -44,40 +76,47 @@ const PAGES: ReadonlyArray<{ result: SearchResult; words: string }> = [
 ];
 
 /** Every prop, column option and method of the data table that a page explains. */
-const NAMES: ReadonlyArray<SearchResult> = NAME_TABLES.flatMap(
+const NAMES: ReadonlyArray<SearchEntry> = NAME_TABLES.flatMap(
   ({ kind, id, label }) =>
     [...PAGES_BY_NAME[kind]].map(([name, page]) => ({
-      kind: "dataTable" as const,
-      slug: page.slug,
-      hash: `${id}-${name}`,
-      title: name,
-      summary: `${label}, on the page "${page.title}"`,
+      result: {
+        kind: "dataTable" as const,
+        slug: page.slug,
+        hash: `${id}-${name}`,
+        title: name,
+        summary: `${label}, on the page "${page.title}"`,
+      },
+      words: name.toLowerCase(),
     })),
 );
 
-const MAX_RESULTS = 8;
+const ENTRIES: ReadonlyArray<SearchEntry> = [...PAGES, ...NAMES];
+
+/** The number of pages that the search shows before a person types. */
+const START_PAGES = 8;
 
 /**
- * Finds pages by name, by an export on the page or by a word of the summary, and names of the
- * data table. A name that is the whole query comes first, then the pages, then the other names.
+ * Finds the pages, props, column options and methods that hold every word of the query.
+ * A title that equals the query comes first, then a title that starts with it, then the rest.
+ * An empty query returns the first pages of the site.
+ * @example
+ * searchPages("sort multiple")[0]?.title // → "multipleColumnsSortingMode"
  */
 export function searchPages(text: string): ReadonlyArray<SearchResult> {
   const query = text.trim().toLowerCase();
   if (query === "") {
-    return PAGES.slice(0, MAX_RESULTS).map((page) => page.result);
+    return PAGES.slice(0, START_PAGES).map((page) => page.result);
   }
+  const queryWords = query.split(/\s+/);
   const exact: Array<SearchResult> = [];
-  const byTitle: Array<SearchResult> = [];
-  const byWord: Array<SearchResult> = [];
-  const byPart: Array<SearchResult> = [];
-  for (const { result, words } of PAGES) {
-    if (result.title.toLowerCase().startsWith(query)) byTitle.push(result);
-    else if (words.includes(query)) byWord.push(result);
+  const byStart: Array<SearchResult> = [];
+  const rest: Array<SearchResult> = [];
+  for (const { result, words } of ENTRIES) {
+    if (!queryWords.every((word) => words.includes(word))) continue;
+    const title = result.title.toLowerCase();
+    if (title === query) exact.push(result);
+    else if (title.startsWith(query)) byStart.push(result);
+    else rest.push(result);
   }
-  for (const result of NAMES) {
-    const name = result.title.toLowerCase();
-    if (name === query) exact.push(result);
-    else if (name.includes(query)) byPart.push(result);
-  }
-  return [...exact, ...byTitle, ...byWord, ...byPart].slice(0, MAX_RESULTS);
+  return [...exact, ...byStart, ...rest];
 }

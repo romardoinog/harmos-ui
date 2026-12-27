@@ -1,7 +1,7 @@
 import { linkOptions } from "@tanstack/react-router";
 
 // `SearchResult` has the same kinds. An import from `searchPages.ts` would load the search index with the menu.
-type PageKind = "guide" | "component" | "dataTable";
+type PageKind = "overview" | "guide" | "component" | "dataTable";
 
 const AGENT_GUIDE_SLUG = "agent-guide";
 
@@ -11,10 +11,14 @@ const AGENT_GUIDE_SLUG = "agent-guide";
  * @example
  * getPageLink("guide", "theme") // → { to: "/guides/$slug", params: { slug: "theme" } }
  * getPageLink("guide", "agent-guide") // → { to: "/guides/agent-guide" }
+ * getPageLink("overview", "data-table") // → { to: "/data-table" }
  */
 export function getPageLink(kind: PageKind, slug: string) {
   const isAgentGuide = slug === AGENT_GUIDE_SLUG;
   switch (kind) {
+    case "overview":
+      if (slug === "data-table") return linkOptions({ to: "/data-table" });
+      return linkOptions({ to: "/components" });
     case "guide":
       if (isAgentGuide) return linkOptions({ to: "/guides/agent-guide" });
       return linkOptions({ to: "/guides/$slug", params: { slug } });

@@ -47,7 +47,7 @@ function isShortcut(event: KeyboardEvent): boolean {
   return event.key === "/" && !isTyping;
 }
 
-/** The search of the site. ⌘K, Ctrl K or `/` opens it, and Enter opens the first result. */
+/** The search of the site. ⌘K, Ctrl K or `/` opens it, and Escape closes it. */
 export default function SearchDialog() {
   const [isOpen, setIsOpen] = useState(false);
   // React reads the browser after it has taken over the HTML of the build, so both start equal.
@@ -90,7 +90,8 @@ export default function SearchDialog() {
         classes={{ backdrop: "backdrop-blur-xs" }}
       >
         <DialogTitle>Search</DialogTitle>
-        <DialogContent>
+        {/* The results scroll and not the whole content, so the field stays in view. */}
+        <DialogContent className="flex flex-col">
           <Suspense
             fallback={
               <Skeleton
