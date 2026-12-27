@@ -1,0 +1,284 @@
+import { type ComponentProps, type ReactNode } from "react";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import createTheme, { type ThemeOptions } from "../../theme/createTheme";
+import ThemeProvider from "../../theme/ThemeProvider";
+import Button from "../Button";
+
+declare module "../Button" {
+  interface ButtonVariantOverrides {
+    dashed: true;
+  }
+}
+
+type ButtonTheme = NonNullable<
+  NonNullable<ThemeOptions["components"]>["Button"]
+>;
+
+afterEach(cleanup);
+
+const renderThemed = (entry: ButtonTheme, ui: ReactNode) =>
+  render(
+    <ThemeProvider theme={createTheme({ components: { Button: entry } })}>
+      {ui}
+    </ThemeProvider>,
+  );
+
+const classesOf = (name = "Save") => [
+  ...screen.getByRole("button", { name }).classList,
+];
+
+const isDisabled = (element: HTMLElement) =>
+  element.hasAttribute("disabled") ||
+  element.getAttribute("aria-disabled") === "true";
+
+describe("Button", () => {
+  it("is a primary button of type button without a provider", () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.getAttribute("type")).toBe("button");
+    expect(classesOf()).toContain("tone-primary");
+    expect(classesOf()).not.toContain("w-full");
+  });
+
+  it.each([
+    "secondary",
+    "success",
+    "warning",
+    "error",
+    "info",
+    "inherit",
+  ] as const)("sets the tone class for the colour %s", (color) => {
+    render(<Button color={color}>Save</Button>);
+
+    expect(classesOf()).toContain(`tone-${color}`);
+    expect(classesOf()).not.toContain("tone-primary");
+  });
+
+  it("takes the full width with fullWidth", () => {
+    render(<Button fullWidth>Save</Button>);
+
+    expect(classesOf()).toContain("w-full");
+  });
+
+  it("is a link with href", () => {
+    render(<Button href="/docs">Docs</Button>);
+
+    const link = screen.getByRole("link", { name: "Docs" });
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("/docs");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("runs onClick on a click", async () => {
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>Save</Button>);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["disabled", "loading"] as const)(
+    "is disabled and ignores clicks while %s",
+    async (state) => {
+      const onClick = vi.fn();
+      render(
+        <Button {...{ [state]: true }} onClick={onClick}>
+          Save
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Save" });
+
+      await userEvent.setup().click(button);
+
+      expect(isDisabled(button)).toBe(true);
+      expect(onClick).not.toHaveBeenCalled();
+    },
+  );
+
+  it("is busy while loading and keeps its accessible name", () => {
+    render(<Button loading>Save</Button>);
+
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("renders startIcon before the text and endIcon after it", () => {
+    render(
+      <Button startIcon={<span>[start]</span>} endIcon={<span>[end]</span>}>
+        Save
+      </Button>,
+    );
+
+    expect(screen.getByRole("button").textContent).toBe("[start]Save[end]");
+  });
+
+  it("styles the icon slots from the theme, then from the classes prop", () => {
+    renderThemed(
+      { classes: { startIcon: "mr-4 italic", endIcon: "ml-4" } },
+      <Button
+        startIcon={<span>[start]</span>}
+        endIcon={<span>[end]</span>}
+        classes={{ startIcon: "mr-1", endIcon: "underline" }}
+        className="rounded-sm"
+      >
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole("button");
+
+    const start = screen.getByText("[start]").closest(".mr-1");
+    const end = screen.getByText("[end]").closest(".ml-4");
+
+    expect(start).not.toBeNull();
+    expect(start).not.toBe(button);
+    expect(start?.classList.contains("italic")).toBe(true);
+    expect(start?.classList.contains("mr-4")).toBe(false);
+    expect(start?.classList.contains("rounded-sm")).toBe(false);
+    expect(end).not.toBeNull();
+    expect(end).not.toBe(button);
+    expect(end?.classList.contains("underline")).toBe(true);
+    expect(end?.classList.contains("rounded-sm")).toBe(false);
+  });
+});
+
+describe("Button theme", () => {
+  it("applies defaultProps when the prop is absent or undefined", () => {
+    renderThemed(
+      { defaultProps: { color: "error" } },
+      <>
+        <Button>Absent</Button>
+        <Button color={undefined}>Undefined</Button>
+        <Button color="info">Passed</Button>
+      </>,
+    );
+
+    expect(classesOf("Absent")).toContain("tone-error");
+    expect(classesOf("Undefined")).toContain("tone-error");
+    expect(classesOf("Passed")).toContain("tone-info");
+    expect(classesOf("Passed")).not.toContain("tone-error");
+  });
+
+  const layers: ReadonlyArray<{
+    title: string;
+    theme: ButtonTheme;
+    props: ComponentProps<typeof Button>;
+    wins: string;
+    loses: string;
+  }> = [
+    {
+      title: "theme classes over own classes",
+      theme: { classes: { root: "w-auto" } },
+      props: { fullWidth: true },
+      wins: "w-auto",
+      loses: "w-full",
+    },
+    {
+      title: "theme variants over theme classes",
+      theme: {
+        classes: { root: "rounded-none" },
+        variants: [
+          { props: { variant: "text" }, classes: { root: "rounded-full" } },
+        ],
+      },
+      props: {},
+      wins: "rounded-full",
+      loses: "rounded-none",
+    },
+    {
+      title: "the classes prop over theme variants",
+      theme: {
+        variants: [
+          { props: { variant: "text" }, classes: { root: "rounded-full" } },
+        ],
+      },
+      props: { classes: { root: "rounded-md" } },
+      wins: "rounded-md",
+      loses: "rounded-full",
+    },
+    {
+      title: "className over the classes prop",
+      theme: {},
+      props: { classes: { root: "rounded-md" }, className: "rounded-sm" },
+      wins: "rounded-sm",
+      loses: "rounded-md",
+    },
+    {
+      title: "className over theme classes",
+      theme: { classes: { root: "rounded-none" } },
+      props: { className: "rounded-sm" },
+      wins: "rounded-sm",
+      loses: "rounded-none",
+    },
+  ];
+
+  it.each(layers)("ranks $title", ({ theme, props, wins, loses }) => {
+    renderThemed(theme, <Button {...props}>Save</Button>);
+
+    expect(classesOf()).toContain(wins);
+    expect(classesOf()).not.toContain(loses);
+  });
+
+  it.each([
+    { variant: "outlined", color: "error", applied: true },
+    { variant: "outlined", color: "primary", applied: false },
+    { variant: "text", color: "error", applied: false },
+  ] as const)(
+    "applies a variant only if every prop is equal: $variant $color",
+    ({ variant, color, applied }) => {
+      renderThemed(
+        {
+          variants: [
+            {
+              props: { variant: "outlined", color: "error" },
+              classes: { root: "border-dashed" },
+            },
+          ],
+        },
+        <Button variant={variant} color={color}>
+          Save
+        </Button>,
+      );
+
+      expect(classesOf().includes("border-dashed")).toBe(applied);
+    },
+  );
+
+  it("matches a variant against own and theme default values", () => {
+    renderThemed(
+      {
+        defaultProps: { color: "error" },
+        variants: [
+          { props: { size: "medium" }, classes: { root: "border-dashed" } },
+          { props: { color: "error" }, classes: { root: "italic" } },
+        ],
+      },
+      <>
+        <Button>Default</Button>
+        <Button size="large">Large</Button>
+      </>,
+    );
+
+    expect(classesOf("Default")).toContain("border-dashed");
+    expect(classesOf("Default")).toContain("italic");
+    expect(classesOf("Large")).not.toContain("border-dashed");
+  });
+
+  it("applies the classes of a variant name that the app adds", () => {
+    renderThemed(
+      {
+        variants: [
+          { props: { variant: "dashed" }, classes: { root: "border-dashed" } },
+        ],
+      },
+      <Button variant="dashed">Save</Button>,
+    );
+
+    expect(classesOf()).toContain("border-dashed");
+  });
+});

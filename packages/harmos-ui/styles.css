@@ -1,0 +1,336 @@
+/*
+ * The one stylesheet that an app imports after "tailwindcss".
+ * It holds the theme variables, the tones and the source path. The components bring no CSS
+ * of their own: the Tailwind build of the app writes the utility classes that they use.
+ */
+
+/*
+ * Tailwind skips node_modules, so these lines name the folders that it must read. An installed
+ * package has only `dist`, and the workspace also reads `src`.
+ */
+@source "./dist";
+@source "./src";
+
+/* The components build these names from the `color` prop, so Tailwind cannot read them in the code. */
+@source inline("tone-{primary,secondary,success,warning,error,info,inherit}");
+
+/* `static` keeps every variable in the output, because the tones below read them with var(). */
+@theme static {
+  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+
+  --color-snow: #f6f8fc;
+  --color-midnight: #0b0d17;
+  --color-cobalt: #1d3bff;
+  /* Cobalt under the pointer. */
+  --color-cobalt-deep: #162dc4;
+  /* Cobalt for text on midnight. #1d3bff has 2.9:1 contrast there, and this has 6:1. */
+  --color-cobalt-bright: #6f86ff;
+
+  /* The page and its surfaces. */
+  --color-surface: var(--color-snow);
+  /* A raised block, for example a card, a menu or a dialog. */
+  --color-card: #ffffff;
+  /* Text and lines. */
+  --color-ink: var(--color-midnight);
+  /* The accent as text, underline or outline. Fills use `cobalt` in both modes. */
+  --color-accent: var(--color-cobalt);
+
+  --color-muted: color-mix(in srgb, var(--color-ink) 68%, var(--color-surface));
+  --color-line: color-mix(in srgb, var(--color-ink) 14%, var(--color-surface));
+  --color-panel: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+  /* The border of a field. It has 3:1 contrast on a card. */
+  --color-field: color-mix(in srgb, var(--color-ink) 48%, var(--color-surface));
+
+  /* The style settings. An app changes one to change every component. */
+  --default-border-width: 1px;
+  /* The outer border of a block. `line` stays for the lines inside it. */
+  --color-edge: var(--color-line);
+  /* The fill of a window, a menu or a message. */
+  --color-overlay: var(--color-card);
+  --color-backdrop: color-mix(in srgb, var(--color-midnight) 45%, transparent);
+  --color-field-fill: var(--color-card);
+  /* Text on the `primary` fill. */
+  --color-on-cobalt: var(--color-snow);
+  --card-shadow: 0 0 #0000;
+  --control-shadow: 0 0 #0000;
+  /* A pressed button. The offset moves it right and down. */
+  --control-shadow-pressed: var(--control-shadow);
+  --press-offset: 0px;
+  --overlay-shadow: var(--shadow-xl);
+  /* The border stands on the side of the page. */
+  --drawer-border-width: 0px;
+  --drawer-padding: 0px;
+  --drawer-shadow: var(--overlay-shadow);
+  --popup-shadow: var(--shadow-lg);
+  /* A blur behind a see-through fill, for example `blur(16px)`. */
+  --card-filter: none;
+  --overlay-filter: none;
+  --card-padding: 1.25rem;
+  --overlay-padding: 1.5rem;
+  --cell-padding: 1rem;
+  /* The room above and below the text of a cell. */
+  --cell-padding-y: 0.75rem;
+  /* The weight of buttons, chips, labels and header cells. */
+  --label-weight: 500;
+  --heading-weight: 600;
+  /* The weight of `h1` and `h2`. */
+  --display-weight: 700;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --field-focus-width: 1px;
+  /*
+   * `--font-heading`, `--focus-color` and `--color-control-edge` have no value here: without them,
+   * a title takes the font around it, a ring takes the colour of its control, and a control keeps
+   * its own border.
+   */
+
+  /* Status colours: success, warning and error. */
+  --color-pass: #17764c;
+  --color-review: #946200;
+  --color-stop: #c8323c;
+
+  /*
+   * The corners. `baseline.css` sets `--corner-scale` where the browser draws squircles, because
+   * they need a larger radius. Without it, the factor is 1 and the corner is round.
+   */
+  --radius-xs: calc(0.125rem * var(--corner-scale, 1));
+  --radius-sm: calc(0.25rem * var(--corner-scale, 1));
+  --radius-md: calc(0.375rem * var(--corner-scale, 1));
+  --radius-lg: calc(0.5rem * var(--corner-scale, 1));
+  --radius-xl: calc(0.75rem * var(--corner-scale, 1));
+  --radius-2xl: calc(1rem * var(--corner-scale, 1));
+  --radius-3xl: calc(1.5rem * var(--corner-scale, 1));
+  --radius-4xl: calc(2rem * var(--corner-scale, 1));
+  --radius-5xl: calc(2.5rem * var(--corner-scale, 1));
+
+  --animate-indeterminate: indeterminate 1.6s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(250%);
+    }
+  }
+}
+
+/*
+ * Both ways to get dark mode, so an app writes its dark values once:
+ * `:root { @variant mode-dark { --color-card: #1c1f2b; } }`
+ */
+@custom-variant mode-dark {
+  &[data-theme="dark"] {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme]) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Dark mode swaps the surface and the ink. `data-theme` on `html` picks a mode.
+ * Without it, the page follows the system setting.
+ */
+@layer base {
+  :root[data-theme="dark"] {
+    --color-surface: var(--color-midnight);
+    --color-ink: var(--color-snow);
+    --color-card: #171922;
+    --color-accent: var(--color-cobalt-bright);
+    --color-pass: #4fc48e;
+    --color-review: #d9a441;
+    --color-stop: #ff7b84;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-surface: var(--color-midnight);
+      --color-ink: var(--color-snow);
+      --color-card: #171922;
+      --color-accent: var(--color-cobalt-bright);
+      --color-pass: #4fc48e;
+      --color-review: #d9a441;
+      --color-stop: #ff7b84;
+    }
+  }
+}
+
+/*
+ * A tone is what the `color` prop of a component sets: four variables that the classes of the
+ * component read. One set of classes then works for every colour. To add a colour, an app
+ * writes its own `tone-*` utility with the same four variables.
+ */
+@utility tone-primary {
+  --tone: var(--color-cobalt);
+  --tone-hover: var(--color-cobalt-deep);
+  --on-tone: var(--color-on-cobalt);
+  --tone-text: var(--color-accent);
+}
+
+@utility tone-secondary {
+  --tone: var(--color-ink);
+  --tone-hover: color-mix(in srgb, var(--color-ink) 82%, var(--color-surface));
+  --on-tone: var(--color-surface);
+  --tone-text: var(--color-ink);
+}
+
+@utility tone-success {
+  --tone: var(--color-pass);
+  --tone-hover: color-mix(in srgb, var(--color-pass) 85%, var(--color-ink));
+  --on-tone: var(--color-surface);
+  --tone-text: var(--color-pass);
+}
+
+@utility tone-warning {
+  --tone: var(--color-review);
+  --tone-hover: color-mix(in srgb, var(--color-review) 85%, var(--color-ink));
+  --on-tone: var(--color-surface);
+  --tone-text: var(--color-review);
+}
+
+@utility tone-error {
+  --tone: var(--color-stop);
+  --tone-hover: color-mix(in srgb, var(--color-stop) 85%, var(--color-ink));
+  --on-tone: var(--color-surface);
+  --tone-text: var(--color-stop);
+}
+
+@utility tone-info {
+  --tone: var(--color-accent);
+  --tone-hover: color-mix(in srgb, var(--color-accent) 85%, var(--color-ink));
+  --on-tone: var(--color-surface);
+  --tone-text: var(--color-accent);
+}
+
+/* Takes the text colour of the parent, for example inside an app bar. */
+@utility tone-inherit {
+  --tone: color-mix(in srgb, currentColor 14%, transparent);
+  --tone-hover: color-mix(in srgb, currentColor 22%, transparent);
+  --on-tone: currentColor;
+  --tone-text: currentColor;
+}
+
+/*
+ * The props that take one value per breakpoint, for example `spacing={{ xs: 2, md: 4 }}`. The
+ * component sets five variables, and each breakpoint reads its own one. One class holds all five
+ * steps, so a class of the app such as `gap-4` replaces it whole.
+ */
+@utility responsive-gap {
+  gap: var(--gap-xs);
+
+  @variant sm {
+    gap: var(--gap-sm);
+  }
+
+  @variant md {
+    gap: var(--gap-md);
+  }
+
+  @variant lg {
+    gap: var(--gap-lg);
+  }
+
+  @variant xl {
+    gap: var(--gap-xl);
+  }
+}
+
+@utility responsive-direction {
+  flex-direction: var(--direction-xs);
+
+  @variant sm {
+    flex-direction: var(--direction-sm);
+  }
+
+  @variant md {
+    flex-direction: var(--direction-md);
+  }
+
+  @variant lg {
+    flex-direction: var(--direction-lg);
+  }
+
+  @variant xl {
+    flex-direction: var(--direction-xl);
+  }
+}
+
+@utility responsive-columns {
+  grid-template-columns: var(--columns-xs);
+
+  @variant sm {
+    grid-template-columns: var(--columns-sm);
+  }
+
+  @variant md {
+    grid-template-columns: var(--columns-md);
+  }
+
+  @variant lg {
+    grid-template-columns: var(--columns-lg);
+  }
+
+  @variant xl {
+    grid-template-columns: var(--columns-xl);
+  }
+}
+
+@utility responsive-span {
+  grid-column: var(--column-xs);
+
+  @variant sm {
+    grid-column: var(--column-sm);
+  }
+
+  @variant md {
+    grid-column: var(--column-md);
+  }
+
+  @variant lg {
+    grid-column: var(--column-lg);
+  }
+
+  @variant xl {
+    grid-column: var(--column-xl);
+  }
+}
+
+@utility responsive-count {
+  columns: var(--count-xs);
+
+  @variant sm {
+    columns: var(--count-sm);
+  }
+
+  @variant md {
+    columns: var(--count-md);
+  }
+
+  @variant lg {
+    columns: var(--count-lg);
+  }
+
+  @variant xl {
+    columns: var(--count-xl);
+  }
+}
+
+/* The blur of a see-through block. */
+@utility card-filter {
+  backdrop-filter: var(--card-filter);
+}
+
+@utility overlay-filter {
+  backdrop-filter: var(--overlay-filter);
+}
+
+/* A true circle. The baseline gives every other corner a squircle. */
+@utility circle {
+  border-radius: 50%;
+  corner-shape: round;
+}

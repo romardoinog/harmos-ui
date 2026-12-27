@@ -1,0 +1,164 @@
+import { type ReactNode } from "react";
+import { Slider as BaseSlider } from "@base-ui/react/slider";
+
+import createStyles from "../theme/createStyles";
+import { type Color, type Styled } from "../theme/types";
+import useSlotClasses from "../theme/useSlotClasses";
+import useThemeProps from "../theme/useThemeProps";
+
+const styles = createStyles({
+  slots: {
+    root: "flex w-full flex-col gap-1 data-disabled:opacity-50",
+    label: "text-sm font-(weight:--label-weight)",
+    value: "text-sm text-muted tabular-nums",
+    // The touch area is 44px high, and the visible track is thin.
+    control: "relative flex h-11 w-full touch-none items-center select-none",
+    track: "w-full rounded-xs bg-ink/12",
+    indicator: "rounded-xs bg-(--tone)",
+    thumb:
+      "circle size-(--thumb) bg-(--tone) ring-3 ring-card shadow-sm has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-color,var(--tone-text))",
+    mark: "absolute top-8 -translate-x-1/2 rtl:translate-x-1/2 text-xs whitespace-nowrap text-muted",
+  },
+  variants: {
+    size: {
+      small: { root: "[--thumb:--spacing(3.5)]", track: "h-1" },
+      medium: { root: "[--thumb:--spacing(5)]", track: "h-1.5" },
+    },
+  },
+});
+
+type SliderValue = number | ReadonlyArray<number>;
+
+/** Any number, also if TypeScript reads `value={40}` as exactly 40. */
+type ChangedValue<Value> = Value extends number ? number : Value;
+
+/** The props of `Slider`. */
+export interface SliderProps<Value extends SliderValue = SliderValue>
+  extends Styled<
+    Omit<
+      BaseSlider.Root.Props<Value>,
+      | "onValueChange"
+      | "onValueCommitted"
+      | "onChange"
+      | "orientation"
+      | "thumbAlignment"
+    >,
+    | "root"
+    | "label"
+    | "value"
+    | "control"
+    | "track"
+    | "indicator"
+    | "thumb"
+    | "mark"
+  > {
+  label?: ReactNode;
+  color?: Color;
+  size?: "small" | "medium";
+  /** Shows the value beside the label. */
+  showValue?: boolean;
+  /** Named points below the track. */
+  marks?: ReadonlyArray<{ value: number; label: string }>;
+  /** The name of each thumb for a screen reader, for example "Lowest rent" and "Highest rent". */
+  getAriaLabel?: (index: number) => string;
+  /** Receives the event and the value while the thumb moves. */
+  onChange?: (event: Event, value: ChangedValue<Value>) => void;
+  /** Receives the event and the value once the person lets go. */
+  onChangeCommitted?: (event: Event, value: ChangedValue<Value>) => void;
+}
+
+/** The named points below the track. */
+function Marks({
+  marks,
+  min,
+  max,
+  className,
+}: {
+  marks: ReadonlyArray<{ value: number; label: string }>;
+  min: number;
+  max: number;
+  className: string;
+}) {
+  return marks.map(({ value, label }) => {
+    const ratio = (value - min) / (max - min);
+    return (
+      <span
+        key={value}
+        aria-hidden="true"
+        className={className}
+        // The thumb stays inside the track, so its middle never reaches 0% or 100%.
+        style={{
+          insetInlineStart: `calc(${ratio * 100}% + ${0.5 - ratio} * var(--thumb))`,
+        }}
+      >
+        {label}
+      </span>
+    );
+  });
+}
+
+/** Picks a number from a range. An array as value gives a thumb for each number. */
+export default function Slider<Value extends SliderValue = number>(
+  inProps: SliderProps<Value>,
+) {
+  const {
+    label = null,
+    color = "primary",
+    size = "medium",
+    showValue = false,
+    marks = [],
+    getAriaLabel,
+    onChange,
+    onChangeCommitted,
+    className,
+    classes,
+    ...props
+  } = useThemeProps("Slider", inProps);
+  const slot = useSlotClasses(
+    "Slider",
+    styles,
+    { className, classes },
+    { color, size },
+  );
+  const { min = 0, max = 100, "aria-label": ariaLabel } = props;
+  // The input is inside the thumb, so the name of the slider goes there too.
+  let getThumbLabel = getAriaLabel;
+  if (ariaLabel != null) getThumbLabel ??= () => ariaLabel;
+  const shown: SliderValue = props.value ?? props.defaultValue ?? min;
+  const thumbs = typeof shown === "number" ? [shown] : shown;
+  return (
+    <BaseSlider.Root<Value>
+      {...props}
+      thumbAlignment="edge"
+      onValueChange={(value, details) => onChange?.(details.event, value)}
+      onValueCommitted={(value, details) =>
+        onChangeCommitted?.(details.event, value)
+      }
+      className={slot.root}
+    >
+      {label == null && !showValue ? null : (
+        <div className="flex items-baseline justify-between gap-3">
+          {label == null ? null : (
+            <BaseSlider.Label className={slot.label}>{label}</BaseSlider.Label>
+          )}
+          {showValue ? <BaseSlider.Value className={slot.value} /> : null}
+        </div>
+      )}
+      <BaseSlider.Control className={slot.control}>
+        <BaseSlider.Track className={slot.track}>
+          <BaseSlider.Indicator className={slot.indicator} />
+          {thumbs.map((_, index) => (
+            <BaseSlider.Thumb
+              // A thumb is its position, so the index is a stable key.
+              key={index}
+              index={index}
+              getAriaLabel={getThumbLabel}
+              className={slot.thumb}
+            />
+          ))}
+        </BaseSlider.Track>
+        <Marks marks={marks} min={min} max={max} className={slot.mark} />
+      </BaseSlider.Control>
+    </BaseSlider.Root>
+  );
+}

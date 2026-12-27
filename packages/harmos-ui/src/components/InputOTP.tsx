@@ -1,0 +1,169 @@
+import { Fragment } from "react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { OTPField } from "@base-ui/react/otp-field";
+
+import createStyles from "../theme/createStyles";
+import { type SlotClasses } from "../theme/types";
+import useSlotClasses from "../theme/useSlotClasses";
+import useThemeProps from "../theme/useThemeProps";
+import { CONTROL_SIZES } from "../utils/classes";
+import { FIELD_STYLES, FieldFrame, type FieldProps } from "../utils/field";
+
+const styles = createStyles({
+  slots: {
+    root: `${FIELD_STYLES.slots.root} w-full`,
+    label: FIELD_STYLES.slots.label,
+    group: "flex w-full min-w-0 items-center gap-1.5 rtl:justify-end",
+    // The boxes shrink together, so a long code stays inside a narrow phone.
+    box: "w-full min-w-0 flex-1 border border-field bg-field-fill text-center font-(weight:--label-weight) text-ink tabular-nums transition-colors outline-(--focus-color,var(--tone-text)) focus:border-(--tone-text) focus:outline-(length:--field-focus-width) group-data-invalid/field:border-stop group-data-invalid/field:outline-stop group-data-invalid/field:focus:border-stop motion-reduce:transition-none pointer-coarse:text-base",
+    separator: "h-px w-2.5 shrink-0 bg-field",
+    helperText: FIELD_STYLES.slots.helperText,
+  },
+  variants: {
+    // A fixed height keeps a box square, because the dot of a password is taller than a digit.
+    size: {
+      small: {
+        box: `${CONTROL_SIZES.small} h-8 min-h-0 max-w-8 px-0 pointer-coarse:max-w-11`,
+      },
+      medium: {
+        box: `${CONTROL_SIZES.medium} h-10 min-h-0 max-w-10 px-0 pointer-coarse:max-w-11`,
+      },
+      large: { box: `${CONTROL_SIZES.large} h-12 min-h-0 max-w-12 px-0` },
+    },
+    // The browser draws the dot of a password much smaller than a digit of the same font size.
+    // It also draws the dot below the middle of the line, so the padding moves it up.
+    mask: {
+      true: { box: "pb-1.5 text-3xl leading-none pointer-coarse:text-3xl" },
+    },
+  },
+  compoundVariants: [
+    // The larger dot does not fit into the lower box.
+    {
+      when: { mask: true, size: "small" },
+      classes: { box: "text-2xl leading-none" },
+    },
+  ],
+});
+
+/** The props of `InputOTP`. */
+export interface InputOTPProps
+  extends Omit<FieldProps, "variant" | "fullWidth" | "classes"> {
+  /** The number of characters in the code. */
+  length?: number;
+  value?: string;
+  defaultValue?: string;
+  /** Receives the event and the code so far. */
+  onChange?: (event: Event, value: string) => void;
+  /**
+   * Receives the code once every box is full, or after a paste of a full code. It does not run
+   * again when a person changes one box of a full code.
+   */
+  onComplete?: (value: string) => void;
+  /** Puts a line after each group of this many boxes. */
+  groupSize?: number;
+  /** Hides the characters, as a password field does. */
+  mask?: boolean;
+  /** The characters that the boxes accept. */
+  characters?: "numeric" | "alphanumeric";
+  name?: string;
+  autoFocus?: boolean;
+  /** Names the group of boxes for a screen reader if it has no `label`. */
+  "aria-label"?: string;
+  /** The name of each box for a screen reader. The first box has the index 1. */
+  boxLabel?: (index: number, length: number) => string;
+  classes?: SlotClasses<
+    "root" | "label" | "group" | "box" | "separator" | "helperText"
+  >;
+}
+
+const getBoxLabel = (index: number, length: number) =>
+  `Digit ${index} of ${length}`;
+
+/** A field for a one-time code, with one box per character. It accepts a pasted code too. */
+export default function InputOTP(inProps: InputOTPProps) {
+  const {
+    label,
+    helperText,
+    error = false,
+    disabled = false,
+    required = false,
+    color = "primary",
+    size = "medium",
+    length = 6,
+    onChange,
+    onComplete,
+    groupSize = length,
+    characters = "numeric",
+    autoFocus = false,
+    "aria-label": ariaLabel = "Code",
+    boxLabel = getBoxLabel,
+    className,
+    classes,
+    ...props
+  } = useThemeProps("InputOTP", inProps);
+  const slot = useSlotClasses(
+    "InputOTP",
+    styles,
+    { className, classes },
+    { color, size, error, disabled, mask: props.mask },
+  );
+  return (
+    <FieldFrame
+      field={{ label, helperText, error, disabled, required }}
+      // The frame asks for the classes of every field part, and a box is the input here.
+      slot={{ ...slot, input: slot.box }}
+      name={props.name}
+    >
+      {/* A code reads from left to right on a right-to-left page too. `dir` sets the order of the
+          boxes, and the provider sets the arrow keys. */}
+      <DirectionProvider direction="ltr">
+        <OTPField.Root
+          {...props}
+          dir="ltr"
+          length={length}
+          required={required}
+          validationType={characters}
+          aria-label={ariaLabel}
+          onValueChange={(value, details) => onChange?.(details.event, value)}
+          onValueComplete={(value) => onComplete?.(value)}
+          className={slot.group}
+        >
+          <Boxes
+            names={Array.from({ length }, (_, i) => boxLabel(i + 1, length))}
+            groupSize={groupSize}
+            autoFocus={autoFocus}
+            slot={slot}
+          />
+        </OTPField.Root>
+      </DirectionProvider>
+    </FieldFrame>
+  );
+}
+
+/** The boxes, with a line between two groups. */
+function Boxes({
+  names,
+  groupSize,
+  autoFocus,
+  slot,
+}: {
+  names: ReadonlyArray<string>;
+  groupSize: number;
+  autoFocus: boolean;
+  slot: Readonly<Record<"box" | "separator", string>>;
+}) {
+  return names.map((name, index) => (
+    // A box is its position in the code, so the index is a stable key.
+    <Fragment key={index}>
+      {index > 0 && index % groupSize === 0 ? (
+        <OTPField.Separator className={slot.separator} />
+      ) : null}
+      <OTPField.Input
+        autoFocus={autoFocus && index === 0}
+        className={slot.box}
+        // Base UI drops an `aria-label` on the first box, but it keeps the props of the element.
+        render={<input aria-label={name} aria-labelledby={undefined} />}
+      />
+    </Fragment>
+  ));
+}
