@@ -31,6 +31,8 @@ function hasFormulas(
  * before it creates such a table.
  */
 export function needsFormulas(props: DataTableProps): boolean {
+  // A data source has no rows that a formula can read, so its first request must not wait.
+  if (props.dataSource != null) return false;
   // A stored state can be damaged, so the model is no array for sure.
   const model = props.initialState?.computedColumns?.model;
   return hasFormulas(props, Array.isArray(model) ? model : []);
@@ -76,7 +78,11 @@ export default function createFormulas(table: Table): FeaturePart<FormulasApi> {
     return runtime;
   }
 
+  // A table asks for the code one time. After a failed load, its formulas stay texts.
+  let hasAsked = false;
+
   async function load() {
+    hasAsked = true;
     try {
       await loadFormulaRuntime();
     } catch (error) {
@@ -97,7 +103,8 @@ export default function createFormulas(table: Table): FeaturePart<FormulasApi> {
     if (!hasFormulas(getProps(), computedColumns)) return;
     const current = getRuntime();
     if (current == null) {
-      if (formulaEngine !== "idle") return;
+      // The change of the model that brought the first formula can have set "loading" already.
+      if (hasAsked) return;
       setState({ formulaEngine: "loading" });
       void load();
     } else if (formulaEngine === "ready") current.refresh();

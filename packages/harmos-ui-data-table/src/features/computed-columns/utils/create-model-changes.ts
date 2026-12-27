@@ -1,6 +1,7 @@
 import createModel from "../../../core/create-model";
 import { type Table } from "../../../core/table";
 import { type DataTableProps } from "../../../types/props";
+import { getFormulaRuntime } from "../../formulas/utils/load-formula-runtime";
 import { type ComputedColumnsModel } from "../types";
 import resetFilterItems from "./reset-filter-items";
 
@@ -70,7 +71,14 @@ export default function createModelChanges(table: Table): ModelChanges {
     if (isControlled) waitingPlaces = places;
     batch(() => {
       model.set(next);
-      if (!isControlled) followModel(table, { previous, next }, places);
+      if (isControlled) return;
+      followModel(table, { previous, next }, places);
+      // The first formula of a table has its place now. Its code is not here, so no subscriber
+      // must see the column yet: it has no values, and a filter on it would hide every row.
+      const isFirst = getState().formulaEngine === "idle" && next.length > 0;
+      if (isFirst && getFormulaRuntime() == null) {
+        setState({ formulaEngine: "loading" });
+      }
     });
   }
 

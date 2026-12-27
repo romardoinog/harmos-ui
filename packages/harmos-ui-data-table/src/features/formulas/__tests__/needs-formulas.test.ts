@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type DataTableProps } from "../../../types/props";
 import { type DataTableInitialState } from "../../../types/state";
 import { type ComputedColumnsModel } from "../../computed-columns/types";
+import { type DataSource } from "../../data-source/types";
 import { needsFormulas } from "../create-formulas";
 
 const PLAIN: DataTableProps = {
@@ -19,6 +20,10 @@ const MODEL: ComputedColumnsModel = [
     type: "number",
   },
 ];
+
+const DATA_SOURCE: DataSource = {
+  getRows: () => Promise.resolve({ rows: [] }),
+};
 
 // A stored state can hold anything, so it comes from JSON.
 const DAMAGED: DataTableInitialState = JSON.parse(
@@ -56,6 +61,14 @@ describe("needsFormulas", () => {
     {
       name: "a model in `initialState` that is a string",
       props: { initialState: DAMAGED },
+      expected: false,
+    },
+    {
+      name: "a data source with an `allowFormulas` column",
+      props: {
+        dataSource: DATA_SOURCE,
+        columns: [{ field: "total", allowFormulas: true }],
+      },
       expected: false,
     },
   ])("is $expected for $name", ({ props, expected }) => {
