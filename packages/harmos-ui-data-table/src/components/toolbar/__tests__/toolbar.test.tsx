@@ -562,7 +562,8 @@ describe("toolbar container and solid icons", () => {
     expect(group).not.toBeNull();
     if (group === null) return;
 
-    for (const className of ["min-h-8", "empty:hidden"]) {
+    // T3.1: the outer box hides with not-has-[button]:hidden instead of empty:hidden.
+    for (const className of ["min-h-8", "not-has-[button]:hidden"]) {
       expect(group.classList.contains(className)).toBe(true);
     }
 
@@ -620,7 +621,8 @@ describe("toolbar container and solid icons", () => {
         screen.getByRole("combobox", { name: SHELL_LABELS.rowsPerPage }),
     },
   ])("gives $control the outline of the table's frame", ({ getBox }) => {
-    renderTable();
+    // T4.2: pageSizeOptions below the 3-row count keeps the Rows per page selector visible.
+    renderTable({ pageSizeOptions: [2] });
 
     const box = getBox();
     expect(box).not.toBeNull();
@@ -701,7 +703,8 @@ describe("toolbar container and solid icons", () => {
     }
   });
 
-  it("keeps [data-toolbar-group] with empty:hidden and no buttons when all built-in controls are hidden", () => {
+  // T3.1: the outer box holds inner groups with empty:hidden and hides with not-has-[button]:hidden.
+  it("keeps [data-toolbar-group] with not-has-[button]:hidden and empty inner groups when all built-in controls are hidden", () => {
     renderTable({
       disableColumnSelector: true,
       disableColumnFilter: true,
@@ -718,9 +721,13 @@ describe("toolbar container and solid icons", () => {
     expect(group).not.toBeNull();
     if (group === null) return;
 
-    expect(group.classList.contains("empty:hidden")).toBe(true);
+    expect(group.classList.contains("not-has-[button]:hidden")).toBe(true);
     expect(within(group).queryAllByRole("button")).toHaveLength(0);
-    expect(group.children).toHaveLength(0);
+    expect(group.children).toHaveLength(2);
+    for (const child of Array.from(group.children)) {
+      expect(child.classList.contains("empty:hidden")).toBe(true);
+      expect(child.children).toHaveLength(0);
+    }
   });
 
   it("does not clip the active filter badge on [data-toolbar-group]", () => {

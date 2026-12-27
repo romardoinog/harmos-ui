@@ -23,6 +23,7 @@ const THEME = createTheme({
 afterEach(cleanup);
 
 describe("localeText of the theme and of a table", () => {
+  // T4.2: hideFooterRowCount keeps the page buttons visible with a single row.
   it("takes each text from the table, then the theme, then English", () => {
     render(
       <ThemeProvider theme={THEME}>
@@ -31,6 +32,7 @@ describe("localeText of the theme and of a table", () => {
           rows={PEOPLE}
           columns={COLUMNS}
           checkboxSelection
+          hideFooterRowCount
           localeText={{ nextPage: "Table next" }}
         />
       </ThemeProvider>,

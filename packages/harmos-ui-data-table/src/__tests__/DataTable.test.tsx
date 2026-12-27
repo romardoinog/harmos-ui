@@ -578,13 +578,18 @@ describe("DataTable pages", () => {
     expect(screen.getByText(range(11, 20, 30))).toBeDefined();
   });
 
+  // T4.2: 0 rows fits the smallest page size, so the footer shows only the count.
   it("shows the empty state without rows", () => {
     render(<DataTable label="People" rows={[]} columns={COLUMNS} />);
 
     expect(screen.getByText(ROWS_LABELS.noRows, SHOWN)).toBeDefined();
-    expect(screen.getByText(range(0, 0, 0))).toBeDefined();
-    expect(isDisabled(previousPage())).toBe(true);
-    expect(isDisabled(nextPage())).toBe(true);
+    expect(screen.getByText(SHELL_LABELS.totalRows(0))).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeNull();
   });
 
   it("is busy and shows no empty text while loading without rows", () => {

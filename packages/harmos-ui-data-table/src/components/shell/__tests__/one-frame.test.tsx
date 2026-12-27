@@ -152,40 +152,32 @@ describe("frame strips", () => {
     ).toEqual([]);
   });
 
+  // T4.1 and T4.4: symmetric py-3 on toolbar and py-1.5 on footer.
   it.each([
     {
       strip: "toolbar",
       selector: "[data-table-toolbar]",
-      classes: [
-        "px-(--edge-padding)",
-        "pt-4",
-        "pb-2",
-        "border-b",
-        "border-line",
-      ],
+      classes: ["px-(--edge-padding)", "py-3", "border-b", "border-line"],
+      absent: ["p-2", "pt-4", "pb-2"],
     },
     {
       strip: "footer",
       selector: "[data-table-footer]",
-      classes: [
-        "px-(--edge-padding)",
-        "pt-2",
-        "pb-3.5",
-        "border-t",
-        "border-line",
-      ],
+      classes: ["px-(--edge-padding)", "py-1.5", "border-t", "border-line"],
+      absent: ["p-2", "py-3", "pt-2", "pb-3.5"],
     },
   ])(
     "pads the $strip and divides it from the grid with a line",
-    ({ selector, classes }) => {
+    ({ selector, classes, absent }) => {
       renderTable({ showToolbar: true });
 
       const strip = getElement(selector);
       for (const name of classes) {
         expect(strip.classList.contains(name)).toBe(true);
       }
-      expect(strip.classList.contains("p-2")).toBe(false);
-      expect(strip.classList.contains("py-3")).toBe(false);
+      for (const name of absent) {
+        expect(strip.classList.contains(name)).toBe(false);
+      }
     },
   );
 

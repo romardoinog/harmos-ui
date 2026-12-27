@@ -20,12 +20,12 @@ describe("expanded mobile search alignment", () => {
     );
     const user = userEvent.setup();
 
+    // T4.4: edge offset now uses --edge-shift from the frame slot.
     const searchBtn = screen.getByRole("button", {
       name: PANELS_LABELS.search,
     });
     const closedBadge = searchBtn.parentElement;
-    expect(closedBadge?.classList.contains("-me-2")).toBe(true);
-    expect(closedBadge?.classList.contains("pointer-coarse:-me-3")).toBe(true);
+    expect(closedBadge?.classList.contains("-me-(--edge-shift)")).toBe(true);
 
     await user.click(searchBtn);
 
@@ -33,10 +33,8 @@ describe("expanded mobile search alignment", () => {
       '[data-toolbar-search="open"]',
     );
     expect(wrapper).not.toBeNull();
-    expect(wrapper?.classList.contains("-me-2")).toBe(false);
-    expect(wrapper?.classList.contains("pointer-coarse:-me-3")).toBe(false);
-    expect(wrapper?.classList.contains("@2xl:-me-2")).toBe(true);
-    expect(wrapper?.classList.contains("@2xl:pointer-coarse:-me-3")).toBe(true);
+    expect(wrapper?.classList.contains("-me-(--edge-shift)")).toBe(false);
+    expect(wrapper?.classList.contains("@2xl:-me-(--edge-shift)")).toBe(true);
 
     const input = screen.getByRole<HTMLInputElement>("searchbox", {
       name: PANELS_LABELS.search,

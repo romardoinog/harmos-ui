@@ -42,16 +42,16 @@ const EMPTY_FOOTER: Partial<DataTableProps> = {
   hideFooterPagination: true,
 };
 
-// Titles and rows of 44 pixels, 4 pixels of space at the top and 2 at the end. Ten rows and their
-// titles need 484 pixels without any space.
+// T4.5: titles and rows of 44 pixels, 4 pixels of space at the top and 4 at the end. Ten rows and
+// their titles need 484 pixels without any space.
 describe("autoPageSize with the spaces at the edges", () => {
   it.each<[string, Partial<DataTableProps>, number]>([
     ["a toolbar and a footer", { showToolbar: true }, 484],
     ["a formula bar and a footer", { showFormulaBar: true }, 484],
     ["a footer only", {}, 488],
-    ["a toolbar only", { showToolbar: true, hideFooter: true }, 486],
-    ["neither of them", { hideFooter: true }, 490],
-    ["a toolbar and a default footer with nothing to say", EMPTY_FOOTER, 486],
+    ["a toolbar only", { showToolbar: true, hideFooter: true }, 488],
+    ["neither of them", { hideFooter: true }, 492],
+    ["a toolbar and a default footer with nothing to say", EMPTY_FOOTER, 488],
     [
       "a toolbar and a footer with page controls only",
       { showToolbar: true, hideFooterRowCount: true },
@@ -69,7 +69,7 @@ describe("autoPageSize with the spaces at the edges", () => {
         hideFooter: true,
         getRowSpacing: () => ({ bottom: 10 }),
       },
-      586,
+      588,
     ],
     [
       "a toolbar only and a row pinned at the bottom",
@@ -78,7 +78,7 @@ describe("autoPageSize with the spaces at the edges", () => {
         hideFooter: true,
         pinnedRows: { bottom: [{ id: 100 }] },
       },
-      530,
+      532,
     ],
   ])("fits 10 rows only from the height for %s", (_case, props, height) => {
     expect(fit(height - 1, props)).toBe(9);
@@ -106,8 +106,8 @@ describe("autoPageSize with the spaces at the edges", () => {
   ])("keeps the same space without a footer $when", ({ props }) => {
     const all = { hideFooter: true, ...props };
 
-    expect(fit(489, all)).toBe(9);
-    expect(fit(490, all)).toBe(10);
+    expect(fit(491, all)).toBe(9);
+    expect(fit(492, all)).toBe(10);
   });
 });
 

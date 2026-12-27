@@ -157,7 +157,8 @@ describe("collapsed toolbar search", () => {
     expect(queryCloseButton()).toBeNull();
   });
 
-  it("opens the field with the focus on a click on Search, without a close button", async () => {
+  // T5.3 (decision 24): the open empty collapsed search now shows a close button.
+  it("opens the field with the focus on a click on Search, with a close button", async () => {
     const { user } = renderTable();
     const root = getRoot();
 
@@ -173,7 +174,7 @@ describe("collapsed toolbar search", () => {
     }
     expect(getField().classList.contains("hidden")).toBe(false);
     expect(document.activeElement).toBe(getSearchbox());
-    expect(queryCloseButton()).toBeNull();
+    expect(queryCloseButton()).not.toBeNull();
     expect(listLgClasses(root)).toEqual([]);
   });
 
@@ -277,6 +278,8 @@ describe("collapsed toolbar search", () => {
 
     expect(root.getAttribute("data-toolbar-search")).toBe("open");
 
+    // T5.3: the first Tab reaches Close search; the second Tab leaves the search.
+    await user.tab();
     await user.tab();
 
     await waitFor(() =>
@@ -295,6 +298,8 @@ describe("collapsed toolbar search", () => {
     expect(root.getAttribute("data-toolbar-search")).toBe("open");
     expect(document.activeElement).toBe(getSearchbox());
 
+    // T5.3: the first Tab reaches Close search; the second Tab leaves the search.
+    await user.tab();
     await user.tab();
 
     await waitFor(() =>
@@ -324,7 +329,9 @@ describe("collapsed toolbar search", () => {
     const root = getRoot();
     await user.click(getOpenButton());
 
+    // T5.3: forward Tab visits Close search before leaving; Shift+Tab leaves at once.
     await user.tab({ shift });
+    if (!shift) await user.tab();
 
     await waitFor(() =>
       expect(root.getAttribute("data-toolbar-search")).toBe("closed"),

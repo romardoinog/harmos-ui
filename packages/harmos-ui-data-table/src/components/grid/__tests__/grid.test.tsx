@@ -938,8 +938,9 @@ describe("grid footer", () => {
       rowCount: -1,
       paginationMeta: { hasNextPage: testCase.hasNextPage },
       estimatedRowCount: testCase.estimatedRowCount,
+      // T4.2: a smaller option keeps the full footer when the count becomes known at 2.
       paginationModel: { page: 0, pageSize: 2 },
-      pageSizeOptions: [2],
+      pageSizeOptions: [1, 2],
       onPaginationModelChange,
     });
     const text = SHELL_LABELS.displayedRows({
@@ -1118,9 +1119,11 @@ describe("grid slots", () => {
 });
 
 describe("grid texts", () => {
+  // T4.2: pageSizeOptions below the 4-row count keeps the page buttons visible.
   it("replaces single keys of the texts with localeText", () => {
     renderTable({
       checkboxSelection: true,
+      pageSizeOptions: [2],
       localeText: { nextPage: "Weiter", selectRow: "Zeile wählen" },
     });
 

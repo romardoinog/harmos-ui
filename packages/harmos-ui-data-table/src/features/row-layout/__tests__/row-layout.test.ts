@@ -203,14 +203,15 @@ describe("row heights", () => {
 });
 
 describe("space below the last row of a table without a footer", () => {
+  // T4.5: EDGE_SPACE is 4 px for both top and end.
   it.each<[string, Partial<DataTableProps>, Array<number>, number]>([
-    ["counts with `hideFooter`", { hideFooter: true }, [44, 44, 44, 46], 178],
+    ["counts with `hideFooter`", { hideFooter: true }, [44, 44, 44, 48], 180],
     ["does not count with a footer", {}, [44, 44, 44, 44], 176],
     [
       "counts on a fixed height of the app",
       { hideFooter: true, getRowHeight: () => 60 },
-      [60, 60, 60, 62],
-      242,
+      [60, 60, 60, 64],
+      244,
     ],
   ])("%s", (_case, props, expected, totalHeight) => {
     const { table } = setup(props);

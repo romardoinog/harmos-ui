@@ -22,17 +22,11 @@ function makeItems(count: number): ReadonlyArray<Item> {
   }));
 }
 
-function isDisabled(element: HTMLElement) {
-  return (
-    element.hasAttribute("disabled") ||
-    element.getAttribute("aria-disabled") === "true"
-  );
-}
-
 afterEach(cleanup);
 
 describe("resetting the page when the known row count falls to zero", () => {
-  it("resets to page 0 and disables Previous and Next when 7 rows become empty", () => {
+  // T4.2: at 0 rows the footer switches to count-only with no page buttons.
+  it("resets to page 0 and shows the count-only footer when 7 rows become empty", () => {
     const apiRef = createRef<DataTableApi<Item>>();
     const initial = {
       pagination: { paginationModel: { page: 1, pageSize: 5 } },
@@ -62,14 +56,13 @@ describe("resetting the page when the known row count falls to zero", () => {
     );
 
     expect(apiRef.current?.getPaginationModel().page).toBe(0);
+    expect(screen.getByText(SHELL_LABELS.totalRows(0))).toBeDefined();
     expect(
-      isDisabled(
-        screen.getByRole("button", { name: SHELL_LABELS.previousPage }),
-      ),
-    ).toBe(true);
+      screen.queryByRole("button", { name: SHELL_LABELS.previousPage }),
+    ).toBeNull();
     expect(
-      isDisabled(screen.getByRole("button", { name: SHELL_LABELS.nextPage })),
-    ).toBe(true);
+      screen.queryByRole("button", { name: SHELL_LABELS.nextPage }),
+    ).toBeNull();
   });
 
   it("keeps page 1 when rowCount falls from 7 to 0 while loading", () => {

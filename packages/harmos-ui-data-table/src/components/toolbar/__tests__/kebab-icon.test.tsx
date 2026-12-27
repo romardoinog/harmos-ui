@@ -70,21 +70,14 @@ describe("KebabIcon", () => {
 });
 
 describe("icon of a menu button", () => {
-  it.each(["table", "cards"] as const)(
-    "is the kebab on the column menu in the %s layout",
-    (layout) => {
-      render(
-        <DataTable
-          label="Sales"
-          rows={SALES}
-          columns={COLUMNS}
-          layout={layout}
-        />,
-      );
+  // T5.2 (decision 15): card titles have no column menu button; only the table layout has it.
+  it("is the kebab on the column menu in the table layout", () => {
+    render(
+      <DataTable label="Sales" rows={SALES} columns={COLUMNS} layout="table" />,
+    );
 
-      expectKebab(HEADER_LABELS.columnMenu("Product"));
-    },
-  );
+    expectKebab(HEADER_LABELS.columnMenu("Product"));
+  });
 
   it("is the kebab on the menu of the actions of a row", () => {
     const columns: ReadonlyArray<DataTableColumn<Sale>> = [

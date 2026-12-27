@@ -35,9 +35,9 @@ const PERSON_GROUP = {
   children: [{ field: "name" }, { field: "age" }],
 };
 
-// In pixels: the space between the table and its round frame, where no strip stands.
+// In pixels: the space between the table and its round frame, where no strip stands (T4.5).
 const TOP_SPACE = 4;
-const END_SPACE = 2;
+const END_SPACE = 4;
 const TITLE = "44px";
 const TALL_TITLE = `${44 + TOP_SPACE}px`;
 const ROW = `${DEFAULT_ROW_HEIGHT}px`;
@@ -151,40 +151,44 @@ describe("top space of the titles", () => {
     expect(readTitle(1)).toEqual({ height: "", hasTopSpace: false });
   });
 
-  it("pads the titles of a table inside of the space", () => {
+  // T4.5: fixed-height titles centre their content in the taller row, with no pt-1 offset.
+  it("centres the titles of a table inside of the space without top padding", () => {
     renderTable();
 
     for (const { classList } of screen.getAllByRole("columnheader")) {
-      expect(classList.contains("[[data-top-space]>&]:pt-1")).toBe(true);
+      expect(classList.contains("items-center")).toBe(true);
+      expect(classList.contains("[[data-top-space]>&]:pt-1")).toBe(false);
     }
   });
 
-  it("pads the title line of the cards inside of the space", () => {
+  // T4.5: card titles split the space evenly with data-top-space:py-1.5.
+  it("pads the title line of the cards evenly inside of the space", () => {
     renderTable({ layout: "cards" });
 
-    expect(titleLine(1).classList.contains("data-top-space:pt-2")).toBe(true);
+    expect(titleLine(1).classList.contains("data-top-space:py-1.5")).toBe(true);
   });
 });
 
 describe("resize handle of a title", () => {
-  // T2.4: top padding clears the short line and drops to 0 when --has-menu is 1 or hovered.
-  it("has the class that keeps it clear of the top space", () => {
+  // T4.5: HANDLE_SPACE was removed because the 4 px edge space is centred.
+  it("centres vertically without a top-space padding offset", () => {
     renderTable();
 
     const handles = screen.getAllByRole("separator");
 
     expect(handles.length).toBeGreaterThan(0);
     for (const handle of handles) {
+      expect(handle.classList.contains("items-center")).toBe(true);
       expect(
         handle.classList.contains(
           "[[data-top-space]>*>&]:pt-[calc((1-var(--has-menu))*--spacing(1))]",
         ),
-      ).toBe(true);
+      ).toBe(false);
       expect(
         handle.classList.contains(
           "[[data-top-space]>*>&:is(:hover,:active)]:pt-0",
         ),
-      ).toBe(true);
+      ).toBe(false);
     }
   });
 });
@@ -340,20 +344,27 @@ describe("end space of the last row", () => {
     expect(rowHeights()).toEqual([ROW, ROW, ""]);
   });
 
-  it("pads the cells of the last row inside of the space", () => {
+  // T4.5: fixed-height rows centre their content; auto-height rows split the space evenly with py.
+  it("pads auto-height cells of the last row evenly without a fixed-row pb-0.5 offset", () => {
     renderTable({ hideFooter: true });
 
     for (const { classList } of screen.getAllByRole("gridcell")) {
-      expect(classList.contains("[[data-end-space]>&]:pb-0.5")).toBe(true);
+      expect(classList.contains("[[data-end-space]>&]:pb-0.5")).toBe(false);
+      expect(
+        classList.contains(
+          "[[data-auto][data-end-space]>&]:py-[calc(var(--auto-padding)+--spacing(0.5))]",
+        ),
+      ).toBe(true);
     }
   });
 
-  it("pads the last card inside of the space", () => {
+  // T4.5: the last card splits the end space evenly with data-end-space:py-3.5.
+  it("pads the last card evenly inside of the space", () => {
     renderTable({ hideFooter: true, layout: "cards" });
 
     const card = bodyRows().at(-1);
 
-    expect(card?.classList.contains("data-end-space:pb-3.5")).toBe(true);
+    expect(card?.classList.contains("data-end-space:py-3.5")).toBe(true);
   });
 
   it("marks the last card without a height", () => {

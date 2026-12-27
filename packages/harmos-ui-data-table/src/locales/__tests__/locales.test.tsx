@@ -76,6 +76,8 @@ const CALLS: Record<
   groupBy: (labels) => [labels.groupBy(TITLE)],
   stopGroupingBy: (labels) => [labels.stopGroupingBy(TITLE)],
   activeFilters: (labels, n) => [labels.activeFilters(n)],
+  filterCount: (labels, n) => [labels.filterCount(n)],
+  resultCount: (labels, n) => [labels.resultCount(n, n)],
   sortPosition: (labels, n) => [labels.sortPosition(n)],
   computedColumnProblem: (labels) => [labels.computedColumnProblem(TITLE)],
   resizeColumn: (labels) => [labels.resizeColumn(TITLE)],
@@ -143,6 +145,7 @@ describe("a table with the texts of a language", () => {
     "shows the $language texts inside of dir=$dir",
     async ({ labels, dir }) => {
       const user = userEvent.setup();
+      // T4.2: a single-page table shows the count-only footer, so pick a smaller option to test page texts.
       render(
         <div dir={dir}>
           <DataTable
@@ -150,6 +153,8 @@ describe("a table with the texts of a language", () => {
             rows={PEOPLE}
             columns={COLUMNS}
             checkboxSelection
+            pageSizeOptions={[1, 2]}
+            initialState={{ pagination: { paginationModel: { pageSize: 2 } } }}
             localeText={labels}
           />
         </div>,
@@ -193,12 +198,13 @@ describe("a table with the texts of a language", () => {
 });
 
 describe("labels of removed controls", () => {
+  // T5.3 (decision 24): closeSearch returned for the empty collapsed search.
   it.each([{ language: "English", labels: ENGLISH }, ...LANGUAGES])(
-    "has no text for a close button or a resize handle in $language",
+    "has no text for a panel close button or a resize handle in $language",
     ({ labels }) => {
       const keys = Object.keys(labels);
 
-      for (const key of ["closeSearch", "closePanel", "resizePanel"]) {
+      for (const key of ["closePanel", "resizePanel"]) {
         expect(keys).not.toContain(key);
       }
     },
