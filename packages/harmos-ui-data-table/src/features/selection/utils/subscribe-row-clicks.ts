@@ -8,6 +8,7 @@ import { type RowRange } from "./create-row-range";
 import { type RowSelection } from "./create-row-selection";
 import { type PointerGesture } from "./pointer-gesture";
 import { selectSelectAllState } from "./select-all-rows";
+import selectsRowOnClick from "./selects-row-on-click";
 
 /**
  * Drops the text that the browser marks from another row up to a click with Shift. A copy would
@@ -56,15 +57,11 @@ export default function subscribeRowClicks(
       click(id, event, true);
     }),
     events.subscribe("rowClick", ({ params: { id }, event }) => {
-      const { cellSelection, rowSelection, disableRowSelectionOnClick } =
-        getProps();
       const isDone = event === checkboxEvent || gesture.isDrag;
       checkboxEvent = null;
       gesture.isDrag = false;
       if (isDone || event.defaultTablePrevented === true) return;
-      if (rowSelection === false || disableRowSelectionOnClick === true) return;
-      // The click selects a cell, and a copy or a paste would take a selected row before it.
-      if (cellSelection === true) return;
+      if (!selectsRowOnClick(table)) return;
       if (event.button === 0) click(id, event, false);
     }),
     events.subscribe("headerClick", ({ field, event }) => {

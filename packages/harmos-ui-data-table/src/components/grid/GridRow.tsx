@@ -19,6 +19,7 @@ import {
   ROW_ID_ATTRIBUTE,
 } from "../../features/focus/utils/find-element";
 import { type RowId, type RowNode } from "../../features/rows/types";
+import selectsRowOnClick from "../../features/selection/utils/selects-row-on-click";
 import RowNumber from "../formulas/RowNumber";
 import SkeletonCells from "../rows/SkeletonCells";
 import joinClasses from "../shell/join-classes";
@@ -199,9 +200,11 @@ function GridRow({
   const canSelect = useTableValue(({ api, store }) => {
     return store.getProps().rowSelection !== false && api.isRowSelectable(id);
   });
-  const isClickable = useTableValue(
+  const hasRowClick = useTableValue(
     ({ store }) => store.getProps().onRowClick != null,
   );
+  const hasClickSelection = useTableValue(selectsRowOnClick);
+  const isClickable = hasRowClick || (canSelect && hasClickSelection);
   const hasRowSpans = useTableValue(
     ({ store }) => store.getProps().rowSpanning === true,
   );
