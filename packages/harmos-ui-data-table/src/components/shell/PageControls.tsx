@@ -42,15 +42,17 @@ export function PageSizeSelect() {
   const { pageSizeOptions = DEFAULT_PAGE_SIZES } = useTableProps();
   const { pageSize } = useTableValue((table) => table.api.getPaginationModel());
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       {/* A phone has no room for the text beside the buttons. The field has the same name. */}
-      <span aria-hidden="true" className="hidden @md:inline">
+      <span aria-hidden="true" className="hidden @[30rem]:inline">
         {labels.rowsPerPage}
       </span>
       <Select
         aria-label={labels.rowsPerPage}
         size="small"
-        className="w-24"
+        // The field grows with its text. The largest width keeps the page buttons in the frame of a
+        // phone if the app gives a size a long name.
+        className="w-auto max-w-30 min-w-18"
         // The field stands in the frame of the table, so both have the same outline.
         classes={PAGE_SIZE_CLASSES}
         options={getSizeOptions(pageSizeOptions, labels)}
@@ -97,7 +99,7 @@ export function RowRangeText() {
     <span
       dir="auto"
       // The hidden text keeps the place, so the buttons beside it do not move.
-      className={`whitespace-nowrap tabular-nums ${isMissing ? "invisible" : ""}`}
+      className={`text-center tabular-nums ${isMissing ? "invisible" : ""}`}
     >
       {displayedRows({ from, to, count, estimated: estimatedRowCount ?? null })}
     </span>
@@ -123,7 +125,7 @@ export function PageButtons() {
   const isLastPage = pageSize < 0 || isUnknown || isEnd;
   return (
     // The margin puts the last icon in line with the cells above.
-    <div className="-me-2.5 flex">
+    <div className="-me-2.5 flex shrink-0">
       {/* The press that opens the first or the last page disables its own button, and the focus must
           not jump to the page then. */}
       <IconButton

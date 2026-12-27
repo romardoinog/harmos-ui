@@ -29,12 +29,15 @@ function DefaultFooter() {
   const hasRowCount = hideFooterRowCount !== true;
   const CountText = isPaged ? RowRangeText : RowCountText;
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+    // The least height is the one of the page buttons, so a footer with only a text is as high.
+    <div className="flex min-h-10 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted @max-[30rem]:gap-x-2">
       {selectedCount === 0 ? null : (
         // `dir` keeps the order of a text in another language than the page.
         <span dir="auto">{selectedRows(selectedCount)}</span>
       )}
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+      {/* The page buttons stay beside the page size. Without enough room, the range between them
+          breaks into two lines. */}
+      <div className="ms-auto flex flex-nowrap items-center gap-x-5 @max-[30rem]:gap-x-2">
         {hasControls && autoPageSize !== true ? <PageSizeSelect /> : null}
         {hasRowCount ? <CountText /> : null}
         {hasControls ? <PageButtons /> : null}

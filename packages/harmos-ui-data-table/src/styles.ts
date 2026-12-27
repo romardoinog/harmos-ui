@@ -132,7 +132,7 @@ export const DATA_TABLE_STYLES = createStyles({
     detailPanel: "overflow-auto border-b border-line bg-card",
     empty: "grid min-h-40 place-items-center p-6 text-sm text-muted",
     footer:
-      "border-t border-line px-(--edge-padding) pt-2 pb-3.5 empty:hidden print:border-0 print:p-0",
+      "border-t border-line px-(--edge-padding) py-1.5 empty:hidden print:border-0 print:p-0",
   },
   variants: {
     layout: {
