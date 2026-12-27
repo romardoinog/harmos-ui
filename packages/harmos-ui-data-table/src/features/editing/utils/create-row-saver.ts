@@ -347,6 +347,10 @@ export default function createRowSaver(table: Table): SaveRow {
     if (before != null) await Promise.allSettled([before]);
     // Not `getRow`: with `throttleRowsMs`, the row of the save before can still wait.
     const oldRow = table.selectors.latestRow(id);
+    // The row left the table while this save waited, so the save is dropped.
+    if (oldRow == null && queuedRow != null) {
+      return { oldRow: queuedRow, newRow: queuedRow };
+    }
     if (oldRow == null) throw new Error(`There is no row with the id ${id}.`);
     const unchanged = { oldRow, newRow: oldRow };
     if (!isCurrentSource(table, dataSource)) return unchanged;
