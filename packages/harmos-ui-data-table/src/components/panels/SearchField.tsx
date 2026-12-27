@@ -34,10 +34,10 @@ interface SearchFieldProps {
 const BUTTON_CLASSES = "-me-1 size-6 rounded-lg text-muted hover:text-ink";
 
 /** The size for a finger: 36px as in the library, or 40px for the button that also closes. */
-const TOUCH_CLASSES = {
-  clear: "pointer-coarse:-me-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9",
-  close: "pointer-coarse:-me-3 pointer-coarse:min-h-10 pointer-coarse:min-w-10",
-} as const;
+const CLEAR_TOUCH =
+  "pointer-coarse:-me-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9";
+const CLOSE_TOUCH =
+  "pointer-coarse:-me-3 pointer-coarse:min-h-10 pointer-coarse:min-w-10";
 
 /** A search box that its clear button and the Escape key empty. */
 export default function SearchField({
@@ -89,7 +89,7 @@ export default function SearchField({
           <IconButton
             size="small"
             aria-label={isEmpty ? closeSearch : clearSearch}
-            className={`${BUTTON_CLASSES} ${TOUCH_CLASSES[onClose == null ? "clear" : "close"]}`}
+            className={`${BUTTON_CLASSES} ${onClose == null ? CLEAR_TOUCH : CLOSE_TOUCH}`}
             onClick={() => (isEmpty ? onClose?.() : clear())}
             onKeyDown={clearOnEscape}
           >
