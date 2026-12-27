@@ -3,7 +3,7 @@ import { Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 import { type AgentGuide } from "../../content/agentGuides";
 import { getToc } from "../../utils/getToc";
 import CodeBlock from "../molecules/CodeBlock";
-import PageToc from "../molecules/PageToc";
+import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import GuideText from "./GuideText";
 
 /** The guide for AI agents of one package: how to hand it to an agent, then its whole text. */
@@ -17,10 +17,12 @@ export default function AgentGuideArticle({
   guide: AgentGuide;
 }) {
   const { line, text, folder, files } = guide;
+  const toc = getToc(text);
   return (
     <div className="flex gap-12">
       <title>{`${title} | Harmos UI`}</title>
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
+        <PageTocPicker items={toc} />
         <Typography variant="h3" render={<h1 />}>
           {title}
         </Typography>
@@ -48,7 +50,7 @@ export default function AgentGuideArticle({
         <hr className="my-4 border-line" />
         <GuideText text={text} folder={folder} />
       </article>
-      <PageToc items={getToc(text)} />
+      <PageToc items={toc} />
     </div>
   );
 }

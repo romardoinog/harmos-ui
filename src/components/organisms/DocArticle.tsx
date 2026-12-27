@@ -9,7 +9,7 @@ import {
 import { type PageDoc } from "../../types/docs.types";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
-import PageToc from "../molecules/PageToc";
+import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
 import ExampleCard from "./ExampleCard";
@@ -142,6 +142,7 @@ export default function DocArticle({
     id: file,
     title,
   }));
+  const toc = [...exampleToc, ...apiToc];
   return (
     <div className="flex gap-12">
       <title>{`${doc.title} | Harmos UI`}</title>
@@ -150,6 +151,7 @@ export default function DocArticle({
         // An example with a data table needs more room than one with a component.
         className={`mx-auto flex min-w-0 flex-1 flex-col gap-10 ${isDataTable ? "max-w-4xl" : "max-w-3xl"}`}
       >
+        <PageTocPicker items={toc} />
         <ArticleHeader
           doc={doc}
           importCode={getImportCode(doc.api, isDataTable)}
@@ -166,7 +168,7 @@ export default function DocArticle({
           <ArticleApi {...pageExports} dataTableApi={dataTableApi} />
         )}
       </article>
-      <PageToc items={[...exampleToc, ...apiToc]} />
+      <PageToc items={toc} />
     </div>
   );
 }
