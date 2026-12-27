@@ -27,6 +27,12 @@ export function isPagedByServer(table: Table): boolean {
   return paginationMode === "server" || dataSource != null;
 }
 
+/** Whether the app passes the rows of each server page itself, without a `dataSource`. */
+function isPagedByApp(table: Table): boolean {
+  const { paginationMode, dataSource } = table.store.getProps();
+  return paginationMode === "server" && dataSource == null;
+}
+
 /** Whether the table shows its rows in pages. A list that loads while it scrolls has none. */
 export function hasPages(table: Table): boolean {
   const { pagination, lazyLoading, dataSource } = table.store.getProps();
@@ -96,7 +102,8 @@ function createPageMemory(table: Table) {
     },
     /** Whether the table had rows and lost all of them, so that only the first page is left. */
     hasLostRows(page: number) {
-      if (!hadRows) return false;
+      // An app that pages on its server can pass a count of 0 between two pages without `loading`.
+      if (!hadRows || isPagedByApp(table)) return false;
       if (!isTableLoading(table)) return true;
       // The app can pass its new page after a data source asked for the first one. If the old page
       // came back meanwhile, the data source would ask for the two pages in turn without an end.
