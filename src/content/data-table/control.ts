@@ -46,7 +46,7 @@ export default {
     {
       file: "Methods",
       title: "Call a method",
-      text: "Create a ref with `useDataTableApiRef`. Pass the ref to `apiRef`. The ref is null during the first render, so call the methods in an event handler or an effect. Inside a slot, use `useDataTable` instead.",
+      text: "Create a ref with `useDataTableApiRef`. Pass the ref to `apiRef`. The ref is null during the first render, so call the methods in an event handler or an effect. A table with formulas or computed columns loads their code first. Its ref stays null until that code has loaded, so an effect of the first render still reads null. Check the ref before each call. Inside a slot, use `useDataTable` instead.",
     },
     {
       file: "Clicks",
