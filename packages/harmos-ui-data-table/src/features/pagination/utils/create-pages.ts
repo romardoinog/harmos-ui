@@ -1,6 +1,7 @@
 import createModel from "../../../core/create-model";
 import createSelector from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
+import isTableLoading from "../../../core/utils/is-table-loading";
 import { isRestoringPage } from "../../../core/utils/page-restore";
 import { type PaginationModel } from "../types";
 import { type OrderWatch } from "./create-order-watch";
@@ -12,7 +13,9 @@ export interface Pages {
   get: () => PaginationModel;
   set: (model: PaginationModel) => void;
   setPageSize: (pageSize: number) => void;
-  /** Opens the last page if the model names a page behind it. */
+  /** Remembers that the table had rows. Runs at the start and after each change of the table. */
+  noteRows: () => void;
+  /** Opens the last page if the model names a page behind it, or the first one if all rows left. */
   leaveMissingPage: () => void;
   /** Takes the page size that fits, for `autoPageSize`. */
   setFittingSize: (pageSize: number) => void;
@@ -37,11 +40,17 @@ function getKnownCount(table: Table) {
   return getProps().rowCount ?? getState().rowCount ?? -1;
 }
 
-function toShownPage(table: Table, { page, pageSize }: PaginationModel) {
+/** Returns the page that shows. `hasLostRows` tells a count of 0 that is final from an early one. */
+function toShownPage(
+  table: Table,
+  { page, pageSize }: PaginationModel,
+  hasLostRows: (page: number) => boolean,
+) {
   const requestedPage = Math.max(0, page);
   if (!hasPages(table)) return requestedPage;
-  if (pageSize <= 0) return isPagedByServer(table) ? requestedPage : 0;
   const count = getKnownCount(table);
+  if (count === 0 && hasLostRows(page)) return 0;
+  if (pageSize <= 0) return isPagedByServer(table) ? requestedPage : 0;
   // The rows can still load, and an app often passes 0 until then. So the page counts until there
   // is a row.
   if (count <= 0) return requestedPage;
@@ -70,6 +79,37 @@ function createPageModel(table: Table) {
   });
 }
 
+/**
+ * Creates the memory of the pages. It is no state, because `onStateChange` would then run for it. A
+ * selector may read it, because each change of it comes at a time when it changes no shown page.
+ */
+function createPageMemory(table: Table) {
+  let hadRows = false;
+  let lastCorrection: Record<"given" | "shown", PaginationModel> | null = null;
+  return {
+    noteRows() {
+      if (!hadRows) hadRows = getKnownCount(table) > 0;
+    },
+    /** Whether the table had rows and lost all of them, so that only the first page is left. */
+    hasLostRows(page: number) {
+      if (!hadRows) return false;
+      if (!isTableLoading(table)) return true;
+      // The app can pass its new page after a data source asked for the first one. If the old page
+      // came back meanwhile, the data source would ask for the two pages in turn without an end.
+      const { given, shown } = lastCorrection ?? {};
+      return given?.page === page && shown?.page === 0;
+    },
+    /** Whether to tell the app. An app that ignores a correction must not get it again and again. */
+    takeCorrection(given: PaginationModel, shown: PaginationModel) {
+      const last = lastCorrection;
+      lastCorrection = isSameModel(given, shown) ? null : { given, shown };
+      if (lastCorrection == null) return false;
+      if (last == null) return true;
+      return !isSameModel(last.given, given) || !isSameModel(last.shown, shown);
+    },
+  };
+}
+
 /** Connects the pagination model with the number of rows and with `autoPageSize`. */
 export default function createPages(
   table: Table,
@@ -77,8 +117,7 @@ export default function createPages(
 ): Pages {
   const { getState, getProps, setState, batch } = table.store;
   const model = createPageModel(table);
-  // The last correction that the app got. An app that ignores it must not get it again and again.
-  let lastCorrection: string | null = null;
+  const { noteRows, hasLostRows, takeCorrection } = createPageMemory(table);
 
   const selectShownModel = createSelector(
     (_table: Table) => {
@@ -88,8 +127,8 @@ export default function createPages(
       const pageSize = isFitting
         ? (fittingPageSize ?? given.pageSize)
         : given.pageSize;
-      const page = toShownPage(table, { page: given.page, pageSize });
-      return { page, pageSize };
+      const requested = { page: given.page, pageSize };
+      return { page: toShownPage(table, requested, hasLostRows), pageSize };
     },
     (shown): PaginationModel => shown,
   );
@@ -98,7 +137,8 @@ export default function createPages(
   function set(next: PaginationModel) {
     // The rows still follow the old filter, so their number says nothing about the restored page.
     const isUnchecked = isRestoringPage(table) && order.hasOldFilter();
-    const page = isUnchecked ? next.page : toShownPage(table, next);
+    let { page } = next;
+    if (!isUnchecked) page = toShownPage(table, next, hasLostRows);
     const valid = { ...next, page };
     if (!isSameModel(model.get(), valid)) model.set(valid);
   }
@@ -108,18 +148,11 @@ export default function createPages(
     set,
     setPageSize: (pageSize) =>
       set({ page: getPageOfFirstRow(get(), pageSize), pageSize }),
+    noteRows,
     leaveMissingPage() {
       if (order.hasOldFilter()) return;
-      const given = model.get();
       const shown = get();
-      if (isSameModel(given, shown)) {
-        lastCorrection = null;
-        return;
-      }
-      const correction = JSON.stringify([given, shown]);
-      if (correction === lastCorrection) return;
-      lastCorrection = correction;
-      model.set(shown);
+      if (takeCorrection(model.get(), shown)) model.set(shown);
     },
     setFittingSize(pageSize) {
       if (pageSize === getState().fittingPageSize) return;

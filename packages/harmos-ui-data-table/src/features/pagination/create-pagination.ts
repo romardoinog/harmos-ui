@@ -135,11 +135,15 @@ export default function createPagination(
       const hasNewOrder = order.takeProps(previous);
       if (!hasNewPage && hasNewOrder) goToFirstPage();
     },
-    start: () =>
-      table.store.subscribe(() => {
+    start() {
+      // The first change can already take all rows away, so it is too late to look for them then.
+      pages.noteRows();
+      return table.store.subscribe(() => {
         // First, because another page size can also change which pages exist.
         pageFit.fitNewRows();
+        pages.noteRows();
         pages.leaveMissingPage();
-      }),
+      });
+    },
   };
 }
