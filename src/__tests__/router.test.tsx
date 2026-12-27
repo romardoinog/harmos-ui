@@ -284,3 +284,31 @@ describe("the header section links", () => {
     },
   );
 });
+
+/** Returns the HTML of `<section ... aria-label="Components in use">...</section>`, or null if missing. */
+function getShowcaseSection(html: string): string | null {
+  const match = html.match(
+    /<section\b[^>]*aria-label="Components in use"[^>]*>[\s\S]*?<\/section>/,
+  );
+  return match?.[0] ?? null;
+}
+
+describe("the home page showcase", () => {
+  it("loads with no saved alert, notifications on, no Resume button, and a disabled Volume slider", async () => {
+    const html = await renderPage("/");
+    const showcase = getShowcaseSection(html);
+
+    expect(showcase).not.toBeNull();
+    if (showcase == null) return;
+
+    expect(showcase).not.toContain("Your changes are saved.");
+    expect(showcase).toContain("Notifications are on");
+    expect(showcase).not.toContain(">Resume<");
+
+    const volumeInput = showcase.match(
+      /<input\b[^>]*aria-label="Volume"[^>]*>/,
+    )?.[0];
+    expect(volumeInput).toBeDefined();
+    expect(volumeInput).toMatch(/\bdisabled(?:="")?(?=[\s/>])/);
+  });
+});
