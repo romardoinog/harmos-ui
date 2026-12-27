@@ -20,9 +20,11 @@ export const TOOLBAR_TONE =
 /** Replaces the muted colour of `TOOLBAR_TONE` in a button whose filter hides rows. */
 export const ACTIVE_TONE = "[--toolbar-tone:var(--color-ink)]";
 
+/** Makes a button of the toolbar at least 40px high and wide for a finger. */
+export const TOUCH = "pointer-coarse:min-h-10 pointer-coarse:min-w-10";
+
 /** 32px with an icon of 18px, and 40px for a finger. */
-const SMALL_SIZE =
-  "min-w-8 [--control-icon:1.125rem] pointer-coarse:min-h-10 pointer-coarse:min-w-10";
+const SMALL_SIZE = `min-w-8 [--control-icon:1.125rem] ${TOUCH}`;
 
 function ItemButton({
   className = "",

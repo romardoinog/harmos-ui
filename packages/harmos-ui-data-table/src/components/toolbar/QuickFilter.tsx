@@ -17,7 +17,7 @@ import { type FilterModel } from "../../features/filtering/types";
 import SearchField from "../panels/SearchField";
 import useDebouncedText from "../panels/use-debounced-text";
 import useLabels from "../shell/use-labels";
-import { ACTIVE_TONE, EDGE_FOCUS, TOOLBAR_TONE } from "./ToolbarButton";
+import { ACTIVE_TONE, EDGE_FOCUS, TOOLBAR_TONE, TOUCH } from "./ToolbarButton";
 import { ToolbarContext, useToolbarItem } from "./toolbar-context";
 import usePressOutside from "./use-press-outside";
 
@@ -63,7 +63,7 @@ const DOT_CLASSES = {
 };
 
 /** The size and the colours of a `ToolbarButton`: 32px with an icon of 18px, and 40px for a finger. */
-const BUTTON_CLASSES = `text-lg pointer-coarse:min-h-10 pointer-coarse:min-w-10 ${TOOLBAR_TONE} ${EDGE_FOCUS}`;
+const BUTTON_CLASSES = `text-lg ${TOUCH} ${TOOLBAR_TONE} ${EDGE_FOCUS}`;
 
 interface SearchButtonProps {
   buttonRef: RefObject<HTMLButtonElement | null>;
@@ -174,9 +174,10 @@ function CollapsibleSearch({
       {isOpen ? null : (
         <SearchButton buttonRef={openButtonRef} text={text} onClick={open} />
       )}
-      {isOpen
-        ? renderField("min-w-0 flex-1", closeToButton)
-        : renderField("min-w-0 flex-1 hidden", null)}
+      {renderField(
+        isOpen ? "min-w-0 flex-1" : "min-w-0 flex-1 hidden",
+        isOpen ? closeToButton : null,
+      )}
     </div>
   );
 }
