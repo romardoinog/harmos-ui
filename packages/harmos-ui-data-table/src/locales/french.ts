@@ -184,6 +184,20 @@ const french: DataTableLabels = {
   },
   undo: "Annuler",
   redo: "Rétablir",
+  filterCount: (count) =>
+    formatCount(count, {
+      one: "# filtre",
+      many: "# de filtres",
+      other: "# filtres",
+    }),
+  resultCount(shown, total) {
+    const rows = formatCount(total, {
+      one: "# ligne",
+      many: "# de lignes",
+      other: "# lignes",
+    });
+    return `${formatNumber(shown)} sur ${rows}`;
+  },
   searchColumns: "Rechercher des colonnes",
   showAllColumns: "Tout afficher ou masquer",
   resetColumns: "Réinitialiser",

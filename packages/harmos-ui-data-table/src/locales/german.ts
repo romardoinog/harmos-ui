@@ -174,6 +174,11 @@ const german: DataTableLabels = {
   },
   undo: "Rückgängig",
   redo: "Wiederholen",
+  filterCount: (count) => `${formatNumber(count)} Filter`,
+  resultCount(shown, total) {
+    const rows = formatCount(total, { one: "# Zeile", other: "# Zeilen" });
+    return `${formatNumber(shown)} von ${rows}`;
+  },
   searchColumns: "Spalten suchen",
   showAllColumns: "Alle ein- oder ausblenden",
   resetColumns: "Zurücksetzen",

@@ -182,6 +182,20 @@ const spanish: DataTableLabels = {
   },
   undo: "Deshacer",
   redo: "Rehacer",
+  filterCount: (count) =>
+    formatCount(count, {
+      one: "# filtro",
+      many: "# de filtros",
+      other: "# filtros",
+    }),
+  resultCount(shown, total) {
+    const rows = formatCount(total, {
+      one: "# fila",
+      many: "# de filas",
+      other: "# filas",
+    });
+    return `${formatNumber(shown)} de ${rows}`;
+  },
   searchColumns: "Buscar columnas",
   showAllColumns: "Mostrar u ocultar todas",
   resetColumns: "Restablecer",

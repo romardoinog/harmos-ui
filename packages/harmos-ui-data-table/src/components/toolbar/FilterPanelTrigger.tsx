@@ -1,34 +1,16 @@
-import { useMemo } from "react";
 import Badge from "@romardoinog/harmos-ui/Badge";
 import { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 import Tooltip from "@romardoinog/harmos-ui/Tooltip";
 
-import { useTable, useTableValue } from "../../core/table-context";
-import describeRule from "../panels/describe-rule";
+import { useTableValue } from "../../core/table-context";
 import isPanelDisabled from "../panels/is-panel-disabled";
 import useLabels from "../shell/use-labels";
 import getTriggerContent from "./get-trigger-content";
 import PanelTrigger from "./PanelTrigger";
 import { ACTIVE_TONE } from "./ToolbarButton";
+import useActiveRules from "./use-active-rules";
 
 import { FilterIcon } from "./icons";
-
-/** Returns the texts of the rules that hide rows now. */
-function useActiveRules(): ReadonlyArray<string> {
-  const { api } = useTable();
-  const labels = useLabels();
-  const { items } = useTableValue((table) => table.api.getFilterModel());
-  const columns = useTableValue((table) => table.selectors.columns());
-  // The api reads the columns itself, so they stand only in the list of dependencies.
-  return useMemo(() => {
-    const texts: Array<string> = [];
-    for (const item of items) {
-      const text = describeRule(api, item, labels);
-      if (text != null) texts.push(text);
-    }
-    return texts;
-  }, [api, items, labels, columns]);
-}
 
 /**
  * The button that opens and closes the panel with the filters. It shows the number of the active

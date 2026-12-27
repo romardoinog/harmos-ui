@@ -168,6 +168,9 @@ const filipino: DataTableLabels = {
   },
   undo: "I-undo",
   redo: "I-redo",
+  filterCount: (count) => `${formatNumber(count)} filter`,
+  resultCount: (shown, total) =>
+    `${formatNumber(shown)} ng ${formatNumber(total)} row`,
   searchColumns: "Maghanap ng column",
   showAllColumns: "Ipakita o itago lahat",
   resetColumns: "I-reset",

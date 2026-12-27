@@ -1,5 +1,6 @@
 import { type AGGREGATION_FUNCTIONS } from "../features/aggregation/functions";
 import { type Density } from "../features/row-layout/types";
+import { SHELL_LABELS } from "./shell";
 
 /** The operators that the table knows. An operator of the app brings its own `label`. */
 export type KnownOperator =
@@ -45,6 +46,10 @@ export interface PanelsLabels {
   densities: Readonly<Record<Density, string>>;
   undo: string;
   redo: string;
+  /** Shown in the toolbar while filters are active. The count is 1 or more. */
+  filterCount: (count: number) => string;
+  /** Shown in the toolbar while a filter or a search is active: the rows that it leaves of all. */
+  resultCount: (shown: number, total: number) => string;
   searchColumns: string;
   showAllColumns: string;
   resetColumns: string;
@@ -97,6 +102,8 @@ export interface PanelsLabels {
   pivotFieldRemoved: (title: string) => string;
 }
 
+const { formatNumber, totalRows } = SHELL_LABELS;
+
 export const PANELS_LABELS: PanelsLabels = {
   search: "Search",
   clearSearch: "Clear search",
@@ -116,6 +123,10 @@ export const PANELS_LABELS: PanelsLabels = {
   },
   undo: "Undo",
   redo: "Redo",
+  filterCount: (count) =>
+    count === 1 ? "1 filter" : `${formatNumber(count)} filters`,
+  resultCount: (shown, total) =>
+    `${formatNumber(shown)} of ${totalRows(total)}`,
   searchColumns: "Search columns",
   showAllColumns: "Show or hide all",
   resetColumns: "Reset",

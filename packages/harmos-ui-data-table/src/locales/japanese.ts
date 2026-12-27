@@ -166,6 +166,9 @@ const japanese: DataTableLabels = {
   },
   undo: "元に戻す",
   redo: "やり直す",
+  filterCount: (count) => `フィルター${formatNumber(count)}件`,
+  resultCount: (shown, total) =>
+    `${formatNumber(total)}行中${formatNumber(shown)}行`,
   searchColumns: "列を検索",
   showAllColumns: "すべて表示/非表示",
   resetColumns: "リセット",

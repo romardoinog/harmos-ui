@@ -11,6 +11,7 @@ import PivotPanelTrigger from "./PivotPanelTrigger";
 import QuickFilter from "./QuickFilter";
 import RedoButton from "./RedoButton";
 import Toolbar from "./Toolbar";
+import ToolbarSummary from "./ToolbarSummary";
 import UndoButton from "./UndoButton";
 
 /** The query of the `max-md` classes below. There, the actions stand in a row under the search. */
@@ -36,6 +37,7 @@ export default function DefaultToolbar() {
   );
   const isHistoryShown = useTableValue(hasHistory);
   const isBelowMd = useMediaQuery(BELOW_MD);
+  const summary = <ToolbarSummary key="summary" />;
   const search = <QuickFilter key="search" />;
   const actionsRow =
     actions == null ? null : (
@@ -76,7 +78,9 @@ export default function DefaultToolbar() {
       </div>
       {/* The Tab key and the arrow keys follow the order of the elements. The keys let React move
       them, so an open search stays open. */}
-      {isBelowMd ? [search, actionsRow] : [actionsRow, search]}
+      {isBelowMd
+        ? [summary, search, actionsRow]
+        : [actionsRow, summary, search]}
     </Toolbar>
   );
 }

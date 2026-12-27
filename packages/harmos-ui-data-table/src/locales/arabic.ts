@@ -191,6 +191,23 @@ const arabic: DataTableLabels = {
   },
   undo: "تراجع",
   redo: "إعادة",
+  filterCount: (count) =>
+    formatCount(count, {
+      one: "عامل تصفية واحد",
+      two: "عاملا تصفية",
+      few: "# عوامل تصفية",
+      other: "# عامل تصفية",
+    }),
+  resultCount(shown, total) {
+    const rows = formatCount(total, {
+      one: "صف واحد",
+      two: "صفين",
+      few: "# صفوف",
+      many: "# صفًا",
+      other: "# صف",
+    });
+    return `${formatNumber(shown)} من ${rows}`;
+  },
   searchColumns: "البحث في الأعمدة",
   showAllColumns: "إظهار الكل أو إخفاؤه",
   resetColumns: "إعادة تعيين",
