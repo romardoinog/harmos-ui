@@ -27,6 +27,7 @@ const FILLING_AT_END = { ...FILLING_FIELD, input: "text-end" } as const;
 export default function TextEditor(props: EditorProps) {
   const { params, label, hasError, messageId, isSaving, isCard, isFloating } =
     props;
+  const { value } = props;
   const { type, align } = params.colDef;
   const { text, changeText } = useEditText(props);
   const field = {
@@ -56,10 +57,14 @@ export default function TextEditor(props: EditorProps) {
     );
   }
   const filling = align === "end" ? FILLING_AT_END : FILLING_FIELD;
+  // This field also takes a formula while the formula editor has no code yet. A date field would
+  // show no formula, so a formula gets the field for a text.
+  const isFormula = typeof value === "string" && value.startsWith("=");
+  const dateType = isFormula ? undefined : INPUT_TYPES[type];
   return (
     <TextField
-      type={INPUT_TYPES[type] ?? "text"}
-      max={MAX_DATES[type]}
+      type={dateType ?? "text"}
+      max={isFormula ? undefined : MAX_DATES[type]}
       variant={isCard ? "outlined" : "standard"}
       classes={isCard ? undefined : filling}
       {...field}
