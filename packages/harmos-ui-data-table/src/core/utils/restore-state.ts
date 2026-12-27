@@ -104,13 +104,36 @@ const waitingStates = new WeakMap<Table, Array<DataTableInitialState>>();
 /** The tables that left the page. A table that React only hides for a wait is not one of them. */
 const goneTables = new WeakSet<Table>();
 
+/** The gone tables whose wait has ended. Their states are restored if the table comes back. */
+const dueTables = new WeakSet<Table>();
+
+function restoreWaitingStates(table: Table) {
+  const states = waitingStates.get(table) ?? [];
+  waitingStates.delete(table);
+  dueTables.delete(table);
+  for (const state of states) {
+    try {
+      restore(table, state);
+    } catch (error) {
+      // The call that gave the state has returned, so no caller gets the error. The states
+      // behind it are still restored.
+      console.error(error);
+    }
+  }
+}
+
 /**
- * Says whether the table left the page. A state that waits for the code of the formulas is not
- * restored for a table that is gone then, so no callback of the app runs for it.
+ * Says whether the table left the page. A state that waited is not restored for a table that is
+ * gone, so no callback of the app runs for it later. A table that comes back, for example from a
+ * hidden `Activity`, then gets the states whose wait ended in between.
  */
 export function setTableGone(table: Table, isGone: boolean): void {
-  if (isGone) goneTables.add(table);
-  else goneTables.delete(table);
+  if (isGone) {
+    goneTables.add(table);
+    return;
+  }
+  goneTables.delete(table);
+  if (dueTables.has(table)) restoreWaitingStates(table);
 }
 
 async function restoreWithFormulas(table: Table) {
@@ -120,18 +143,18 @@ async function restoreWithFormulas(table: Table) {
     // The states are restored anyway. Their computed columns then have no values.
     console.error(error);
   }
-  const states = waitingStates.get(table) ?? [];
-  waitingStates.delete(table);
-  if (goneTables.has(table)) return;
-  for (const state of states) restore(table, state);
+  // The states of a gone table stay, and `setTableGone` restores them if the table comes back.
+  if (goneTables.has(table)) dueTables.add(table);
+  else restoreWaitingStates(table);
 }
 
 /**
  * Restores a saved state through the public methods, so a controlled model asks the app. The keys
  * that `saved` lacks, and the ones whose shape does not fit, stay as they are.
  *
- * A state with computed columns waits for the code of the formulas, if the page has not loaded it.
- * Without their values, the filter, the page and the selection of the state would count other rows.
+ * A state with computed columns waits for the code of the formulas, if the page has not loaded it
+ * and the table has no data source. Without the values of the columns, the filter, the page and
+ * the selection of the state would count other rows.
  */
 export default function restoreState(
   table: Table,

@@ -34,7 +34,7 @@ export default function useTableController(props: DataTableProps): Table {
   useLayoutEffect(start, [start]);
 
   // A layout effect also ends while React hides the table for a wait. This effect ends only when
-  // the table leaves the page, and starts again if React brings the table back.
+  // the table leaves the page or a hidden `Activity` holds it, and starts again when it is back.
   useEffect(() => {
     setTableGone(table, false);
     return () => setTableGone(table, true);
