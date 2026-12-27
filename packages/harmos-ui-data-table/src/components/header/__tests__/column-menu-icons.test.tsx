@@ -8,7 +8,6 @@ import { DataTable } from "../../../index";
 import { HEADER_LABELS } from "../../../labels/header";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
-import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Person = { id: number; name: string; age: number };
 
@@ -30,7 +29,7 @@ const DOUBLE: ComputedColumn = {
 };
 
 beforeAll(async () => {
-  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
+  await loadFormulaRuntime();
 });
 
 afterEach(cleanup);

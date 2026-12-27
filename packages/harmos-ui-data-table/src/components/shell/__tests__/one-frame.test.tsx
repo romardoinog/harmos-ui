@@ -9,7 +9,6 @@ import { PANELS_LABELS } from "../../../labels/panels";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
-import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Person = { id: number; name: string; age: number };
 
@@ -29,7 +28,7 @@ const OWN_SLOTS = {
 };
 
 beforeAll(async () => {
-  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
+  await loadFormulaRuntime();
 });
 
 afterEach(cleanup);

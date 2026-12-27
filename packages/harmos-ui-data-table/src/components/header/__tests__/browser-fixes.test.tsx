@@ -19,7 +19,6 @@ import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
-import { loadFormulaEditor } from "../../editors/use-formula-editor-preload";
 
 type Person = { id: number; name: string; age: number };
 
@@ -34,7 +33,7 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Person>> = [
 ];
 
 beforeAll(async () => {
-  await Promise.all([loadFormulaRuntime(), loadFormulaEditor()]);
+  await loadFormulaRuntime();
 });
 
 afterEach(cleanup);
