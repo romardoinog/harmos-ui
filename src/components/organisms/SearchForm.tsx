@@ -54,7 +54,11 @@ const SearchOption = ({ id, result, isActive, onClick }: SearchOptionProps) => {
         <ListItemText
           primary={title}
           secondary={summary.replaceAll("`", "")}
-          classes={{ secondary: "whitespace-normal" }}
+          classes={{
+            // A prop name has no space, so on a phone a long one must break inside the name.
+            primary: "wrap-anywhere whitespace-normal",
+            secondary: "whitespace-normal",
+          }}
         />
       </ListItemButton>
     </ListItem>
