@@ -3,6 +3,8 @@ import createOperator, { EMPTY_OPERATORS } from "./create-operator";
 
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/;
 
+const MINUTE_MS = 60_000;
+
 function readDate(value: unknown): Date | null {
   if (value == null || value === "") return null;
   let date: Date;
@@ -18,9 +20,11 @@ function readDay(value: unknown): number | null {
   return readDate(value)?.setHours(0, 0, 0, 0) ?? null;
 }
 
-// The input for a time has no seconds.
+// The input for a time has no seconds. The minutes count from 1970 in UTC, because a local time
+// stands for two moments in the hour that repeats when daylight saving time ends.
 function readMinute(value: unknown): number | null {
-  return readDate(value)?.setSeconds(0, 0) ?? null;
+  const date = readDate(value);
+  return date == null ? null : Math.floor(date.getTime() / MINUTE_MS);
 }
 
 function createDateOperators(
