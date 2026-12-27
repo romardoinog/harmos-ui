@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback } from "react";
+import { memo, Suspense, useCallback } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import { TOOLBAR_ATTRIBUTE } from "../../features/exporting/utils/print-attributes";
@@ -14,10 +14,11 @@ import DefaultToolbar from "../toolbar/DefaultToolbar";
 import CutTextTooltip from "./CutTextTooltip";
 import Footer from "./Footer";
 import LiveRegion from "./LiveRegion";
+import lazyPart from "./lazy-part";
 import { useSlots } from "./shell-context";
 
 // The code of the bar loads when a table first shows one, because most tables have no formulas.
-const FormulaBar = lazy(() => import("../formulas/FormulaBar"));
+const FormulaBar = lazyPart(() => import("../formulas/FormulaBar"));
 
 /** The formula bar. Formulas do not work with a data source or while a pivot is active. */
 function FormulaBarArea() {

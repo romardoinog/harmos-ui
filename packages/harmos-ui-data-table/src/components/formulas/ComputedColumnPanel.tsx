@@ -1,15 +1,31 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
+import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runtime";
 import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
 import Dropdown from "../panels/Dropdown";
 import useIsReady from "../panels/use-is-ready";
 import useLastButton from "../panels/use-last-button";
+import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
 import { type ColumnDrafts } from "./computed-definition";
 
-// The form brings the code that reads a formula, so it loads when the dropdown opens first.
-const ComputedColumnForm = lazy(() => import("./ComputedColumnForm"));
+/** Stands in for a form whose code did not load. It closes the dropdown, so no empty one stays open. */
+function ClosedForm() {
+  const { api } = useTable();
+  useEffect(() => api.hideComputedColumnEditor(), [api]);
+  return null;
+}
+
+// The form brings the code that reads a formula, so it loads when the dropdown opens first. The
+// engine loads with it, so the first computed column of a table shows at once after the save.
+const ComputedColumnForm = lazyPart(async () => {
+  const [form] = await Promise.all([
+    import("./ComputedColumnForm"),
+    loadFormulaRuntime(),
+  ]);
+  return form;
+}, ClosedForm);
 
 /** The dropdown that adds or changes a computed column. */
 export default function ComputedColumnPanel() {

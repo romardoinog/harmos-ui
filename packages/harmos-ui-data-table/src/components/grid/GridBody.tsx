@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -23,6 +22,7 @@ import selectRowSizes from "../../features/row-layout/utils/select-row-sizes";
 import { type RowId } from "../../features/rows/types";
 import { useHasFormulaSession } from "../formulas/formula-session";
 import RowDropMark from "../rows/RowDropMark";
+import lazyPart from "../shell/lazy-part";
 import { useSlots } from "../shell/shell-context";
 import BodyRow from "./BodyRow";
 import { hasShownColumn } from "./control-columns";
@@ -38,7 +38,9 @@ const TOP_CLASS = "sticky z-2 bg-card [box-shadow:0_-1px_0_var(--color-card)]";
 const BOTTOM_CLASS =
   "sticky z-2 bg-card [box-shadow:0_calc(var(--default-border-width)*-1)_0_var(--color-line),0_1px_0_var(--color-card)]";
 
-const FormulaHighlights = lazy(() => import("../formulas/FormulaHighlights"));
+const FormulaHighlights = lazyPart(
+  () => import("../formulas/FormulaHighlights"),
+);
 
 /** The frames of the formula in edit mode. Their code loads when a formula field takes the focus. */
 function OpenFormulaHighlights() {

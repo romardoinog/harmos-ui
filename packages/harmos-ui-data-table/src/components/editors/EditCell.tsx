@@ -1,5 +1,4 @@
 import {
-  lazy,
   type ReactNode,
   Suspense,
   useId,
@@ -18,6 +17,7 @@ import { isUnfitNumber } from "../../features/editing/utils/entered-values";
 import { type CellParams, type ColumnState } from "../../types/column";
 import { type DataTableLabels } from "../../types/labels";
 import { JUSTIFY } from "../shell/align-classes";
+import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
 import createEditorEvents from "./create-editor-events";
 import ErrorMessage from "./ErrorMessage";
@@ -35,13 +35,11 @@ import {
 } from "./use-formula-editor-preload";
 import WaitingMark from "./WaitingMark";
 
-// The formula editor brings the code that reads a formula, so it loads on demand.
-const LazyFormulaEditor = lazy(loadFormulaEditor);
+// The formula editor brings the code that reads a formula, so it loads on demand. If that code
+// does not arrive, the field for a text takes the formula.
+const LazyFormulaEditor = lazyPart(loadFormulaEditor, TextEditor);
 
-/**
- * The formula editor. With its code here, it renders in the first pass. `lazy` always waits one
- * pass, and React can keep the empty cell for 300 ms then, while the person types on.
- */
+/** The formula editor. With its code here it renders in the first pass, which `lazy` never does. */
 function FormulaEditor(props: EditorProps) {
   // Chosen once per cell: another component would mount the field again and lose the caret.
   const [Editor] = useState(() => getFormulaEditor() ?? LazyFormulaEditor);

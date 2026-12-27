@@ -1,18 +1,32 @@
-import { type ComponentType, lazy, Suspense, useState } from "react";
+import { type ComponentType, Suspense, useEffect, useState } from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import { type DataTableSlots } from "../../types/props";
 import { type PanelName } from "../../types/state";
+import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
 import Dropdown from "./Dropdown";
 import isPanelDisabled from "./is-panel-disabled";
 import useIsReady from "./use-is-ready";
 import useLastButton from "./use-last-button";
 
+/** Stands in for a panel whose code did not load. It closes the panel, so no empty dropdown stays open. */
+function ClosedPanel() {
+  const { api } = useTable();
+  useEffect(() => api.hidePanel(), [api]);
+  return null;
+}
+
 // The code of a panel loads when the panel opens first, because most visits open none.
-const ColumnsPanel = lazy(() => import("./columns/ColumnsPanel"));
-const FilterPanel = lazy(() => import("./filters/FilterPanel"));
-const PivotPanel = lazy(() => import("./pivot/PivotPanel"));
+const ColumnsPanel = lazyPart(
+  () => import("./columns/ColumnsPanel"),
+  ClosedPanel,
+);
+const FilterPanel = lazyPart(
+  () => import("./filters/FilterPanel"),
+  ClosedPanel,
+);
+const PivotPanel = lazyPart(() => import("./pivot/PivotPanel"), ClosedPanel);
 
 type PanelSlot = Extract<
   keyof DataTableSlots,
