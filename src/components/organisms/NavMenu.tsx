@@ -7,14 +7,13 @@ import {
   ListItemButton,
   ListItemText,
 } from "@romardoinog/harmos-ui";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, trimPathRight, useLocation } from "@tanstack/react-router";
 
 import { getSectionId, SECTIONS } from "../../constants/sections";
 import { DOCS_BY_GROUP } from "../../content/componentDocs";
 import { DATA_TABLE_DOCS_BY_GROUP } from "../../content/dataTableDocs";
 import { GUIDE_DOCS } from "../../content/guideDocs";
 import { getPageLink } from "../../utils/getPageLink";
-import { getPagePath } from "../../utils/getPagePath";
 
 import { ChevronDown } from "lucide-react";
 
@@ -145,7 +144,8 @@ interface NavGroups {
  * Call it in a component that stays mounted: the drawer on a phone unmounts `NavMenu` when it closes, and state inside `NavMenu` would be lost.
  */
 export function useNavGroups(): NavGroups {
-  const pathname = getPagePath(useLocation().pathname);
+  // As in `NavMenu`: the path without the slash at its end.
+  const pathname = trimPathRight(useLocation().pathname);
   const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -189,8 +189,9 @@ export default function NavMenu({
   onToggleGroup,
   onNavigate,
 }: NavMenuProps) {
-  // Without the slash at the end, the path equals the path of its menu item.
-  const pathname = getPagePath(useLocation().pathname);
+  // A static host can add a slash when it serves `components/button/index.html`. Without the
+  // slash, the path equals the path of its menu item.
+  const pathname = trimPathRight(useLocation().pathname);
   const sectionId = getSectionId(pathname);
 
   return (
