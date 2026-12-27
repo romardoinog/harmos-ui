@@ -108,9 +108,11 @@ const theme = createTheme({
 
 `DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
-A table with a formula column or a computed column waits for the formula engine before it starts. Until then it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
+A table with a formula column or a computed column waits for the formula engine and the formula editor before it starts. Until then it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
 
-An edit never waits for the formula editor. If its code is not here when a cell opens, for example after a failed load, the cell takes the formula in a plain text field for that edit, and the table asks for the code again. That field has no list of functions and no colors. With `formulaReferencePicking`, a click on another cell writes no reference there. If the formula has changed, that click saves nothing and the edit stays open, and Enter saves the text as it stands.
+An edit never waits for the formula editor. If its code is not here when a cell opens, the cell takes the formula in a plain text field for that edit, and the table asks for the code again. A table with rows opens that field only after a failed load. A table with a `dataSource` opens it for an edit that starts before the code is here. That field has no list of functions and no colors, and a click on a cell writes no reference there.
+
+With `formulaReferencePicking`, the plain field keeps a formula that a click cannot finish. If the save would change the row, a click on a cell that a formula can read saves nothing and leaves the edit open, and Enter saves the text as it stands. Every other click ends the edit as the formula editor does: a click on a pinned row, a group, the checkbox column or an `actions` column, a click outside of the cells, and any click in a table with a `dataSource` or an active pivot.
 
 `DataTable` waits in its own `Suspense` boundary. That boundary also catches a component of the app that suspends inside a cell, so the table then shows its loading state and not the fallback of the app. `apiRef.current` is `null` for that time too.
 
