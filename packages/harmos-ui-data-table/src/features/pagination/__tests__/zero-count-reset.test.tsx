@@ -1,12 +1,17 @@
 import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import createTable from "../../../core/create-table";
 import { DataTable } from "../../../index";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableProps } from "../../../types/props";
+import {
+  type DataSource,
+  type GetRowsParams,
+  type GetRowsResponse,
+} from "../../data-source/types";
 
 interface Item {
   id: number;
@@ -25,7 +30,7 @@ function makeItems(count: number): ReadonlyArray<Item> {
 afterEach(cleanup);
 
 describe("resetting the page when the known row count falls to zero", () => {
-  // T4.2: at 0 rows the footer switches to count-only with no page buttons.
+  // At 0 rows the footer switches to count-only with no page buttons.
   it("resets to page 0 and shows the count-only footer when 7 rows become empty", () => {
     const apiRef = createRef<DataTableApi<Item>>();
     const initial = {
@@ -100,4 +105,94 @@ describe("resetting the page when the known row count falls to zero", () => {
 
     expect(controller.table.api.getPaginationModel().page).toBe(2);
   });
+
+  it.each<{
+    name: string;
+    paging: Partial<DataTableProps>;
+  }>([
+    {
+      name: "an uncontrolled page",
+      paging: {
+        initialState: {
+          pagination: { paginationModel: { page: 1, pageSize: 5 } },
+        },
+      },
+    },
+    {
+      name: "a controlled page",
+      paging: {
+        paginationModel: { page: 1, pageSize: 5 },
+      },
+    },
+  ])(
+    "keeps page 1 when server-paged rows from the app fall to 0 without loading for $name",
+    ({ paging }) => {
+      const onPaginationModelChange = vi.fn();
+      const props: DataTableProps = {
+        label: "Items",
+        rows: makeItems(2),
+        columns: COLUMNS,
+        paginationMode: "server",
+        rowCount: 7,
+        pageSizeOptions: [5],
+        onPaginationModelChange,
+        ...paging,
+      };
+      const controller = createTable(props);
+      const stop = controller.start();
+      try {
+        const { api } = controller.table;
+        expect(api.getPaginationModel().page).toBe(1);
+
+        controller.updateProps({ ...props, rows: [], rowCount: 0 });
+
+        expect(api.getPaginationModel().page).toBe(1);
+        expect(onPaginationModelChange).not.toHaveBeenCalled();
+      } finally {
+        stop();
+      }
+    },
+  );
+
+  it.each<{
+    name: string;
+    paginationMode?: "client" | "server";
+  }>([
+    { name: "default paginationMode" },
+    { name: 'paginationMode="server"', paginationMode: "server" },
+  ])(
+    "resets to page 0 when a dataSource rowCount falls from 7 to 0 ($name)",
+    async ({ paginationMode }) => {
+      const getRows = vi
+        .fn<(params: GetRowsParams) => Promise<GetRowsResponse>>()
+        .mockResolvedValueOnce({ rows: makeItems(2), rowCount: 7 })
+        .mockResolvedValue({ rows: [], rowCount: 0 });
+      const dataSource: DataSource = { getRows };
+      const controller = createTable({
+        label: "Items",
+        columns: COLUMNS,
+        dataSource,
+        paginationMode,
+        pageSizeOptions: [5],
+        initialState: {
+          pagination: { paginationModel: { page: 1, pageSize: 5 } },
+        },
+      });
+      const stop = controller.start();
+      try {
+        const { api } = controller.table;
+        await vi.waitFor(() => {
+          expect(api.getRowCount()).toBe(7);
+        });
+        expect(api.getPaginationModel().page).toBe(1);
+
+        api.dataSource.clearCache();
+        await api.dataSource.fetchRows();
+
+        expect(api.getPaginationModel().page).toBe(0);
+      } finally {
+        stop();
+      }
+    },
+  );
 });
