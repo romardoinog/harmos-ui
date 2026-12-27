@@ -14,13 +14,14 @@ import RowNumberPlace from "./RowNumberPlace";
 
 /**
  * Above the cards, the titles stand in one line that scrolls sideways. Its ends fade out to show
- * that there is more. An end with a button of `GridHeadScrollButtons` is clear for the width of that
- * button, and the fade comes after it. The scroll padding is the button and the fade together, so a
- * title that takes the focus stands beside them. The buttons stand right before the grid, so each
- * selector with `+*>*>&` goes from there over the grid and the row group to this line.
+ * that there is more. An end with a button of `GridHeadScrollButtons` is clear for `--button-room`,
+ * the width of that button and its gap to the frame, and the fade comes after it. The scroll padding
+ * is that room and the fade together, so a title that takes the focus stands beside them. The buttons
+ * stand right before the grid, so each selector with `+*>*>&` goes from there over the grid and the
+ * row group to this line.
  */
 const CARD_TITLES =
-  "[--start-clear:0px] [--end-clear:0px] [[data-titles-before]+*>*>&]:[--start-clear:2.5rem] [[data-titles-after]+*>*>&]:[--end-clear:2.5rem] scroll-px-[calc(2.5rem+var(--cell-padding))] overflow-x-auto overscroll-x-contain pe-10 [scrollbar-width:none] motion-safe:scroll-smooth mask-[linear-gradient(to_right,transparent_var(--start-clear),black_calc(var(--start-clear)+var(--cell-padding)),black_calc(100%-var(--end-clear)-var(--cell-padding)),transparent_calc(100%-var(--end-clear)))] rtl:mask-[linear-gradient(to_left,transparent_var(--start-clear),black_calc(var(--start-clear)+var(--cell-padding)),black_calc(100%-var(--end-clear)-var(--cell-padding)),transparent_calc(100%-var(--end-clear)))]";
+  "[--button-room:calc(2.5rem+var(--edge-padding)-var(--edge-shift))] [--start-clear:0px] [--end-clear:0px] [[data-titles-before]+*>*>&]:[--start-clear:var(--button-room)] [[data-titles-after]+*>*>&]:[--end-clear:var(--button-room)] scroll-px-[calc(var(--button-room)+var(--cell-padding))] overflow-x-auto overscroll-x-contain pe-10 [scrollbar-width:none] motion-safe:scroll-smooth mask-[linear-gradient(to_right,transparent_var(--start-clear),black_calc(var(--start-clear)+var(--cell-padding)),black_calc(100%-var(--end-clear)-var(--cell-padding)),transparent_calc(100%-var(--end-clear)))] rtl:mask-[linear-gradient(to_left,transparent_var(--start-clear),black_calc(var(--start-clear)+var(--cell-padding)),black_calc(100%-var(--end-clear)-var(--cell-padding)),transparent_calc(100%-var(--end-clear)))]";
 
 /** The rows of titles: the groups, the columns and the filters. The list view has none. */
 export default function GridHead({
