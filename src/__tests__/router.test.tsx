@@ -312,3 +312,29 @@ describe("the home page showcase", () => {
     expect(volumeInput).toMatch(/\bdisabled(?:="")?(?=[\s/>])/);
   });
 });
+
+/** Returns the `<p>` element containing `text` (with tags stripped), or null if missing. */
+function getParagraphContaining(html: string, text: string): string | null {
+  for (const match of html.matchAll(/<p\b[^>]*>[\s\S]*?<\/p>/g)) {
+    const paragraph = match[0];
+    if (paragraph.replace(/<[^>]+>/g, "").includes(text)) return paragraph;
+  }
+  return null;
+}
+
+describe("the data table overview", () => {
+  it("links to the list view page under the overview example", async () => {
+    const html = await renderPage("/data-table");
+    const note = getParagraphContaining(
+      html,
+      "A card shows every column. For a compact card, see ",
+    );
+
+    expect(note).not.toBeNull();
+    if (note == null) return;
+
+    expect(note).toMatch(
+      /<a\b[^>]*href="\/data-table\/list-view"[^>]*>List view and cards<\/a>/,
+    );
+  });
+});
