@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, memo } from "react";
 import Skeleton from "@romardoinog/harmos-ui/Skeleton";
 
 import { CHECK_FIELD } from "../../core/fields";
@@ -31,7 +31,7 @@ function ListSkeleton() {
 }
 
 /** The cells of a row that has not loaded yet. */
-export default function SkeletonCells() {
+function SkeletonCells() {
   const table = useTable();
   const slot = useSlots();
   const places = useColumnPlaces();
@@ -77,3 +77,6 @@ export default function SkeletonCells() {
     );
   });
 }
+
+// `LoadingOverlay` renders its rows again at each scroll to the side, and the cells stay the same.
+export default memo(SkeletonCells);
