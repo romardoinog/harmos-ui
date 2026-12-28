@@ -69,7 +69,7 @@ A page of the data table works the same way, in the two `data-table` folders. Li
 A grey box stands in the place of an example until it loads. `src/content/exampleHeights.json` holds the height of each example, so the page does not move when the example takes the place of its box. An example without an entry gets a box of 320 pixels. If you add an example, or change how high one is, measure its page again:
 
 1. Open the page in a window of 1440 pixels, for `wide`. Then open it in the phone mode of the developer tools with a width of 375 pixels, for `phone`.
-2. Scroll slowly to the end each time, so that every example loads. Press nothing in the examples.
+2. Scroll slowly to the end each time, so that every example loads. Press nothing in the examples. Then wait two seconds, because a table with a server has another height while its rows load.
 3. Run this code in the console. It lists the height of each example.
 
    ```js
@@ -81,7 +81,7 @@ A grey box stands in the place of an example until it loads. `src/content/exampl
    );
    ```
 
-4. Write the two numbers of the example into `src/content/exampleHeights.json`, and run `bun run api`. If an example grows after it loads, for example when its rows arrive, write the height that it has first.
+4. Write the two numbers of the example into `src/content/exampleHeights.json`, and run `bun run api`.
 
 ## Show a new version of Harmos UI
 

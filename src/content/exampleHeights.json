@@ -720,7 +720,7 @@
     "wide": 338
   },
   "data-table/column-visibility/OpenPanel": {
-    "phone": 727,
+    "phone": 712,
     "wide": 341
   },
   "data-table/columns/Alignment": {
@@ -748,7 +748,7 @@
     "wide": 422
   },
   "data-table/computed-columns/FirstColumns": {
-    "phone": 1472,
+    "phone": 965,
     "wide": 382
   },
   "data-table/computed-columns/FromCode": {
@@ -792,27 +792,27 @@
     "wide": 478
   },
   "data-table/data-source/Errors": {
-    "phone": 1112,
-    "wide": 589
+    "phone": 444,
+    "wide": 423
   },
   "data-table/data-source/KeepRows": {
     "phone": 684,
     "wide": 422
   },
   "data-table/data-source/OwnCache": {
-    "phone": 1172,
-    "wide": 645
+    "phone": 593,
+    "wide": 385
   },
   "data-table/data-source/Revalidate": {
     "phone": 544,
-    "wide": 589
+    "wide": 285
   },
   "data-table/detail-panel/Basic": {
     "phone": 448,
     "wide": 285
   },
   "data-table/detail-panel/LoadOnOpen": {
-    "phone": 480,
+    "phone": 448,
     "wide": 285
   },
   "data-table/detail-panel/OneAtATime": {
@@ -832,11 +832,11 @@
     "wide": 285
   },
   "data-table/edit-cells/OwnError": {
-    "phone": 428,
+    "phone": 436,
     "wide": 285
   },
   "data-table/edit-cells/SaveOnPick": {
-    "phone": 428,
+    "phone": 436,
     "wide": 285
   },
   "data-table/edit-cells/Stars": {
@@ -884,7 +884,7 @@
     "wide": 329
   },
   "data-table/editing/RowMode": {
-    "phone": 708,
+    "phone": 724,
     "wide": 285
   },
   "data-table/editing/Save": {
@@ -920,7 +920,7 @@
     "wide": 344
   },
   "data-table/filtering/OwnField": {
-    "phone": 553,
+    "phone": 558,
     "wide": 366
   },
   "data-table/filtering/OwnOperator": {
@@ -936,8 +936,8 @@
     "wide": 366
   },
   "data-table/filtering/ServerFilter": {
-    "phone": 1565,
-    "wide": 633
+    "phone": 903,
+    "wide": 417
   },
   "data-table/filtering/SeveralRules": {
     "phone": 676,
@@ -945,7 +945,7 @@
   },
   "data-table/formula-references/CellNames": {
     "phone": 377,
-    "wide": 585
+    "wide": 389
   },
   "data-table/formula-references/FixedCell": {
     "phone": 421,
@@ -968,7 +968,7 @@
     "wide": 345
   },
   "data-table/formulas/Errors": {
-    "phone": 1263,
+    "phone": 1242,
     "wide": 477
   },
   "data-table/formulas/Functions": {
@@ -977,14 +977,14 @@
   },
   "data-table/formulas/InCells": {
     "phone": 821,
-    "wide": 589
+    "wide": 329
   },
   "data-table/formulas/OwnFunction": {
     "phone": 544,
     "wide": 285
   },
   "data-table/header-filters/Basic": {
-    "phone": 1163,
+    "phone": 1171,
     "wide": 417
   },
   "data-table/header-filters/HeaderOnly": {
@@ -1116,7 +1116,7 @@
     "wide": 419
   },
   "data-table/pagination/OwnControls": {
-    "phone": 624,
+    "phone": 641,
     "wide": 385
   },
   "data-table/pagination/ServerPages": {
@@ -1136,11 +1136,11 @@
     "wide": 469
   },
   "data-table/parts/SwapParts": {
-    "phone": 606,
+    "phone": 614,
     "wide": 447
   },
   "data-table/pivoting/Dates": {
-    "phone": 757,
+    "phone": 693,
     "wide": 373
   },
   "data-table/pivoting/OnAndOff": {
@@ -1168,7 +1168,7 @@
     "wide": 471
   },
   "data-table/replace-parts/FilterButtons": {
-    "phone": 604,
+    "phone": 630,
     "wide": 426
   },
   "data-table/replace-parts/OwnFooter": {
@@ -1288,7 +1288,7 @@
     "wide": 329
   },
   "data-table/rows/LivePrices": {
-    "phone": 576,
+    "phone": 593,
     "wide": 377
   },
   "data-table/rows/Loading": {
@@ -1348,40 +1348,40 @@
     "wide": 382
   },
   "data-table/server-editing/Cells": {
-    "phone": 1472,
-    "wide": 589
+    "phone": 677,
+    "wide": 329
   },
   "data-table/server-editing/FromCode": {
-    "phone": 1472,
-    "wide": 589
+    "phone": 616,
+    "wide": 285
   },
   "data-table/server-editing/RefusedSave": {
-    "phone": 1112,
+    "phone": 436,
     "wide": 285
   },
   "data-table/server-editing/WholeRow": {
-    "phone": 1508,
-    "wide": 625
+    "phone": 580,
+    "wide": 321
   },
   "data-table/server-groups/Groups": {
-    "phone": 1472,
-    "wide": 589
+    "phone": 315,
+    "wide": 241
   },
   "data-table/server-groups/LoadAgain": {
-    "phone": 1472,
-    "wide": 589
+    "phone": 1044,
+    "wide": 417
   },
   "data-table/server-groups/Pivot": {
-    "phone": 695,
+    "phone": 549,
     "wide": 329
   },
   "data-table/server-groups/Totals": {
-    "phone": 1472,
-    "wide": 589
+    "phone": 486,
+    "wide": 285
   },
   "data-table/server-groups/Tree": {
-    "phone": 1112,
-    "wide": 589
+    "phone": 486,
+    "wide": 285
   },
   "data-table/sorting/Basic": {
     "phone": 821,
@@ -1400,7 +1400,7 @@
     "wide": 417
   },
   "data-table/sorting/ServerSort": {
-    "phone": 1112,
+    "phone": 533,
     "wide": 329
   },
   "data-table/sorting/SortingOrder": {
@@ -1440,7 +1440,7 @@
     "wide": 361
   },
   "data-table/start/Toolbar": {
-    "phone": 1001,
+    "phone": 883,
     "wide": 483
   },
   "data-table/texts/ChangeLanguage": {
@@ -1468,7 +1468,7 @@
     "wide": 431
   },
   "data-table/texts/RightToLeft": {
-    "phone": 665,
+    "phone": 602,
     "wide": 431
   },
   "data-table/toolbar/Actions": {
@@ -1520,15 +1520,15 @@
     "wide": 338
   },
   "data-table/undo-redo/OwnStep": {
-    "phone": 428,
+    "phone": 436,
     "wide": 338
   },
   "data-table/undo-redo/OwnToolbar": {
-    "phone": 533,
+    "phone": 541,
     "wide": 338
   },
   "data-table/undo-redo/Steps": {
-    "phone": 516,
+    "phone": 533,
     "wide": 382
   },
   "data-table/virtualization/Buffers": {
