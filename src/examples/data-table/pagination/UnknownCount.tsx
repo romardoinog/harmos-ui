@@ -29,7 +29,8 @@ const VISITS: ReadonlyArray<Visit> = Array.from({ length: 18 }, (_, index) => ({
 }));
 
 const FIRST_PAGE: PaginationModel = { page: 0, pageSize: 5 };
-const EMPTY_PAGE: VisitPage = { rows: [], meta: {} };
+const NO_VISITS: ReadonlyArray<Visit> = [];
+const NO_META: PaginationMeta = {};
 
 /** Stands for a server that knows only if another page follows. */
 async function queryVisits({
@@ -46,17 +47,17 @@ async function queryVisits({
 
 export default function UnknownCount() {
   const [model, setModel] = useState(FIRST_PAGE);
-  const [shownModel, setShownModel] = useState<PaginationModel | null>(null);
-  const [{ rows, meta }, setVisitPage] = useState(EMPTY_PAGE);
+  // One answer holds the rows, the meta and its page, so the table never gets parts of two answers.
+  const [answer, setAnswer] = useState<
+    (VisitPage & { model: PaginationModel }) | null
+  >(null);
 
   useEffect(() => {
     let isCurrent = true;
     async function load() {
       const visitPage = await queryVisits(model);
       // A person already opened another page.
-      if (!isCurrent) return;
-      setVisitPage(visitPage);
-      setShownModel(model);
+      if (isCurrent) setAnswer({ ...visitPage, model });
     }
     void load();
     return () => {
@@ -67,16 +68,16 @@ export default function UnknownCount() {
   return (
     <DataTable
       label="Visits"
-      rows={rows}
+      rows={answer?.rows ?? NO_VISITS}
       columns={COLUMNS}
       paginationMode="server"
       rowCount={-1}
       estimatedRowCount={20}
-      paginationMeta={meta}
+      paginationMeta={answer?.meta ?? NO_META}
       paginationModel={model}
       onPaginationModelChange={setModel}
       pageSizeOptions={[5]}
-      loading={shownModel !== model}
+      loading={answer?.model !== model}
       disableColumnSorting
       disableColumnFilter
     />
