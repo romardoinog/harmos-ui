@@ -77,8 +77,8 @@ export interface ItemProps
   /**
    * Another element for the item, for example `<a href="…" />`. With `actions`, the link stands
    * around the title, because a link can't hold a button. A click on the item still opens it, and
-   * the `aria-*` props go to the link. Only `aria-hidden`, `aria-busy` and `aria-live` stay on the
-   * item. If the item has an `onClick`, use a
+   * the `aria-*` props go to the link. They stay on an item with a `role`, and so do `aria-hidden`,
+   * `aria-busy` and `aria-live` on every item. If the item has an `onClick`, use a
    * `<button type="button" />`, so that the keyboard reaches it.
    */
   render?: useRender.RenderProp;
@@ -98,14 +98,18 @@ const BOX_ARIA_PROPS: ReadonlySet<string> = new Set([
   "aria-live",
 ]);
 
-/** Splits the `aria-*` props of the link from the props of the box. */
+/**
+ * Splits the `aria-*` props of the link from the props of the box. If the app gives the box a role,
+ * the box keeps them all, because they describe that role.
+ */
 function splitAriaProps(props: Record<string, unknown>) {
   const ariaProps: Record<string, unknown> = {};
   const boxProps: Record<string, unknown> = {};
-  for (const name in props) {
-    const isForLink = name.startsWith("aria-") && !BOX_ARIA_PROPS.has(name);
-    if (isForLink) ariaProps[name] = props[name];
-    else boxProps[name] = props[name];
+  const hasRole = props.role != null;
+  for (const key in props) {
+    const isAria = key.startsWith("aria-") && !BOX_ARIA_PROPS.has(key);
+    if (isAria && !hasRole) ariaProps[key] = props[key];
+    else boxProps[key] = props[key];
   }
   return { ariaProps, boxProps };
 }
@@ -160,7 +164,7 @@ export default function Item(inProps: ItemProps) {
     { variant, size, isStretched },
   );
   const isInGroup = useContext(ItemGroupContext);
-  // `aria-current` and the like describe the link, and the box around it has no role.
+  // `aria-current` and the like describe the link, not the box around it.
   const { ariaProps, boxProps } = splitAriaProps(props);
   const pressable = { title, render, onClick, ariaProps };
   const children = (

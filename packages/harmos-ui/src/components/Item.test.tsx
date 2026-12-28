@@ -239,6 +239,19 @@ describe("Item with actions and attributes of the app", () => {
     },
   );
 
+  it("names the box and not the link with aria-label if the app gives the box a role", () => {
+    renderBox({
+      render: <a href="/rooms/12" />,
+      role: "group",
+      "aria-label": "Room 12, booked",
+    });
+
+    expect(
+      screen.queryByRole("group", { name: "Room 12, booked" }),
+    ).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Room 12" })).not.toBeNull();
+  });
+
   it("keeps aria-label on the box without render", () => {
     const box = renderBox({ "aria-label": "Meeting room" });
 
