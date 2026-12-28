@@ -1,21 +1,32 @@
 import { Button, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
+import BrokenLogo from "../atoms/BrokenLogo";
+
 /** Shown for an address that has no page. */
 export default function NotFoundView() {
   return (
-    // The frame of a docs page has a `main` with its own room. For an unknown address there is none.
-    <div className="flex flex-col items-start gap-4 not-in-[main]:mx-auto not-in-[main]:max-w-7xl not-in-[main]:px-4 not-in-[main]:py-14 not-in-[main]:sm:px-8">
+    // The height is the one of the screen below the app bar. In the frame of a docs page, `main` takes 5rem of it.
+    <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col items-center justify-center gap-4 px-4 py-10 text-center in-[main]:min-h-[calc(100dvh-9rem)] in-[main]:p-0">
       <title>Page not found | Harmos UI</title>
-      <Typography variant="h3" render={<h1 />}>
+      <BrokenLogo className="w-full max-w-96" />
+      <Typography variant="overline" color="primary">
+        Error 404
+      </Typography>
+      <Typography variant="h3" render={<h1 />} className="text-balance">
         This page does not exist
       </Typography>
-      <Typography color="muted">
-        The address may be old. The menu and the search list every page.
+      <Typography color="muted" className="text-balance">
+        The address may be old. The search finds every page.
       </Typography>
-      <Button variant="contained" render={<Link to="/" />}>
-        Go to the start page
-      </Button>
+      <div className="mt-2 flex flex-wrap justify-center gap-3">
+        <Button variant="contained" render={<Link to="/" />}>
+          Go to the start page
+        </Button>
+        <Button variant="outlined" render={<Link to="/components" />}>
+          See all components
+        </Button>
+      </div>
     </div>
   );
 }
