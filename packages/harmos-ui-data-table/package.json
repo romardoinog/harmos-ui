@@ -1,6 +1,6 @@
 {
   "name": "@romardoinog/harmos-ui-data-table",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The data table of Harmos UI: sort, filter, edit, group and export rows.",
   "license": "UNLICENSED",
   "repository": {
