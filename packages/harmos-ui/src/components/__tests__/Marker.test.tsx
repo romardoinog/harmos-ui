@@ -39,7 +39,30 @@ describe("Marker", () => {
     rerender(marker(false));
 
     expect(screen.getByText("icon")).toBeDefined();
+  });
+
+  it("shows the result in the same status element after loading", () => {
+    const { rerender } = render(<Marker loading>Thinking</Marker>);
+    const status = screen.getByRole("status");
+
+    rerender(<Marker>Searched 3 files</Marker>);
+
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status.textContent).toBe("Searched 3 files");
+  });
+
+  it("becomes a status when loading starts later, and stays one after it", () => {
+    const { rerender } = render(<Marker>Waiting</Marker>);
+
     expect(screen.queryByRole("status")).toBeNull();
+
+    rerender(<Marker loading>Thinking</Marker>);
+
+    expect(screen.getByRole("status").textContent).toBe("Thinking");
+
+    rerender(<Marker>Searched 3 files</Marker>);
+
+    expect(screen.getByRole("status").textContent).toBe("Searched 3 files");
   });
 
   it.each(["text", "outlined", "divider"] as const)(

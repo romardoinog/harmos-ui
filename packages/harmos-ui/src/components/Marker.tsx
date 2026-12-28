@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { useRender } from "@base-ui/react/use-render";
 
 import createStyles from "../theme/createStyles";
@@ -35,7 +35,10 @@ export interface MarkerProps
   /** `divider` draws a line on both sides of the text, for example around a date. */
   variant?: "text" | "outlined" | "divider";
   icon?: ReactNode;
-  /** Shows a spinner in place of the icon, and tells a screen reader about the text. */
+  /**
+   * Shows a spinner in place of the icon. From then on, a screen reader announces each new text, so
+   * that it also tells the result.
+   */
   loading?: boolean;
   /** Another element for the marker, for example `<a href="…" />`. */
   render?: useRender.RenderProp;
@@ -59,6 +62,8 @@ export default function Marker(inProps: MarkerProps) {
     { className, classes },
     { variant, loading },
   );
+  const [isLive, setLive] = useState(loading);
+  if (loading && !isLive) setLive(true);
   const shownIcon = loading ? (
     <CircularProgress aria-hidden="true" color="inherit" size="1em" />
   ) : (
@@ -75,7 +80,7 @@ export default function Marker(inProps: MarkerProps) {
             <span className={slot.icon}>{shownIcon}</span>
           )}
           {/* On the root, the role would replace the one of a link or a button. */}
-          <span role={loading ? "status" : undefined} className={slot.content}>
+          <span role={isLive ? "status" : undefined} className={slot.content}>
             {children}
           </span>
         </>
