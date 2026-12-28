@@ -31,24 +31,28 @@ export interface Events<EventMap extends object> {
 export default function createEvents<
   EventMap extends object,
 >(): Events<EventMap> {
-  const handlers: {
-    [Name in keyof EventMap]?: ReadonlyArray<EventHandler<EventMap[Name]>>;
+  // Each subscription has its own object, so the same handler can have several of them.
+  const subscriptions: {
+    [Name in keyof EventMap]?: ReadonlyArray<{
+      handler: EventHandler<EventMap[Name]>;
+    }>;
   } = {};
   return {
     subscribe(eventName, handler, options) {
-      const current = handlers[eventName] ?? [];
-      handlers[eventName] =
-        options?.isFirst === true
-          ? [handler, ...current]
-          : [...current, handler];
+      const current = subscriptions[eventName] ?? [];
+      const own = { handler };
+      subscriptions[eventName] =
+        options?.isFirst === true ? [own, ...current] : [...current, own];
       return () => {
-        handlers[eventName] = (handlers[eventName] ?? []).filter(
-          (item) => item !== handler,
+        subscriptions[eventName] = (subscriptions[eventName] ?? []).filter(
+          (item) => item !== own,
         );
       };
     },
     publish(eventName, params, event = null) {
-      for (const handler of handlers[eventName] ?? []) handler(params, event);
+      for (const { handler } of subscriptions[eventName] ?? []) {
+        handler(params, event);
+      }
     },
   };
 }
