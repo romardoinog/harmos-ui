@@ -50,7 +50,8 @@ export function readCache(
   for (const chunk of splitRequest(props, params)) {
     last = cache.get(chunk);
     if (last == null) return null;
-    rows.push(...last.rows);
+    // One by one, because `push(...rows)` fails for a very long answer.
+    for (const row of last.rows) rows.push(row);
   }
   return last == null ? null : { ...last, rows };
 }

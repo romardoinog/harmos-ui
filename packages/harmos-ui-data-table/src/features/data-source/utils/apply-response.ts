@@ -135,7 +135,8 @@ export default function applyResponse(
   const state = store.getState();
   const rows = new Map(state.rowsById);
   const groupKeys = new Map(state.serverGroupKeys);
-  const rowIds: Array<RowId> = [];
+  // A server can send one row twice, for example after a join. A row has only one place.
+  const ids = new Set<RowId>();
   for (const row of response.rows) {
     const id = api.getRowId(row);
     const previous = rows.get(id);
@@ -143,11 +144,11 @@ export default function applyResponse(
     if (!isKept) rows.set(id, row);
     const groupKey = readGroupKey(table, params.groupKeys.length, row);
     if (groupKey != null) groupKeys.set(id, groupKey);
-    rowIds.push(id);
+    ids.add(id);
   }
 
   const branches = new Map(state.serverBranches);
-  const branch = getNextBranch(table, request, response, rowIds);
+  const branch = getNextBranch(table, request, response, [...ids]);
   branches.set(parentId, branch);
   const shownRows = listShownRows(branches, rows);
   const loadingBranches = new Set(state.loadingBranches);
