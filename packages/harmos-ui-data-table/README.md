@@ -1,6 +1,6 @@
 # Harmos UI data table
 
-The data table of Harmos UI, in the way of the MUI X Data Grid. The package is `@romardoinog/harmos-ui-data-table`. It is private.
+The data table of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`. It is private.
 
 The documentation is on the documentation site, in the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs).
 

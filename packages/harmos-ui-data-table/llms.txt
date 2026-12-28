@@ -1,12 +1,12 @@
 # Harmos UI data table
 
-> `DataTable` is a React table that sorts, searches, filters, edits, groups and exports. It has the API of the MUI X Data Grid and the look of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
+> `DataTable` is a React table that sorts, searches, filters, edits, groups and exports. It has the look of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
 
 Read `AGENTS.md` first. Keep `columns`, `rows`, `dataSource` and `slots` stable, and change the look in the theme.
 
 ## Guides
 
-- [Agent guide](./AGENTS.md): the setup, the rules, the choice of features, and the differences from MUI X
+- [Agent guide](./AGENTS.md): the setup, the rules, the choice of features, and the names to use
 - [Examples](./EXAMPLES.md): a list with actions, rows from a server, editing, and groups with totals
 
 ## API

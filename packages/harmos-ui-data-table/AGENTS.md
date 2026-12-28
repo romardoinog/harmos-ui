@@ -1,6 +1,6 @@
 # Harmos UI data table for AI agents
 
-`DataTable` shows many rows that a person sorts, searches, filters, edits, groups and exports. It has the API of the MUI X Data Grid, with the features of Pro and Premium in one component and without a license key. Read this file before you write or change a table in an app that uses `@romardoinog/harmos-ui-data-table`.
+`DataTable` shows many rows that a person sorts, searches, filters, edits, groups and exports. One component holds every feature. Read this file before you write or change a table in an app that uses `@romardoinog/harmos-ui-data-table`.
 
 The table is built with Harmos UI. Read `node_modules/@romardoinog/harmos-ui/AGENTS.md` first: its main rule, "the theme owns the look", also counts here.
 
@@ -215,23 +215,21 @@ Take the first step that works:
 
 For a state such as "Paid", return a `Chip` with a `color` from `renderCell`. Don't write colours into a cell.
 
-## What differs from MUI X
+## Names to use here
 
-| MUI X | Harmos UI |
+| Need | Write |
 |---|---|
-| `DataGrid`, `DataGridPro`, `DataGridPremium` | `DataTable` |
-| `GridColDef` | `DataTableColumn<Row>` |
-| `useGridApiRef` | `useDataTableApiRef<Row>` |
-| `GridActionsCellItem` | `ActionsCellItem`, with all items of a row inside one `<ActionsCell {...params}>` |
-| `aria-label` | `label`, which is required |
-| `left` and `right` of `pinnedColumns` | `start` and `end` |
-| `event.defaultMuiPrevented` | `event.defaultTablePrevented` |
-| `sx`, `slotProps` | `classes`, the theme, and `slots` |
-| A box with a height around the grid | the `height` prop |
-| `LicenseInfo` | nothing |
-| The charts panel and the AI assistant | not available |
+| The type of a column | `DataTableColumn<Row>` |
+| The ref for the methods | `useDataTableApiRef<Row>` |
+| The buttons of a row | `ActionsCellItem`, with all items of a row inside one `<ActionsCell {...params}>` |
+| The name of the table | `label`, which is required, and not `aria-label` |
+| The sides of `pinnedColumns` | `start` and `end`, and not `left` and `right` |
+| Your own reaction in place of the one of the table | `event.defaultTablePrevented = true` |
+| Another look | `classes`, the theme, and `slots`. There is no `sx` and no `slotProps` |
+| A table that scrolls inside itself | the `height` prop, and not a box with a height around the table |
+| Charts or an AI assistant | not available |
 
-This guide does not name every prop. `./dist/types/props.d.ts` leads to all of them, and `./dist/types/column.d.ts` to the options of a column. Each one has a comment. Read them before you use a prop that is not here, and don't guess a name from MUI X.
+This guide does not name every prop. `./dist/types/props.d.ts` leads to all of them, and `./dist/types/column.d.ts` to the options of a column. Each one has a comment. Read them before you use a prop that is not here, and don't guess a name from another library.
 
 ## Check your work
 
