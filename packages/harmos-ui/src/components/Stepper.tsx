@@ -94,7 +94,7 @@ const stepStyles = createStyles({
       },
       vertical: {
         root: "pb-6 last:pb-0",
-        line: "absolute top-8 bottom-1 left-3.5 w-px",
+        line: "absolute top-8 bottom-1 start-3.5 w-px",
       },
     },
     status: {
