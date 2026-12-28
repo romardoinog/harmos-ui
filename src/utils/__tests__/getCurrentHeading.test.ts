@@ -62,12 +62,30 @@ describe("getCurrentHeading", () => {
     ).toBe("examples");
   });
 
-  it("returns the last heading at the end of the page when targetId is at 128 or less", () => {
+  it.each([95, 96, 128])(
+    "returns targetId at the end of the page when its top is 95 or more (top: %i)",
+    (top) => {
+      expect(
+        getCurrentHeading({
+          headings: [
+            { id: "install", top: -120 },
+            { id: "usage", top },
+            { id: "examples", top: 129 },
+            { id: "props", top: 320 },
+          ],
+          isAtEnd: true,
+          targetId: "usage",
+        }),
+      ).toBe("usage");
+    },
+  );
+
+  it("returns the last heading at the end of the page when targetId has a top below 95", () => {
     expect(
       getCurrentHeading({
         headings: [
           { id: "install", top: -120 },
-          { id: "usage", top: 128 },
+          { id: "usage", top: 94 },
           { id: "examples", top: 129 },
           { id: "props", top: 320 },
         ],
