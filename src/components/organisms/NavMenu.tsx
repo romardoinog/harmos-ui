@@ -29,8 +29,12 @@ const NavPages = ({ pages, pathname, onNavigate }: NavPagesProps) => (
           dense
           selected={pathname === path}
           onClick={onNavigate}
-          // The colours of the current page, so a link looks the same under the pointer.
-          className="hover:bg-(--tone-text)/12 hover:text-(--tone-text)"
+          // A weaker tint than the one of the current page, so the two look different side by side.
+          className={
+            pathname === path
+              ? undefined
+              : "hover:bg-(--tone-text)/5 hover:text-(--tone-text)"
+          }
           render={
             <Link
               {...getPageLink(kind, slug)}
