@@ -53,7 +53,10 @@ const DATA_TABLE_MENU: ReadonlyArray<MenuGroup> = DATA_TABLE_DOCS_BY_GROUP.map(
   }),
 );
 
-const ALL_GROUPS = [...COMPONENT_MENU, ...DATA_TABLE_MENU];
+const ALL_GROUPS: ReadonlyArray<MenuGroup> = [
+  ...COMPONENT_MENU,
+  ...DATA_TABLE_MENU,
+];
 
 /** The key of the category "Data table", which holds the groups of `DATA_TABLE_MENU`. */
 const DATA_TABLE_KEY = "data-table";
