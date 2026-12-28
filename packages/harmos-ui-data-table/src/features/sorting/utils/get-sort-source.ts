@@ -1,7 +1,8 @@
 import { getGroupingField } from "../../../core/fields";
 import { type Table } from "../../../core/table";
 import getLeafColumn from "../../../core/utils/get-leaf-column";
-import { type ColumnState } from "../../../types/column";
+import { type ColumnState, type ColumnType } from "../../../types/column";
+import selectPivot from "../../pivoting/utils/select-pivot";
 import { type RowId } from "../../rows/types";
 import { GROUPING_FIELD } from "../../tree/types";
 
@@ -32,6 +33,45 @@ function getLevelField(table: Table, ids: ReadonlyArray<RowId>): string | null {
   return null;
 }
 
+/** Returns the column type that compares the keys of some groups. */
+function getKeyType(keys: ReadonlyArray<unknown>): ColumnType {
+  let type: ColumnType | null = null;
+  for (const key of keys) {
+    if (key == null) continue;
+    let keyType: ColumnType = "string";
+    if (typeof key === "number") keyType = "number";
+    else if (typeof key === "boolean") keyType = "boolean";
+    else if (key instanceof Date) keyType = "dateTime";
+    // Keys of several types compare as texts.
+    if (type != null && type !== keyType) return "string";
+    type = keyType;
+  }
+  return type ?? "string";
+}
+
+/** Returns the source that sorts the groups of one level by their keys. */
+function getKeySource(
+  table: Table,
+  column: ColumnState,
+  ids: ReadonlyArray<RowId>,
+  levelField: string,
+): SortSource {
+  const { nodes } = table.selectors.rowTree();
+  // The groups of a pivot have the shown text as the key, for example "₱1,200".
+  const level = table.api.isPivotActive()
+    ? (selectPivot(table).rowLevels.get(levelField) ?? null)
+    : null;
+  const readValue = (id: RowId) => {
+    const key = nodes.get(id)?.groupingKey ?? null;
+    return level?.values.has(key) === true ? level.values.get(key) : key;
+  };
+  const source = level?.column ?? column;
+  if (source.groupingValueGetter == null) return { column: source, readValue };
+  // Such a key can have another type than the cells, for example "0-99" in a column of numbers.
+  const type = getKeyType(ids.map(readValue));
+  return { column: { ...source, type }, readValue };
+}
+
 /** Returns the source for a grouping column, where each level reads another column. */
 function getGroupingSource(
   table: Table,
@@ -57,11 +97,11 @@ function getGroupingSource(
   if (!isOwnLevel) return null;
   const hasOwnComparator =
     column.sortComparator != null || column.getSortComparator != null;
+  if (hasOwnComparator) {
+    return { column, readValue: (id) => nodes.get(id)?.groupingKey ?? null };
+  }
   const levelColumn = table.api.getColumn(levelField) ?? column;
-  return {
-    column: hasOwnComparator ? column : levelColumn,
-    readValue: (id) => nodes.get(id)?.groupingKey ?? null,
-  };
+  return getKeySource(table, levelColumn, ids, levelField);
 }
 
 /**
@@ -82,6 +122,5 @@ export default function getSortSource(
     return { column, readValue: (id) => table.api.getCellValue(id, field) };
   }
   // The groups of the sorted column have no cell in it, so their keys count.
-  const { nodes } = table.selectors.rowTree();
-  return { column, readValue: (id) => nodes.get(id)?.groupingKey ?? null };
+  return getKeySource(table, column, ids, field);
 }

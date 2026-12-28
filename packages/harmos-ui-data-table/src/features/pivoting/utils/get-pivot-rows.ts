@@ -1,4 +1,5 @@
 import { type Table } from "../../../core/table";
+import { type ColumnState } from "../../../types/column";
 import { type RowId } from "../../rows/types";
 import { type PivotColumns, type PivotValue } from "./get-pivot-columns";
 import { type PivotField } from "./get-pivot-fields";
@@ -16,6 +17,19 @@ export interface PivotRowsInput {
   fields: PivotColumns["fields"];
 }
 
+/** One row field of the pivot, with what its groups sort by. */
+export interface PivotRowLevel {
+  column: ColumnState;
+  /** The value of the first cell behind each group key. */
+  values: Map<unknown, unknown>;
+}
+
+/** The rows of a pivot, and its row fields by name. */
+export interface PivotRows {
+  rows: ReadonlyMap<RowId, object>;
+  rowLevels: ReadonlyMap<string, PivotRowLevel>;
+}
+
 /**
  * Returns a row with its group keys and its values under the pivot columns. The tree groups these
  * rows and the aggregation joins their values, so each group becomes one line of the pivot.
@@ -23,17 +37,22 @@ export interface PivotRowsInput {
 export default function getPivotRows(
   table: Table,
   { rows, rowFields, values, paths, fields }: PivotRowsInput,
-): ReadonlyMap<RowId, object> {
+): PivotRows {
   const pivotRows = new Map<RowId, object>();
-  if (rowFields.length === 0) return pivotRows;
+  const rowLevels = new Map<string, PivotRowLevel>();
+  if (rowFields.length === 0) return { rows: pivotRows, rowLevels };
+  for (const { column } of rowFields) {
+    rowLevels.set(column.field, { column, values: new Map() });
+  }
   for (const [id, row] of rows) {
     const cells: Record<string, unknown> = {};
-    for (const { column } of rowFields) {
-      const { value, title } = readPivotKey(table, id, row, column);
+    for (const [field, level] of rowLevels) {
+      const { value, title } = readPivotKey(table, id, row, level.column);
       // The pivot has no such column to format a date or an option, so the title becomes the key.
-      cells[column.field] = String(value ?? "") === title ? value : title;
       // A row without a key would stay outside of the groups.
-      cells[column.field] ??= "";
+      const key = (String(value ?? "") === title ? value : title) ?? "";
+      cells[field] = key;
+      if (!level.values.has(key)) level.values.set(key, value);
     }
     const path = paths.get(id) ?? [];
     for (const { source, definition } of values) {
@@ -48,5 +67,5 @@ export default function getPivotRows(
     }
     pivotRows.set(id, cells);
   }
-  return pivotRows;
+  return { rows: pivotRows, rowLevels };
 }

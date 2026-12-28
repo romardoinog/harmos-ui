@@ -1,6 +1,5 @@
 import createSelector from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
-import { type RowId } from "../../rows/types";
 import { type PivotModel } from "../types";
 import getClientPivotGroups from "./get-client-pivot-groups";
 import getPivotColumns, {
@@ -12,14 +11,16 @@ import getPivotFields, {
   findPivotField,
   type PivotField,
 } from "./get-pivot-fields";
-import getPivotRows from "./get-pivot-rows";
+import getPivotRows, { type PivotRows } from "./get-pivot-rows";
 import getServerPivotGroups from "./get-server-pivot-groups";
 import { type PivotLevel } from "./pivot-groups";
 
 /** What an active pivot shows instead of the columns and the rows of the app. */
-export interface Pivot extends Pick<PivotColumns, "columns" | "columnGroups"> {
-  rows: ReadonlyMap<RowId, object>;
-}
+export interface Pivot
+  extends Pick<PivotColumns, "columns" | "columnGroups">,
+    PivotRows {}
+
+const NO_LEVELS: PivotRows["rowLevels"] = new Map();
 
 /** Finds the columns behind the entries of the model that are not hidden. */
 function resolveModel(table: Table, model: PivotModel) {
@@ -79,7 +80,7 @@ const selectPivot = createSelector(
         values,
         pivotingColDef,
       );
-      return { ...result, rows };
+      return { ...result, rows, rowLevels: NO_LEVELS };
     }
     const { groups, paths } = getClientPivotGroups(table, rows, levels);
     const result = getPivotColumns(
@@ -90,7 +91,7 @@ const selectPivot = createSelector(
     const { fields } = result;
     return {
       ...result,
-      rows: getPivotRows(table, { rows, rowFields, values, paths, fields }),
+      ...getPivotRows(table, { rows, rowFields, values, paths, fields }),
     };
   },
 );
