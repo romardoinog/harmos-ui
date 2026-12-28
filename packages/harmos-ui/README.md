@@ -10,20 +10,7 @@ The documentation site is the repository [harmos-ui-docs](https://github.com/rom
 
 ## Install it
 
-### Before it is published
-
-The package is not published yet. Until then, install it from a file:
-
-1. Run `bun pm pack` in `packages/harmos-ui`. It builds the package and writes a `.tgz` file.
-2. Run this command in the app, with the path of that file:
-
-   ```bash
-   bun add @romardoinog/harmos-ui@file:<path of the file>
-   ```
-
-### After it is published
-
-The package will be in GitHub Packages, the npm registry of GitHub. A person needs read access to this repository and a GitHub token with the scope `read:packages`.
+The package is in GitHub Packages, the npm registry of GitHub. The public npm registry does not have it. A person needs read access to this repository and a GitHub token with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
