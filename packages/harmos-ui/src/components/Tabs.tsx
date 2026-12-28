@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 
 import createStyles from "../theme/createStyles";
@@ -66,17 +66,33 @@ export default function Tabs(inProps: TabsProps) {
     { className, classes },
     { variant, color, orientation: props.orientation },
   );
+  // The last tab that `onChange` received since a pointer went down.
+  const reportedRef = useRef<string | null>(null);
   return (
     <BaseTabs.Root
       {...props}
       onValueChange={(value, details) => {
         // Base UI also picks the first tab by itself, and null if there is no tab to pick.
         if (value == null || details.reason === "initial") return;
-        onChange?.(details.event, String(value));
+        const name = String(value);
+        // A press of a pointer focuses a tab and then clicks it. If the app keeps the old value,
+        // Base UI reports both. The click of a key or a screen reader has a `detail` of 0.
+        const { event } = details;
+        const isPointerClick = event instanceof MouseEvent && event.detail > 0;
+        if (isPointerClick && reportedRef.current === name) return;
+        reportedRef.current = name;
+        onChange?.(event, name);
       }}
       className={slot.root}
     >
-      <BaseTabs.List aria-label={label} activateOnFocus className={slot.list}>
+      <BaseTabs.List
+        aria-label={label}
+        activateOnFocus
+        onPointerDownCapture={() => {
+          reportedRef.current = null;
+        }}
+        className={slot.list}
+      >
         {tabs}
         <BaseTabs.Indicator className={slot.indicator} />
       </BaseTabs.List>

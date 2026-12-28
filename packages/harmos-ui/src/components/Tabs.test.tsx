@@ -1,5 +1,12 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Tabs, { Tab, TabPanel } from "./Tabs";
@@ -64,6 +71,104 @@ describe("Tabs", () => {
   });
 });
 
+/** Draws tabs whose `value` the app keeps at `orders`, and returns the names that it receives. */
+const renderKeptTabs = () => {
+  const names: Array<string> = [];
+  render(
+    <Tabs
+      value="orders"
+      tabs={TWO_TABS}
+      onChange={(_event, name) => names.push(name)}
+    />,
+  );
+  return { user: userEvent.setup(), names };
+};
+
+const getInvoices = () => screen.getByRole("tab", { name: "Invoices" });
+
+/** An app that sets `value` as soon as it receives a name. */
+function FollowingTabs({ onChange }: { onChange: (name: string) => void }) {
+  const [value, setValue] = useState("orders");
+  return (
+    <Tabs
+      value={value}
+      tabs={TWO_TABS}
+      onChange={(_event, name) => {
+        onChange(name);
+        setValue(name);
+      }}
+    />
+  );
+}
+
+describe("Tabs with a value that the app controls", () => {
+  it("calls onChange once for one press if the app keeps the value", async () => {
+    const { user, names } = renderKeptTabs();
+
+    await user.click(getInvoices());
+
+    expect(names).toEqual(["invoices"]);
+  });
+
+  it("calls onChange once more for a second press on the same tab", async () => {
+    const { user, names } = renderKeptTabs();
+
+    await user.click(getInvoices());
+    await user.click(getInvoices());
+
+    expect(names).toEqual(["invoices", "invoices"]);
+  });
+
+  it.each([
+    {
+      next: "a press",
+      choose: (user: UserEvent) => user.click(getInvoices()),
+    },
+    {
+      next: "Enter",
+      choose: (user: UserEvent) => user.keyboard("{Enter}"),
+    },
+  ])(
+    "calls onChange once more for $next on a tab that an arrow key focused",
+    async ({ choose }) => {
+      const { user, names } = renderKeptTabs();
+      await user.tab();
+      await user.keyboard("{ArrowRight}");
+      expect(document.activeElement).toBe(getInvoices());
+      expect(names).toEqual(["invoices"]);
+
+      await choose(user);
+
+      expect(names).toEqual(["invoices", "invoices"]);
+    },
+  );
+
+  it("calls onChange once more for a click of a screen reader after a press that ended elsewhere", async () => {
+    const { user, names } = renderKeptTabs();
+    await user.pointer([
+      { keys: "[MouseLeft>]", target: getInvoices() },
+      { target: document.body },
+      { keys: "[/MouseLeft]" },
+    ]);
+    expect(names).toEqual(["invoices"]);
+
+    // A screen reader clicks without a pointer, so the click has a `detail` of 0.
+    fireEvent.click(getInvoices());
+
+    expect(names).toEqual(["invoices", "invoices"]);
+  });
+
+  it("calls onChange once for one press if the app sets the value at once", async () => {
+    const onChange = vi.fn();
+    render(<FollowingTabs onChange={onChange} />);
+
+    await userEvent.setup().click(getInvoices());
+
+    expect(onChange.mock.calls).toEqual([["invoices"]]);
+    expect(isSelected("Invoices")).toBe("true");
+  });
+});
+
 const PANELS = (
   <>
     <TabPanel value="orders">All orders</TabPanel>
@@ -122,9 +227,7 @@ describe("TabPanel", () => {
       .setup()
       .click(screen.getByRole("tab", { name: "Invoices" }));
 
-    // The focus and the click of one press can each report the tab, so this checks no count.
-    const names = new Set(onChange.mock.calls.map(([, name]) => name));
-    expect([...names]).toEqual(["invoices"]);
+    expect(onChange.mock.calls.map(([, name]) => name)).toEqual(["invoices"]);
     expect(isSelected("Orders")).toBe("true");
     expect(screen.getByText("All orders")).toBeDefined();
 
