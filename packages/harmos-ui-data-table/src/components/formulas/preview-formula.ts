@@ -39,7 +39,11 @@ function readReference(
     if (api.getColumn(field) == null) {
       return createFormulaError("#REF!", `There is no column ${field}.`);
     }
-    if (!isFormatted) return toScalar(api.getCellValue(id, field));
+    if (api.getRow(id) == null) {
+      return createFormulaError("#REF!", `There is no row ${id}.`);
+    }
+    const value = toScalar(api.getCellValue(id, field));
+    if (!isFormatted || isFormulaError(value)) return value;
     return api.getCellParams(id, field)?.formattedValue ?? null;
   };
   if (reference.kind === "field") {
