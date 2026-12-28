@@ -110,12 +110,16 @@ export default function Orders() {
         exclusive
         aria-label="Layout of the orders"
         value={layout}
-        // A second press on the same button gives null, and the width decides again.
+        // A second press on the chosen button gives null, and the switch keeps its value.
         onChange={(_, value) => {
-          if (value === "table" || value === "cards") setLayout(value);
-          else setLayout("auto");
+          if (value === "auto" || value === "table" || value === "cards") {
+            setLayout(value);
+          }
         }}
       >
+        <ToggleButton size="small" value="auto">
+          Auto
+        </ToggleButton>
         <ToggleButton size="small" value="table">
           Table
         </ToggleButton>
