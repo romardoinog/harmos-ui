@@ -34,7 +34,7 @@ export function isMatch(props: object, state: StyleState) {
 }
 
 /**
- * Describes the look of a component: what `styled` is in Material UI, with Tailwind classes.
+ * Describes the look of a component with Tailwind classes, for each of its slots and variants.
  * A value that is not in `variants` adds no classes, so an app can bring its own values.
  */
 export default function createStyles<Slot extends string>({

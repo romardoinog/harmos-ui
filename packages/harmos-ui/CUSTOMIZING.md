@@ -232,7 +232,7 @@ declare module "@romardoinog/harmos-ui/types" {
 <TextField label="Name" classes={{ box: "bg-panel", input: "font-mono" }} />
 ```
 
-`render` changes the element. It replaces `component` of Material UI.
+`render` changes the element, for example from a button to a link.
 
 ```tsx
 <Button render={<RouterLink to="/tenants" />}>Tenants</Button>

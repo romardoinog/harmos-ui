@@ -1,6 +1,6 @@
 # Harmos UI for AI agents
 
-Harmos UI is a design system that any AI agent can understand and use. It is a set of React components with the API of Material UI, styled with Tailwind CSS. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
+Harmos UI is a design system that any AI agent can understand and use. It is a set of React components, styled with Tailwind CSS. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
 
 ## Set up the app once
 
@@ -219,7 +219,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 - Use one `contained` button per block. The other buttons are `outlined` or `text`.
 - Use `color` for a meaning, and not for decoration: `error` for a delete, `success` for a good result, `secondary` for neutral. In a scale such as priority, colour only the level that needs action.
 - Set text with `Typography` and its `variant`. Use one `h1` per page. The title of `CardHeader` and `Empty` is an `h2`: pass `headingLevel={3}` if it stands below another `h2`.
-- Set the room between blocks with the `spacing` of `Stack` and `Grid`, and not with margins on each child. Align them with `alignItems`, `justifyContent` and `flexWrap` of `Stack`. One step is 4px, so Material UI `spacing={2}` is `spacing={4}` here.
+- Set the room between blocks with the `spacing` of `Stack` and `Grid`, and not with margins on each child. Align them with `alignItems`, `justifyContent` and `flexWrap` of `Stack`. One step is 4px, so `spacing={4}` is 16px.
 - Don't put a `Card` inside a `Card`. Use a heading and room first, and a card only for one separate thing.
 - Keep the page clean: no gradients, no decoration and no pill shapes, unless the user asks for another style. Then put that style in the two files.
 - Start with the phone. Give `Stack` and `Grid` one value per width: `direction={{ xs: "column", md: "row" }}`.
@@ -266,26 +266,28 @@ For a layout of your own, use these Tailwind classes and no other colours:
 | One row or one column | `Stack` | `Grid` |
 | Rows and columns | `Grid` | |
 
-This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from Material UI. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`.
+This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from another library. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`.
 
 [EXAMPLES.md](./EXAMPLES.md) has complete code for a form with errors, a list with details, a confirmation before a delete, and a row of settings. Read the one that is closest to your screen first.
 
-## What differs from Material UI
+## Names to use here
 
-| Material UI | Harmos UI |
+Harmos UI has its own names and values. Nothing in the left column works here.
+
+| Don't write | Write |
 |---|---|
 | `sx` | the theme, or `className` for the place |
 | `component={Link}` | `render={<Link to="…" />}` |
 | `slotProps`, `styleOverrides` | `classes` |
-| `MuiButton` in the theme | `Button` |
+| a prefix before the name of a component in the theme | the plain name, for example `Button` |
 | `<Select><MenuItem /></Select>` | `<Select options={[{ value, label }]} />` |
-| `Select`, `Checkbox`, `Switch`, `NumberField`: `event.target` | the second argument: `(event, value) => …`. The value of a `Select` or a `NumberField` can be `null` |
-| `DatePicker`: `onChange` | only the value: `(date) => …` |
+| `event.target` in `onChange` of `Select`, `Checkbox`, `Switch` or `NumberField` | the second argument: `(event, value) => …`. The value of a `Select` or a `NumberField` can be `null` |
+| `(event, date) => …` in `onChange` of `DatePicker` | only the value: `(date) => …` |
 | `<Tabs><Tab /></Tabs>` | `<Tabs tabs={<Tab />}>` with a `TabPanel` per tab |
 | `<AccordionSummary>` | `<AccordionItem summary="…">` |
 | `<Snackbar open>` | `useSnackbar().enqueueSnackbar({ message })` |
 | `alignItems="flex-start"` of `Stack` | `alignItems="start"`, and the same for `end` and `justifyContent` |
-| `CssBaseline` | `baseline.css` |
+| a component for the page rules | `baseline.css` |
 
 There is no icon set. Use the icon library of the app.
 

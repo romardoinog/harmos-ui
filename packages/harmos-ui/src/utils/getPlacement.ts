@@ -21,7 +21,7 @@ const PLACEMENTS = {
   { side: Side; align: "start" | "center" | "end" }
 >;
 
-/** Splits a placement of Material UI into the two props of Base UI. `"top-start"` → side `top`, align `start`. */
+/** Splits a placement into the two props of Base UI. `"top-start"` → side `top`, align `start`. */
 export default function getPlacement(placement: Placement) {
   return PLACEMENTS[placement];
 }

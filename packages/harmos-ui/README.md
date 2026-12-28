@@ -1,6 +1,6 @@
 # Harmos UI
 
-React components with the API of Material UI, styled with Tailwind CSS. They work in the browser of a phone and of a computer.
+A React design system, styled with Tailwind CSS. They work in the browser of a phone and of a computer.
 
 The package is `@romardoinog/harmos-ui`. It is private.
 
@@ -73,29 +73,9 @@ The package ships [AGENTS.md](packages/harmos-ui/AGENTS.md), a guide for AI agen
 Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.md` and follow it.
 ```
 
-## Move from Material UI
+## Icons
 
-1. Replace the import `@mui/material` with `@romardoinog/harmos-ui`.
-2. Change the props in this table.
-3. Move the theme: `styleOverrides` becomes `classes`, and `variants` keeps its shape with `classes` in place of `style`.
-4. Move `palette`, `shape` and `typography` to CSS variables.
-
-| Material UI | Harmos UI |
-|---|---|
-| `sx={{ mt: 2 }}` | `className="mt-4"` |
-| `component={Link}` | `render={<Link to="…" />}` |
-| `slotProps`, `styleOverrides` | `classes` |
-| `spacing={2}` is 16px | `spacing={4}` is 16px |
-| `<Select><MenuItem /></Select>` | `<Select options={[{ value, label }]} />` |
-| `Select` `onChange={(event) => event.target.value}` | `onChange={(event, value) => …}` |
-| `Checkbox` `onChange={(event) => event.target.checked}` | `onChange={(event, checked) => …}` |
-| `<Tabs><Tab /></Tabs>` | `<Tabs tabs={<Tab />}>` with a `TabPanel` per tab |
-| `<AccordionSummary>` | `<AccordionItem summary="…">` |
-| `<Dialog open onClose>` | The same, or `trigger={<Button />}` without own state |
-| `<Snackbar open message>` | `useSnackbar().enqueueSnackbar({ message })` |
-| `CssBaseline` | `baseline.css` |
-
-Not included: `freeSolo` on `Autocomplete`, the Material icons, and the charts, the time pickers and the tree view of MUI X. Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`.
+Harmos UI has no icon set. Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`.
 
 ## Work on Harmos UI
 

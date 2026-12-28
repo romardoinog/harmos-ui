@@ -1,6 +1,6 @@
 /*
- * The page rules, as `CssBaseline` in Material UI: page colours, squircle corners and the
- * default focus ring. An app that has its own page rules leaves this file out.
+ * The page rules: page colours, squircle corners and the default focus ring.
+ * An app that has its own page rules leaves this file out.
  */
 @layer base {
   html {

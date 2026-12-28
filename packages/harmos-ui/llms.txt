@@ -1,12 +1,12 @@
 # Harmos UI
 
-> Harmos UI is a design system that any AI agent can understand and use. React components with the API of Material UI, styled with Tailwind CSS. The theme owns the look, and a screen only picks components and props. The package is `@romardoinog/harmos-ui`.
+> Harmos UI is a design system that any AI agent can understand and use. React components, styled with Tailwind CSS. The theme owns the look, and a screen only picks components and props. The package is `@romardoinog/harmos-ui`.
 
 Read `AGENTS.md` first. Don't write class names for colours, corners or fonts on a screen: change the theme or add a variant.
 
 ## Guides
 
-- [Agent guide](./AGENTS.md): the setup, the rules, the choice of components, and the differences from Material UI
+- [Agent guide](./AGENTS.md): the setup, the rules, the choice of components, and the names to use
 - [Examples](./EXAMPLES.md): a form with errors, a list with details, a confirmation before a delete, and a row of settings
 - [Customizing](./CUSTOMIZING.md): CSS variables, the theme, new variants and colours, dark mode, own components, and the parts of each component
 
