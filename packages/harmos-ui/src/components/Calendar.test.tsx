@@ -400,6 +400,12 @@ function markedDays() {
   );
 }
 
+function listedYears() {
+  const year = screen.getAllByRole<HTMLSelectElement>("combobox")[1];
+  if (year == null) throw new Error("No list of years");
+  return Array.from(year.options, (option) => option.textContent);
+}
+
 /** Reports the page right after the first commit, before a later render can correct it. */
 function FirstFrame({ onFrame }: { onFrame: (frame: unknown) => void }) {
   useLayoutEffect(() => {
@@ -476,14 +482,56 @@ describe("Calendar without a value that mounts in the browser", () => {
     ({ element, first, last }) => {
       vi.setSystemTime(new Date(2026, 1, 1, 12));
       render(element);
-      const year = screen.getAllByRole<HTMLSelectElement>("combobox")[1];
-      if (year == null) throw new Error("No list of years");
 
-      const years = Array.from(year.options, (option) => option.textContent);
+      const years = listedYears();
       expect(years[0]).toBe(first);
       expect(years.at(-1)).toBe(last);
     },
   );
+});
+
+describe("Calendar with a list of years and a value in a far year", () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 1, 1, 12));
+  });
+
+  it.each([
+    { value: 2050, first: "1926", last: "2050" },
+    { value: 1900, first: "1900", last: "2036" },
+    { value: 2030, first: "1926", last: "2036" },
+  ])(
+    "lists the years $first to $last with a value in $value",
+    ({ value, first, last }) => {
+      render(
+        <Calendar showMonthSelect defaultValue={new Date(value, 5, 10)} />,
+      );
+
+      const years = listedYears();
+      expect(years[0]).toBe(first);
+      expect(years.at(-1)).toBe(last);
+    },
+  );
+
+  it("ends the list with the year of maxDate if the value is later", () => {
+    render(
+      <Calendar
+        showMonthSelect
+        defaultValue={new Date(2050, 5, 10)}
+        maxDate={new Date(2027, 4, 5)}
+      />,
+    );
+
+    expect(listedYears().at(-1)).toBe("2027");
+  });
+
+  it("opens on the month of the start of a range", () => {
+    const start = new Date(2050, 5, 10);
+    render(
+      <Calendar range showMonthSelect defaultValue={{ start, end: null }} />,
+    );
+
+    expect(grid(/June 2050/)).not.toBeNull();
+  });
 });
 
 const APP_DATE = new Date(2026, 6, 4);

@@ -35,7 +35,7 @@ const NO_TODAY = new Date(1000, 0);
  * the app sets a `start` that is not in view, the calendar moves to its month. A day that the
  * person picks is in view already, so `keepMonth` takes that day before the value changes, and the
  * calendar stays where it is. `setMonth` is for a move by the person, and it ends the effect of
- * `keepMonth`. `isPlaceholder` is true while the calendar has no month of its own to show.
+ * `keepMonth`.
  */
 export default function useCalendarMonth(
   start: Date | null,
@@ -68,10 +68,17 @@ export default function useCalendarMonth(
     setMonth(next);
   };
   const shownMonth = month ?? PLACEHOLDER_MONTH;
+  const thisYear = (today ?? shownMonth).getFullYear();
+  const startYear = start?.getFullYear() ?? thisYear;
   return {
     today: today ?? NO_TODAY,
-    thisYear: (today ?? shownMonth).getFullYear(),
+    // The list of years. Without the year of `start`, the library would move the view to its end.
+    years: {
+      first: Math.min(thisYear - 100, startYear),
+      last: Math.max(thisYear + 10, startYear),
+    },
     month: shownMonth,
+    // True until the calendar has a month of its own to show.
     isPlaceholder: month == null,
     setMonth: moveTo,
     keepMonth,

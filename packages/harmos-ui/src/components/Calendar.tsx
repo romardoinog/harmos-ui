@@ -94,7 +94,10 @@ export interface CalendarProps<Range extends boolean = false> {
    * other on a narrower screen. It is 1 by default.
    */
   numberOfMonths?: number;
-  /** Shows a list for the month and one for the year. Without `maxDate`, the years end ten years from now. */
+  /**
+   * Shows a list for the month and one for the year. Without `minDate` and `maxDate`, the years go
+   * from 100 years ago to ten years from now, and they include the year of the value.
+   */
   showMonthSelect?: boolean;
   /** 0 is Sunday. Without it, the locale decides. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -147,11 +150,8 @@ function getLimits(
     maxDate,
     shouldDisableDate,
     showMonthSelect = false,
-  }: Pick<
-    CalendarProps,
-    "minDate" | "maxDate" | "shouldDisableDate" | "showMonthSelect"
-  >,
-  thisYear: number,
+  }: CalendarProps,
+  years: { first: number; last: number },
 ) {
   const disabled: Array<Matcher> = [];
   if (minDate != null) disabled.push({ before: minDate });
@@ -160,10 +160,10 @@ function getLimits(
   let startMonth = minDate;
   let endMonth = maxDate;
   if (showMonthSelect) {
-    const firstYear = minDate?.getFullYear() ?? thisYear;
-    // The library starts its list 100 years ago too, but it ends the list with this year.
-    startMonth ??= new Date(thisYear - 100, 0);
-    endMonth ??= new Date(Math.max(firstYear, thisYear) + 10, 11);
+    const firstYear = minDate?.getFullYear() ?? years.first;
+    // The list of the library ends with this year, which leaves no date in the future.
+    startMonth ??= new Date(years.first, 0);
+    endMonth ??= new Date(Math.max(firstYear + 10, years.last), 11);
   }
   return { disabled, startMonth, endMonth };
 }
@@ -216,7 +216,7 @@ export default function Calendar<Range extends boolean = false>(
         key={view.isPlaceholder ? "placeholder" : "month"}
         {...props}
         {...getSelection(dates, range === true)}
-        {...getLimits(limits, view.thisYear)}
+        {...getLimits(limits, view.years)}
         required
         onSelect={pick}
         dir={useDirection()}

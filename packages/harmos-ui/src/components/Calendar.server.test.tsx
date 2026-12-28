@@ -189,6 +189,24 @@ describe("Calendar in the HTML of the server", () => {
       expect(markedDays()).toEqual([]);
     },
   );
+
+  it.each([
+    { month: "June 2050", day: "2050-06-10", date: new Date(2050, 5, 10) },
+    { month: "June 1900", day: "1900-06-10", date: new Date(1900, 5, 10) },
+  ])(
+    "shows $month with a list of years, and the browser keeps it",
+    ({ month, day, date }) => {
+      const app = <Calendar showMonthSelect defaultValue={date} />;
+      const container = showServerHtml(renderOnServer(app));
+
+      expect(months()).toEqual([month]);
+
+      expect(hydrate(app, container)).toEqual([]);
+
+      expect(months()).toEqual([month]);
+      expect(chosenDays()).toEqual([day]);
+    },
+  );
 });
 
 describe("Calendar in the browser after the HTML of another day", () => {
