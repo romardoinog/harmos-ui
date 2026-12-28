@@ -28,7 +28,16 @@ function hasActionsBelow({ store }: Table): boolean {
   return viewportWidth > 0 && viewportWidth < CARD_LAYOUT_WIDTH;
 }
 
-/** The toolbar above a table with columns, and above the list view. */
+/**
+ * Whether the toolbar is the row that never wraps. Cards need it at every width. The list view has no
+ * titles either, and it needs the row where the full toolbar would take several lines.
+ */
+function hasCompactRow(table: Table): boolean {
+  if (showsCards(table)) return true;
+  return table.store.getProps().listView === true && hasActionsBelow(table);
+}
+
+/** The toolbar above a table with columns, and above a wide list view. */
 function TableToolbar() {
   const actions = useTableValue(
     ({ store }) => store.getProps().toolbarActions ?? null,
@@ -83,6 +92,6 @@ function TableToolbar() {
 
 /** The toolbar of a table without a `toolbar` slot. Each part checks if the app allows it. */
 export default function DefaultToolbar() {
-  const isCards = useTableValue(showsCards);
-  return isCards ? <CardToolbar /> : <TableToolbar />;
+  const isCompact = useTableValue(hasCompactRow);
+  return isCompact ? <CardToolbar /> : <TableToolbar />;
 }

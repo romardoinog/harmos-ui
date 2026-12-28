@@ -153,13 +153,16 @@ function useRowsTop(hasRows: boolean): number {
     const { top = [], bottom = [] } = store.getProps().pinnedRows ?? {};
     return top.length + bottom.length;
   });
-  // `placeBelowCardTitles` measures the titles above the cards.
+  // `placeBelowCardTitles` measures the header filters above the cards.
   if (isCards) return 0;
   if (hasRows) return totalHeight;
   return totalHeight + pinnedCount * rowHeight + pinnedEndSpace;
 }
 
-/** Moves the cover of the cards below their titles, which have no fixed height and can scroll away. */
+/**
+ * Moves the cover of the cards below the header filters, which have no fixed height and can scroll
+ * away. Each filter has the role of a column title. Without filters, the cover starts at the top.
+ */
 function placeBelowCardTitles(cover: HTMLDivElement | null) {
   const frame = cover?.parentElement ?? null;
   const title = frame?.querySelector('[role="columnheader"]') ?? null;

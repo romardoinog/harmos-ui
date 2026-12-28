@@ -24,7 +24,7 @@ const TABLE_CLASS = "px-2 py-1 first:ps-2.5 last:pe-2.5";
  * wide enough for a finger, so its empty end reaches under the start of the value.
  */
 const CARD_CLASS = [
-  "min-w-0 flex-col items-stretch gap-1 after:hidden [--field-inset:0.75rem]",
+  "min-w-0 flex-col items-stretch gap-1 [--field-inset:0.75rem]",
   "[&>div]:min-h-10.5 pointer-coarse:[&>div]:min-h-11 [&>div>button]:min-w-10",
   "[&>div>button:has(+div)]:justify-start [&>div>button:has(+div)]:ps-3 [&>div>button:has(+div)]:pe-1",
   // The name of an operator is cut before a short value is.

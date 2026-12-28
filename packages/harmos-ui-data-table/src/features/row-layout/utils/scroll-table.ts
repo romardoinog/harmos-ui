@@ -139,7 +139,7 @@ export function keepTopRow(table: Table, changeHeights: () => void): void {
   });
 }
 
-/** Returns the height of what scrolls away above the cards: the titles and the pinned cards. */
+/** Returns the height of what scrolls away above the cards: the header filters and the pinned cards. */
 function getHeightAboveCards(table: Table): number {
   const { viewport, rows } = table.elements;
   if (viewport == null || rows == null || !showsCards(table)) return 0;

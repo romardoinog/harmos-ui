@@ -37,6 +37,7 @@ function ColumnChoice({ field }: { field: string }) {
     <MenuChoice
       label={title}
       isChosen={direction != null}
+      isMultiple={isAdded}
       closeOnClick={false}
       onChoose={choose}
     />

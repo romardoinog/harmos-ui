@@ -8,18 +8,21 @@ interface MenuChoiceProps {
   onChoose: () => void;
   /** Whether the menu closes after the choice. Default true. */
   closeOnClick?: boolean;
+  /** Whether several choices of the group can be marked at once. Default false. */
+  isMultiple?: boolean;
 }
 
-/** One of several choices in a menu, with a check mark if it is the current one. */
+/** One of several choices in a menu, with a check mark if it is a current one. */
 export default function MenuChoice({
   label,
   isChosen,
   onChoose,
   closeOnClick = true,
+  isMultiple = false,
 }: MenuChoiceProps) {
   return (
     <MenuItem
-      role="menuitemradio"
+      role={isMultiple ? "menuitemcheckbox" : "menuitemradio"}
       closeOnClick={closeOnClick}
       aria-checked={isChosen}
       // The hidden mark keeps the texts in one line.

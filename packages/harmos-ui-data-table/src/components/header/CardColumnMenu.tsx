@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import { findInTable } from "../../features/focus/utils/find-element";
+import { getFieldTitle } from "../grid/get-column-title";
 import { findTrigger } from "../panels/Dropdown";
 import { PANEL_PLACE_ATTRIBUTE } from "../panels/PanelPlace";
+import useLabels from "../shell/use-labels";
 import { ColumnMenuPopup } from "./ColumnMenu";
 
 /** Returns the column whose menu is open. Null if none is, or if the table has no such column. */
@@ -37,6 +39,26 @@ function takeAnchor(table: Table): HTMLElement | null {
   return trigger ?? findInTable(table, `[${PANEL_PLACE_ATTRIBUTE}]`);
 }
 
+/** The title of the column above the items, because in cards no title stands beside the menu. */
+function MenuHeading({ field }: { field: string }) {
+  const { columnMenu } = useLabels();
+  const title = useTableValue((table) => getFieldTitle(table, field));
+  if (title == null) return null;
+  return (
+    <p
+      // `Menu` has no prop for its name, so the heading sets the name on the element of the menu.
+      ref={(heading) => {
+        const menu = heading?.closest('[role="menu"]') ?? null;
+        menu?.setAttribute("aria-label", columnMenu(title));
+      }}
+      aria-hidden="true"
+      className="px-3 py-1.5 text-xs wrap-anywhere text-muted"
+    >
+      {title}
+    </p>
+  );
+}
+
 /** The menu of a column in cards. They have no titles, so one menu serves every column. */
 export default function CardColumnMenu() {
   const table = useTable();
@@ -63,6 +85,7 @@ export default function CardColumnMenu() {
       field={lastField}
       isOpen={isRequested && isPlaced}
       anchorEl={anchor}
+      heading={<MenuHeading field={lastField} />}
     />
   );
 }

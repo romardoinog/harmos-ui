@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import IconButton from "@romardoinog/harmos-ui/IconButton";
 import Menu from "@romardoinog/harmos-ui/Menu";
 
@@ -46,10 +46,13 @@ export function ColumnMenuPopup({
   field,
   isOpen,
   anchorEl,
+  heading = null,
 }: {
   field: string;
   isOpen: boolean;
   anchorEl: HTMLElement | null;
+  /** Stands above the items, also above the ones of the app. */
+  heading?: ReactNode;
 }) {
   const { api } = useTable();
   const OwnItems = useTableValue(
@@ -62,6 +65,7 @@ export function ColumnMenuPopup({
       onClose={() => api.hideColumnMenu()}
       anchorEl={anchorEl}
     >
+      {heading}
       <Items field={field} />
     </Menu>
   );

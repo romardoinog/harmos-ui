@@ -1,10 +1,12 @@
 /** The texts of the column titles, their menus and the header filters. */
 export interface HeaderLabels {
   columnMenu: (title: string) => string;
-  /** The names of the buttons that scroll the titles above the cards. */
+  /**
+   * No part of the table shows this text or the next two. The keys stay, so the labels of an app keep
+   * their type.
+   */
   previousColumns: string;
   nextColumns: string;
-  /** No part of the table shows this text. The key stays, so the labels of an app keep their type. */
   sortAndColumns: string;
   /** The name of the button that opens the sort menu of the cards. */
   sortRows: string;

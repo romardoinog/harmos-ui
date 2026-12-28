@@ -20,6 +20,8 @@ import { useToolbarItem } from "./toolbar-context";
 function canSelectAll({ store }: Table): boolean {
   const props = store.getProps();
   if (props.disableMultipleRowSelection === true) return false;
+  // A row of the list view has no checkbox, so one for all rows would stand alone.
+  if (props.listView === true) return false;
   return hasCheckboxSelection(props);
 }
 
@@ -66,8 +68,8 @@ function getActions({ store }: Table): ReactNode {
 }
 
 /**
- * The default toolbar above cards. It is one row that never wraps, so every action without a place in
- * it stands in the popover of `MoreActions`.
+ * The default toolbar above cards and above a narrow list view. It is one row that never wraps, so
+ * every action without a place in it stands in the popover of `MoreActions`.
  */
 export default function CardToolbar() {
   const isNarrow = useTableValue(isNarrowTable);

@@ -1,7 +1,6 @@
 import createSelector from "../../core/create-selector";
 import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
-import showsCards from "../../core/utils/shows-cards";
 import { isPagedByServer } from "../../features/pagination/utils/create-pages";
 import { isDataRow } from "../rows/get-descendant-count";
 import useLabels from "../shell/use-labels";
@@ -47,21 +46,17 @@ const PLACE =
 
 /**
  * Says how many filters are active and how many rows they and the search leave, for example
- * "2 filters · 14 of 240 rows". It draws nothing without a filter, and nothing above cards.
+ * "2 filters · 14 of 240 rows". It draws nothing without a filter.
  */
 export default function ToolbarSummary() {
   const { filterCount, resultCount } = useLabels();
   const { length: count } = useActiveRules();
-  // The count walks over every row, and above cards the text does not show.
-  const result = useTableValue((table) =>
-    showsCards(table) ? null : selectResultCount(table),
-  );
-  const isHidden = useTableValue(showsCards);
+  const result = useTableValue(selectResultCount);
 
   const texts: Array<string> = [];
   if (count > 0) texts.push(filterCount(count));
   if (result != null) texts.push(resultCount(result.shown, result.total));
-  if (isHidden || texts.length === 0) return null;
+  if (texts.length === 0) return null;
   return (
     // `dir` keeps the order of a text in another language than the page.
     <span

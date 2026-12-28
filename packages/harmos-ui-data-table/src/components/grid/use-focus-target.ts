@@ -45,7 +45,12 @@ const selectTabStop = createSelector(
     const cell = input.hasCells
       ? getCellAt(table, grid, rowIndex, columnIndex)
       : null;
-    return cell ?? findTitle(table, "header", columnIndex, 1);
+    return (
+      cell ??
+      findTitle(table, "header", columnIndex, 1) ??
+      // Above cards, only the filters stand, so without a card the first filter takes the Tab key.
+      findTitle(table, "headerFilter", columnIndex, 1)
+    );
   },
 );
 
