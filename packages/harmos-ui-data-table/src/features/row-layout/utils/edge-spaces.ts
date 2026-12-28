@@ -1,4 +1,5 @@
 import { type Table } from "../../../core/table";
+import showsCards from "../../../core/utils/shows-cards";
 import { hasFormulaRows } from "../../formulas/utils/select-formula-rows";
 import { hasPages } from "../../pagination/utils/create-pages";
 import selectSelectedCount from "../../selection/utils/select-selected-count";
@@ -31,8 +32,12 @@ export function hasFooter(table: Table): boolean {
   );
 }
 
-/** Returns the added height of the first title row. It is 0 below a toolbar or a formula bar. */
+/**
+ * Returns the added height of the first title row. It is 0 below a toolbar or a formula bar, and in
+ * cards, which have no titles.
+ */
 export function getTopSpace(table: Table): number {
+  if (showsCards(table)) return 0;
   const hasStrip =
     table.store.getProps().showToolbar === true || hasFormulaBar(table);
   return hasStrip ? 0 : EDGE_SPACE;

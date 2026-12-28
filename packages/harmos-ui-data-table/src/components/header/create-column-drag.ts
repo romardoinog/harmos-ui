@@ -1,5 +1,4 @@
 import { type Table } from "../../core/table";
-import showsCards from "../../core/utils/shows-cards";
 
 /** A place on the screen, in pixels. */
 export interface Point {
@@ -30,20 +29,17 @@ function getDistance(value: number, start: number, end: number): number {
 function findTarget(
   table: Table,
   targets: ReadonlyArray<number>,
-  { x, y }: Point,
+  { x }: Point,
 ): number | null {
   const { orderedFields } = table.selectors.columns();
-  const isCards = showsCards(table);
   let nearest: number | null = null;
   let shortest = Number.POSITIVE_INFINITY;
   for (const index of targets) {
     const field = orderedFields[index] ?? "";
     const title = table.api.getColumnHeaderElement(field);
     if (title == null) continue;
-    const { left, right, top, bottom } = title.getBoundingClientRect();
-    let distance = getDistance(x, left, right);
-    // Only the titles above the cards stand in several lines.
-    if (isCards) distance += getDistance(y, top, bottom);
+    const { left, right } = title.getBoundingClientRect();
+    const distance = getDistance(x, left, right);
     if (distance < shortest) {
       shortest = distance;
       nearest = index;

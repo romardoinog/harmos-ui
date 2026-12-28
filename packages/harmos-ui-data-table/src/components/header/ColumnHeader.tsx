@@ -2,12 +2,11 @@ import { useCallback, useState } from "react";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
-import showsCards from "../../core/utils/shows-cards";
 import { type ColumnAlign } from "../../features/columns/types";
 import ColumnLetter from "../formulas/ColumnLetter";
 import { JUSTIFY } from "../shell/align-classes";
 import { ComputedBadge, FilterBadge } from "./ColumnBadges";
-import ColumnMenu, { hasMenuButton } from "./ColumnMenu";
+import ColumnMenu, { canPersonOpenMenu } from "./ColumnMenu";
 import ColumnResizeHandle, { canPersonResize } from "./ColumnResizeHandle";
 import ColumnTitle from "./ColumnTitle";
 import startColumnDrag from "./start-column-drag";
@@ -90,26 +89,24 @@ export default function ColumnHeader({
 }) {
   const table = useTable();
   const column = useTableValue(({ api }) => api.getColumn(field));
-  const isCard = useTableValue(showsCards);
   const canResize = useTableValue((source) => {
     const current = source.api.getColumn(field);
     return current != null && canPersonResize(source, current);
   });
-  const hasMenu = useTableValue((source) => hasMenuButton(source, field));
+  const hasMenu = useTableValue((source) => canPersonOpenMenu(source, field));
   const dragRole = useTableValue((source) => getDragRole(source, field));
   const { ref, element } = useTouchDragRef();
   if (column == null) return null;
 
-  // Above the cards the titles stand in a line of text, so they line up with no value.
-  const align = isCard ? "start" : column.headerAlign;
+  const { headerAlign: align } = column;
   const menuSpace = hasMenu ? MENU_SPACE[align] : "";
   const badges = (
     <>
       <ComputedBadge field={field} />
-      <FilterBadge field={field} isCard={isCard} />
+      <FilterBadge field={field} />
     </>
   );
-  const content = (
+  return (
     <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys of the cell move it too. */}
       <div
@@ -130,19 +127,6 @@ export default function ColumnHeader({
       </div>
       <ColumnMenu column={column} titleElement={element} />
       <DropMark dragRole={dragRole} />
-    </>
-  );
-  if (isCard) {
-    return (
-      // Above the cards, each button is as high and wide as a medium one of the library.
-      <div className="relative flex min-w-0 items-center gap-1 [&_button]:min-h-10 [&_button]:min-w-10 pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:min-w-11">
-        {content}
-      </div>
-    );
-  }
-  return (
-    <>
-      {content}
       {canResize ? <ColumnResizeHandle column={column} /> : null}
     </>
   );

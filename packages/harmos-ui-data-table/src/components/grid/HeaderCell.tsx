@@ -10,7 +10,6 @@ import { type TableDomEvent } from "../../core/create-events";
 import { CHECK_FIELD, DETAIL_FIELD, REORDER_FIELD } from "../../core/fields";
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
-import isTitleDrawn from "../../core/utils/is-title-drawn";
 import { type PinnedSide } from "../../features/columns/types";
 import { HEADER_FIELD_ATTRIBUTE } from "../../features/focus/utils/find-element";
 import canPersonSort from "../../features/sorting/utils/can-person-sort";
@@ -79,11 +78,10 @@ interface HeaderCellProps {
   width: number;
   side: PinnedSide | null;
   inset: number;
-  isCard: boolean;
 }
 
 /** The cell of one title with its place, its events and its focus. `ColumnHeader` fills it. */
-function HeaderCell({ field, index, isCard, ...place }: HeaderCellProps) {
+function HeaderCell({ field, index, ...place }: HeaderCellProps) {
   const table = useTable();
   const slot = useSlots();
   const labels = useLabels();
@@ -91,9 +89,8 @@ function HeaderCell({ field, index, isCard, ...place }: HeaderCellProps) {
   const ariaSort = useTableValue((source) => getAriaSort(source, field));
   const titleId = useId();
   const ref = useRef<HTMLDivElement | null>(null);
-  const target = { kind: "header", field } as const;
-  const handleFocus = useFocusTarget(ref, target);
-  if (colDef == null || !isTitleDrawn(table, target)) return null;
+  const handleFocus = useFocusTarget(ref, { kind: "header", field });
+  if (colDef == null) return null;
 
   const isControl = isControlColumn(colDef);
   return (
@@ -107,11 +104,11 @@ function HeaderCell({ field, index, isCard, ...place }: HeaderCellProps) {
       aria-label={getControlName(field, labels) ?? undefined}
       // The menu button, the badges and the resize handle inside are no part of the name.
       aria-labelledby={isControl ? undefined : titleId}
-      data-align={isCard ? undefined : colDef.headerAlign}
+      data-align={colDef.headerAlign}
       data-control={isControl || undefined}
-      data-pinned={isCard ? undefined : (place.side ?? undefined)}
+      data-pinned={place.side ?? undefined}
       className={joinClasses(slot.headCell, getOwnClass(table, colDef))}
-      style={isCard ? undefined : getPlaceStyle(place)}
+      style={getPlaceStyle(place)}
       onFocus={handleFocus}
       {...getHeaderEvents(table, field)}
     >

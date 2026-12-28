@@ -29,8 +29,13 @@ interface ItemsProps {
   column: ColumnState;
 }
 
-/** Gives the focus to the neighbour of a column that is about to leave the table. */
-function focusNeighbour({ api }: Table, field: string) {
+/**
+ * Gives the focus to the title beside a column that is about to leave the table. Cards have no titles,
+ * so there the closing menu gives the focus back to the element that had it before.
+ */
+function focusNeighbour(table: Table, field: string) {
+  if (showsCards(table)) return;
+  const { api } = table;
   const columns = api.getVisibleColumns();
   const index = columns.findIndex((column) => column.field === field);
   const neighbour = columns[index + 1] ?? columns[index - 1] ?? null;

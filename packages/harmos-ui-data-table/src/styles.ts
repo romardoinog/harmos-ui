@@ -159,13 +159,13 @@ export const DATA_TABLE_STYLES = createStyles({
       },
       cards: {
         table: "w-full",
-        // Not on `headRow`, because the ends of that line fade out.
+        // With the padding, a row of buttons is 56px high with a mouse and about 60px on a touch
+        // screen. A print shows no buttons, so its copy takes no space.
+        toolbar: "min-h-14 py-2 print:min-h-0",
+        // Only the filters stand above the cards. `HeaderFilterRow` puts them in a grid.
         head: "border-b border-line",
-        headRow:
-          "flex items-center gap-x-4 px-(--edge-padding) py-1 data-top-space:py-1.5",
-        // The short line shows where one title ends, because its marks stand beside its text.
-        headCell:
-          "relative flex min-h-10 shrink-0 items-center gap-1 after:absolute after:-end-2 after:h-4 after:w-px after:bg-line last:after:hidden data-control:after:hidden",
+        headRow: "items-center px-(--edge-padding)",
+        headCell: "relative flex min-h-10",
         // The first grid column holds the controls of the row, and it is empty without one. `dense`
         // puts the fields beside the controls. A pinned row has no checkbox, but keeps its width, so
         // the labels of all cards start at one line.

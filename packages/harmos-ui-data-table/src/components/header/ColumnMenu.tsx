@@ -4,7 +4,6 @@ import Menu from "@romardoinog/harmos-ui/Menu";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
-import showsCards from "../../core/utils/shows-cards";
 import { type ColumnState } from "../../types/column";
 import { ROW_TOUCH_SIZE } from "../cells/CellButton";
 import getColumnTitle from "../grid/get-column-title";
@@ -42,9 +41,30 @@ export function canPersonOpenMenu({ api, store }: Table, field: string) {
   return column != null && column.disableColumnMenu !== true;
 }
 
-/** Whether the title of a column has a menu button. Above the cards, no title has one. */
-export function hasMenuButton(table: Table, field: string): boolean {
-  return !showsCards(table) && canPersonOpenMenu(table, field);
+/** The menu of a column without its button: the actions of the table, or the menu of the app. */
+export function ColumnMenuPopup({
+  field,
+  isOpen,
+  anchorEl,
+}: {
+  field: string;
+  isOpen: boolean;
+  anchorEl: HTMLElement | null;
+}) {
+  const { api } = useTable();
+  const OwnItems = useTableValue(
+    ({ store }) => store.getProps().slots?.columnMenu ?? null,
+  );
+  const Items = OwnItems ?? ColumnMenuItems;
+  return (
+    <Menu
+      open={isOpen}
+      onClose={() => api.hideColumnMenu()}
+      anchorEl={anchorEl}
+    >
+      <Items field={field} />
+    </Menu>
+  );
 }
 
 interface ColumnMenuProps {
@@ -54,9 +74,9 @@ interface ColumnMenuProps {
 }
 
 /**
- * The button with the menu of a column: the actions of the table, or the menu of the app. Above the
- * cards there is no button, because `CardSortButton` sorts by any column. The menu itself still opens
- * there with Ctrl and Enter on a title, and with `api.showColumnMenu`.
+ * The button in the title of a column, with the menu that it opens. The menu also opens with Ctrl and
+ * Enter on the title, and with `api.showColumnMenu`. Cards have no titles, so `CardColumnMenu` opens
+ * the menu there.
  */
 export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const { api } = useTable();
@@ -67,11 +87,7 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const isOpen = useTableValue(
     ({ store }) => store.getState().openColumnMenu === field,
   );
-  const hasButton = useTableValue((table) => hasMenuButton(table, field));
-  const OwnItems = useTableValue(
-    ({ store }) => store.getProps().slots?.columnMenu ?? null,
-  );
-  const Items = OwnItems ?? ColumnMenuItems;
+  const hasButton = useTableValue((table) => canPersonOpenMenu(table, field));
 
   return (
     <>
@@ -98,13 +114,11 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
           </IconButton>
         </span>
       ) : null}
-      <Menu
-        open={isOpen}
-        onClose={() => api.hideColumnMenu()}
+      <ColumnMenuPopup
+        field={field}
+        isOpen={isOpen}
         anchorEl={button ?? titleElement}
-      >
-        <Items field={field} />
-      </Menu>
+      />
     </>
   );
 }

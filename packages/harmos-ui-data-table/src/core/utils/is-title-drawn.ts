@@ -1,6 +1,5 @@
 import { type HeaderTarget } from "../../features/focus/utils/header-targets";
 import { type ColumnState } from "../../types/column";
-import { DETAIL_FIELD, REORDER_FIELD } from "../fields";
 import { type Table } from "../table";
 import showsCards from "./shows-cards";
 
@@ -30,9 +29,7 @@ export default function isTitleDrawn(
   if (listView === true) return false;
   if (kind === "headerFilter" && headerFilters !== true) return false;
   if (!showsCards(table)) return true;
-  if (kind === "columnGroup") return false;
-  // Above the cards nothing has to line up, so an empty cell would only take space.
-  if (kind === "headerFilter") return hasFilterContent(table, field);
-  // A card has its detail button and its handle inside, and their titles would say nothing.
-  return field !== DETAIL_FIELD && field !== REORDER_FIELD;
+  // Each card names its fields itself, so only the filters stand above the cards. Nothing has to
+  // line up there, so an empty filter cell would only take space.
+  return kind === "headerFilter" && hasFilterContent(table, field);
 }

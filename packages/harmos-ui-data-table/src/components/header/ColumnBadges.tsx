@@ -36,13 +36,7 @@ export function ComputedBadge({ field }: { field: string }) {
 const TITLE_BADGE_SIZE = `h-6 min-w-6 gap-1 rounded-lg px-1 pointer-coarse:-mx-2 pointer-coarse:rounded-xl ${ROW_TOUCH_SIZE}`;
 
 /** Shows how many filters a column has, and opens their panel. */
-export function FilterBadge({
-  field,
-  isCard,
-}: {
-  field: string;
-  isCard: boolean;
-}) {
+export function FilterBadge({ field }: { field: string }) {
   const { api } = useTable();
   const { activeFilters, formatNumber } = useLabels();
   const count = useTableValue(
@@ -78,9 +72,9 @@ export function FilterBadge({
       {...TITLE_BUTTON_EVENTS}
       aria-label={activeFilters(count)}
       tabIndex={-1}
-      size={isCard ? "medium" : "small"}
+      size="small"
       color="primary"
-      className={`flex w-auto items-center justify-center ${isCard ? "gap-2 px-2.5" : TITLE_BADGE_SIZE}`}
+      className={`flex w-auto items-center justify-center ${TITLE_BADGE_SIZE}`}
       onClick={(event) => {
         event.stopPropagation();
         api.showFilterPanel(field);

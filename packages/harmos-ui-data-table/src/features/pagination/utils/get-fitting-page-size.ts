@@ -1,5 +1,6 @@
 import { type Table } from "../../../core/table";
 import selectHasFilterRow from "../../../core/utils/select-has-filter-row";
+import showsCards from "../../../core/utils/shows-cards";
 import selectGroupLevels from "../../columns/utils/select-group-levels";
 import {
   getReservedEndSpace,
@@ -22,14 +23,17 @@ export interface FirstRows {
 
 const DEFAULT_HEADER_HEIGHT = 44;
 
-/** Returns the height of the column titles, their groups and their filters, in pixels. */
+/**
+ * Returns the height of the column titles, their groups and their filters, in pixels. Cards have only
+ * the filters.
+ */
 function getHeadHeight(table: Table, factor: number): number {
   const props = table.store.getProps();
   if (props.listView === true) return 0;
   const { columnHeaderHeight = DEFAULT_HEADER_HEIGHT } = props;
   const { columnGroupHeaderHeight = columnHeaderHeight } = props;
-  const groupHeight = selectGroupLevels(table) * columnGroupHeaderHeight;
-  let height = columnHeaderHeight + groupHeight;
+  let height = selectGroupLevels(table) * columnGroupHeaderHeight;
+  if (!showsCards(table)) height += columnHeaderHeight;
   if (selectHasFilterRow(table)) {
     height += props.headerFilterHeight ?? columnHeaderHeight;
   }
