@@ -2,24 +2,12 @@ import { type ReactNode } from "react";
 import { Button, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import { AGENT_LINES } from "../../constants/agentLines";
+import { SKILL_COMMAND } from "../../constants/agentLines";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
 import SiteIndex from "../organisms/SiteIndex";
-
-const MATERIAL_CODE = `import { Button } from "@mui/material";
-
-<Button variant="outlined" color="error" sx={{ mt: 2 }}>
-  Delete
-</Button>`;
-
-const HARMOS_UI_CODE = `import { Button } from "@romardoinog/harmos-ui";
-
-<Button variant="outlined" color="error" className="mt-4">
-  Delete
-</Button>`;
 
 function Section({
   title,
@@ -49,25 +37,6 @@ function Section({
   );
 }
 
-function CodeCompare() {
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-3">
-        <Typography variant="subtitle2" render={<h3 />}>
-          Material UI
-        </Typography>
-        <CodeBlock code={MATERIAL_CODE} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-3">
-        <Typography variant="subtitle2" render={<h3 />}>
-          Harmos UI
-        </Typography>
-        <CodeBlock code={HARMOS_UI_CODE} />
-      </div>
-    </div>
-  );
-}
-
 /** The home page: what Harmos UI is, components in use, and the way into both packages. */
 export default function HomeView() {
   return (
@@ -80,9 +49,8 @@ export default function HomeView() {
           </Typography>
           <div className="flex flex-col items-start gap-6">
             <Typography color="muted">
-              Harmos UI is a set of React components with the API of Material
-              UI. Tailwind CSS styles them. They work on a phone and on a
-              computer.
+              Harmos UI is a design system for React. Tailwind CSS styles the
+              components. They work on a phone and on a computer.
             </Typography>
             <div className="flex flex-wrap gap-3">
               <Button
@@ -125,7 +93,7 @@ export default function HomeView() {
       </Section>
       <Section
         title="Data table"
-        text="This second package shows a large quantity of data. Its API is similar to the MUI X Data Grid. On a phone, each row becomes a card."
+        text="This second package shows a large quantity of data. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
         action={
           <Button variant="outlined" render={<Link to="/data-table" />}>
             See the data table
@@ -135,24 +103,8 @@ export default function HomeView() {
         <DataTablePreview />
       </Section>
       <Section
-        title="Coming from Material UI"
-        text="Most of your code stays the same. Change the import, and replace sx with Tailwind classes."
-        action={
-          <Button
-            variant="outlined"
-            render={
-              <Link to="/guides/$slug" params={{ slug: "from-material-ui" }} />
-            }
-          >
-            Read the guide
-          </Button>
-        }
-      >
-        <CodeCompare />
-      </Section>
-      <Section
         title="Ready for AI agents"
-        text="Each package contains a guide for AI agents, for example Claude Code. An agent reads the guide before it writes a screen. Then it uses the correct component, and the theme controls the look."
+        text="One skill teaches Claude Code, Codex and Antigravity what Harmos UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
         action={
           <Button
             variant="outlined"
@@ -162,7 +114,7 @@ export default function HomeView() {
           </Button>
         }
       >
-        <CodeBlock code={AGENT_LINES.components} language="md" />
+        <CodeBlock code={SKILL_COMMAND} language="bash" />
       </Section>
       <Section
         title="Every component"
