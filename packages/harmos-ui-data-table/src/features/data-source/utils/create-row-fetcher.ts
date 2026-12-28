@@ -124,10 +124,10 @@ export default function createRowFetcher(table: Table): RowFetcher {
       isStopped: () => isStopped,
     });
 
-  function reload() {
+  function reloadRows(skipCache: boolean) {
     loader.cancelAll();
     forgetChildren(table);
-    void fetchRows();
+    void fetchRows(ROOT_ROW_ID, { skipCache });
   }
 
   function revalidate() {
@@ -141,7 +141,8 @@ export default function createRowFetcher(table: Table): RowFetcher {
       const params = getRequestParams(table, parentId, range);
       return loadWithChildren({ parentId, params, isFill: true, skipCache });
     },
-    reload,
+    // The app reported another number of rows, so the old answers no longer fit.
+    reload: () => reloadRows(true),
   });
   return {
     cancelAll: loader.cancelAll,
@@ -149,7 +150,7 @@ export default function createRowFetcher(table: Table): RowFetcher {
     expireAnswers: loader.expireAnswers,
     fetchRows,
     openGroup,
-    reload,
+    reload: () => reloadRows(false),
     revalidate,
     lazyLoading,
     stop() {
