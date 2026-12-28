@@ -14,6 +14,7 @@ import { DataTable } from "../../../index";
 import { HEADER_LABELS } from "../../../labels/header";
 import { PANELS_LABELS } from "../../../labels/panels";
 import { ROWS_LABELS } from "../../../labels/rows";
+import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
@@ -290,5 +291,86 @@ describe("order of the one-row toolbar with actions of the app", () => {
     expect(buttons.at(-1)).toBe(
       toolbar.getByRole("button", { name: PANELS_LABELS.search }),
     );
+  });
+});
+
+type Sale = {
+  id: number;
+  team: string;
+  size: string;
+  temperature: string;
+  cups: number;
+};
+
+const SALES: ReadonlyArray<Sale> = [
+  { id: 1, team: "red", size: "Small", temperature: "Hot", cups: 1 },
+  { id: 2, team: "red", size: "Large", temperature: "Iced", cups: 2 },
+];
+
+const SALES_COLUMNS: ReadonlyArray<DataTableColumn<Sale>> = [
+  { field: "team", headerName: "Team" },
+  { field: "size", headerName: "Size" },
+  { field: "temperature", headerName: "Temperature" },
+  { field: "cups", headerName: "Cups", type: "number" },
+];
+
+function renderPivot() {
+  render(
+    <DataTable<Sale>
+      label="Sales"
+      rows={SALES}
+      columns={SALES_COLUMNS}
+      showToolbar
+      layout="table"
+      pivotActive
+      pivotModel={{
+        rows: [{ field: "team" }],
+        columns: [{ field: "size" }],
+        values: [{ field: "cups", aggFunc: "sum" }],
+      }}
+    />,
+  );
+  return { user: userEvent.setup() };
+}
+
+describe("Sort menu of a pivot in table layout", () => {
+  it("lists Small · Cups and Large · Cups in the Sort menu", async () => {
+    const { user } = renderPivot();
+
+    await user.click(sortButton());
+
+    const items = await screen.findAllByRole("menuitemradio");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Team",
+      "Large · Cups",
+      "Small · Cups",
+    ]);
+  });
+
+  it("names Small · Cups in the Sort button description after sorting by it from the menu", async () => {
+    const { user } = renderPivot();
+
+    const button = sortButton();
+    await user.click(button);
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "Small · Cups" }),
+    );
+
+    const descriptionId = button.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(descriptionId)?.textContent).toBe(
+      SHELL_LABELS.sortedBy("Small · Cups", "asc"),
+    );
+  });
+
+  it("keeps Cups without the groups in the title cells of the pivot columns", () => {
+    renderPivot();
+
+    const cupsHeaders = screen.getAllByRole("columnheader", { name: "Cups" });
+    expect(cupsHeaders).toHaveLength(2);
+    for (const header of cupsHeaders) {
+      const titleId = header.getAttribute("aria-labelledby") ?? "";
+      expect(document.getElementById(titleId)?.textContent).toBe("Cups");
+    }
+    expect(screen.queryByRole("columnheader", { name: /·/ })).toBeNull();
   });
 });

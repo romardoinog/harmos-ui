@@ -3,15 +3,12 @@ import showsCards from "../../core/utils/shows-cards";
 import selectGroupPaths from "../../features/columns/utils/select-group-paths";
 import { type ColumnState } from "../../types/column";
 
-/**
- * Returns the title of a column. The cards have no row for the column groups, and only they tell
- * the columns of a pivot apart, so there the title names them too: `Small · Hot · Cups`.
- */
-export default function getColumnTitle(
+/** Returns the title with the groups of a pivot before it, because only they tell its columns apart. */
+function addPivotGroups(
   table: Table,
   { field, headerName }: ColumnState,
 ): string {
-  if (!showsCards(table) || !table.api.isPivotActive()) return headerName;
+  if (!table.api.isPivotActive()) return headerName;
   const titles: Array<string> = [];
   for (const group of selectGroupPaths(table).get(field) ?? []) {
     titles.push(group.headerName ?? group.groupId);
@@ -19,8 +16,22 @@ export default function getColumnTitle(
   return [...titles, headerName].join(" · ");
 }
 
-/** Returns the title of the column with a field, or null if the table has no such column. */
+/**
+ * Returns the title that a column shows. The cards have no row for the column groups, so there the
+ * title of a pivot column names them too: `Small · Hot · Cups`.
+ */
+export default function getColumnTitle(
+  table: Table,
+  column: ColumnState,
+): string {
+  return showsCards(table) ? addPivotGroups(table, column) : column.headerName;
+}
+
+/**
+ * Returns the title of a column for a menu above the rows, or null if the table has no such column.
+ * No column group stands beside a menu, so a pivot column has its groups in every layout.
+ */
 export function getFieldTitle(table: Table, field: string): string | null {
   const column = table.api.getColumn(field);
-  return column == null ? null : getColumnTitle(table, column);
+  return column == null ? null : addPivotGroups(table, column);
 }
