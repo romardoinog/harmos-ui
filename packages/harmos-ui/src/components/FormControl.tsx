@@ -26,7 +26,11 @@ const controlStyles = createStyles({
 /** What a `FormControlLabel` reads from the `FormControl` around it. It is null without one. */
 const FormControlContext = createContext<Readonly<{
   hasName: boolean;
-  error: boolean;
+  /** The checks of the group, for a choice with a field of its own. */
+  checks: Pick<
+    Field.Root.Props,
+    "invalid" | "validate" | "validationMode" | "validationDebounceTime"
+  >;
 }> | null>(null);
 
 /** The props of `FormControl`. */
@@ -60,7 +64,19 @@ export default function FormControl(inProps: FormControlProps) {
     { error },
   );
   const hasName = props.name != null;
-  const group = useMemo(() => ({ hasName, error }), [hasName, error]);
+  const { validate, validationMode, validationDebounceTime } = props;
+  const group = useMemo(
+    () => ({
+      hasName,
+      checks: {
+        invalid: error,
+        validate,
+        validationMode,
+        validationDebounceTime,
+      },
+    }),
+    [hasName, error, validate, validationMode, validationDebounceTime],
+  );
   return (
     <Field.Root
       {...props}
@@ -142,7 +158,7 @@ export function FormControlLabel(inProps: FormControlLabelProps) {
     // them. A field per choice keeps the name of each choice.
     return (
       <Field.Root
-        invalid={group.error}
+        {...group.checks}
         render={<label {...props} />}
         className={slot.root}
       >
