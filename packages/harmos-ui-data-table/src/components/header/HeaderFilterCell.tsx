@@ -64,6 +64,8 @@ function handleFilterKey(
   } else if (event.key === "Escape" && target instanceof HTMLElement) {
     // An open list closes first.
     if (target.getAttribute("aria-expanded") === "true") return;
+    // The key ends the composition of an input method, for example of Japanese.
+    if (event.nativeEvent.isComposing) return;
     event.stopPropagation();
     cell.focus();
   }

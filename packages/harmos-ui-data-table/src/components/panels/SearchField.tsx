@@ -22,6 +22,7 @@ interface SearchFieldProps {
   onClear: () => void;
   /** With it, the button at the end stays in an empty field and closes the search there. */
   onClose?: (() => void) | null;
+  onBlur?: () => void;
   className?: string;
   /** Replaces the outline that the theme gives a text field. */
   outlineClassName?: string;
@@ -49,6 +50,7 @@ export default function SearchField({
   onChange,
   onClear,
   onClose = null,
+  onBlur,
   className,
   outlineClassName = "",
 }: SearchFieldProps) {
@@ -64,7 +66,13 @@ export default function SearchField({
   }
 
   function clearOnEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape" || isEmpty) return;
+    if (event.key !== "Escape") return;
+    if (event.nativeEvent.isComposing) {
+      // The key ends only the composition of an input method, so nothing around the field closes.
+      event.stopPropagation();
+      return;
+    }
+    if (isEmpty) return;
     event.preventDefault();
     // The next Escape closes the panel around the field.
     event.stopPropagation();
@@ -82,6 +90,7 @@ export default function SearchField({
       value={value}
       onChange={(event) => onChange(event.currentTarget.value)}
       onKeyDown={clearOnEscape}
+      onBlur={onBlur}
       startAdornment={<SearchIcon className="shrink-0 text-muted" />}
       endAdornment={
         isEmpty && onClose == null ? null : (

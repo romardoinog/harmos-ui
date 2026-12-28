@@ -79,6 +79,8 @@ function findAnchor(
 /** Whether a key press closes the dropdown. An open list in it takes the key first. */
 function isClosingKey(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "Escape" || event.defaultPrevented) return false;
+  // The key ends the composition of an input method, for example of Japanese.
+  if (event.nativeEvent.isComposing) return false;
   const { target, currentTarget } = event;
   if (!(target instanceof Element)) return false;
   // The event of a list also comes through React, from outside of the dropdown.
