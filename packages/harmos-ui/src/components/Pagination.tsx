@@ -4,6 +4,7 @@ import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
+import ButtonBase from "../utils/ButtonBase";
 import { CONTROL_SIZES, FOCUS_RING } from "../utils/classes";
 import getPaginationItems from "../utils/getPaginationItems";
 
@@ -26,7 +27,7 @@ const styles = createStyles({
   slots: {
     root: "min-w-0",
     list: "flex flex-wrap items-center gap-1",
-    item: `inline-grid place-items-center font-(weight:--label-weight) tabular-nums transition-colors hover:bg-ink/6 disabled:pointer-events-none disabled:opacity-40 aria-[current=page]:bg-(--tone) aria-[current=page]:text-(--on-tone) ${FOCUS_RING}`,
+    item: `inline-grid place-items-center font-(weight:--label-weight) tabular-nums transition-colors hover:bg-ink/6 data-disabled:pointer-events-none data-disabled:opacity-40 aria-[current=page]:bg-(--tone) aria-[current=page]:text-(--on-tone) ${FOCUS_RING}`,
     gap: "inline-grid place-items-center text-muted",
   },
   variants: {
@@ -177,18 +178,19 @@ function PaginationButton({
 }) {
   return (
     <li>
-      <button
-        type="button"
+      <ButtonBase
         aria-label={label}
         aria-current={content === page ? "page" : undefined}
         disabled={disabled || target < 1 || target > count}
+        // An arrow keeps the focus on the last page, where a press disables it.
+        focusableWhenDisabled={!disabled}
         onClick={() => {
           if (target !== page) onChange(target);
         }}
         className={className}
       >
         {content}
-      </button>
+      </ButtonBase>
     </li>
   );
 }

@@ -89,6 +89,8 @@ export default function TablePagination(inProps: TablePaginationProps) {
         <IconButton
           aria-label={previousLabel}
           disabled={page === 0}
+          // The button keeps the focus on the first page, where a press disables it.
+          focusableWhenDisabled
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeftIcon className="rtl:-scale-x-100" />
@@ -96,6 +98,7 @@ export default function TablePagination(inProps: TablePaginationProps) {
         <IconButton
           aria-label={nextLabel}
           disabled={to >= count}
+          focusableWhenDisabled
           onClick={() => onPageChange(page + 1)}
         >
           <ChevronRightIcon className="rtl:-scale-x-100" />

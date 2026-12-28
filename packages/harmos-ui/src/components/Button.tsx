@@ -143,6 +143,8 @@ export default function Button(inProps: ButtonProps) {
   );
   return (
     <ButtonBase
+      // A native disabled button loses the focus, and the person would start again at the top.
+      focusableWhenDisabled={loading}
       {...props}
       render={render}
       disabled={disabled || loading}
