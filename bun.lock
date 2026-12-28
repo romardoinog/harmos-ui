@@ -7,7 +7,7 @@
       "dependencies": {
         "@fontsource-variable/mona-sans": "^5.3.1",
         "@romardoinog/harmos-ui": "0.2.4",
-        "@romardoinog/harmos-ui-data-table": "0.4.0",
+        "@romardoinog/harmos-ui-data-table": "0.5.0",
         "@tanstack/react-router": "1.172.1",
         "@tanstack/react-start": "1.170.3",
         "lucide-react": "^1.96.0",
@@ -164,7 +164,7 @@
 
     "@romardoinog/harmos-ui": ["@romardoinog/harmos-ui@0.2.4", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui/0.2.4/a2ef7d69bd7c8ddcb86ab27dcadeea25dab4ac1f", { "dependencies": { "@base-ui/react": "^1.10.0", "react-day-picker": "^10.0.3", "react-resizable-panels": "^4.28.1", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "tailwindcss": "^4.1.0" } }, "sha512-huGZCpmyTH7qHaRBSXsfgnV7T2JerKDCvmhx5pZajQcRM2O7U6E3/zkbLEnruk3kb3eHaxpG9n3KRfS3ovTwbQ=="],
 
-    "@romardoinog/harmos-ui-data-table": ["@romardoinog/harmos-ui-data-table@0.4.0", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui-data-table/0.4.0/de66d217b7c2df0a76eeb0803ce8d0fc0e031975", { "peerDependencies": { "@romardoinog/harmos-ui": "^0.2.0", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-DgqOEaGkQDa0f37youKOaAbOi8yvjXHl7Zfyr3ZPmKdbAump99ZEOHhL9cNENq6GUOdGcDfm5GbywYOlsFktnA=="],
+    "@romardoinog/harmos-ui-data-table": ["@romardoinog/harmos-ui-data-table@0.5.0", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui-data-table/0.5.0/a7b43ac1bdcfeb40d97dfc3c434f4640664e0f1f", { "peerDependencies": { "@romardoinog/harmos-ui": "^0.2.0", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-oLX1z3QZRgVWQ4GZ9HAL0Pq90QkUjAu4fRzDUxNrZmxJDPAXRYseUFTptu4hQLxH+1T9SmHJ4Wgizs7S8RSEHg=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
