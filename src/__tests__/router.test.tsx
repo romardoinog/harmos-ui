@@ -6,11 +6,21 @@ import {
 } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
-import { DATA_TABLE_GROUPS, GROUPS } from "../constants/groups";
+import {
+  DATA_TABLE_GROUPS,
+  DATA_TABLE_SECTIONS,
+  GROUPS,
+} from "../constants/groups";
 import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
+import {
+  DATA_TABLE_DOCS,
+  DATA_TABLE_DOCS_BY_SECTION,
+} from "../content/dataTableDocs";
+import { NAV_CATEGORIES } from "../content/navCategories";
 import { API } from "../generated/api";
 import { getRouter } from "../router";
+import { type DataTableDoc } from "../types/docs.types";
 
 /** Renders one address to an HTML string without a browser, as the build does. */
 async function renderPage(path: string): Promise<string> {
@@ -57,6 +67,37 @@ function getButtons(
   );
 }
 
+/** Returns every category or group `<button>` and section `<p>` of the menu, in order. */
+function getMenuLabels(
+  menu: string,
+): Array<{ tag: "button" | "p"; text: string }> {
+  return Array.from(
+    menu.matchAll(/<(button|p)\b[^>]*>([\s\S]*?)<\/\1>/g),
+    (match) => ({
+      tag: match[1] === "p" ? "p" : "button",
+      text: (match[2] ?? "").replace(/<[^>]+>/g, ""),
+    }),
+  );
+}
+
+/** Returns every page path listed in `NAV_CATEGORIES`, in menu order. */
+function getNavPaths(): Array<string> {
+  return NAV_CATEGORIES.flatMap(({ sections }) =>
+    sections.flatMap(({ pages, groups }) => [
+      ...pages.map(({ path }) => path),
+      ...groups.flatMap((group) => group.pages.map(({ path }) => path)),
+    ]),
+  );
+}
+
+/** Returns the HTML after the closing `</header>` tag, or null if missing. */
+function getContentAfterHeader(html: string): string | null {
+  const headerEnd = "</header>";
+  const start = html.indexOf(headerEnd);
+  if (start === -1) return null;
+  return html.slice(start + headerEnd.length);
+}
+
 function isPageBroken(html: string): boolean {
   return (
     !html.includes("<h1") ||
@@ -68,42 +109,28 @@ function isPageBroken(html: string): boolean {
 describe("the pages of the site", () => {
   // The test renders about 155 pages, which takes longer than the default of 5 seconds.
   it("every page of the menu has a route", { timeout: 120_000 }, async () => {
-    const componentsPage = await renderPage("/components");
-    const dataTablePage = await renderPage("/data-table");
-    const componentLinks = getMenuLinks(componentsPage);
-    const dataTableLinks = getMenuLinks(dataTablePage);
+    const paths = getNavPaths();
 
-    expect(componentLinks.length).toBeGreaterThan(10);
-    expect(dataTableLinks.length).toBeGreaterThan(10);
-    expect(componentLinks).toEqual(
+    expect(paths.length).toBeGreaterThan(10);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(paths).toEqual(
       expect.arrayContaining([
         "/components",
         "/guides/installation",
         "/guides/agent-guide",
         "/components/button",
-      ]),
-    );
-    expect(dataTableLinks).toEqual(
-      expect.arrayContaining([
         "/data-table",
         "/data-table/start",
+        "/data-table/parts",
         "/data-table/agent-guide",
       ]),
     );
 
-    // The menu of a data table page holds every page of the site.
-    expect(dataTableLinks).toEqual(expect.arrayContaining(componentLinks));
-
-    // Each page renders once: the two pages above are already here.
-    const rendered = new Map([
-      ["/components", componentsPage],
-      ["/data-table", dataTablePage],
-    ]);
     const brokenPages: Array<string> = [];
-    for (const path of new Set([...componentLinks, ...dataTableLinks])) {
+    for (const path of paths) {
       // A page that throws joins the list, so that the failure names it.
       try {
-        const html = rendered.get(path) ?? (await renderPage(path));
+        const html = await renderPage(path);
         if (isPageBroken(html)) brokenPages.push(path);
       } catch (error) {
         brokenPages.push(`${path}: ${String(error)}`);
@@ -119,6 +146,27 @@ describe("the pages of the site", () => {
 
       expect(html).toContain("This page does not exist");
       expect(html).toContain("Page not found | Harmos UI");
+    },
+  );
+
+  it.each([
+    { path: "/nope", inMain: false },
+    { path: "/components/nope", inMain: true },
+  ])(
+    "shows the picture, Error 404, and links to / and /components on the not-found page ($path)",
+    async ({ path, inMain }) => {
+      const html = await renderPage(path);
+      const body = inMain ? getMain(html) : getContentAfterHeader(html);
+
+      expect(body).not.toBeNull();
+      if (body == null) return;
+
+      expect(body).toContain("<svg");
+      expect(body).toContain("Error 404");
+      expect(getLinks(body)).toEqual([
+        { href: "/", text: "Go to the start page" },
+        { href: "/components", text: "See all components" },
+      ]);
     },
   );
 
@@ -331,20 +379,33 @@ describe("the header section links", () => {
 });
 
 describe("the menu of the docs pages", () => {
-  it("holds the components, the guides and the data table on a data table page", async () => {
+  it("holds the guides, the components overview and the open data table pages on a data table page", async () => {
     const html = await renderPage("/data-table/sorting");
+    const links = getMenuLinks(html);
 
     expect(getMenus(html)).toHaveLength(1);
-    expect(getMenuLinks(html)).toEqual(
+    expect(links).toEqual(
       expect.arrayContaining([
-        "/components",
-        "/components/button",
         "/guides/installation",
+        "/components",
         "/data-table",
         "/data-table/start",
+        "/data-table/sorting",
+        "/data-table/parts",
+        "/data-table/toolbar",
+        "/data-table/replace-parts",
+        "/data-table/look",
         "/data-table/agent-guide",
       ]),
     );
+    expect(links).not.toContain("/components/button");
+
+    const partsIndex = links.indexOf("/data-table/parts");
+    const toolbarIndex = links.indexOf("/data-table/toolbar");
+    const replacePartsIndex = links.indexOf("/data-table/replace-parts");
+    expect(partsIndex).toBeGreaterThan(-1);
+    expect(partsIndex).toBeLessThan(toolbarIndex);
+    expect(toolbarIndex).toBeLessThan(replacePartsIndex);
   });
 
   it("names the link to each overview Overview", async () => {
@@ -358,19 +419,85 @@ describe("the menu of the docs pages", () => {
     expect(links).toContainEqual({ href: "/data-table", text: "Overview" });
   });
 
-  it("orders Guides, the groups of components, then Data table with its groups", async () => {
+  it("orders the categories, sections and groups in the menu of a data table page", async () => {
     const menu = getMenus(await renderPage("/data-table/sorting"))[0];
 
     expect(menu).toBeDefined();
     if (menu == null) return;
 
-    expect(getButtons(menu).map(({ text }) => text)).toEqual([
-      "Guides",
-      ...GROUPS,
-      "Data table",
-      ...DATA_TABLE_GROUPS,
+    const labels = getMenuLabels(menu);
+    const featureGroups =
+      DATA_TABLE_SECTIONS.find(({ title }) => title === "Features")?.groups ??
+      [];
+
+    expect(
+      labels.filter(({ tag }) => tag === "p").map(({ text }) => text),
+    ).toEqual(["Start", "Features", "Components", "Customization"]);
+
+    expect(labels).toEqual([
+      { tag: "button", text: "Guides" },
+      { tag: "button", text: "Components" },
+      ...GROUPS.map((text) => ({ tag: "button" as const, text })),
+      { tag: "button", text: "Data table" },
+      { tag: "p", text: "Start" },
+      { tag: "p", text: "Features" },
+      ...featureGroups.map((text) => ({ tag: "button" as const, text })),
+      { tag: "p", text: "Components" },
+      { tag: "p", text: "Customization" },
     ]);
   });
+
+  it.each([
+    {
+      path: "/components/button",
+      openCategories: ["Guides", "Components"],
+      openGroup: "Inputs",
+      openGroupKey: "components:Inputs",
+    },
+    {
+      path: "/data-table/sorting",
+      openCategories: ["Guides", "Components", "Data table"],
+      openGroup: "Sort, filter and page",
+      openGroupKey: "data-table:Sort, filter and page",
+    },
+  ])(
+    "opens only $openGroup on $path and keeps every other group closed",
+    async ({ path, openCategories, openGroup, openGroupKey }) => {
+      const html = await renderPage(path);
+      const menu = getMenus(html)[0];
+
+      expect(menu).toBeDefined();
+      if (menu == null) return;
+
+      const buttons = getButtons(menu);
+      const expanded = buttons
+        .filter(({ openTag }) => openTag.includes('aria-expanded="true"'))
+        .map(({ text }) => text);
+      const collapsed = buttons
+        .filter(({ openTag }) => openTag.includes('aria-expanded="false"'))
+        .map(({ text }) => text);
+
+      expect(expanded).toEqual([...openCategories, openGroup]);
+      expect(expanded.length + collapsed.length).toBe(buttons.length);
+      expect(collapsed).not.toContain(openGroup);
+
+      const links = new Set(getMenuLinks(html));
+      const allGroups = NAV_CATEGORIES.flatMap(({ sections }) =>
+        sections.flatMap(({ groups }) => groups),
+      );
+      for (const group of allGroups) {
+        if (group.key === openGroupKey) {
+          for (const page of group.pages) {
+            expect(links.has(page.path)).toBe(true);
+          }
+        } else {
+          for (const page of group.pages) {
+            expect(links.has(page.path)).toBe(false);
+          }
+        }
+      }
+    },
+  );
 
   it.each([
     { path: "/data-table", expanded: "true" },
@@ -496,6 +623,7 @@ describe("the list of every page", () => {
 
     expect(hrefs).toContain("/components/button");
     expect(hrefs).toContain("/data-table/sorting");
+    expect(hrefs).toContain("/data-table/parts");
     expect(getLinks(homeList)).toEqual(links);
     expect(
       hrefs.findIndex((href) => href.startsWith("/data-table")),
@@ -503,7 +631,11 @@ describe("the list of every page", () => {
       hrefs.findLastIndex((href) => href.startsWith("/components/")),
     );
 
-    const headings = [...GROUPS, "Data table", ...DATA_TABLE_GROUPS];
+    const dataTableHeadings = DATA_TABLE_SECTIONS.flatMap(
+      ({ title, groups }) =>
+        groups.length === 1 ? [title] : [title, ...groups],
+    );
+    const headings = [...GROUPS, "Data table", ...dataTableHeadings];
     expect(getSubheadings(homeList)).toEqual(headings);
     expect(getSubheadings(indexList)).toEqual(headings);
   });
@@ -585,6 +717,82 @@ describe("the data table overview", () => {
     expect(note).toMatch(
       /<a\b[^>]*href="\/data-table\/list-view"[^>]*>List view and cards<\/a>/,
     );
+  });
+
+  it("uses the Every page heading and lists the four sections with group headings only under Features", async () => {
+    const main = getMain(await renderPage("/data-table"));
+    const featureGroups =
+      DATA_TABLE_SECTIONS.find(({ title }) => title === "Features")?.groups ??
+      [];
+
+    expect(getHeadings(main)).toEqual([
+      { level: 1, text: "Data table" },
+      { level: 2, text: "Every page" },
+      { level: 3, text: "Start" },
+      { level: 3, text: "Features" },
+      ...featureGroups.map((text) => ({ level: 4, text })),
+      { level: 3, text: "Components" },
+      { level: 3, text: "Customization" },
+      { level: 2, text: "Install" },
+    ]);
+  });
+});
+
+const DATA_TABLE_DOC_FILES = import.meta.glob<DataTableDoc>(
+  "../content/data-table/*.ts",
+  { eager: true, import: "default" },
+);
+
+describe("the data table sections", () => {
+  it("holds each name of DATA_TABLE_GROUPS once in DATA_TABLE_SECTIONS, in the same order", () => {
+    const sectionGroups = DATA_TABLE_SECTIONS.flatMap(({ groups }) => groups);
+
+    expect(DATA_TABLE_SECTIONS.map(({ title }) => title)).toEqual([
+      "Start",
+      "Features",
+      "Components",
+      "Customization",
+    ]);
+    expect(sectionGroups).toEqual([...DATA_TABLE_GROUPS]);
+    expect(new Set(sectionGroups).size).toBe(DATA_TABLE_GROUPS.length);
+  });
+
+  it("places every data table doc in exactly one section", () => {
+    const allDocs = Object.values(DATA_TABLE_DOC_FILES);
+
+    expect(allDocs.length).toBeGreaterThan(0);
+
+    for (const doc of allDocs) {
+      const matchingSections = DATA_TABLE_DOCS_BY_SECTION.filter(({ groups }) =>
+        groups.some(({ docs }) => docs.some(({ slug }) => slug === doc.slug)),
+      );
+      const totalOccurrences = DATA_TABLE_DOCS_BY_SECTION.flatMap(
+        ({ groups }) => groups.flatMap(({ docs }) => docs),
+      ).filter(({ slug }) => slug === doc.slug).length;
+
+      expect(matchingSections).toHaveLength(1);
+      expect(totalOccurrences).toBe(1);
+    }
+
+    expect(DATA_TABLE_DOCS).toHaveLength(allDocs.length);
+
+    const componentsSection = DATA_TABLE_DOCS_BY_SECTION.find(
+      ({ title }) => title === "Components",
+    );
+    const componentSlugs =
+      componentsSection?.groups.flatMap(({ docs }) =>
+        docs.map(({ slug }) => slug),
+      ) ?? [];
+    expect(componentSlugs).toEqual(["parts", "toolbar", "replace-parts"]);
+
+    const customizationSection = DATA_TABLE_DOCS_BY_SECTION.find(
+      ({ title }) => title === "Customization",
+    );
+    const customizationSlugs =
+      customizationSection?.groups.flatMap(({ docs }) =>
+        docs.map(({ slug }) => slug),
+      ) ?? [];
+    expect(customizationSlugs).toContain("look");
   });
 });
 
@@ -681,5 +889,17 @@ describe("the home page skill command", () => {
     const plainText = getMain(await renderPage("/")).replace(/<[^>]+>/g, "");
 
     expect(plainText).toContain("npx skills add romardoinog/harmos-ui-skill");
+  });
+});
+
+describe("the usage guide", () => {
+  it("names both icon sets in /guides/usage", async () => {
+    const plainText = getMain(await renderPage("/guides/usage")).replace(
+      /<[^>]+>/g,
+      "",
+    );
+
+    expect(plainText).toContain("Generative Icons");
+    expect(plainText).toContain("Lucide");
   });
 });
