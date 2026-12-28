@@ -1,6 +1,7 @@
 import { type Table } from "../../../core/table";
 import { type ColumnState } from "../../../types/column";
-import { type RowId, type RowReplacement } from "../../rows/types";
+import { getShownRow, isRemoval } from "../../editing/utils/saved-row";
+import { type RowId } from "../../rows/types";
 import { type PasteData, type PasteTargets } from "./get-paste-targets";
 import parsePastedValue from "./parse-pasted-value";
 
@@ -44,19 +45,15 @@ function fillRow(
   return hasValue ? row : null;
 }
 
-function getStoredRow(result: object | RowReplacement): object {
-  return "_action" in result && result._action === "replace" && "row" in result
-    ? result.row
-    : result;
-}
-
-/** Asks the app to save a new row. Null if the app refuses it. */
+/** Asks the app to save a new row. Null if the app refuses or deletes it. */
 async function saveNewRow(table: Table, newRow: object, createdRow: object) {
   const { processRowUpdate, onProcessRowUpdateError } = table.store.getProps();
   if (processRowUpdate == null) return newRow;
   const rowId = table.api.getRowId(createdRow);
   try {
-    return getStoredRow(await processRowUpdate(newRow, createdRow, { rowId }));
+    const result = await processRowUpdate(newRow, createdRow, { rowId });
+    // The app can answer with a part of the row, for example with the id of the server.
+    return isRemoval(result) ? null : getShownRow(result, newRow);
   } catch (error) {
     if (onProcessRowUpdateError == null) console.error(error);
     else onProcessRowUpdateError(error);
