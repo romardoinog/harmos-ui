@@ -136,13 +136,18 @@ function useRowsTop(hasRows: boolean): number {
 
 /**
  * Whether the place below the titles is too low for the picture, one line of text and a button. Without a
- * `height`, the table grows with its content. A `viewportHeight` of 0 is not measured yet.
+ * `height`, the table grows with its content. A place of 0 pixels is not measured yet.
  */
-function useIsTooLow(top: number): boolean {
-  return useTableValue(({ store }) => {
-    const { viewportHeight } = store.getState();
-    if (store.getProps().height == null || viewportHeight === 0) return false;
-    return viewportHeight - top < PICTURE_SPACE;
+function useIsTooLow(top: number, isCover: boolean): boolean {
+  const { totalHeight } = useHeadSizes();
+  return useTableValue(({ elements, store }) => {
+    // Without a cover, the message takes its space from the scroll area. The box around both keeps
+    // its height, so the picture cannot change the answer.
+    const place = isCover
+      ? store.getState().viewportHeight
+      : (elements.viewport?.parentElement?.clientHeight ?? 0);
+    if (store.getProps().height == null || place === 0) return false;
+    return place - (isCover ? top : totalHeight) < PICTURE_SPACE;
   });
 }
 
@@ -170,7 +175,11 @@ export default function Overlays() {
     ({ selectors }) => selectors.pageRowIds().length > 0,
   );
   const top = useRowsTop(hasRows);
-  const hidePicture = useIsTooLow(top);
+  // With a `height`, the grid fills it also without rows, and the text covers its empty part.
+  const isCover = hasRows
+    ? name !== "error"
+    : height != null && name !== "noColumns" && !isCards;
+  const hidePicture = useIsTooLow(top, isCover);
   if (name == null) return null;
   if (name === "loadingNext") return <NextRowsProgress />;
 
@@ -199,10 +208,6 @@ export default function Overlays() {
       </div>
     );
   }
-  // With a `height`, the grid fills it also without rows, and the text covers its empty part.
-  const isCover = hasRows
-    ? name !== "error"
-    : height != null && name !== "noColumns" && !isCards;
   return (
     // This box also stands around a content that covers nothing. Without it, a change of the layout
     // would mount `EmptyText` again, and a screen reader would say the text twice.

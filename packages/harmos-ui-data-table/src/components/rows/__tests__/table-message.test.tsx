@@ -93,6 +93,30 @@ function setViewportHeight(height: number) {
   });
 }
 
+function setAreaHeights({
+  column: columnHeight,
+  viewport: viewportHeight,
+}: {
+  column: number;
+  viewport: number;
+}) {
+  const viewport = screen.getByRole("grid").parentElement;
+  if (viewport == null) throw new Error("There is no viewport.");
+  const column = viewport.parentElement;
+  if (column == null) throw new Error("There is no flex column.");
+  Object.defineProperty(column, "clientHeight", {
+    configurable: true,
+    get: () => columnHeight,
+  });
+  Object.defineProperty(viewport, "clientHeight", {
+    configurable: true,
+    get: () => viewportHeight,
+  });
+  act(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
+}
+
 afterEach(cleanup);
 
 describe("TableMessage", () => {
@@ -567,6 +591,115 @@ describe("picture visibility by available height", () => {
     expect(apiRef.current?.getState().viewportHeight).toBe(HEAD_HEIGHT + 100);
     const picture = expectOnePicture(container);
     expectBefore(picture, screen.getByText(ROWS_LABELS.noRows, SHOWN));
+  });
+
+  it("shows the picture in cards with a height when the flex column fits and the scroll area is low", () => {
+    const { container } = render(
+      <DataTable
+        label="People"
+        rows={NO_PEOPLE}
+        columns={COLUMNS}
+        layout="cards"
+        height={425}
+      />,
+    );
+
+    setAreaHeights({ column: 425, viewport: 205 });
+
+    const picture = expectOnePicture(container);
+    expectBefore(picture, screen.getByText(ROWS_LABELS.noRows, SHOWN));
+  });
+
+  it("keeps showing the picture in cards when the scroll area grows and shrinks inside a tall flex column", () => {
+    const { container } = render(
+      <DataTable
+        label="People"
+        rows={NO_PEOPLE}
+        columns={COLUMNS}
+        layout="cards"
+        height={425}
+      />,
+    );
+
+    setAreaHeights({ column: 425, viewport: 205 });
+    expectOnePicture(container);
+
+    setAreaHeights({ column: 425, viewport: 425 });
+    expectOnePicture(container);
+
+    setAreaHeights({ column: 425, viewport: 205 });
+    expectOnePicture(container);
+  });
+
+  it("hides the picture in cards at a 207-pixel flex column and shows it at 208 pixels", () => {
+    const { container } = render(
+      <DataTable
+        label="People"
+        rows={NO_PEOPLE}
+        columns={COLUMNS}
+        layout="cards"
+        height={208}
+      />,
+    );
+
+    setAreaHeights({ column: 207, viewport: 47 });
+
+    expect(container.querySelector(PICTURE_SELECTOR)).toBeNull();
+    expect(screen.getByText(ROWS_LABELS.noRows, SHOWN)).toBeDefined();
+
+    setAreaHeights({ column: 208, viewport: 48 });
+
+    const picture = expectOnePicture(container);
+    expectBefore(picture, screen.getByText(ROWS_LABELS.noRows, SHOWN));
+  });
+
+  it("shows the picture and Manage columns button when a table with height has no rows and every column hidden", () => {
+    const { container } = render(
+      <DataTable
+        label="People"
+        rows={NO_PEOPLE}
+        columns={COLUMNS}
+        columnVisibilityModel={HIDDEN}
+        height={418}
+      />,
+    );
+
+    setAreaHeights({ column: 418, viewport: 210 });
+
+    const picture = expectOnePicture(container);
+    const text = screen.getByText(ROWS_LABELS.noColumns, SHOWN);
+    const button = screen.getByRole("button", {
+      name: ROWS_LABELS.showColumns,
+    });
+    expectBefore(picture, text);
+    expectBefore(text, button);
+  });
+
+  it("shows the picture on a failed load without rows in cards with a height when the flex column fits", async () => {
+    const getRows = vi
+      .fn<DataSource<Person>["getRows"]>()
+      .mockRejectedValueOnce(new Error("offline"));
+    const { container } = render(
+      <DataTable
+        label="People"
+        columns={COLUMNS}
+        dataSource={{ getRows }}
+        layout="cards"
+        height={425}
+      />,
+    );
+
+    setAreaHeights({ column: 425, viewport: 190 });
+
+    const alert = await screen.findByRole("alert");
+    const picture = expectOnePicture(alert);
+    expect(container.querySelectorAll(PICTURE_SELECTOR)).toHaveLength(1);
+    const text = within(alert).getByText(ROWS_LABELS.loadError);
+    const retry = within(alert).getByRole("button", {
+      name: ROWS_LABELS.retry,
+    });
+    expectBefore(picture, text);
+    expectBefore(text, retry);
   });
 });
 
