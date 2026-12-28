@@ -4,6 +4,7 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
+  useMemo,
 } from "react";
 import { Field } from "@base-ui/react/field";
 import { Fieldset } from "@base-ui/react/fieldset";
@@ -22,8 +23,11 @@ const controlStyles = createStyles({
   },
 });
 
-/** Tells a `FormControlLabel` that it is inside a `FormControl`. */
-const FormControlContext = createContext(false);
+/** What a `FormControlLabel` reads from the `FormControl` around it. It is null without one. */
+const FormControlContext = createContext<Readonly<{
+  hasName: boolean;
+  error: boolean;
+}> | null>(null);
 
 /** The props of `FormControl`. */
 export interface FormControlProps
@@ -55,17 +59,21 @@ export default function FormControl(inProps: FormControlProps) {
     { className, classes },
     { error },
   );
+  const hasName = props.name != null;
+  const group = useMemo(() => ({ hasName, error }), [hasName, error]);
   return (
     <Field.Root
       {...props}
       invalid={error}
-      render={<Fieldset.Root />}
+      // The field disables the controls of Base UI only. A disabled `fieldset` disables a native
+      // control and a button too.
+      render={<Fieldset.Root disabled={props.disabled} />}
       className={slot.root}
     >
       {label == null ? null : (
         <Fieldset.Legend className={slot.label}>{label}</Fieldset.Legend>
       )}
-      <FormControlContext value={true}>{children}</FormControlContext>
+      <FormControlContext value={group}>{children}</FormControlContext>
       {helperText == null ? null : (
         <Field.Description className={slot.helperText}>
           {helperText}
@@ -98,7 +106,7 @@ const labelStyles = createStyles({
 export interface FormControlLabelProps
   extends Styled<Omit<ComponentProps<"label">, "children">, "root" | "label"> {
   /** The `Checkbox`, `Radio` or `Switch`. */
-  control: ReactElement;
+  control: ReactElement<{ name?: string }>;
   label: ReactNode;
   labelPlacement?: "end" | "start" | "top" | "bottom";
 }
@@ -119,14 +127,27 @@ export function FormControlLabel(inProps: FormControlLabelProps) {
     { className, classes },
     { labelPlacement },
   );
-  const isInFormControl = useContext(FormControlContext);
+  const group = useContext(FormControlContext);
   const content = (
     <>
       {control}
       <span className={slot.label}>{label}</span>
     </>
   );
-  if (isInFormControl) {
+  if (group != null && !group.hasName && control.props.name != null) {
+    // Base UI gives a control the name of its nearest field, and a field without a name removes
+    // it. A field per choice keeps the name of the choice, so a form sends its value.
+    return (
+      <Field.Root
+        invalid={group.error}
+        render={<label {...props} />}
+        className={slot.root}
+      >
+        {content}
+      </Field.Root>
+    );
+  }
+  if (group != null) {
     // A field knows one control. Each `Field.Item` holds the ids of its own control, so that
     // every choice keeps its own name.
     return (
