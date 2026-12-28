@@ -22,12 +22,18 @@ export interface FormulaPlace {
   cell: FormulaCellPlace;
 }
 
-/** Turns the relative parts of `B2` into the field and the row id. A `$` part stays a position. */
-function nameCell(cell: CellReference, view: FormulaView): CellReference {
-  const { column, row } = cell;
+/**
+ * Turns the relative parts of `B2` into the field and the row id. A `$` part stays a position. Null
+ * if a relative part names no cell. The typed text then stays, because a position would get a `$`.
+ */
+function nameCell(
+  { column, row }: CellReference,
+  view: FormulaView,
+): CellReference | null {
   const field =
     column.by === "relative" ? view.fields[column.position - 1] : null;
   const id = row.by === "relative" ? view.rowIds[row.position - 1] : null;
+  if (field === undefined || id === undefined) return null;
   return {
     kind: "cell",
     column: field == null ? column : { by: "field", field },
