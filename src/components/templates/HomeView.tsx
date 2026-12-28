@@ -4,11 +4,10 @@ import { Link } from "@tanstack/react-router";
 
 import { AGENT_LINES } from "../../constants/agentLines";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
-import { DOCS_BY_GROUP } from "../../content/componentDocs";
 import CodeBlock from "../molecules/CodeBlock";
-import PageIndex from "../molecules/PageIndex";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
+import SiteIndex from "../organisms/SiteIndex";
 
 const MATERIAL_CODE = `import { Button } from "@mui/material";
 
@@ -167,15 +166,10 @@ export default function HomeView() {
       </Section>
       <Section
         title="Every component"
-        text="Each page shows live examples, their code and the API."
+        text="The pages of both packages show live examples, their code and the API."
         action={null}
       >
-        <PageIndex
-          groups={DOCS_BY_GROUP}
-          renderLink={(slug) => (
-            <Link to="/components/$slug" params={{ slug }} />
-          )}
-        />
+        <SiteIndex />
       </Section>
     </main>
   );

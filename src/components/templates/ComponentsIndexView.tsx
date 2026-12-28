@@ -1,10 +1,10 @@
 import { Typography } from "@romardoinog/harmos-ui";
-import { Link } from "@tanstack/react-router";
 
-import { COMPONENT_DOCS, DOCS_BY_GROUP } from "../../content/componentDocs";
-import PageIndex from "../molecules/PageIndex";
+import { COMPONENT_DOCS } from "../../content/componentDocs";
+import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
+import SiteIndex from "../organisms/SiteIndex";
 
-/** The first page of the components half: every component by group. */
+/** The overview of the components: every page of both packages by group. */
 export default function ComponentsIndexView() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10">
@@ -14,15 +14,13 @@ export default function ComponentsIndexView() {
           Components
         </Typography>
         <Typography className="max-w-2xl" color="muted">
-          The {COMPONENT_DOCS.length} pages of the package
-          @romardoinog/harmos-ui. Each one has live examples, their code and the
-          API.
+          {COMPONENT_DOCS.length} pages of the package @romardoinog/harmos-ui,
+          and {DATA_TABLE_DOCS.length} pages of the package
+          @romardoinog/harmos-ui-data-table. They show live examples, their code
+          and the API.
         </Typography>
       </header>
-      <PageIndex
-        groups={DOCS_BY_GROUP}
-        renderLink={(slug) => <Link to="/components/$slug" params={{ slug }} />}
-      />
+      <SiteIndex />
     </div>
   );
 }

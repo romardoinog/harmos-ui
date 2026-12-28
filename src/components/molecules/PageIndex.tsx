@@ -7,12 +7,15 @@ interface PageIndexGroup {
   docs: ReadonlyArray<{ slug: string; title: string }>;
 }
 
-/** Every page of one half of the site, by group. */
+/** The links to the pages of one package, by group. */
 export default function PageIndex({
   groups,
+  groupHeading: GroupHeading = "h3",
   renderLink,
 }: {
   groups: ReadonlyArray<PageIndexGroup>;
+  /** The heading element of each group, one level below the heading above the list. */
+  groupHeading?: "h3" | "h4";
   /** Returns the router link of a page. */
   renderLink: (slug: string) => ReactElement;
 }) {
@@ -25,7 +28,7 @@ export default function PageIndex({
           // Padding and not a margin, because a column drops the margin of its last group.
           className="flex break-inside-avoid flex-col gap-3 pb-10"
         >
-          <Typography variant="subtitle2" render={<h3 />}>
+          <Typography variant="subtitle2" render={<GroupHeading />}>
             {group}
           </Typography>
           <ul className="flex flex-col gap-2 text-sm">

@@ -21,7 +21,7 @@ function renderPageLink(slug: string) {
   return <Link {...getPageLink("dataTable", slug)} />;
 }
 
-/** The first page of the data table half: a running table, every feature and the install. */
+/** The overview of the data table: a running table, every feature and the install. */
 export default function DataTableIndexView() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-14">

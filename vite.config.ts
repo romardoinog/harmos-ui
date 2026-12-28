@@ -8,7 +8,7 @@ export default defineConfig({
     tanstackStart({
       router: { quoteStyle: "double", semicolons: true },
       // Prerender mode: the build writes one HTML file per page into `dist/client`. It starts at the
-      // routes without a parameter and follows every link, so it reaches each page of the two menus.
+      // routes without a parameter and follows every link, so it reaches each page of the menu.
       prerender: {
         enabled: true,
         crawlLinks: true,

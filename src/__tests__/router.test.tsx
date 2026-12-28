@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
+import { DATA_TABLE_GROUPS, GROUPS } from "../constants/groups";
 import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
 import { API } from "../generated/api";
@@ -15,14 +16,40 @@ async function renderPage(path: string): Promise<string> {
   return renderToString(<RouterProvider router={router} />);
 }
 
+/** Returns the HTML of every `<nav aria-label="Pages">`, the menu at the side. */
+function getMenus(html: string): Array<string> {
+  return Array.from(
+    html.matchAll(/<nav\b[^>]*aria-label="Pages"[^>]*>[\s\S]*?<\/nav>/g),
+    (match) => match[0],
+  );
+}
+
+/** Returns the address and the text of every link in an HTML fragment, in order. */
+function getLinks(fragment: string): Array<{ href: string; text: string }> {
+  return Array.from(
+    fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g),
+    (match) => ({
+      href: match[1]?.match(/\bhref="([^"]*)"/)?.[1] ?? "",
+      text: (match[2] ?? "").replace(/<[^>]+>/g, ""),
+    }),
+  );
+}
+
 /** Returns the address of every link in the menu at the side. */
 function getMenuLinks(html: string): Array<string> {
-  const start = html.indexOf('<nav aria-label="Pages"');
-  if (start === -1) return [];
-  const menu = html.slice(start, html.indexOf("</nav>", start));
+  return getLinks(getMenus(html)[0] ?? "").map(({ href }) => href);
+}
+
+/** Returns the opening tag and the text of every `<button>` in an HTML fragment, in order. */
+function getButtons(
+  fragment: string,
+): Array<{ openTag: string; text: string }> {
   return Array.from(
-    menu.matchAll(/href="([^"]*)"/g),
-    (match) => match[1] ?? "",
+    fragment.matchAll(/(<button\b[^>]*>)([\s\S]*?)<\/button>/g),
+    (match) => ({
+      openTag: match[1] ?? "",
+      text: (match[2] ?? "").replace(/<[^>]+>/g, ""),
+    }),
   );
 }
 
@@ -37,8 +64,10 @@ function isPageBroken(html: string): boolean {
 describe("the pages of the site", () => {
   // The test renders about 155 pages, which takes longer than the default of 5 seconds.
   it("every page of the menu has a route", { timeout: 120_000 }, async () => {
-    const componentLinks = getMenuLinks(await renderPage("/components"));
-    const dataTableLinks = getMenuLinks(await renderPage("/data-table"));
+    const componentsPage = await renderPage("/components");
+    const dataTablePage = await renderPage("/data-table");
+    const componentLinks = getMenuLinks(componentsPage);
+    const dataTableLinks = getMenuLinks(dataTablePage);
 
     expect(componentLinks.length).toBeGreaterThan(10);
     expect(dataTableLinks.length).toBeGreaterThan(10);
@@ -58,11 +87,20 @@ describe("the pages of the site", () => {
       ]),
     );
 
+    // The menu of a data table page holds every page of the site.
+    expect(dataTableLinks).toEqual(expect.arrayContaining(componentLinks));
+
+    // Each page renders once: the two pages above are already here.
+    const rendered = new Map([
+      ["/components", componentsPage],
+      ["/data-table", dataTablePage],
+    ]);
     const brokenPages: Array<string> = [];
-    for (const path of [...componentLinks, ...dataTableLinks]) {
+    for (const path of new Set([...componentLinks, ...dataTableLinks])) {
       // A page that throws joins the list, so that the failure names it.
       try {
-        if (isPageBroken(await renderPage(path))) brokenPages.push(path);
+        const html = rendered.get(path) ?? (await renderPage(path));
+        if (isPageBroken(html)) brokenPages.push(path);
       } catch (error) {
         brokenPages.push(`${path}: ${String(error)}`);
       }
@@ -80,18 +118,15 @@ describe("the pages of the site", () => {
     },
   );
 
-  // The build writes 404.html from one such page, so the label must not follow the address.
   it.each([
     "/no-such-page",
     "/data-table/no/such/page",
     "/components/no/such/page",
   ])(
-    "an address without a route names Harmos UI on the package button: %s",
+    "an address without a route shows the not-found page: %s",
     async (path) => {
       const html = await renderPage(path);
 
-      expect(html).toContain('aria-label="Harmos UI, choose a package"');
-      expect(html).not.toContain('aria-label="Data table, choose a package"');
       expect(html).toContain("This page does not exist");
     },
   );
@@ -103,27 +138,14 @@ describe("the pages of the site", () => {
     expect(nested).toBe(flat);
   });
 
-  it.each([
-    ["/data-table", 'aria-label="Data table, choose a package"'],
-    ["/data-table/formulas", 'aria-label="Data table, choose a package"'],
-    ["/components/button", 'aria-label="Harmos UI, choose a package"'],
-    ["/", 'aria-label="Harmos UI, choose a package"'],
-  ])(
-    "the package button of a page with a route names its half of the site: %s",
-    async (path, label) => {
+  it.each(["/", "/components/button", "/data-table", "/no-such-page"])(
+    "no package dropdown is on the page: %s",
+    async (path) => {
       const html = await renderPage(path);
 
-      expect(html).toContain(label);
+      expect(html).not.toContain("choose a package");
     },
   );
-
-  // The data-table page route has this address, so the page stays in that half.
-  it("an unknown page name under /data-table keeps the Data table label", async () => {
-    const html = await renderPage("/data-table/nope");
-
-    expect(html).toContain('aria-label="Data table, choose a package"');
-    expect(html).toContain("This page does not exist");
-  });
 
   it("the build renders the home page in light mode with the Ctrl K label", async () => {
     const html = await renderPage("/");
@@ -221,70 +243,190 @@ describe("deferred example cards", () => {
   });
 });
 
-const HEADER_SECTION_HREFS = [
-  "/components",
-  "/data-table",
-  "/guides/installation",
-] as const;
-
 /** Returns the HTML of `<nav aria-label="Main">...</nav>`, or null if missing. */
 function getMainNav(html: string): string | null {
   const match = html.match(/<nav\b[^>]*aria-label="Main"[^>]*>[\s\S]*?<\/nav>/);
   return match?.[0] ?? null;
 }
 
-/** Returns the opening `<a ...>` tag for `href` inside `nav`, or null if missing. */
-function getAnchorOpenTag(nav: string, href: string): string | null {
-  for (const match of nav.matchAll(/<a\b[^>]*>/g)) {
-    const tag = match[0];
-    if (tag.includes(`href="${href}"`)) return tag;
-  }
-  return null;
+/** Returns the HTML of the app bar, the first `<header>` of the page, or null if missing. */
+function getAppBar(html: string): string | null {
+  return html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? null;
 }
 
 describe("the header section links", () => {
-  it.each([
-    { path: "/components/button", activeHref: "/components" },
-    { path: "/data-table/sorting", activeHref: "/data-table" },
-    { path: "/guides/theme", activeHref: "/guides/installation" },
-  ])(
-    "marks only $activeHref as current in the main nav on $path",
-    async ({ path, activeHref }) => {
-      const html = await renderPage(path);
-      const nav = getMainNav(html);
-
-      expect(nav).not.toBeNull();
-      if (nav == null) return;
-
-      for (const href of HEADER_SECTION_HREFS) {
-        const tag = getAnchorOpenTag(nav, href);
-        expect(tag).not.toBeNull();
-        if (tag == null) continue;
-
-        if (href === activeHref) {
-          expect(tag).toContain("aria-current=");
-        } else {
-          expect(tag).not.toContain("aria-current");
-        }
-      }
-    },
-  );
-
-  it.each(["/", "/no-such-page"])(
-    "renders the three main nav links with no active section on %s",
+  it.each(["/", "/data-table/sorting"])(
+    "holds exactly Guides, then Components, in the main nav on %s",
     async (path) => {
-      const html = await renderPage(path);
-      const nav = getMainNav(html);
+      const nav = getMainNav(await renderPage(path));
 
       expect(nav).not.toBeNull();
       if (nav == null) return;
 
-      for (const href of HEADER_SECTION_HREFS) {
-        expect(getAnchorOpenTag(nav, href)).not.toBeNull();
-      }
-      expect(nav).not.toContain("aria-current");
+      expect(getLinks(nav)).toEqual([
+        { href: "/guides/installation", text: "Guides" },
+        { href: "/components", text: "Components" },
+      ]);
     },
   );
+
+  it.each([
+    { path: "/components", current: ["/components"] },
+    { path: "/components/button", current: ["/components"] },
+    { path: "/data-table", current: ["/components"] },
+    { path: "/data-table/sorting", current: ["/components"] },
+    { path: "/guides/theme", current: ["/guides/installation"] },
+    { path: "/", current: [] },
+    { path: "/no-such-page", current: [] },
+  ])(
+    "marks $current as current in the main nav on $path",
+    async ({ path, current }) => {
+      const nav = getMainNav(await renderPage(path));
+
+      expect(nav).not.toBeNull();
+      if (nav == null) return;
+
+      const links = Array.from(
+        nav.matchAll(/<a\b[^>]*>/g),
+        (match) => match[0],
+      );
+      expect(links.length).toBeGreaterThan(0);
+      const marked = links
+        .filter((tag) => tag.includes("aria-current"))
+        .map((tag) => tag.match(/\bhref="([^"]*)"/)?.[1]);
+      expect(marked).toEqual(current);
+    },
+  );
+
+  it.each(["/", "/data-table/sorting"])(
+    "links the logo and the name Harmos UI to the home page with one link on %s",
+    async (path) => {
+      const appBar = getAppBar(await renderPage(path));
+
+      expect(appBar).not.toBeNull();
+      if (appBar == null) return;
+
+      const homeLinks = Array.from(
+        appBar.matchAll(/<a\b[^>]*\bhref="\/"[^>]*>[\s\S]*?<\/a>/g),
+        (match) => match[0],
+      );
+      expect(homeLinks).toHaveLength(1);
+      expect(getLinks(homeLinks[0] ?? "")).toEqual([
+        { href: "/", text: "Harmos UI" },
+      ]);
+      expect(homeLinks[0]).toContain("<svg");
+    },
+  );
+});
+
+describe("the menu of the docs pages", () => {
+  it("holds the components, the guides and the data table on a data table page", async () => {
+    const html = await renderPage("/data-table/sorting");
+
+    expect(getMenus(html)).toHaveLength(1);
+    expect(getMenuLinks(html)).toEqual(
+      expect.arrayContaining([
+        "/components",
+        "/components/button",
+        "/guides/installation",
+        "/data-table",
+        "/data-table/start",
+        "/data-table/agent-guide",
+      ]),
+    );
+  });
+
+  it("names the link to each overview Overview", async () => {
+    const menu = getMenus(await renderPage("/data-table/sorting"))[0];
+
+    expect(menu).toBeDefined();
+    if (menu == null) return;
+
+    const links = getLinks(menu);
+    expect(links).toContainEqual({ href: "/components", text: "Overview" });
+    expect(links).toContainEqual({ href: "/data-table", text: "Overview" });
+  });
+
+  it("orders Guides, the groups of components, then Data table with its groups", async () => {
+    const menu = getMenus(await renderPage("/data-table/sorting"))[0];
+
+    expect(menu).toBeDefined();
+    if (menu == null) return;
+
+    expect(getButtons(menu).map(({ text }) => text)).toEqual([
+      "Guides",
+      ...GROUPS,
+      "Data table",
+      ...DATA_TABLE_GROUPS,
+    ]);
+  });
+
+  it.each([
+    { path: "/data-table", expanded: "true" },
+    { path: "/data-table/sorting", expanded: "true" },
+    { path: "/data-table/agent-guide", expanded: "true" },
+    { path: "/components", expanded: "false" },
+    { path: "/components/button", expanded: "false" },
+    { path: "/guides/theme", expanded: "false" },
+  ])(
+    "renders the Data table category with aria-expanded=$expanded on $path",
+    async ({ path, expanded }) => {
+      const menu = getMenus(await renderPage(path))[0];
+
+      expect(menu).toBeDefined();
+      if (menu == null) return;
+
+      const category = getButtons(menu).find(
+        ({ text }) => text === "Data table",
+      );
+      expect(category).toBeDefined();
+      expect(category?.openTag).toContain(`aria-expanded="${expanded}"`);
+      const holdsDataTableLinks = getLinks(menu).some(({ href }) =>
+        href.startsWith("/data-table"),
+      );
+      expect(holdsDataTableLinks).toBe(expanded === "true");
+    },
+  );
+});
+
+/** Returns the HTML of `<main>`, or an empty string if missing. */
+function getMain(html: string): string {
+  return html.match(/<main\b[^>]*>[\s\S]*<\/main>/)?.[0] ?? "";
+}
+
+/** Returns the text of every heading below level 1 in an HTML fragment, in order. */
+function getSubheadings(fragment: string): Array<string> {
+  return Array.from(
+    fragment.matchAll(/<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>/g),
+    (match) => (match[2] ?? "").replace(/<[^>]+>/g, ""),
+  );
+}
+
+describe("the list of every page", () => {
+  it("is the same on the home page and on /components, with the data table after the components", async () => {
+    const home = getMain(await renderPage("/"));
+    const index = getMain(await renderPage("/components"));
+    const headingEnd = "Every component</h2>";
+    const headingStart = home.indexOf(headingEnd);
+
+    expect(headingStart).toBeGreaterThan(-1);
+    const homeList = home.slice(headingStart + headingEnd.length);
+    const links = getLinks(index);
+    const hrefs = links.map(({ href }) => href);
+
+    expect(hrefs).toContain("/components/button");
+    expect(hrefs).toContain("/data-table/sorting");
+    expect(getLinks(homeList)).toEqual(links);
+    expect(
+      hrefs.findIndex((href) => href.startsWith("/data-table")),
+    ).toBeGreaterThan(
+      hrefs.findLastIndex((href) => href.startsWith("/components/")),
+    );
+
+    const headings = [...GROUPS, "Data table", ...DATA_TABLE_GROUPS];
+    expect(getSubheadings(homeList)).toEqual(headings);
+    expect(getSubheadings(index)).toEqual(headings);
+  });
 });
 
 /** Returns the HTML of `<section ... aria-label="Components in use">...</section>`, or null if missing. */

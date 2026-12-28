@@ -1,7 +1,5 @@
 import { type ReactElement, useState } from "react";
 import {
-  Button,
-  Collapsible,
   List,
   ListItem,
   ListItemButton,
@@ -9,22 +7,22 @@ import {
 } from "@romardoinog/harmos-ui";
 import { Link, trimPathRight, useLocation } from "@tanstack/react-router";
 
-import { getSectionId, SECTIONS } from "../../constants/sections";
 import { DOCS_BY_GROUP } from "../../content/componentDocs";
 import { DATA_TABLE_DOCS_BY_GROUP } from "../../content/dataTableDocs";
 import { GUIDE_DOCS } from "../../content/guideDocs";
-import useSectionId from "../../hooks/useSectionId";
 import { getPageLink } from "../../utils/getPageLink";
-
-import { ChevronDown } from "lucide-react";
+import NavMenuSection from "./NavMenuSection";
 
 interface MenuGroup {
+  /** The part of the menu, then the title: `components:Inputs`. Two parts can have groups with one title. */
+  key: string;
   title: string;
   items: ReadonlyArray<{ path: string; title: string; link: ReactElement }>;
 }
 
 const COMPONENT_MENU: ReadonlyArray<MenuGroup> = [
   {
+    key: "components:Guides",
     title: "Guides",
     items: GUIDE_DOCS.map(({ slug, title }) => ({
       path: `/guides/${slug}`,
@@ -33,6 +31,7 @@ const COMPONENT_MENU: ReadonlyArray<MenuGroup> = [
     })),
   },
   ...DOCS_BY_GROUP.map(({ group, docs }) => ({
+    key: `components:${group}`,
     title: group,
     items: docs.map(({ slug, title }) => ({
       path: `/components/${slug}`,
@@ -44,6 +43,7 @@ const COMPONENT_MENU: ReadonlyArray<MenuGroup> = [
 
 const DATA_TABLE_MENU: ReadonlyArray<MenuGroup> = DATA_TABLE_DOCS_BY_GROUP.map(
   ({ group, docs }) => ({
+    key: `data-table:${group}`,
     title: group,
     items: docs.map(({ slug, title }) => ({
       path: `/data-table/${slug}`,
@@ -53,10 +53,14 @@ const DATA_TABLE_MENU: ReadonlyArray<MenuGroup> = DATA_TABLE_DOCS_BY_GROUP.map(
   }),
 );
 
-const MENUS = {
-  components: COMPONENT_MENU,
-  "data-table": DATA_TABLE_MENU,
-} as const;
+const ALL_GROUPS = [...COMPONENT_MENU, ...DATA_TABLE_MENU];
+
+/** The key of the category "Data table", which holds the groups of `DATA_TABLE_MENU`. */
+const DATA_TABLE_KEY = "data-table";
+
+function isDataTablePath(pathname: string): boolean {
+  return /^\/data-table(\/|$)/.test(pathname);
+}
 
 interface NavMenuGroupProps {
   group: MenuGroup;
@@ -73,24 +77,12 @@ function NavMenuGroup({
   onToggle,
   onNavigate,
 }: NavMenuGroupProps) {
-  const isActive = group.items.some(({ path }) => path === pathname);
   return (
-    <Collapsible
-      open={isOpen}
-      onChange={(_, open) => onToggle(open)}
-      trigger={
-        <Button
-          fullWidth
-          color="secondary"
-          size="small"
-          className={`group justify-between text-start text-xs font-semibold ${isActive ? "text-ink" : "text-muted"}`}
-          endIcon={
-            <ChevronDown className="transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none" />
-          }
-        >
-          {group.title}
-        </Button>
-      }
+    <NavMenuSection
+      title={group.title}
+      isOpen={isOpen}
+      isActive={group.items.some(({ path }) => path === pathname)}
+      onToggle={onToggle}
     >
       <List className="px-0 pt-0.5 pb-2">
         {group.items.map(({ path, title, link }) => (
@@ -106,17 +98,17 @@ function NavMenuGroup({
           </ListItem>
         ))}
       </List>
-    </Collapsible>
+    </NavMenuSection>
   );
 }
 
-/** The link to the first page of the open half, above the groups. */
-function OverviewLink({
-  pathname,
-  onNavigate,
-}: Pick<NavMenuGroupProps, "pathname" | "onNavigate">) {
-  const sectionId = useSectionId();
-  const { path } = SECTIONS.find(({ id }) => id === sectionId) ?? SECTIONS[0];
+interface OverviewLinkProps
+  extends Pick<NavMenuGroupProps, "pathname" | "onNavigate"> {
+  path: "/components" | "/data-table";
+}
+
+/** The link to the overview of the components or of the data table, above the groups. */
+function OverviewLink({ path, pathname, onNavigate }: OverviewLinkProps) {
   return (
     <List className="px-0 py-0">
       <ListItem disablePadding>
@@ -134,39 +126,36 @@ function OverviewLink({
   );
 }
 
-/** The collapsed groups of a menu, and the function that opens or closes one. */
+/** The collapsed parts of the menu, and the function that opens or closes one. */
 interface NavGroups {
-  /** Keys in the form `components:Guides`: the id of the half, then the title of the group. */
+  /** The keys of groups, and `data-table` for the category. */
   closedGroups: ReadonlySet<string>;
   onToggleGroup: (groupKey: string, open: boolean) => void;
 }
 
 /**
- * Keeps the collapsed groups of a menu, and opens the group of the new page after a navigation.
+ * Keeps the collapsed parts of the menu, and opens the category and the group of the new page after a navigation.
+ * The category "Data table" starts closed, except on a data table page.
  * Call it in a component that stays mounted: the drawer on a phone unmounts `NavMenu` when it closes, and state inside `NavMenu` would be lost.
  */
 export function useNavGroups(): NavGroups {
   // As in `NavMenu`: the path without the slash at its end.
   const pathname = trimPathRight(useLocation().pathname);
   const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(
-    () => new Set(),
+    () => new Set(isDataTablePath(pathname) ? [] : [DATA_TABLE_KEY]),
   );
   const [prevPathname, setPrevPathname] = useState(pathname);
 
-  // Expand the group for the new route when navigation happens, without reopening groups manually collapsed on the same route.
+  // Expand the parts for the new route when navigation happens, without reopening parts manually collapsed on the same route.
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
-    const sectionId = getSectionId(pathname);
-    const activeGroup = MENUS[sectionId].find((group) =>
-      group.items.some((item) => item.path === pathname),
+    const next = new Set(closedGroups);
+    if (isDataTablePath(pathname)) next.delete(DATA_TABLE_KEY);
+    const activeGroup = ALL_GROUPS.find(({ items }) =>
+      items.some(({ path }) => path === pathname),
     );
-    const activeKey =
-      activeGroup == null ? null : `${sectionId}:${activeGroup.title}`;
-    if (activeKey != null && closedGroups.has(activeKey)) {
-      const next = new Set(closedGroups);
-      next.delete(activeKey);
-      setClosedGroups(next);
-    }
+    if (activeGroup != null) next.delete(activeGroup.key);
+    if (next.size < closedGroups.size) setClosedGroups(next);
   }
 
   function handleToggleGroup(groupKey: string, open: boolean) {
@@ -185,7 +174,7 @@ interface NavMenuProps extends NavGroups {
   onNavigate?: () => void;
 }
 
-/** The menu of the open half of the site. The parent keeps the collapsed groups with `useNavGroups`. */
+/** The menu of every docs page. The parent keeps the collapsed parts with `useNavGroups`. */
 export default function NavMenu({
   closedGroups,
   onToggleGroup,
@@ -194,24 +183,43 @@ export default function NavMenu({
   // A static host can add a slash when it serves `components/button/index.html`. Without the
   // slash, the path equals the path of its menu item.
   const pathname = trimPathRight(useLocation().pathname);
-  const sectionId = useSectionId();
+
+  const renderGroup = (group: MenuGroup) => (
+    <NavMenuGroup
+      key={group.key}
+      group={group}
+      isOpen={!closedGroups.has(group.key)}
+      pathname={pathname}
+      onToggle={(open) => onToggleGroup(group.key, open)}
+      onNavigate={onNavigate}
+    />
+  );
 
   return (
     <nav aria-label="Pages" className="flex flex-col gap-1 px-1.5">
-      <OverviewLink pathname={pathname} onNavigate={onNavigate} />
-      {MENUS[sectionId].map((group) => {
-        const groupKey = `${sectionId}:${group.title}`;
-        return (
-          <NavMenuGroup
-            key={groupKey}
-            group={group}
-            isOpen={!closedGroups.has(groupKey)}
+      <OverviewLink
+        path="/components"
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+      {COMPONENT_MENU.map(renderGroup)}
+      <NavMenuSection
+        title="Data table"
+        isOpen={!closedGroups.has(DATA_TABLE_KEY)}
+        isActive={isDataTablePath(pathname)}
+        onToggle={(open) => onToggleGroup(DATA_TABLE_KEY, open)}
+        // Opens in one step: `DocsLayout` scrolls to the open page right after a navigation and needs the full height.
+        panelClassName="duration-0"
+      >
+        <div className="flex flex-col gap-1 ps-3 pt-0.5">
+          <OverviewLink
+            path="/data-table"
             pathname={pathname}
-            onToggle={(open) => onToggleGroup(groupKey, open)}
             onNavigate={onNavigate}
           />
-        );
-      })}
+          {DATA_TABLE_MENU.map(renderGroup)}
+        </div>
+      </NavMenuSection>
     </nav>
   );
 }
