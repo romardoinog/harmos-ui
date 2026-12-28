@@ -59,6 +59,8 @@ export default function Checkboxes() {
           variant="contained"
           size="small"
           disabled={!hasSelection}
+          // Archive turns this button off. If no message is left, the keyboard focus stays here.
+          focusableWhenDisabled
           onClick={archiveSelected}
         >
           Archive

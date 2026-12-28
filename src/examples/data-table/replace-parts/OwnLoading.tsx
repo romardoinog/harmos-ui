@@ -51,7 +51,13 @@ export default function OwnLoading() {
 
   return (
     <>
-      <Button variant="outlined" loading={isLoading} onClick={checkFlights}>
+      <Button
+        variant="outlined"
+        loading={isLoading}
+        // `loading` turns the button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
+        onClick={checkFlights}
+      >
         Check the flights
       </Button>
       <DataTable
