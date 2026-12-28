@@ -27,6 +27,8 @@ export default function CellButton({
   const touchSize = isCards ? "" : ROW_TOUCH_SIZE;
   return (
     <IconButton
+      // A double-click on the cell opens its editor.
+      onDoubleClick={(event) => event.stopPropagation()}
       {...props}
       size={isCards ? "medium" : "small"}
       disabled={disabled}
