@@ -32,7 +32,7 @@ function setColumnIndex(
   targetIndex: number,
   useVisibleColumns: boolean,
 ) {
-  const { getProps, setState, batch } = table.store;
+  const { getState, getProps, setState, batch } = table.store;
   const { orderedFields, visibleFields } = table.selectors.columns();
   const fields = useVisibleColumns ? visibleFields : orderedFields;
   const target = fields[Math.max(0, Math.min(targetIndex, fields.length - 1))];
@@ -42,12 +42,16 @@ function setColumnIndex(
   const nextIndex = orderedFields.indexOf(target);
   if (oldIndex === -1 || nextIndex === oldIndex) return;
   const change = { field, oldIndex, targetIndex: nextIndex };
+  const nextFields = orderedFields
+    .toSpliced(oldIndex, 1)
+    .toSpliced(nextIndex, 0, field);
+  // A pivot shows other columns. The order of the hidden ones stays for the time after it.
+  const known = new Set(nextFields);
+  for (const other of getState().columnOrder) {
+    if (!known.has(other)) nextFields.push(other);
+  }
   batch(() => {
-    setState({
-      columnOrder: orderedFields
-        .toSpliced(oldIndex, 1)
-        .toSpliced(nextIndex, 0, field),
-    });
+    setState({ columnOrder: nextFields });
     getProps().onColumnOrderChange?.(change);
     table.events.publish("columnOrderChange", change);
   });
