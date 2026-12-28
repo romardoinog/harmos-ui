@@ -61,10 +61,18 @@ function getCellSource(table: Table): CellSource {
   return next;
 }
 
+/** Whether two values are equal. A `valueGetter` often creates an equal `Date` at each read. */
+function isSameValue(a: unknown, b: unknown) {
+  if (!(a instanceof Date && b instanceof Date)) return Object.is(a, b);
+  return Object.is(a.getTime(), b.getTime());
+}
+
 function isSameParams(a: CellParams, b: CellParams) {
   // A change of the rows creates every node again, also the ones that stay equal.
   if (!isSameObject(a.rowNode, b.rowNode)) return false;
-  return isSameObject({ ...a, rowNode: null }, { ...b, rowNode: null });
+  if (!isSameValue(a.value, b.value)) return false;
+  const compared = { rowNode: null, value: null };
+  return isSameObject({ ...a, ...compared }, { ...b, ...compared });
 }
 
 function createReader(id: RowId, field: string) {
