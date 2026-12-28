@@ -9,6 +9,12 @@ const ROUNDING = 1;
 
 const MESSAGE = "[data-message-id]";
 
+/** An element at the top edge of the view, and its distance from the start of the content. */
+interface AnchorPart {
+  element: Element;
+  offset: number;
+}
+
 /** What the scroll area remembers between two scroll events. The functions below change it. */
 export interface ScrollState {
   isAtEnd: boolean;
@@ -22,8 +28,12 @@ export interface ScrollState {
   lastEndTop: number;
   /** The `scrollTop` that the component itself scrolls to at the moment, or null. */
   endTop: number | null;
-  /** The first message in view, and its distance from the start of the content. */
-  anchor: { message: HTMLElement; offset: number } | null;
+  /** Whether the last scroll went up. A message that grows then no longer pulls the person down. */
+  isLeaving: boolean;
+  /** The last message when the view was last settled. */
+  lastMessage: Element | null;
+  /** The first message in view and the parts inside it, from the outside in. Null without one. */
+  anchor: Array<AnchorPart> | null;
   /** The move that `settle` makes once the viewport has a size and something to show, or null. */
   pendingMove: "end" | { messageId: string } | null;
 }
@@ -36,6 +46,8 @@ export const START_STATE: Readonly<ScrollState> = {
   top: 0,
   lastEndTop: 0,
   endTop: null,
+  isLeaving: false,
+  lastMessage: null,
   anchor: null,
   // The first view is the end, also with `disableFollow`.
   pendingMove: "end",
@@ -57,8 +69,8 @@ function isNearEnd(viewport: HTMLElement, top: number) {
   return getEndTop(viewport) - top <= NEAR_END;
 }
 
-function getOffset(viewport: HTMLElement, message: HTMLElement) {
-  const { top } = message.getBoundingClientRect();
+function getOffset(viewport: HTMLElement, element: Element) {
+  const { top } = element.getBoundingClientRect();
   return top - viewport.getBoundingClientRect().top + viewport.scrollTop;
 }
 
@@ -70,33 +82,51 @@ function scrollTo(viewport: HTMLElement, top: number, isSmooth: boolean) {
   viewport.removeAttribute("data-smooth");
 }
 
-/** Finds the first message in view. The messages stand in order, so half of them drop out per step. */
-function getAnchor(viewport: HTMLElement): ScrollState["anchor"] {
-  const messages = viewport.querySelectorAll<HTMLElement>(MESSAGE);
-  if (messages.length === 0) return null;
-  const edge = viewport.getBoundingClientRect().top;
+/**
+ * Finds the first element that ends below the top edge of the view. The elements stand in order,
+ * so half of them drop out per step.
+ */
+function findFirst(elements: ArrayLike<Element>, edge: number): Element | null {
   let first = 0;
-  let last = messages.length - 1;
+  let last = elements.length - 1;
   while (first < last) {
     const middle = Math.floor((first + last) / 2);
-    if (messages.item(middle).getBoundingClientRect().bottom > edge) {
-      last = middle;
-    } else {
-      first = middle + 1;
-    }
+    const bottom = elements[middle]?.getBoundingClientRect().bottom ?? 0;
+    if (bottom > edge) last = middle;
+    else first = middle + 1;
   }
-  const message = messages.item(first);
-  return { message, offset: getOffset(viewport, message) };
+  return elements[first] ?? null;
 }
 
-/** Moves the view with its first message, for example after older messages came in above it. */
+/**
+ * Finds the first message in view and the parts of it at the top edge. With the parts, the text
+ * stays in its place if a picture above it loads inside the same message.
+ */
+function getAnchor(viewport: HTMLElement): ScrollState["anchor"] {
+  const edge = viewport.getBoundingClientRect().top;
+  let element = findFirst(viewport.querySelectorAll(MESSAGE), edge);
+  if (element == null) return null;
+  const anchor = [{ element, offset: getOffset(viewport, element) }];
+  // A part that starts below the edge is in view as a whole, so its own parts add nothing.
+  while (element.getBoundingClientRect().top < edge) {
+    element = findFirst(element.children, edge);
+    if (element == null) break;
+    const { bottom, height } = element.getBoundingClientRect();
+    if (height === 0 || bottom <= edge) break;
+    anchor.push({ element, offset: getOffset(viewport, element) });
+  }
+  return anchor;
+}
+
+/** Moves the view with its anchor, for example after older messages came in above it. */
 function keepAnchor(viewport: HTMLElement, state: ScrollState) {
-  if (state.anchor?.message.isConnected !== true) {
+  // A streamed answer can draw its inner parts again, and the part around them then takes over.
+  const part = state.anchor?.findLast(({ element }) => element.isConnected);
+  if (part == null) {
     state.anchor = getAnchor(viewport);
     return;
   }
-  const offset = getOffset(viewport, state.anchor.message);
-  const change = offset - state.anchor.offset;
+  const change = getOffset(viewport, part.element) - part.offset;
   if (change === 0) return;
   const { scrollTop } = viewport;
   // When the content shrinks, the browser cuts a place beyond the new end. A count from the cut
@@ -104,7 +134,7 @@ function keepAnchor(viewport: HTMLElement, state: ScrollState) {
   const isCut =
     state.top > scrollTop && getEndTop(viewport) - scrollTop <= ROUNDING;
   scrollTo(viewport, (isCut ? state.top : scrollTop) + change, false);
-  state.anchor.offset = offset;
+  state.anchor = getAnchor(viewport);
   state.top = viewport.scrollTop;
   // The start is further away now, so the way up to it counts again.
   state.isNearStart = false;
@@ -117,6 +147,7 @@ export function moveToEnd(
   isSmooth: boolean,
 ) {
   state.isAtEnd = true;
+  state.isLeaving = false;
   if (isWaiting(viewport, state)) {
     state.pendingMove = "end";
     return;
@@ -209,8 +240,14 @@ export function settle(
   // Without a new end, a person who has scrolled up a little stays there.
   const hasNewEnd = endTop !== state.lastEndTop;
   state.lastEndTop = endTop;
+  const lastMessage = Array.from(viewport.querySelectorAll(MESSAGE)).at(-1);
+  // A new message brings a person who is near the end along, also after a scroll up.
+  if (lastMessage !== state.lastMessage) state.isLeaving = false;
+  state.lastMessage = lastMessage ?? null;
   if (makePendingMove(viewport, state)) return;
-  if (state.isAtEnd && isFollowing) {
+  // A slow scroll up takes some steps to get away from the end. A streamed answer would pull the
+  // person back after each step.
+  if (state.isAtEnd && isFollowing && !state.isLeaving) {
     // As in `keepAnchor`, the way up to the start counts again.
     if (hasNewEnd) state.isNearStart = false;
     if (hasNewEnd || isShownAgain) moveToEnd(viewport, state, false);
@@ -245,6 +282,8 @@ export function readScroll(viewport: HTMLElement, state: ScrollState): boolean {
   if (isWaiting(viewport, state)) return false;
   const top = viewport.scrollTop;
   const isDown = top >= state.top;
+  // The pull at the end of an iPhone page comes back upwards too, but it stops at the end.
+  state.isLeaving = !isDown && getEndTop(viewport) - top > ROUNDING;
   const isOwn = state.endTop != null && isDown;
   if (!isNearEnd(viewport, top)) {
     // On its way to the end, the component itself scrolls and not the person.

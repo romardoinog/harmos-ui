@@ -134,6 +134,10 @@ function useMessageScroller({
 export default function MessageScroller(inProps: MessageScrollerProps) {
   const {
     "aria-label": label = "Messages",
+    // These three belong to the log, and not to the box around it.
+    "aria-busy": busy,
+    "aria-live": live,
+    "aria-relevant": relevant,
     onReachStart,
     jumpLabel = "Jump to the latest message",
     disableFollow,
@@ -164,6 +168,9 @@ export default function MessageScroller(inProps: MessageScrollerProps) {
         ref={viewportRef}
         role="log"
         aria-label={label}
+        aria-busy={busy}
+        aria-live={live}
+        aria-relevant={relevant}
         // It takes the focus, so that the arrow keys can scroll it.
         tabIndex={0}
         onScroll={handleScroll}
