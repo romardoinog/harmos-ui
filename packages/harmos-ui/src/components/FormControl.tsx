@@ -46,7 +46,11 @@ export interface FormControlProps
   error?: boolean;
 }
 
-/** Gives a group of controls one label, one help text and one error state. */
+/**
+ * Gives a group of controls one label, one help text and one error state. A choice with its own
+ * `name` in a group without a `name` is a field of its own: `validate` runs for that choice alone and
+ * receives its `true` or `false`, and `actionsRef`, `dirty` and `touched` do not reach it.
+ */
 export default function FormControl(inProps: FormControlProps) {
   const {
     label = null,
