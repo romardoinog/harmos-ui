@@ -20,15 +20,12 @@ export default function OwnState() {
           className="flex flex-col items-start gap-4 p-5"
           onSubmit={(event) => {
             event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setTask(String(data.get("task")));
             setIsOpen(false);
           }}
         >
-          <TextField
-            label="Task"
-            required
-            value={task}
-            onChange={(event) => setTask(event.target.value)}
-          />
+          <TextField label="Task" name="task" required defaultValue={task} />
           <Button type="submit" variant="contained">
             Done
           </Button>

@@ -36,7 +36,12 @@ export default function SideMenu() {
             <ListItem key={name} disablePadding>
               <DrawerClose
                 onClick={() => setFolder(name)}
-                render={<ListItemButton selected={name === folder} />}
+                render={
+                  <ListItemButton
+                    selected={name === folder}
+                    aria-current={name === folder}
+                  />
+                }
               >
                 <ListItemIcon>{icon}</ListItemIcon>
                 <ListItemText primary={name} />

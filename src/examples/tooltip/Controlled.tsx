@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Tooltip } from "@romardoinog/harmos-ui";
 
 import { Copy } from "lucide-react";
@@ -8,6 +8,7 @@ const CODE = "SPRING-25";
 export default function Controlled() {
   const [isOpen, setIsOpen] = useState(false);
   const [result, setResult] = useState("Copied");
+  const timer = useRef<number | undefined>(undefined);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(CODE);
@@ -16,7 +17,8 @@ export default function Controlled() {
       setResult("The browser did not copy the code");
     }
     setIsOpen(true);
-    setTimeout(() => setIsOpen(false), 1500);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setIsOpen(false), 1500);
   };
   return (
     <Tooltip title={result} open={isOpen}>

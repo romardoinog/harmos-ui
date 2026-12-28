@@ -34,6 +34,11 @@ function SendButton({ id, row, api, tabIndex }: CellParams<Parcel>) {
       tabIndex={tabIndex}
       loading={isSaving}
       disabled={row.status === "Sent"}
+      aria-label={
+        hasFailed
+          ? `Try again to send the parcel of ${row.receiver}`
+          : `Send the parcel of ${row.receiver}`
+      }
       onClick={send}
     >
       {hasFailed ? "Try again" : "Send"}

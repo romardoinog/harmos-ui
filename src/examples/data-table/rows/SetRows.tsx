@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@romardoinog/harmos-ui";
 import {
   DataTable,
@@ -33,17 +34,20 @@ async function loadDeliveries(): Promise<ReadonlyArray<Delivery>> {
 
 export default function SetRows() {
   const apiRef = useDataTableApiRef<Delivery>();
+  const [isLoading, setIsLoading] = useState(false);
 
   async function reload() {
+    setIsLoading(true);
     apiRef.current?.setLoading(true);
     const deliveries = await loadDeliveries();
     apiRef.current?.setRows(deliveries);
     apiRef.current?.setLoading(false);
+    setIsLoading(false);
   }
 
   return (
     <>
-      <Button variant="contained" onClick={reload}>
+      <Button variant="contained" loading={isLoading} onClick={reload}>
         Load again
       </Button>
       <DataTable

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DataTable,
   type DataTableColumn,
@@ -33,6 +33,9 @@ const WORDS: ReadonlyArray<Word> = [
 function CopyButton() {
   const api = useDataTable();
   const [isCopied, setIsCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function getTextBlob() {
     // Tabs between the cells, so a spreadsheet takes the text as cells.
@@ -47,6 +50,8 @@ function CopyButton() {
     const item = new ClipboardItem({ "text/plain": getTextBlob() });
     await navigator.clipboard.write([item]);
     setIsCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setIsCopied(false), 2000);
   }
 
   return (

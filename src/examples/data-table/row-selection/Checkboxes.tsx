@@ -3,6 +3,7 @@ import { Button } from "@romardoinog/harmos-ui";
 import {
   DataTable,
   type DataTableColumn,
+  type RowSelectionModel,
   useDataTableApiRef,
 } from "@romardoinog/harmos-ui-data-table";
 
@@ -27,6 +28,15 @@ const MESSAGES: ReadonlyArray<Message> = [
 export default function Checkboxes() {
   const apiRef = useDataTableApiRef<Message>();
   const [messages, setMessages] = useState(MESSAGES);
+  const [selection, setSelection] = useState<RowSelectionModel>({
+    type: "include",
+    ids: new Set(),
+  });
+  // The ids of an `exclude` model are the rows that are not selected.
+  const hasSelection =
+    selection.type === "include"
+      ? selection.ids.size > 0
+      : selection.ids.size < messages.length;
 
   function archiveSelected() {
     const selected = apiRef.current?.getSelectedRows() ?? null;
@@ -42,9 +52,15 @@ export default function Checkboxes() {
       columns={COLUMNS}
       checkboxSelection
       disableRowSelectionOnClick
+      onRowSelectionModelChange={setSelection}
       showToolbar
       toolbarActions={
-        <Button variant="contained" size="small" onClick={archiveSelected}>
+        <Button
+          variant="contained"
+          size="small"
+          disabled={!hasSelection}
+          onClick={archiveSelected}
+        >
           Archive
         </Button>
       }

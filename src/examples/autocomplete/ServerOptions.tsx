@@ -19,10 +19,17 @@ function findBooks(text: string) {
 export default function ServerOptions() {
   const [books, setBooks] = useState<typeof BOOKS>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [typed, setTyped] = useState("");
   const timer = useRef<number | undefined>(undefined);
 
   const search = (text: string) => {
     window.clearTimeout(timer.current);
+    setTyped(text);
+    if (text.trim() === "") {
+      setBooks([]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     timer.current = window.setTimeout(() => {
       setBooks(findBooks(text));
@@ -37,7 +44,11 @@ export default function ServerOptions() {
       options={books}
       loading={isLoading}
       loadingText="Searching…"
-      noOptionsText="Type a part of the title"
+      noOptionsText={
+        typed.trim() === ""
+          ? "Type a part of the title"
+          : "No book has this title"
+      }
       onInputChange={(_, text) => search(text)}
       className="max-w-sm"
     />

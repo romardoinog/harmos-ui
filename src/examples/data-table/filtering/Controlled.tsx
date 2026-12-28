@@ -50,13 +50,20 @@ export default function Controlled() {
     setFilterModel({ ...filterModel, items });
   }
 
+  const pressed =
+    rule?.field === "status" &&
+    rule.operator === "is" &&
+    typeof rule.value === "string"
+      ? rule.value
+      : null;
+
   return (
     <>
       <Stack direction="row">
         <ToggleButtonGroup
           exclusive
           aria-label="Status"
-          value={typeof rule?.value === "string" ? rule.value : null}
+          value={pressed}
           onChange={(_, status) => pickStatus(status)}
         >
           {STATUSES.map((status) => (

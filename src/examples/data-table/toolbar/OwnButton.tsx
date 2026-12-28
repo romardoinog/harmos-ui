@@ -35,11 +35,16 @@ function RepairToolbar() {
   const hasFilter = useDataTableValue(
     (state) => state.filterModel.items.length > 0,
   );
+  const isOnlyReady = useDataTableValue((state) =>
+    state.filterModel.items.some(
+      ({ field, value }) => field === "isReady" && value === true,
+    ),
+  );
   return (
     <Toolbar aria-label="Repairs">
       <ToolbarButton
         startIcon={<BadgeCheck />}
-        aria-pressed={hasFilter}
+        aria-pressed={isOnlyReady}
         onClick={() =>
           api.setFilterModel({
             items: [{ field: "isReady", operator: "is", value: true }],

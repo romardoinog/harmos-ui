@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   DataTable,
   type DataTableColumn,
@@ -34,11 +34,15 @@ async function saveOrder(ids: ReadonlyArray<RowId>) {
 export default function SaveOrder() {
   const apiRef = useDataTableApiRef<Step>();
   const [message, setMessage] = useState("Move a step.");
+  const saveCount = useRef(0);
 
   async function handleChange({ row, targetIndex }: RowOrderChange<Step>) {
+    saveCount.current += 1;
+    const save = saveCount.current;
     setMessage(`Saving: ${row?.name ?? "step"} to place ${targetIndex + 1}`);
     const order = await saveOrder(apiRef.current?.getAllRowIds() ?? []);
-    setMessage(`Saved: ${order}`);
+    // An older save can end after a newer one starts, so only the last one reports.
+    if (save === saveCount.current) setMessage(`Saved: ${order}`);
   }
 
   return (

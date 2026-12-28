@@ -11,6 +11,7 @@ import { Star } from "lucide-react";
 
 export default function Pressable() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   return (
     <>
       <Attachment
@@ -20,8 +21,13 @@ export default function Pressable() {
         description="Opens a preview"
         onClick={() => setIsOpen(true)}
         actions={
-          <IconButton size="small" aria-label="Add city.svg to the favourites">
-            <Star />
+          <IconButton
+            size="small"
+            aria-label="Add city.svg to the favourites"
+            aria-pressed={isSaved}
+            onClick={() => setIsSaved(!isSaved)}
+          >
+            <Star fill={isSaved ? "currentColor" : "none"} />
           </IconButton>
         }
       />

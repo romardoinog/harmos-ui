@@ -24,13 +24,25 @@ export default function Controlled() {
       <Button variant="outlined" color="error" onClick={() => setIsOpen(true)}>
         Delete the report
       </Button>
-      <Dialog open={isOpen} onClose={() => setIsOpen(false)} maxWidth="xs">
+      <Dialog
+        open={isOpen}
+        // Escape and a press outside close nothing while the delete runs.
+        onClose={() => {
+          if (!isDeleting) setIsOpen(false);
+        }}
+        maxWidth="xs"
+      >
         <DialogTitle>Delete the report?</DialogTitle>
         <DialogContent>
           <DialogContentText>You cannot get it back.</DialogContentText>
         </DialogContent>
         <DialogActions>
-          <DialogClose render={<Button color="secondary" />}>Keep</DialogClose>
+          <DialogClose
+            disabled={isDeleting}
+            render={<Button color="secondary" />}
+          >
+            Keep
+          </DialogClose>
           <Button
             variant="contained"
             color="error"

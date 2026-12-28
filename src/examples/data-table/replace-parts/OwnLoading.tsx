@@ -51,7 +51,7 @@ export default function OwnLoading() {
 
   return (
     <>
-      <Button variant="outlined" onClick={checkFlights}>
+      <Button variant="outlined" loading={isLoading} onClick={checkFlights}>
         Check the flights
       </Button>
       <DataTable
