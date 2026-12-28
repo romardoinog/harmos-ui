@@ -116,7 +116,8 @@
     "test": "vitest run",
     "build": "bun run scripts/build-package.ts",
     "size": "bun run scripts/check-size.ts",
-    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run size",
+    "examples": "bun run scripts/check-examples.ts",
+    "check": "bun run typecheck && bun run examples && bun run lint && bun run test && bun run build && bun run size",
     "prepack": "bun run build"
   },
   "peerDependencies": {

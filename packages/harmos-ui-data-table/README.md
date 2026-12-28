@@ -84,9 +84,10 @@ To test against a newer version, change the version in `devDependencies` and run
 
 | Command | Effect |
 |---|---|
-| `bun run check` | Runs the type-check, the lint, the tests, the build and the size check |
+| `bun run check` | Runs the type-check, the check of the examples, the lint, the tests, the build and the size check |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles a plain table from `dist` and fails over the byte limit in `scripts/check-size.ts` |
+| `bun run examples` | Type-checks each complete example of `AGENTS.md` and `EXAMPLES.md` against the source |
 
 `DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, the menu of the sort button, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
