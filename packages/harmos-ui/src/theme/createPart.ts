@@ -32,10 +32,12 @@ export default function createPart<Tag extends keyof JSX.IntrinsicElements>(
     const { className, classes, render, ...props }: PartProps<"div"> =
       useThemeProps<object>(component, inProps);
     const slot = useSlotClasses(component, styles, { className, classes }, {});
+    // Another element keeps its own role, for example a `nav`.
+    const ownRole = render == null ? role : undefined;
     return useRender({
       defaultTagName: tag,
       render,
-      props: { role, ...props, className: slot.root },
+      props: { role: ownRole, ...props, className: slot.root },
     });
   };
 }
