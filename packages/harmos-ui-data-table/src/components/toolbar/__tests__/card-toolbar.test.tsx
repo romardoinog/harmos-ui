@@ -45,7 +45,7 @@ function setViewportWidth(width: number) {
 
 function renderOrders(props: Partial<DataTableProps<Order>> = {}) {
   const apiRef = createRef<DataTableApi<Order>>();
-  render(
+  const view = render(
     <DataTable<Order>
       label="Orders"
       rows={FIVE_ORDERS}
@@ -54,11 +54,22 @@ function renderOrders(props: Partial<DataTableProps<Order>> = {}) {
       {...props}
     />,
   );
+  const rerenderOrders = (nextProps: Partial<DataTableProps<Order>> = {}) => {
+    view.rerender(
+      <DataTable<Order>
+        label="Orders"
+        rows={FIVE_ORDERS}
+        columns={COLUMNS}
+        apiRef={apiRef}
+        {...nextProps}
+      />,
+    );
+  };
   const api = () => {
     if (apiRef.current == null) throw new Error("no api");
     return apiRef.current;
   };
-  return { api, user: userEvent.setup() };
+  return { api, rerenderOrders, user: userEvent.setup() };
 }
 
 function CustomToolbar() {
@@ -228,6 +239,108 @@ describe("CardToolbar", () => {
     expect(
       within(toolbar).queryByRole("button", { name: HEADER_LABELS.sortRows }),
     ).toBeNull();
+  });
+
+  it("keeps the same focused search box with its value when layout changes from cards to table", async () => {
+    const { rerenderOrders, user } = renderOrders({
+      layout: "cards",
+      showToolbar: true,
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: PANELS_LABELS.search }),
+    );
+    const searchbox = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    await user.type(searchbox, "an");
+
+    rerenderOrders({ layout: "table", showToolbar: true });
+
+    const after = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    expect(after).toBe(searchbox);
+    expect(after.value).toBe("an");
+    expect(document.activeElement).toBe(searchbox);
+  });
+
+  it("keeps the same focused search box with its value when layout changes from table to cards", async () => {
+    const { rerenderOrders, user } = renderOrders({
+      layout: "table",
+      showToolbar: true,
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: PANELS_LABELS.search }),
+    );
+    const searchbox = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    await user.type(searchbox, "an");
+
+    rerenderOrders({ layout: "cards", showToolbar: true });
+
+    const after = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    expect(after).toBe(searchbox);
+    expect(after.value).toBe("an");
+    expect(document.activeElement).toBe(searchbox);
+  });
+
+  it("keeps the same focused search box with its value when viewportWidth changes from 320 to 800", async () => {
+    const { user } = renderOrders({ showToolbar: true });
+
+    setViewportWidth(320);
+    await user.click(
+      screen.getByRole("button", { name: PANELS_LABELS.search }),
+    );
+    const searchbox = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    await user.type(searchbox, "an");
+
+    setViewportWidth(800);
+
+    const after = screen.getByRole<HTMLInputElement>("searchbox", {
+      name: PANELS_LABELS.search,
+    });
+    expect(after).toBe(searchbox);
+    expect(after.value).toBe("an");
+    expect(document.activeElement).toBe(searchbox);
+  });
+
+  it("keeps the same toolbarActions button in table layout when viewportWidth goes from 800 to 600 and back", () => {
+    renderOrders({
+      layout: "table",
+      showToolbar: true,
+      toolbarActions: <button type="button">Add</button>,
+    });
+
+    setViewportWidth(800);
+    const addButton = screen.getByRole("button", { name: "Add" });
+    const searchButton = screen.getByRole("button", {
+      name: PANELS_LABELS.search,
+    });
+    expect(
+      addButton.compareDocumentPosition(searchButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+
+    setViewportWidth(600);
+    expect(screen.getByRole("button", { name: "Add" })).toBe(addButton);
+    expect(
+      searchButton.compareDocumentPosition(addButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+
+    setViewportWidth(800);
+    expect(screen.getByRole("button", { name: "Add" })).toBe(addButton);
+    expect(
+      addButton.compareDocumentPosition(searchButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
   });
 });
 
