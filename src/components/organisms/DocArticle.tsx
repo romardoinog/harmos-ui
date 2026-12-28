@@ -5,6 +5,7 @@ import { type PageDoc } from "../../types/docs.types";
 import { getExports, type PageExports } from "../../utils/getExports";
 import { getImportCode } from "../../utils/getImportCode";
 import InlineText from "../atoms/InlineText";
+import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import ApiSection from "./ApiSection";
@@ -96,7 +97,11 @@ export default function DocArticle({
   const toc = [...exampleToc, ...apiToc];
   return (
     <div className="flex gap-12">
-      <title>{`${doc.title} | Harmos UI`}</title>
+      {/* Both packages have a page "Pagination", so the title of a data table page names its package. */}
+      <PageHead
+        title={isDataTable ? `${doc.title} | Data table` : doc.title}
+        description={doc.summary}
+      />
       <article
         key={doc.slug}
         // An example with a data table needs more room than one with a component.

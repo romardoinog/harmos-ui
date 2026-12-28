@@ -263,8 +263,14 @@ describe("the pages of the site", () => {
     ["/components/button", "<title>Button | Harmos UI</title>"],
     ["/guides/theme", "<title>Theme | Harmos UI</title>"],
     ["/guides/agent-guide", "<title>Agent guide | Harmos UI</title>"],
-    ["/data-table/formulas", "<title>Formulas | Harmos UI</title>"],
-    ["/data-table/overlays", "<title>Overlays | Harmos UI</title>"],
+    [
+      "/data-table/formulas",
+      "<title>Formulas | Data table | Harmos UI</title>",
+    ],
+    [
+      "/data-table/overlays",
+      "<title>Overlays | Data table | Harmos UI</title>",
+    ],
   ])("each kind of page has its title: %s", async (path, title) => {
     const html = await renderPage(path);
 
@@ -360,7 +366,7 @@ describe("deferred example cards", () => {
       expect(section).not.toBeNull();
       if (section == null) continue;
 
-      const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+      const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
       expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
 
       const plainText = section.replace(/<[^>]+>/g, "");

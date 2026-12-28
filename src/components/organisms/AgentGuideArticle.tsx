@@ -2,6 +2,7 @@ import { Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 
 import { type AgentGuide } from "../../content/agentGuides";
 import { getToc } from "../../utils/getToc";
+import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import GuideText from "./GuideText";
@@ -21,7 +22,7 @@ export default function AgentGuideArticle({
   const toc = getToc(text);
   return (
     <div className="flex gap-12">
-      <title>{`${title} | Harmos UI`}</title>
+      <PageHead title={title} description={summary} />
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
         <PageTocPicker items={toc} />
         <PageTitle title={title} />

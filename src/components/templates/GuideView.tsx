@@ -5,6 +5,7 @@ import { GUIDE_DOCS, getGuideDoc } from "../../content/guideDocs";
 import { getGuideText } from "../../utils/getGuideText";
 import { getPageLink } from "../../utils/getPageLink";
 import { getToc } from "../../utils/getToc";
+import PageHead from "../atoms/PageHead";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import GuideText from "../organisms/GuideText";
 import PageTitle from "../organisms/PageTitle";
@@ -22,7 +23,7 @@ export default function GuideView() {
   const toc = getToc(text);
   return (
     <div className="flex gap-12">
-      <title>{`${guide.title} | Harmos UI`}</title>
+      <PageHead title={guide.title} description={guide.summary} />
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
         {/* The next guide uses the same component, so the key closes an open list. */}
         <PageTocPicker key={slug} items={toc} />

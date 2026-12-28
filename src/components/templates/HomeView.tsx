@@ -9,6 +9,10 @@ import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
 import SiteIndex from "../organisms/SiteIndex";
 
+/** The text for a search engine. */
+const DESCRIPTION =
+  "The documentation of Harmos UI, a design system for React, built on Base UI and Tailwind CSS.";
+
 function Section({
   title,
   text,
@@ -73,6 +77,7 @@ export default function HomeView() {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-24 px-4 pt-14 pb-24 sm:px-8 sm:pt-20">
       <title>Harmos UI</title>
+      <meta name="description" content={DESCRIPTION} />
       <div className="flex flex-col gap-12">
         <Intro />
         <ComponentShowcase />

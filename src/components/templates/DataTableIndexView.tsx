@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
 import { getPageLink } from "../../utils/getPageLink";
+import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import DataTablePageIndex from "../organisms/DataTablePageIndex";
 import DataTablePreview from "../organisms/DataTablePreview";
@@ -22,7 +23,10 @@ function renderPageLink(slug: string) {
 export default function DataTableIndexView() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-14">
-      <title>Data table | Harmos UI</title>
+      <PageHead
+        title="Data table"
+        description="A React table for a lot of data. A person can sort, filter, group, edit and export the rows. It uses the components and the theme of Harmos UI."
+      />
       <header className="flex flex-col items-start gap-4">
         <Typography variant="h3" render={<h1 />}>
           Data table

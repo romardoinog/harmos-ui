@@ -19,7 +19,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
   </html>
 );
 
-/** Root route: the HTML document, and the frame of every page. Each page sets its own title. */
+/** Root route: the HTML document, and the frame of every page. Each page sets its own title and description. */
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -27,11 +27,6 @@ export const Route = createRootRoute({
       {
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
-      },
-      {
-        name: "description",
-        content:
-          "The documentation of Harmos UI, a design system for React, built on Base UI and Tailwind CSS.",
       },
     ],
     links: [
