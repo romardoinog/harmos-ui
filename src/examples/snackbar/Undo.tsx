@@ -17,7 +17,13 @@ export default function Undo() {
       <Typography>
         Water the plants: {isArchived ? "in the archive" : "open"}
       </Typography>
-      <Button variant="outlined" disabled={isArchived} onClick={archive}>
+      <Button
+        variant="outlined"
+        disabled={isArchived}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
+        onClick={archive}
+      >
         Archive
       </Button>
     </>

@@ -19,6 +19,8 @@ export default function Steps() {
         <Button
           variant="outlined"
           disabled={done === STEP_COUNT}
+          // A press can turn this button off. This keeps the keyboard focus on it.
+          focusableWhenDisabled
           onClick={() => setDone(done + 1)}
         >
           Next chapter

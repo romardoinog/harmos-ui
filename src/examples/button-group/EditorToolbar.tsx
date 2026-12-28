@@ -18,6 +18,8 @@ export default function EditorToolbar() {
           <Button
             aria-label="Zoom out"
             disabled={zoom === 50}
+            // A press can turn this button off. This keeps the keyboard focus on it.
+            focusableWhenDisabled
             onClick={() => setZoom(zoom - 25)}
           >
             <Minus />
@@ -26,6 +28,7 @@ export default function EditorToolbar() {
           <Button
             aria-label="Zoom in"
             disabled={zoom === 200}
+            focusableWhenDisabled
             onClick={() => setZoom(zoom + 25)}
           >
             <Plus />

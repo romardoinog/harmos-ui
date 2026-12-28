@@ -18,6 +18,8 @@ export default function Controlled() {
       <Button
         size="small"
         disabled={score == null}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
         onClick={() => setScore(null)}
       >
         Clear

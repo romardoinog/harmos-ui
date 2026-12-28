@@ -18,6 +18,8 @@ export default function NextAndBack() {
       </Stepper>
       <Button
         disabled={activeStep === 0}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
         onClick={() => setActiveStep(activeStep - 1)}
       >
         Back
@@ -25,6 +27,7 @@ export default function NextAndBack() {
       <Button
         variant="contained"
         disabled={activeStep === STEPS.length}
+        focusableWhenDisabled
         onClick={() => setActiveStep(activeStep + 1)}
       >
         {activeStep < STEPS.length - 1 ? "Next" : "Finish"}

@@ -15,7 +15,12 @@ export default function ChangingCount() {
       <Button variant="outlined" onClick={() => setCount(count + 1)}>
         Add a book
       </Button>
-      <Button disabled={count === 0} onClick={() => setCount(count - 1)}>
+      <Button
+        disabled={count === 0}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
+        onClick={() => setCount(count - 1)}
+      >
         Remove a book
       </Button>
     </>

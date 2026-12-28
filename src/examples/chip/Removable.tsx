@@ -17,6 +17,8 @@ export default function Removable() {
       ))}
       <Button
         disabled={members.length === MEMBERS.length}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
         onClick={() => setMembers(MEMBERS)}
       >
         Reset

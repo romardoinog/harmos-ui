@@ -29,6 +29,8 @@ export default function RunningJob() {
       <Button
         variant="outlined"
         loading={isRunning}
+        // `loading` turns the button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
         onClick={() => setCurrent(0)}
       >
         Start the backup

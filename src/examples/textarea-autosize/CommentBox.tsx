@@ -19,6 +19,8 @@ export default function CommentBox() {
         size="small"
         className="self-end"
         disabled={comment.trim() === ""}
+        // A press can turn this button off. This keeps the keyboard focus on it.
+        focusableWhenDisabled
         onClick={() => setComment("")}
       >
         Send
