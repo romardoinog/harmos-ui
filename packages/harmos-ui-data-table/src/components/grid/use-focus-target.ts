@@ -69,6 +69,59 @@ function focusElement(element: HTMLElement) {
   }
 }
 
+/** Returns the control that takes the Tab key and the focus for an element. Null without one. */
+function findControl(element: HTMLElement) {
+  // An open menu puts focus guards beside its button. They have a `tabIndex` of 0 too.
+  return element.querySelector<HTMLElement>(
+    '[tabindex="0"]:not([data-base-ui-focus-guard])',
+  );
+}
+
+/** Gives the Tab key to the control in an element, or else to the element. Returns the control. */
+function placeTabStop(element: HTMLElement) {
+  const control = findControl(element);
+  const tabIndex = control == null ? 0 : -1;
+  // `watchControl` hears each write, so an equal value would call it without an end.
+  if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
+  return control;
+}
+
+/** Whether the focused control went away or is disabled. A disabled button hears no key. */
+function isFocusLost(element: HTMLElement) {
+  const { activeElement, body } = document;
+  if (activeElement == null || activeElement === body) return true;
+  return element.contains(activeElement) && activeElement.matches(":disabled");
+}
+
+/**
+ * Follows the control in the tab stop, because an action can remove or disable its own button. The
+ * element then takes the Tab key and the focus, until a control is back.
+ */
+function watchControl(element: HTMLElement, hasFocus: boolean): () => void {
+  let isStandIn = false;
+  const observer = new MutationObserver(() => {
+    const control = placeTabStop(element);
+    if (!hasFocus) return;
+    if (isFocusLost(element)) {
+      isStandIn = control == null;
+      focusElement(control ?? element);
+    } else if (
+      isStandIn &&
+      control != null &&
+      document.activeElement === element
+    ) {
+      isStandIn = false;
+      control.focus({ preventScroll: true });
+    }
+  });
+  observer.observe(element, {
+    attributeFilter: ["disabled", "tabindex"],
+    childList: true,
+    subtree: true,
+  });
+  return () => observer.disconnect();
+}
+
 /**
  * Makes an element a part that the arrow keys reach. The element takes the Tab key and the focus
  * while the state names it. If it holds a control with `tabIndex` 0, the control takes both, so
@@ -91,14 +144,16 @@ export default function useFocusTarget(
   useLayoutEffect(() => {
     const element = ref.current;
     if (element == null || !isTabStop || refreshKey == null) return undefined;
-    const control = element.querySelector<HTMLElement>('[tabindex="0"]');
-    if (control == null) element.tabIndex = 0;
+    const control = placeTabStop(element);
     if (hasFocus && !element.contains(document.activeElement)) {
       focusElement(control ?? element);
     } else if (control != null && document.activeElement === element) {
       control.focus({ preventScroll: true });
     }
+    // Only the one tab stop of the table comes here, so the table has one observer.
+    const stopWatching = watchControl(element, hasFocus);
     return () => {
+      stopWatching();
       element.tabIndex = -1;
     };
   }, [ref, isTabStop, hasFocus, refreshKey]);
@@ -118,7 +173,6 @@ export default function useFocusTarget(
     });
     // A click beside the control focuses the element. In a new tab stop, the effect moves it on.
     if (event.target !== element || refreshKey == null) return;
-    const control = element.querySelector<HTMLElement>('[tabindex="0"]');
-    control?.focus({ preventScroll: true });
+    findControl(element)?.focus({ preventScroll: true });
   };
 }
