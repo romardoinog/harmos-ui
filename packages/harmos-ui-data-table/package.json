@@ -1,6 +1,6 @@
 {
   "name": "@romardoinog/harmos-ui-data-table",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "The data table of Harmos UI: sort, filter, edit, group and export rows.",
   "license": "UNLICENSED",
   "repository": {
@@ -86,6 +86,10 @@
     "./RedoButton": {
       "types": "./dist/components/toolbar/RedoButton.d.ts",
       "default": "./dist/components/toolbar/RedoButton.js"
+    },
+    "./TableMessage": {
+      "types": "./dist/components/rows/TableMessage.d.ts",
+      "default": "./dist/components/rows/TableMessage.js"
     },
     "./Toolbar": {
       "types": "./dist/components/toolbar/Toolbar.d.ts",
