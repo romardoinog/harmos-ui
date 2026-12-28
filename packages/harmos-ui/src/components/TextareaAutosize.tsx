@@ -1,11 +1,6 @@
-import {
-  type ComponentProps,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ComponentProps, useLayoutEffect, useRef, useState } from "react";
 
+import useSharedRef from "../hooks/useSharedRef";
 import joinClasses from "../utils/joinClasses";
 
 /** The props of `TextareaAutosize`. */
@@ -39,15 +34,7 @@ export default function TextareaAutosize({
   // The padding and the border above and below the text, in pixels.
   const [frame, setFrame] = useState(0);
 
-  // A stable callback, because React detaches and attaches the ref again if the function changes.
-  const setArea = useCallback(
-    (area: HTMLTextAreaElement | null) => {
-      areaRef.current = area;
-      if (typeof ref === "function") return ref(area);
-      if (ref != null) ref.current = area;
-    },
-    [ref],
-  );
+  const setArea = useSharedRef(areaRef, ref);
 
   // No dependency list: a new class or theme can change the padding, and only the browser knows it.
   useLayoutEffect(() => {

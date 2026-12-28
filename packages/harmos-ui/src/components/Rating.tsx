@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 
+import useFormValue from "../hooks/useFormValue";
+import useSharedRef from "../hooks/useSharedRef";
 import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -51,20 +53,46 @@ function getStarsText(value: number, max: number) {
   return `${value} of ${max} stars`;
 }
 
-/** A score that a person can only read. */
-function Score({
-  score,
-  stars,
-  label,
-  slot,
-}: {
-  score: number;
+/** What a read-only `Rating` draws. */
+interface ScoreData {
+  value: number | null;
   stars: ReadonlyArray<number>;
   label: string;
   slot: Readonly<Record<"root" | "icon", string>>;
-}) {
+}
+
+/** A score that a person can only read. A form still sends it. */
+function Score({
+  score: { value, stars, label, slot },
+  name,
+  form,
+  disabled,
+  style,
+  ref,
+  required: _required,
+  inputRef: _inputRef,
+  render: _render,
+  ...props
+}: RadioGroup.Props<number> & { score: ScoreData }) {
   return (
-    <span role="img" aria-label={label} className={`relative ${slot.root}`}>
+    <span
+      role="img"
+      aria-label={label}
+      {...props}
+      // A `span`, because a score can stand in a paragraph, where a `div` is not valid.
+      ref={ref as Ref<HTMLSpanElement>}
+      style={typeof style === "function" ? undefined : style}
+      className={`relative ${slot.root}`}
+    >
+      {name == null || value == null ? null : (
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          disabled={disabled}
+          value={value}
+        />
+      )}
       {stars.map((star) => (
         <span key={star} className={slot.icon}>
           <StarIcon />
@@ -73,7 +101,7 @@ function Score({
       {/* The same stars in the tone, cut at the score. */}
       <span
         className="absolute inset-0 flex overflow-hidden"
-        style={{ width: `${(score / stars.length) * 100}%` }}
+        style={{ width: `${((value ?? 0) / stars.length) * 100}%` }}
       >
         {stars.map((star) => (
           <span key={star} data-filled="" className={`shrink-0 ${slot.icon}`}>
@@ -96,53 +124,82 @@ export default function Rating(inProps: RatingProps) {
     readOnly = false,
     getLabelText = getStarsText,
     onChange,
+    onPointerLeave,
     className,
     classes,
+    ref,
     ...props
   } = useThemeProps("Rating", inProps);
-  const slot = useSlotClasses(
-    "Rating",
-    styles,
-    { className, classes },
-    { color, size, readOnly },
-  );
-  const [ownValue, setOwnValue] = useState(defaultValue);
+  const overrides = { className, classes };
+  const state = { color, size, readOnly };
+  const slot = useSlotClasses("Rating", styles, overrides, state);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useSharedRef(rootRef, ref);
+  const [chosen, setChosen] = useFormValue(rootRef, value, defaultValue);
   const [hovered, setHovered] = useState<number | null>(null);
-  const chosen = value === undefined ? ownValue : value;
   const stars = Array.from({ length: max }, (_, index) => index + 1);
 
   if (readOnly) {
-    const score = chosen ?? 0;
-    const label = getLabelText(score, max);
-    return <Score score={score} stars={stars} label={label} slot={slot} />;
+    const label = getLabelText(chosen ?? 0, max);
+    const score = { value: chosen, stars, label, slot };
+    return <Score {...props} ref={setRoot} score={score} />;
   }
   const filledTo = hovered ?? chosen ?? 0;
   return (
-    <RadioGroup
+    <RadioGroup<number | null>
       {...props}
+      ref={setRoot}
       value={chosen}
       onValueChange={(next, details) => {
         if (next == null) return;
-        setOwnValue(next);
+        // A finger leaves no hover behind, so the stars show the new value from here on.
+        setHovered(null);
+        setChosen(next);
         onChange?.(details.event, next);
       }}
-      onPointerLeave={() => setHovered(null)}
+      onPointerLeave={(event) => {
+        setHovered(null);
+        onPointerLeave?.(event);
+      }}
       className={slot.root}
     >
       {stars.map((star) => (
-        <Radio.Root
+        <Star
           key={star}
           value={star}
-          aria-label={getLabelText(star, max)}
-          data-filled={star <= filledTo ? "" : undefined}
-          onPointerEnter={() => {
-            if (props.disabled !== true) setHovered(star);
-          }}
+          label={getLabelText(star, max)}
+          isFilled={star <= filledTo}
+          onHover={props.disabled === true ? undefined : setHovered}
           className={slot.icon}
-        >
-          <StarIcon />
-        </Radio.Root>
+        />
       ))}
     </RadioGroup>
+  );
+}
+
+/** One star that a person can choose. */
+function Star({
+  value,
+  label,
+  isFilled,
+  onHover,
+  className,
+}: {
+  value: number;
+  label: string;
+  isFilled: boolean;
+  onHover: ((value: number) => void) | undefined;
+  className: string;
+}) {
+  return (
+    <Radio.Root
+      value={value}
+      aria-label={label}
+      data-filled={isFilled ? "" : undefined}
+      onPointerEnter={() => onHover?.(value)}
+      className={className}
+    >
+      <StarIcon />
+    </Radio.Root>
   );
 }

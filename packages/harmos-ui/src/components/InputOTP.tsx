@@ -1,7 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { OTPField } from "@base-ui/react/otp-field";
 
+import useFormValue from "../hooks/useFormValue";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -89,14 +90,6 @@ export default function InputOTP(inProps: InputOTPProps) {
     required = false,
     color = "primary",
     size = "medium",
-    length = 6,
-    onChange,
-    onComplete,
-    groupSize = length,
-    characters = "numeric",
-    autoFocus = false,
-    "aria-label": ariaLabel = "Code",
-    boxLabel = getBoxLabel,
     className,
     classes,
     ...props
@@ -114,29 +107,57 @@ export default function InputOTP(inProps: InputOTPProps) {
       slot={{ ...slot, input: slot.box }}
       name={props.name}
     >
-      {/* A code reads from left to right on a right-to-left page too. `dir` sets the order of the
-          boxes, and the provider sets the arrow keys. */}
-      <DirectionProvider direction="ltr">
-        <OTPField.Root
-          {...props}
-          dir="ltr"
-          length={length}
-          required={required}
-          validationType={characters}
-          aria-label={ariaLabel}
-          onValueChange={(value, details) => onChange?.(details.event, value)}
-          onValueComplete={(value) => onComplete?.(value)}
-          className={slot.group}
-        >
-          <Boxes
-            names={Array.from({ length }, (_, i) => boxLabel(i + 1, length))}
-            groupSize={groupSize}
-            autoFocus={autoFocus}
-            slot={slot}
-          />
-        </OTPField.Root>
-      </DirectionProvider>
+      <CodeControl {...props} required={required} slot={slot} />
     </FieldFrame>
+  );
+}
+
+/** The part inside the frame: the group of boxes, and the code in them. */
+function CodeControl({
+  length = 6,
+  value,
+  defaultValue = "",
+  onChange,
+  onComplete,
+  groupSize = length,
+  characters = "numeric",
+  autoFocus = false,
+  "aria-label": ariaLabel = "Code",
+  boxLabel = getBoxLabel,
+  slot,
+  ...props
+}: Omit<InputOTPProps, Exclude<keyof FieldProps, "required">> & {
+  slot: Readonly<Record<"group" | "box" | "separator", string>>;
+}) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const [code, setCode] = useFormValue(groupRef, value, defaultValue);
+  return (
+    // A code reads from left to right on a right-to-left page too. `dir` sets the order of the
+    // boxes, and the provider sets the arrow keys.
+    <DirectionProvider direction="ltr">
+      <OTPField.Root
+        {...props}
+        ref={groupRef}
+        dir="ltr"
+        length={length}
+        value={code}
+        validationType={characters}
+        aria-label={ariaLabel}
+        onValueChange={(next, details) => {
+          setCode(next);
+          onChange?.(details.event, next);
+        }}
+        onValueComplete={(full) => onComplete?.(full)}
+        className={slot.group}
+      >
+        <Boxes
+          names={Array.from({ length }, (_, i) => boxLabel(i + 1, length))}
+          groupSize={groupSize}
+          autoFocus={autoFocus}
+          slot={slot}
+        />
+      </OTPField.Root>
+    </DirectionProvider>
   );
 }
 

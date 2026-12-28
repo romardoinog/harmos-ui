@@ -1,18 +1,20 @@
+import { useRef } from "react";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 
+import useFormValue from "../hooks/useFormValue";
+import useSharedRef from "../hooks/useSharedRef";
 import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { FOCUS_RING } from "../utils/classes";
+import { FOCUS_RING, TOUCH_AREA } from "../utils/classes";
 
 /** A curve between a circle (1) and the squircle (2) of the baseline, which looks like a box on a part this small. */
 const SOFT_SQUIRCLE = "[corner-shape:superellipse(1.4)]";
 
 const styles = createStyles({
   slots: {
-    // The invisible ::after makes the tap area 44px where a finger points.
-    root: `relative inline-flex shrink-0 items-center bg-field p-0.5 transition-colors after:absolute after:-inset-3 data-checked:bg-(--tone) data-disabled:opacity-50 inset-ring-(length:--default-border-width) inset-ring-(color:--color-control-edge,transparent) ${SOFT_SQUIRCLE} ${FOCUS_RING}`,
+    root: `relative inline-flex shrink-0 items-center bg-field p-0.5 transition-colors ${TOUCH_AREA} data-checked:bg-(--tone) data-disabled:opacity-50 inset-ring-(length:--default-border-width) inset-ring-(color:--color-control-edge,transparent) ${SOFT_SQUIRCLE} ${FOCUS_RING}`,
     thumb: `aspect-square h-full bg-card shadow-sm transition-transform data-checked:bg-(--on-tone) motion-reduce:transition-none ${SOFT_SQUIRCLE}`,
   },
   variants: {
@@ -50,9 +52,12 @@ export default function Switch(inProps: SwitchProps) {
   const {
     color = "primary",
     size = "medium",
+    checked,
+    defaultChecked = false,
     onChange,
     className,
     classes,
+    ref,
     ...props
   } = useThemeProps("Switch", inProps);
   const slot = useSlotClasses(
@@ -61,10 +66,22 @@ export default function Switch(inProps: SwitchProps) {
     { className, classes },
     { color, size },
   );
+  const trackRef = useRef<HTMLElement>(null);
+  const setTrack = useSharedRef(trackRef, ref);
+  const [isChecked, setChecked] = useFormValue(
+    trackRef,
+    checked,
+    defaultChecked,
+  );
   return (
     <BaseSwitch.Root
       {...props}
-      onCheckedChange={(checked, details) => onChange?.(details.event, checked)}
+      ref={setTrack}
+      checked={isChecked}
+      onCheckedChange={(next, details) => {
+        setChecked(next);
+        onChange?.(details.event, next);
+      }}
       className={slot.root}
     >
       <BaseSwitch.Thumb className={slot.thumb} />

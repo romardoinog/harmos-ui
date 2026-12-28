@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useDirection } from "@base-ui/react/direction-provider";
 import {
   type ChevronProps,
@@ -175,9 +176,9 @@ export default function Calendar<Range extends boolean = false>(
     { className, classes },
     { color },
   );
-  const direction = useDirection();
   const state = { range, value, defaultValue, onChange };
-  const { dates, setDates } = useCalendarValue(state);
+  const rootRef = useRef<HTMLFieldSetElement>(null);
+  const { dates, setDates } = useCalendarValue(rootRef, state);
   const { start, end } = dates;
   const view = useCalendarMonth(start, numberOfMonths);
   const pick = (_: unknown, date: Date) => {
@@ -192,14 +193,14 @@ export default function Calendar<Range extends boolean = false>(
       ? ({ mode: "range", selected: { from, to: end ?? undefined } } as const)
       : ({ mode: "single", selected: from } as const);
   return (
-    <fieldset aria-label={label} className={slot.root}>
+    <fieldset ref={rootRef} aria-label={label} className={slot.root}>
       <DayPicker
         {...props}
         {...selection}
         {...getLimits({ minDate, maxDate, shouldDisableDate, showMonthSelect })}
         required
         onSelect={pick}
-        dir={direction}
+        dir={useDirection()}
         numberOfMonths={numberOfMonths}
         month={view.month}
         onMonthChange={view.setMonth}

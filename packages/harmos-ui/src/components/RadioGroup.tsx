@@ -1,11 +1,14 @@
+import { useRef } from "react";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 
+import useFormValue from "../hooks/useFormValue";
+import useSharedRef from "../hooks/useSharedRef";
 import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { FOCUS_RING } from "../utils/classes";
+import { FOCUS_RING, TOUCH_AREA } from "../utils/classes";
 
 const groupStyles = createStyles({
   slots: { root: "flex gap-1" },
@@ -33,9 +36,12 @@ export interface RadioGroupProps
 export default function RadioGroup(inProps: RadioGroupProps) {
   const {
     row = false,
+    value,
+    defaultValue,
     onChange,
     className,
     classes,
+    ref,
     ...props
   } = useThemeProps("RadioGroup", inProps);
   const slot = useSlotClasses(
@@ -44,10 +50,23 @@ export default function RadioGroup(inProps: RadioGroupProps) {
     { className, classes },
     { row },
   );
+  const groupRef = useRef<HTMLDivElement>(null);
+  const setGroup = useSharedRef(groupRef, ref);
+  const [chosen, setChosen] = useFormValue<string | null>(
+    groupRef,
+    value,
+    defaultValue ?? null,
+  );
   return (
-    <BaseRadioGroup
+    <BaseRadioGroup<string | null>
       {...props}
-      onValueChange={(value, details) => onChange?.(details.event, value)}
+      ref={setGroup}
+      value={chosen}
+      onValueChange={(next, details) => {
+        if (next == null) return;
+        setChosen(next);
+        onChange?.(details.event, next);
+      }}
       className={slot.root}
     />
   );
@@ -55,8 +74,7 @@ export default function RadioGroup(inProps: RadioGroupProps) {
 
 const radioStyles = createStyles({
   slots: {
-    // The invisible ::after makes the tap area 44px where a finger points.
-    root: `circle relative inline-grid shrink-0 place-items-center border-[length:max(1.5px,var(--default-border-width))] border-field bg-card transition-colors after:absolute after:-inset-3 data-checked:border-(--tone) data-checked:bg-(--tone) data-disabled:opacity-50 data-invalid:border-stop ${FOCUS_RING}`,
+    root: `circle relative inline-grid shrink-0 place-items-center border-[length:max(1.5px,var(--default-border-width))] border-field bg-card transition-colors ${TOUCH_AREA} data-checked:border-(--tone) data-checked:bg-(--tone) data-disabled:opacity-50 data-invalid:border-stop ${FOCUS_RING}`,
     indicator: "circle size-2/5 bg-(--on-tone) data-unchecked:hidden",
   },
   variants: {

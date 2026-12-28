@@ -150,11 +150,11 @@ function DateControl<Range extends boolean>({
   slot: ReturnType<typeof styles>;
 }) {
   const state = { range, value: inValue, defaultValue, onChange };
-  const { dates, value, setDates } = useCalendarValue(state);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const { dates, value, setDates } = useCalendarValue(boxRef, state);
   const [isOpen, setIsOpen] = useState(false);
   // Without this, the calendar would still take a pick, or open again by itself later.
   if (disabled && isOpen) setIsOpen(false);
-  const boxRef = useRef<HTMLDivElement>(null);
   const buttonId = useId();
   const text = getText(dates, format);
   const isComplete = range !== true || dates.end != null;

@@ -1,10 +1,13 @@
+import { useRef } from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 
+import useFormValue from "../hooks/useFormValue";
+import useSharedRef from "../hooks/useSharedRef";
 import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { FOCUS_RING } from "../utils/classes";
+import { FOCUS_RING, TOUCH_AREA } from "../utils/classes";
 
 import { CheckIcon, MinusIcon } from "../utils/icons";
 
@@ -13,8 +16,7 @@ const BOX_CURVE = "[corner-shape:superellipse(1.5)]";
 
 const styles = createStyles({
   slots: {
-    // The invisible ::after makes the tap area 44px where a finger points.
-    root: `${BOX_CURVE} relative inline-grid shrink-0 place-items-center border-[length:max(1.5px,var(--default-border-width))] align-middle border-field bg-card text-(--on-tone) transition-colors after:absolute after:-inset-3 data-checked:border-(--tone) data-checked:bg-(--tone) data-disabled:opacity-50 data-indeterminate:border-(--tone) data-indeterminate:bg-(--tone) data-invalid:border-stop ${FOCUS_RING}`,
+    root: `${BOX_CURVE} relative inline-grid shrink-0 place-items-center border-[length:max(1.5px,var(--default-border-width))] align-middle border-field bg-card text-(--on-tone) transition-colors ${TOUCH_AREA} data-checked:border-(--tone) data-checked:bg-(--tone) data-disabled:opacity-50 data-indeterminate:border-(--tone) data-indeterminate:bg-(--tone) data-invalid:border-stop ${FOCUS_RING}`,
     indicator: "grid place-items-center data-unchecked:hidden",
   },
   variants: {
@@ -43,9 +45,12 @@ export default function Checkbox(inProps: CheckboxProps) {
   const {
     color = "primary",
     size = "medium",
+    checked,
+    defaultChecked = false,
     onChange,
     className,
     classes,
+    ref,
     ...props
   } = useThemeProps("Checkbox", inProps);
   const slot = useSlotClasses(
@@ -54,10 +59,18 @@ export default function Checkbox(inProps: CheckboxProps) {
     { className, classes },
     { color, size },
   );
+  const boxRef = useRef<HTMLElement>(null);
+  const setBox = useSharedRef(boxRef, ref);
+  const [isChecked, setChecked] = useFormValue(boxRef, checked, defaultChecked);
   return (
     <BaseCheckbox.Root
       {...props}
-      onCheckedChange={(checked, details) => onChange?.(details.event, checked)}
+      ref={setBox}
+      checked={isChecked}
+      onCheckedChange={(next, details) => {
+        setChecked(next);
+        onChange?.(details.event, next);
+      }}
       className={slot.root}
     >
       <BaseCheckbox.Indicator className={slot.indicator}>

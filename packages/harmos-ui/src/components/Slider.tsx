@@ -1,6 +1,8 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 
+import useFormValue from "../hooks/useFormValue";
+import useSharedRef from "../hooks/useSharedRef";
 import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -97,6 +99,48 @@ function Marks({
   });
 }
 
+/** The line above the track, with the label and the value. */
+function Heading({
+  label,
+  showValue,
+  slot,
+}: {
+  label: ReactNode;
+  showValue: boolean;
+  slot: Readonly<Record<"label" | "value", string>>;
+}) {
+  if (label == null && !showValue) return null;
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      {label == null ? null : (
+        <BaseSlider.Label className={slot.label}>{label}</BaseSlider.Label>
+      )}
+      {showValue ? <BaseSlider.Value className={slot.value} /> : null}
+    </div>
+  );
+}
+
+/** One thumb for each number of the value. */
+function Thumbs({
+  count,
+  getLabel,
+  className,
+}: {
+  count: number;
+  getLabel: ((index: number) => string) | undefined;
+  className: string;
+}) {
+  return Array.from({ length: count }, (_, index) => (
+    <BaseSlider.Thumb
+      // A thumb is its position, so the index is a stable key.
+      key={index}
+      index={index}
+      getAriaLabel={getLabel}
+      className={className}
+    />
+  ));
+}
+
 /** Picks a number from a range. An array as value gives a thumb for each number. */
 export default function Slider<Value extends SliderValue = number>(
   inProps: SliderProps<Value>,
@@ -108,10 +152,13 @@ export default function Slider<Value extends SliderValue = number>(
     showValue = false,
     marks = [],
     getAriaLabel,
+    value,
+    defaultValue,
     onChange,
     onChangeCommitted,
     className,
     classes,
+    ref,
     ...props
   } = useThemeProps("Slider", inProps);
   const slot = useSlotClasses(
@@ -124,38 +171,35 @@ export default function Slider<Value extends SliderValue = number>(
   // The input is inside the thumb, so the name of the slider goes there too.
   let getThumbLabel = getAriaLabel;
   if (ariaLabel != null) getThumbLabel ??= () => ariaLabel;
-  const shown: SliderValue = props.value ?? props.defaultValue ?? min;
-  const thumbs = typeof shown === "number" ? [shown] : shown;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useSharedRef(rootRef, ref);
+  const first: SliderValue = defaultValue ?? min;
+  const [shown, setShown] = useFormValue<SliderValue>(rootRef, value, first);
   return (
-    <BaseSlider.Root<Value>
+    <BaseSlider.Root<SliderValue>
       {...props}
+      ref={setRoot}
       thumbAlignment="edge"
-      onValueChange={(value, details) => onChange?.(details.event, value)}
-      onValueCommitted={(value, details) =>
-        onChangeCommitted?.(details.event, value)
+      value={shown}
+      onValueChange={(next, details) => {
+        setShown(next);
+        // It has the shape of the value: a number, or an array with one number per thumb.
+        onChange?.(details.event, next as ChangedValue<Value>);
+      }}
+      onValueCommitted={(next, details) =>
+        onChangeCommitted?.(details.event, next as ChangedValue<Value>)
       }
       className={slot.root}
     >
-      {label == null && !showValue ? null : (
-        <div className="flex items-baseline justify-between gap-3">
-          {label == null ? null : (
-            <BaseSlider.Label className={slot.label}>{label}</BaseSlider.Label>
-          )}
-          {showValue ? <BaseSlider.Value className={slot.value} /> : null}
-        </div>
-      )}
+      <Heading label={label} showValue={showValue} slot={slot} />
       <BaseSlider.Control className={slot.control}>
         <BaseSlider.Track className={slot.track}>
           <BaseSlider.Indicator className={slot.indicator} />
-          {thumbs.map((_, index) => (
-            <BaseSlider.Thumb
-              // A thumb is its position, so the index is a stable key.
-              key={index}
-              index={index}
-              getAriaLabel={getThumbLabel}
-              className={slot.thumb}
-            />
-          ))}
+          <Thumbs
+            count={typeof shown === "number" ? 1 : shown.length}
+            getLabel={getThumbLabel}
+            className={slot.thumb}
+          />
         </BaseSlider.Track>
         <Marks marks={marks} min={min} max={max} className={slot.mark} />
       </BaseSlider.Control>

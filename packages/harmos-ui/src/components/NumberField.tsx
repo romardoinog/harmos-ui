@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 
+import useFormValue from "../hooks/useFormValue";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -57,6 +59,8 @@ export default function NumberField(inProps: NumberFieldProps) {
     incrementLabel = "Increase",
     "aria-label": ariaLabel,
     "aria-describedby": describedBy,
+    value,
+    defaultValue = null,
     onChange,
     className,
     classes,
@@ -68,6 +72,8 @@ export default function NumberField(inProps: NumberFieldProps) {
     { className, classes },
     { variant, color, size, fullWidth, error, disabled },
   );
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useFormValue(boxRef, value, defaultValue);
   return (
     <FieldFrame
       field={{ label, helperText, error, disabled, required }}
@@ -76,30 +82,42 @@ export default function NumberField(inProps: NumberFieldProps) {
     >
       <BaseNumberField.Root
         {...props}
+        value={current}
         required={required}
-        onValueChange={(value, details) => onChange?.(details.event, value)}
+        onValueChange={(next, details) => {
+          setCurrent(next);
+          onChange?.(details.event, next);
+        }}
       >
-        <BaseNumberField.Group className={slot.box}>
-          <BaseNumberField.Decrement
-            aria-label={decrementLabel}
-            className={slot.step}
-          >
-            <MinusIcon />
-          </BaseNumberField.Decrement>
+        <BaseNumberField.Group ref={boxRef} className={slot.box}>
+          <Step part="Decrement" label={decrementLabel} className={slot.step} />
           <BaseNumberField.Input
             aria-label={ariaLabel}
             aria-describedby={describedBy}
             placeholder={placeholder}
             className={slot.input}
           />
-          <BaseNumberField.Increment
-            aria-label={incrementLabel}
-            className={slot.step}
-          >
-            <PlusIcon />
-          </BaseNumberField.Increment>
+          <Step part="Increment" label={incrementLabel} className={slot.step} />
         </BaseNumberField.Group>
       </BaseNumberField.Root>
     </FieldFrame>
+  );
+}
+
+/** The button that lowers the number, or the one that raises it. */
+function Step({
+  part,
+  label,
+  className,
+}: {
+  part: "Decrement" | "Increment";
+  label: string;
+  className: string;
+}) {
+  const Button = BaseNumberField[part];
+  return (
+    <Button aria-label={label} className={className}>
+      {part === "Decrement" ? <MinusIcon /> : <PlusIcon />}
+    </Button>
   );
 }
