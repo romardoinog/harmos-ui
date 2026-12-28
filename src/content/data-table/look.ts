@@ -14,6 +14,7 @@ export default {
     "getRowClassName",
     "getCellClassName",
     "density",
+    "stripedRows",
     "showCellVerticalBorder",
     "showColumnVerticalBorder",
     "layout",
@@ -36,6 +37,11 @@ export default {
       file: "Rows",
       title: "Colour some rows",
       text: "`getRowClassName` returns the classes of a row. To colour the row, set the variable `--row-bg`, because every cell reads that variable. Mix the colour with `--color-card`. A pinned cell covers other cells, so its colour must not be transparent.",
+    },
+    {
+      file: "StripedRows",
+      title: "Striped rows",
+      text: "`stripedRows` gives every second row on the page a faint fill. This helps a person to follow a wide row. A hovered or selected row keeps its own fill, and so do pinned rows and footer rows. The `cards` layout has no stripes.",
     },
     {
       file: "Cells",
