@@ -964,7 +964,7 @@ describe("the data table look page", () => {
     expect(section).not.toBeNull();
     if (section == null) return;
 
-    const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+    const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
     expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe("Striped rows");
 
     const example = lookDoc.examples.find(
@@ -1010,7 +1010,7 @@ describe("the data table overlays page", () => {
       expect(section).not.toBeNull();
       if (section == null) continue;
 
-      const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+      const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
       expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
     }
 

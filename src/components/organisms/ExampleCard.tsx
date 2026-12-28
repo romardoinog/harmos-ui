@@ -186,7 +186,7 @@ export default function ExampleCard({
   }
   return (
     <section ref={sectionRef} id={file} className="flex flex-col gap-3">
-      <Typography variant="h6" render={<h3 />}>
+      <Typography variant="h6" render={<h2 />}>
         {title}
       </Typography>
       <Typography color="muted" variant="body2">
