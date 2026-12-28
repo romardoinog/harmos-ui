@@ -1,5 +1,6 @@
 import { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 
+import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import { hasFormulaRows } from "../../features/formulas/utils/select-formula-rows";
 import { DROPDOWN_TRIGGER_ATTRIBUTE } from "../panels/Dropdown";
@@ -10,8 +11,17 @@ import ToolbarButton from "./ToolbarButton";
 import { FormulaIcon } from "./icons";
 
 /**
- * The button that opens and closes the editor of a new computed column. It draws nothing with
- * `disableComputedColumns`, with a data source and in a pivot table, whose rows no formula reads.
+ * Whether a person can add a computed column. False with `disableComputedColumns`, with a data
+ * source and in a pivot table, whose rows no formula reads.
+ */
+export function canAddComputedColumn(table: Table): boolean {
+  const { disableComputedColumns } = table.store.getProps();
+  return disableComputedColumns !== true && hasFormulaRows(table);
+}
+
+/**
+ * The button that opens and closes the editor of a new computed column. It draws nothing if a person
+ * can add none.
  */
 export default function ComputedColumnsPanelTrigger({
   onClick,
@@ -23,11 +33,7 @@ export default function ComputedColumnsPanelTrigger({
   const isOpen = useTableValue(
     ({ store }) => store.getState().computedColumnEditor != null,
   );
-  const isAvailable = useTableValue(
-    (table) =>
-      table.store.getProps().disableComputedColumns !== true &&
-      hasFormulaRows(table),
-  );
+  const isAvailable = useTableValue(canAddComputedColumn);
   if (!isAvailable) return null;
   return (
     <ToolbarButton

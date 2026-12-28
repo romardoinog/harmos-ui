@@ -10,8 +10,9 @@ import { type CardSortMenuProps } from "../header/CardSortMenu";
 import { UnsortIcon } from "../header/menu-icons";
 import lazyPart from "../shell/lazy-part";
 import useLabels from "../shell/use-labels";
+import { COUNT_BADGE } from "./FilterPanelTrigger";
 import getTriggerContent from "./get-trigger-content";
-import ToolbarButton from "./ToolbarButton";
+import ToolbarButton, { ACTIVE_TONE } from "./ToolbarButton";
 
 /** Stands in for the menu if its code did not load. It turns the button back to closed. */
 function ClosedMenu({ isOpen, onClose }: CardSortMenuProps) {
@@ -62,17 +63,14 @@ export default function CardSortButton() {
       <Badge
         // The copy of the toolbar in a print shows no controls.
         className="print:hidden"
-        // The same places and sizes as the number on the filter button, which stands beside it.
-        classes={{
-          badge:
-            "ring-card pointer-coarse:translate-y-0 [[data-toolbar-group]_&]:pointer-fine:h-4 [[data-toolbar-group]_&]:pointer-fine:min-w-4 [[data-toolbar-group]_&]:pointer-fine:translate-x-1 [[data-toolbar-group]_&]:pointer-fine:-translate-y-2 [[data-toolbar-group]_&]:pointer-fine:px-1 [[data-toolbar-group]_&]:pointer-fine:text-[0.6875rem]",
-        }}
+        classes={COUNT_BADGE}
         invisible={count === 0}
         badgeContent={<span aria-hidden="true">{count}</span>}
       >
         <ToolbarButton
           ref={setButton}
           startIcon={<UnsortIcon />}
+          className={count === 0 ? "" : ACTIVE_TONE}
           {...getTriggerContent(null, sortRows)}
           aria-haspopup="menu"
           aria-expanded={isOpen}

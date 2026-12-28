@@ -11,6 +11,7 @@ import {
 import { type Table } from "../../core/table";
 import { useTable } from "../../core/table-context";
 import isForwardArrow from "../../core/utils/is-forward-arrow";
+import joinClasses from "../shell/join-classes";
 import { TOOLBAR_ITEM_ATTRIBUTE, ToolbarContext } from "./toolbar-context";
 
 /** The props of `Toolbar`: the props of its `div`. */
@@ -54,6 +55,8 @@ function getNextItem(
  */
 const HIDDEN_BY_SEARCH =
   "not-print:@max-2xl:[&:has([data-toolbar-search=open])>:not([data-toolbar-search=open],:has([data-toolbar-search=open]))]:hidden";
+
+const CLASSES = `flex min-w-0 flex-auto flex-wrap items-center gap-2 ${HIDDEN_BY_SEARCH}`;
 
 /**
  * The row of buttons above the grid, for an own `toolbar` slot. Its `ToolbarButton`s and triggers
@@ -119,7 +122,7 @@ export default function Toolbar({
           if (item == null) return;
           setTabStopId(item.getAttribute(TOOLBAR_ITEM_ATTRIBUTE));
         }}
-        className={`flex min-w-0 flex-auto flex-wrap items-center gap-2 ${HIDDEN_BY_SEARCH} ${className}`}
+        className={joinClasses(CLASSES, className)}
       />
     </ToolbarContext>
   );

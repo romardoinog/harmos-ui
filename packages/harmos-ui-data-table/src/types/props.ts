@@ -104,7 +104,8 @@ export interface DataTableProps<Row extends object = object>
   /** Shows the search box and the buttons of the panels and the export. Default false. */
   showToolbar?: boolean;
   /**
-   * Shown at the end of the toolbar, for example an "Add" button. It has no effect without
+   * Shown at the end of the toolbar, for example an "Add" button. Above cards in a table narrower
+   * than 480 pixels, it stands in the popover of the "More actions" button. It has no effect without
    * `showToolbar`, or with an own `slots.toolbar`.
    */
   toolbarActions?: ReactNode;

@@ -13,6 +13,16 @@ import useActiveRules from "./use-active-rules";
 import { FilterIcon } from "./icons";
 
 /**
+ * The classes of a number on an icon button of the toolbar. The taller button of a touch screen would
+ * lift the number away from the icon. In the default toolbar, the buttons for a mouse stand close, so
+ * a smaller number stays clear of the next icon.
+ */
+export const COUNT_BADGE = {
+  badge:
+    "ring-card pointer-coarse:translate-y-0 [[data-toolbar-group]_&]:pointer-fine:h-4 [[data-toolbar-group]_&]:pointer-fine:min-w-4 [[data-toolbar-group]_&]:pointer-fine:translate-x-1 [[data-toolbar-group]_&]:pointer-fine:-translate-y-2 [[data-toolbar-group]_&]:pointer-fine:px-1 [[data-toolbar-group]_&]:pointer-fine:text-[0.6875rem]",
+} as const;
+
+/**
  * The button that opens and closes the panel with the filters. It shows the number of the active
  * rules, and lists them in its tooltip.
  */
@@ -41,12 +51,7 @@ export default function FilterPanelTrigger({
     <Badge
       // The copy of the toolbar in a print shows no controls.
       className="print:hidden"
-      // The taller button of a touch screen would lift the number away from the icon. In the default
-      // toolbar, the buttons for a mouse stand close, so a smaller number stays clear of the next icon.
-      classes={{
-        badge:
-          "ring-card pointer-coarse:translate-y-0 [[data-toolbar-group]_&]:pointer-fine:h-4 [[data-toolbar-group]_&]:pointer-fine:min-w-4 [[data-toolbar-group]_&]:pointer-fine:translate-x-1 [[data-toolbar-group]_&]:pointer-fine:-translate-y-2 [[data-toolbar-group]_&]:pointer-fine:px-1 [[data-toolbar-group]_&]:pointer-fine:text-[0.6875rem]",
-      }}
+      classes={COUNT_BADGE}
       invisible={count === 0}
       badgeContent={<span aria-hidden="true">{count}</span>}
     >

@@ -1,0 +1,111 @@
+import { type ReactNode, useState } from "react";
+import Popover from "@romardoinog/harmos-ui/Popover";
+
+import { type Table } from "../../core/table";
+import { useTableValue } from "../../core/table-context";
+import { DROPDOWN_TRIGGER_ATTRIBUTE } from "../panels/Dropdown";
+import isPanelDisabled from "../panels/is-panel-disabled";
+import useLabels from "../shell/use-labels";
+import ComputedColumnsPanelTrigger, {
+  canAddComputedColumn,
+} from "./ComputedColumnsPanelTrigger";
+import DensityMenu from "./DensityMenu";
+import ExportMenu, { canExport } from "./ExportMenu";
+import getTriggerContent from "./get-trigger-content";
+import PivotPanelTrigger from "./PivotPanelTrigger";
+import RedoButton from "./RedoButton";
+import ToolbarButton from "./ToolbarButton";
+import { ToolbarContext } from "./toolbar-context";
+import UndoButton from "./UndoButton";
+
+import { KebabIcon } from "./icons";
+
+/** A dropdown that opens from the popover stands at the "More" button, because the popover closes. */
+const PANEL_NAMES = { [DROPDOWN_TRIGGER_ATTRIBUTE]: "pivot computedColumn" };
+
+/** A button in the popover is a row with its icon and its text. */
+const ITEM = "w-full justify-start text-start text-ink";
+
+/** Whether there can be a change to take back: an edit, or a step of an app that uses the history. */
+export function hasHistory({ store }: Table): boolean {
+  const { columns, historyStackSize, onUndo, onRedo } = store.getProps();
+  if (historyStackSize === 0) return false;
+  if (onUndo != null || onRedo != null) return true;
+  const { undoSteps, redoSteps } = store.getState();
+  if (undoSteps.length > 0 || redoSteps.length > 0) return true;
+  return columns.some((column) => column.editable === true);
+}
+
+/** Whether one of the buttons of the table shows in the popover. */
+function hasTableActions(table: Table): boolean {
+  return (
+    table.store.getProps().disableDensitySelector !== true ||
+    canExport(table) ||
+    !isPanelDisabled(table, "pivot") ||
+    canAddComputedColumn(table) ||
+    hasHistory(table)
+  );
+}
+
+interface MoreActionsProps {
+  /** The buttons of the app, if the toolbar has no room for them. Null shows none. */
+  actions: ReactNode;
+}
+
+function MorePopover({ actions }: MoreActionsProps) {
+  const labels = useLabels();
+  const isHistoryShown = useTableValue(hasHistory);
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () => setIsOpen(false);
+  return (
+    <Popover
+      open={isOpen}
+      onOpen={() => setIsOpen(true)}
+      onClose={close}
+      aria-label={labels.moreActions}
+      className="flex min-w-44 flex-col p-1.5"
+      trigger={
+        <ToolbarButton
+          startIcon={<KebabIcon />}
+          className="px-0 pointer-coarse:px-0"
+          {...PANEL_NAMES}
+          {...getTriggerContent(null, labels.moreActions)}
+        />
+      }
+    >
+      {/* React passes a context through a popover. The arrow keys of the toolbar do not reach these
+      buttons, so each one must be a stop of the Tab key. */}
+      <ToolbarContext value={null}>
+        <PivotPanelTrigger className={ITEM} onClick={close}>
+          {labels.pivot}
+        </PivotPanelTrigger>
+        <ComputedColumnsPanelTrigger className={ITEM} onClick={close}>
+          {labels.addComputedColumn}
+        </ComputedColumnsPanelTrigger>
+        <DensityMenu className={ITEM}>{labels.density}</DensityMenu>
+        <ExportMenu className={ITEM}>{labels.export}</ExportMenu>
+        {isHistoryShown ? (
+          <>
+            <UndoButton className={ITEM}>{labels.undo}</UndoButton>
+            <RedoButton className={ITEM}>{labels.redo}</RedoButton>
+          </>
+        ) : null}
+        {actions == null ? null : (
+          <div className="flex flex-col gap-1.5 not-first:mt-1.5 not-first:border-t not-first:border-line not-first:pt-1.5">
+            {actions}
+          </div>
+        )}
+      </ToolbarContext>
+    </Popover>
+  );
+}
+
+/**
+ * The button of the card toolbar that opens the actions without a place in its row. It draws nothing
+ * if there is no such action.
+ */
+export default function MoreActions({ actions }: MoreActionsProps) {
+  const hasOwnActions = useTableValue(hasTableActions);
+  if (!hasOwnActions && actions == null) return null;
+  return <MorePopover actions={actions} />;
+}

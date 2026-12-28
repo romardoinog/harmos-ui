@@ -11,7 +11,7 @@ import useExports from "./use-exports";
 import { DownloadIcon } from "./icons";
 
 /** Whether a file would have a column. The column with the names of a tree always counts. */
-function canExport({ store }: Table) {
+export function canExport({ store }: Table) {
   const { columns, treeData } = store.getProps();
   if (treeData === true) return true;
   return columns.some(

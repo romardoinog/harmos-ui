@@ -1,0 +1,98 @@
+import { type ReactNode } from "react";
+
+import { type Table } from "../../core/table";
+import { useTable, useTableValue } from "../../core/table-context";
+import isNarrowTable from "../../core/utils/is-narrow-table";
+import hasCheckboxSelection from "../../features/selection/utils/has-checkbox-selection";
+import {
+  getAllRowsSelection,
+  selectSelectAllState,
+} from "../../features/selection/utils/select-all-rows";
+import SelectAllBox from "../selection/SelectAllBox";
+import CardSortButton from "./CardSortButton";
+import ColumnsPanelTrigger from "./ColumnsPanelTrigger";
+import FilterPanelTrigger from "./FilterPanelTrigger";
+import MoreActions from "./MoreActions";
+import QuickFilter from "./QuickFilter";
+import Toolbar from "./Toolbar";
+import { useToolbarItem } from "./toolbar-context";
+
+function canSelectAll({ store }: Table): boolean {
+  const props = store.getProps();
+  if (props.disableMultipleRowSelection === true) return false;
+  return hasCheckboxSelection(props);
+}
+
+function SelectAllItem() {
+  const table = useTable();
+  const item = useToolbarItem();
+
+  function toggleAll() {
+    const { checkboxSelectionVisibleOnly } = table.store.getProps();
+    const isSelected = selectSelectAllState(table) !== "all";
+    const isPageOnly = checkboxSelectionVisibleOnly === true;
+    // The event `headerClick` would also select the rows, but it moves the focus into the grid.
+    table.api.setRowSelectionModel(
+      getAllRowsSelection(table, isSelected, isPageOnly),
+    );
+  }
+
+  return (
+    <SelectAllBox
+      {...item}
+      // The checkbox reacts to a tap 12px outside of its box. The margin and the gap of the toolbar
+      // keep the next button out of there. The copy of the toolbar in a print shows no controls.
+      className="me-1 print:hidden"
+      onChange={toggleAll}
+    />
+  );
+}
+
+/**
+ * The checkbox above the cards that selects all rows or none. It draws nothing if a person cannot
+ * select several rows with checkboxes.
+ */
+export function CardSelectAll() {
+  // The part that joins the toolbar mounts only with its checkbox. Otherwise the Tab key could stop
+  // at a checkbox that is gone.
+  const isShown = useTableValue(canSelectAll);
+  return isShown ? <SelectAllItem /> : null;
+}
+
+/** Returns the buttons of the app. Null for a condition that gave `false`, which shows nothing. */
+function getActions({ store }: Table): ReactNode {
+  const { toolbarActions = null } = store.getProps();
+  return typeof toolbarActions === "boolean" ? null : toolbarActions;
+}
+
+/**
+ * The default toolbar above cards. It is one row that never wraps, so every action without a place in
+ * it stands in the popover of `MoreActions`.
+ */
+export default function CardToolbar() {
+  const isNarrow = useTableValue(isNarrowTable);
+  const actions = useTableValue(getActions);
+  return (
+    <Toolbar className="flex-nowrap">
+      <CardSelectAll />
+      <div
+        data-toolbar-group=""
+        // Without a checkbox before it, the first icon stands close to the line of the cards.
+        className="flex shrink-0 items-center first:-ms-(--edge-shift) empty:hidden print:hidden"
+      >
+        <ColumnsPanelTrigger />
+        <FilterPanelTrigger />
+        <CardSortButton />
+      </div>
+      {isNarrow || actions == null ? null : (
+        // Buttons that need more room than the row has scroll here, so the search stays in view. The
+        // padding keeps their focus rings visible.
+        <div className="-my-1 flex min-w-0 items-center gap-1.5 overflow-x-auto p-1">
+          {actions}
+        </div>
+      )}
+      <MoreActions actions={isNarrow ? actions : null} />
+      <QuickFilter />
+    </Toolbar>
+  );
+}

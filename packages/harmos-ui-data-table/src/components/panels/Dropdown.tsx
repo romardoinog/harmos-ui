@@ -24,7 +24,11 @@ import usePanelFocus from "./use-panel-focus";
 /** The buttons of the toolbar that open a dropdown. */
 export type DropdownName = "columns" | "filters" | "pivot" | "computedColumn";
 
-/** Marks the button that opens a dropdown. Its value is the name of the dropdown. */
+/**
+ * Marks the button that opens a dropdown. Its value is the name of the dropdown. The "More" button
+ * of the cards has several names with a space between them, because the buttons in its popover go
+ * away when a dropdown opens.
+ */
 export const DROPDOWN_TRIGGER_ATTRIBUTE = "data-panel-trigger";
 
 /** Returns the button of a dropdown in the toolbar. Null if the toolbar has none. */
@@ -32,7 +36,8 @@ export function findTrigger(
   table: Table,
   name: DropdownName,
 ): HTMLElement | null {
-  return findInTable(table, `[${DROPDOWN_TRIGGER_ATTRIBUTE}="${name}"]`);
+  // `~=` finds one name in a list with spaces.
+  return findInTable(table, `[${DROPDOWN_TRIGGER_ATTRIBUTE}~="${name}"]`);
 }
 
 /** Whether an element is a button of the app that stays in the page while the dropdown is open. */
