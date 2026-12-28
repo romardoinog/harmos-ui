@@ -3,6 +3,7 @@ import {
   AppBar,
   Button,
   Drawer,
+  DrawerClose,
   IconButton,
   Toolbar,
 } from "@romardoinog/harmos-ui";
@@ -18,13 +19,11 @@ import Logo from "../atoms/Logo";
 import NavMenu from "./NavMenu";
 import SearchDialog from "./SearchDialog";
 
-import { Menu, Moon, Sun } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 
 /** Scrolls the drawer to the open page. React calls it when the menu mounts, which is each time the drawer opens. */
-function showEntryInDrawer(menu: HTMLDivElement | null) {
-  // The parent is the content box of the `Drawer`, which scrolls and takes no ref.
-  const content = menu?.parentElement ?? null;
-  if (content != null) showActiveEntry(content);
+function showEntryInDrawer(scrollBox: HTMLDivElement | null) {
+  if (scrollBox != null) showActiveEntry(scrollBox);
 }
 
 function PhoneMenu() {
@@ -44,10 +43,26 @@ function PhoneMenu() {
         aria-label="Menu"
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        // The content of a drawer has no padding, so the menu would touch its edges.
-        classes={{ content: "px-1.5 py-3" }}
+        // The menu scrolls in its own box, so the close button stays in view.
+        classes={{ content: "flex flex-col overflow-hidden" }}
       >
-        <div ref={showEntryInDrawer}>
+        <div className="flex justify-end px-3 py-2">
+          <DrawerClose
+            render={
+              <IconButton
+                aria-label="Close the menu"
+                size="small"
+                className={HEADER_ICON_BUTTON}
+              />
+            }
+          >
+            <X />
+          </DrawerClose>
+        </div>
+        <div
+          ref={showEntryInDrawer}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3"
+        >
           <NavMenu {...navGroups} onNavigate={() => setIsOpen(false)} />
         </div>
       </Drawer>
