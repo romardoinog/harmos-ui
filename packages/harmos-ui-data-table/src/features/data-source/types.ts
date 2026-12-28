@@ -93,7 +93,7 @@ export type DataSourceError =
 export interface DataSourceProps<Row extends object = object> {
   /**
    * Loads the rows in place of `rows`, and the server then sorts, filters and groups them. Keep the
-   * same object, because a new one loads everything again.
+   * same object, because a new one loads everything again from the first page.
    */
   dataSource?: DataSource<Row>;
   /** Null turns the cache off. Without it, an answer stays in memory for 5 minutes. */
@@ -103,9 +103,15 @@ export interface DataSourceProps<Row extends object = object> {
    * tree. Default false.
    */
   dataSourceKeepPreviousData?: boolean;
-  /** Asks again for the shown rows in the background, in milliseconds. Default 0, which is off. */
+  /**
+   * Asks again for the shown rows in the background, in milliseconds. Default 0, which is off. While
+   * the last background request of a list still runs, the table sends no other one for it.
+   */
   dataSourceRevalidateMs?: number;
-  /** Runs if `getRows` or `updateRow` rejects. */
+  /**
+   * Runs if `getRows` or `updateRow` rejects, or if the table cannot show the rows of an answer.
+   * Without it, an error that the table does not show goes to the console.
+   */
   onDataSourceError?(error: DataSourceError): void;
   /**
    * Loads more rows while a person scrolls, without pages. One request asks for as many rows as the

@@ -80,3 +80,34 @@ export function dropChildBranches(table: Table, parentId: RowId): void {
     setState({ serverBranches: nextBranches });
   }
 }
+
+/**
+ * Takes deleted rows out of the lists of the server, where a skeleton would stand in their place.
+ * Returns how many rows the top level lost.
+ */
+export function dropRows(table: Table, ids: ReadonlySet<RowId>): number {
+  const { getState, setState } = table.store;
+  const { serverBranches } = getState();
+  // While the top level loads, its answer decides which rows are left.
+  if (serverBranches?.has(ROOT_ROW_ID) !== true) return 0;
+  const nextBranches = new Map<RowId, ServerBranch>();
+
+  /** Copies a list and the ones under it. The lists under a deleted row go away with it. */
+  function copyBranch(parentId: RowId) {
+    const branch = serverBranches?.get(parentId) ?? null;
+    if (branch == null) return 0;
+    const rowIds = branch.rowIds.filter((id) => id == null || !ids.has(id));
+    const lostCount = branch.rowIds.length - rowIds.length;
+    const { rowCount } = branch;
+    nextBranches.set(parentId, {
+      rowIds,
+      rowCount: rowCount < 0 ? rowCount : Math.max(0, rowCount - lostCount),
+    });
+    for (const id of rowIds) if (id != null) copyBranch(id);
+    return lostCount;
+  }
+
+  const lostCount = copyBranch(ROOT_ROW_ID);
+  setState({ serverBranches: nextBranches });
+  return lostCount;
+}

@@ -115,6 +115,9 @@ export interface RowsApi<Row extends object = object> {
   /**
    * Adds, changes and deletes rows without a new `rows` array. A part of a row needs its id: the
    * field `id`, or every field that `getRowId` reads. Without it, this method throws.
+   *
+   * With a `dataSource`, the server decides the places of the rows. An added row shows only after
+   * `dataSource.fetchRows()`. A deleted row leaves its list, and the number of rows goes down.
    */
   updateRows(updates: ReadonlyArray<RowUpdate<Row>>): void;
   /** Shows or hides the sign that the rows load, until the `loading` prop changes. */

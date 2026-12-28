@@ -23,10 +23,15 @@ export type AnswerSource = "server" | "cache";
 
 /** Asks the server for rows, with the cache between them. */
 export interface BranchLoader {
-  /** Resolves with null if it changed no rows: after an error, or if a newer request replaced it. */
+  /**
+   * Resolves with null if it changed no rows: after an error, if a newer request replaced it, or if
+   * a background request finds another one that still runs.
+   */
   load: (request: LoadRequest) => Promise<AnswerSource | null>;
   /** Lets no running request change the table. */
   cancelAll: () => void;
+  /** Lets no running request for the groups under a parent change the table. */
+  cancelUnder: (parentId: RowId) => void;
   clearCache: () => void;
   /** Clears the cache after an edit, and asks again for the rows that load now. */
   expireAnswers: () => void;
@@ -74,53 +79,133 @@ function createAnswerCache(table: Table) {
   };
 }
 
-/** Creates the loader of a table. For each parent, only the last request counts. */
-export default function createBranchLoader(table: Table): BranchLoader {
-  const { getProps } = table.store;
+/** Whether the rows of `id` stand somewhere under a parent. */
+function isUnder({ selectors }: Table, id: RowId, parentId: RowId) {
+  if (parentId === ROOT_ROW_ID) return id !== ROOT_ROW_ID;
+  const { nodes } = selectors.rowTree();
+  let node = nodes.get(id) ?? null;
+  while (node?.parentId != null) {
+    if (node.parentId === parentId) return true;
+    node = nodes.get(node.parentId) ?? null;
+  }
+  return false;
+}
+
+/** Ends a request after an error of the server, or of an answer that the table cannot show. */
+function failRequest(
+  table: Table,
+  { parentId, params, isFill, isBackground = false }: LoadRequest,
+  cause: unknown,
+  { hasAnswer, isSilent }: { hasAnswer: boolean; isSilent: boolean },
+) {
+  if (!isBackground) failLoading(table, parentId, cause, isFill);
+  if (isSilent) return;
+  const { onDataSourceError } = table.store.getProps();
+  if (onDataSourceError != null) {
+    onDataSourceError({ type: "getRows", params, cause });
+  } else if (isBackground || hasAnswer) {
+    // The table shows a failed request, but not a background one or what is wrong with an answer.
+    console.error(cause);
+  }
+}
+
+/**
+ * Returns what to ask for again after an edit. If the edit deleted rows, a request for the rows after
+ * the last one must start earlier, because these rows moved up on the server too.
+ */
+function getRepeatedParams(
+  { store }: Table,
+  { parentId, params }: LoadRequest,
+): GetRowsParams {
+  const branch = store.getState().serverBranches?.get(parentId) ?? null;
+  // With a known number of rows, a skeleton stands in each gap and loads its row.
+  if (branch == null || branch.rowCount !== -1) return params;
+  const start = branch.rowIds.length;
+  if (params.start <= start) return params;
+  const { pageSize } = params.paginationModel;
+  return {
+    ...params,
+    start,
+    end: params.end - (params.start - start),
+    paginationModel: { page: Math.floor(start / pageSize), pageSize },
+  };
+}
+
+/** The last request of each parent, until it ends. */
+type RunningRequests = Map<RowId, { isBackground: boolean }>;
+
+function cancelUnder(table: Table, requests: RunningRequests, parentId: RowId) {
+  const { getState, setState } = table.store;
+  const loadingBranches = new Set(getState().loadingBranches);
+  for (const id of requests.keys()) {
+    if (!isUnder(table, id, parentId)) continue;
+    requests.delete(id);
+    loadingBranches.delete(id);
+  }
+  setState({ loadingBranches });
+}
+
+/**
+ * Creates the loader of a table. For each parent, only the last request counts. While `isStopped`
+ * is true, an error is not reported, because the table left the page.
+ */
+export default function createBranchLoader(
+  table: Table,
+  isStopped: () => boolean,
+): BranchLoader {
   const cache = createAnswerCache(table);
-  const lastRequests = new Map<RowId, number>();
-  let requestCount = 0;
+  const lastRequests: RunningRequests = new Map();
   let editCount = 0;
 
   async function load(request: LoadRequest): Promise<AnswerSource | null> {
-    const { parentId, params, isFill, isBackground = false } = request;
-    const { dataSource } = getProps();
-    if (dataSource == null) return null;
+    const { parentId, params, isBackground = false } = request;
+    const { dataSource } = table.store.getProps();
+    const isRefreshing = lastRequests.get(parentId)?.isBackground === true;
+    // Else no answer would show from a server that is slower than the interval.
+    if (dataSource == null || (isBackground && isRefreshing)) return null;
     const storeAnswer = cache.prepareStore(params);
     const startEditCount = editCount;
-    requestCount++;
-    const requestNumber = requestCount;
-    lastRequests.set(parentId, requestNumber);
-    const isLast = () => lastRequests.get(parentId) === requestNumber;
-
-    let response = request.skipCache === true ? null : cache.find(params);
-    const source: AnswerSource = response == null ? "server" : "cache";
-    if (response == null) {
+    const own = { isBackground };
+    lastRequests.set(parentId, own);
+    const isLast = () => lastRequests.get(parentId) === own;
+    let response: GetRowsResponse | null = null;
+    try {
+      if (request.skipCache !== true) response = cache.find(params);
+      if (response != null) {
+        applyResponse(table, request, response);
+        return "cache";
+      }
       if (!isBackground) {
         startLoading(table, parentId, isClearing(table, request));
       }
-      try {
-        response = await dataSource.getRows(params);
-      } catch (cause) {
-        if (!isLast()) return null;
-        if (!isBackground) failLoading(table, parentId, cause, isFill);
-        getProps().onDataSourceError?.({ type: "getRows", params, cause });
+      response = await dataSource.getRows(params);
+      if (!isLast()) {
+        storeAnswer(response);
         return null;
       }
-      storeAnswer(response);
-      if (!isLast()) return null;
       // This answer can be older than the edit, and would bring the old row back.
       if (editCount !== startEditCount) {
-        return load({ ...request, skipCache: true });
+        lastRequests.delete(parentId);
+        const nextParams = getRepeatedParams(table, request);
+        return load({ ...request, params: nextParams, skipCache: true });
       }
+      applyResponse(table, request, response);
+      // After the table took it, so that the cache keeps no answer that fails.
+      storeAnswer(response);
+      return "server";
+    } catch (cause) {
+      const signs = { hasAnswer: response != null, isSilent: isStopped() };
+      if (isLast()) failRequest(table, request, cause, signs);
+      return null;
+    } finally {
+      if (isLast()) lastRequests.delete(parentId);
     }
-    applyResponse(table, request, response);
-    return source;
   }
 
   return {
     load,
     cancelAll: () => lastRequests.clear(),
+    cancelUnder: (parentId) => cancelUnder(table, lastRequests, parentId),
     clearCache: cache.clear,
     expireAnswers() {
       editCount++;

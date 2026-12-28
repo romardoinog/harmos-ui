@@ -18,8 +18,10 @@ export interface LazyLoading {
    * then gives the same rows as before.
    */
   watchRequest: (request: BranchRequest) => (source: AnswerSource) => void;
-  /** Loads the next rows while their number is unknown. */
-  loadNext: () => void;
+  /** Loads the skeletons in view, also the ones of a range that the server has answered before. */
+  reloadSkeletons: () => void;
+  /** Loads the next rows while their number is unknown. Runs when the end of the rows is near. */
+  reachEnd: (params: { visibleRowsCount: number }) => void;
   /** Takes over a number of rows that the app changed. */
   syncRowCount: () => void;
   stop: () => void;
@@ -192,16 +194,14 @@ function loadRenderedSkeletons(
   }
 }
 
-/** Creates the lazy loading, which does nothing without `lazyLoading`. */
-export default function createLazyLoading(
+/** Creates what loads the skeletons in view, at most once per `lazyLoadingRequestThrottleMs`. */
+function createSkeletonLoader(
   table: Table,
   actions: LazyActions,
-): LazyLoading {
-  const { getState, getProps } = table.store;
+  answers: ReturnType<typeof createRangeAnswers>,
+) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let isWaiting = false;
-  let lastRowCount = -1;
-  const answers = createRangeAnswers(table);
 
   function loadSkeletons() {
     if (!isLazy(table)) return;
@@ -209,25 +209,74 @@ export default function createLazyLoading(
       isWaiting = true;
       return;
     }
+    const { lazyLoadingRequestThrottleMs } = table.store.getProps();
     timer = setTimeout(() => {
       timer = null;
       if (!isWaiting) return;
       isWaiting = false;
       loadSkeletons();
-    }, getProps().lazyLoadingRequestThrottleMs ?? DEFAULT_THROTTLE_MS);
+    }, lazyLoadingRequestThrottleMs ?? DEFAULT_THROTTLE_MS);
     loadRenderedSkeletons(table, actions, answers);
   }
 
   return {
     loadSkeletons,
-    watchRequest: answers.watchRequest,
-    loadNext() {
-      const branch = getState().serverBranches?.get(ROOT_ROW_ID) ?? null;
-      if (!isLazy(table) || branch == null || branch.rowCount !== -1) return;
-      if (getState().loadingBranches.has(ROOT_ROW_ID)) return;
-      const start = branch.rowIds.length;
-      const end = start + getRequestSize(table) - 1;
-      void actions.loadRange(ROOT_ROW_ID, { start, end }, false);
+    stop() {
+      if (timer != null) clearTimeout(timer);
+      timer = null;
+      isWaiting = false;
+    },
+  };
+}
+
+/** Loads the rows after the last one, if their number is unknown and none of them loads now. */
+function loadNext(table: Table, { loadRange }: LazyActions) {
+  const { serverBranches, loadingBranches } = table.store.getState();
+  const branch = serverBranches?.get(ROOT_ROW_ID) ?? null;
+  if (!isLazy(table) || branch == null || branch.rowCount !== -1) return;
+  if (loadingBranches.has(ROOT_ROW_ID)) return;
+  const start = branch.rowIds.length;
+  const end = start + getRequestSize(table) - 1;
+  void loadRange(ROOT_ROW_ID, { start, end }, false);
+}
+
+/** Creates the lazy loading, which does nothing without `lazyLoading`. */
+export default function createLazyLoading(
+  table: Table,
+  actions: LazyActions,
+): LazyLoading {
+  const { getState, getProps } = table.store;
+  let lastRowCount = -1;
+  /** The number of rows whose end came into view. Null after more rows arrived. */
+  let endCount: number | null = null;
+  const answers = createRangeAnswers(table);
+  const { loadSkeletons, stop } = createSkeletonLoader(table, actions, answers);
+
+  function noteEnd({ parentId, isFill }: BranchRequest) {
+    if (parentId !== ROOT_ROW_ID) return;
+    if (table.selectors.pageRowIds().length !== endCount) endCount = null;
+    // The view reports each number of rows once. A new list can have as many rows as the old one,
+    // so its end would never be reported.
+    else if (!isFill) loadNext(table, actions);
+  }
+
+  return {
+    loadSkeletons,
+    stop,
+    watchRequest(request) {
+      const noteAnswer = answers.watchRequest(request);
+      return (source) => {
+        noteAnswer(source);
+        noteEnd(request);
+      };
+    },
+    reloadSkeletons() {
+      answers.forget(ROOT_ROW_ID);
+      loadSkeletons();
+    },
+    reachEnd({ visibleRowsCount }) {
+      endCount = visibleRowsCount;
+      loadNext(table, actions);
     },
     syncRowCount() {
       const rowCount = getProps().rowCount ?? getState().rowCount ?? -1;
@@ -244,11 +293,6 @@ export default function createLazyLoading(
       answers.forget(ROOT_ROW_ID);
       resizeList(table, branch, rowCount);
       loadSkeletons();
-    },
-    stop() {
-      if (timer != null) clearTimeout(timer);
-      timer = null;
-      isWaiting = false;
     },
   };
 }
