@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { Toast } from "@base-ui/react/toast";
 
 import createStyles from "../theme/createStyles";
@@ -11,9 +11,10 @@ import Button from "./Button";
 const styles = createStyles({
   slots: {
     root: "fixed z-60 flex w-[calc(100vw-1.5rem)] flex-col gap-2 outline-none sm:w-96",
-    // The message follows the finger while a person swipes it away.
+    // The message follows the finger while a person swipes it away. Base UI writes `transform` in
+    // the `style` during a swipe, and a `translate` class would move the message a second time.
     toast:
-      "translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) rounded-2xl bg-overlay shadow-(--popup-shadow) overlay-filter transition-[opacity,translate] duration-200 data-limited:hidden data-starting-style:translate-y-3 data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-none",
+      "[transform:translate(var(--toast-swipe-movement-x),var(--toast-swipe-movement-y))] rounded-2xl bg-overlay shadow-(--popup-shadow) overlay-filter transition-[opacity,transform] duration-200 data-limited:hidden data-starting-style:[transform:translateY(0.75rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-none",
   },
   variants: {
     vertical: {
@@ -44,6 +45,19 @@ export interface SnackbarOptions {
   /** The time until the message leaves, in milliseconds. 0 keeps it until the person closes it. */
   autoHideDuration?: number;
 }
+
+interface SnackbarActions {
+  /** Shows a message and returns its id. */
+  enqueueSnackbar: (options: SnackbarOptions) => string;
+  /** Closes the message with this id, or every message without one. */
+  closeSnackbar: (id?: string) => void;
+}
+
+/**
+ * Holds the functions of `useSnackbar`. The hook of Base UI also returns the list of messages, so
+ * it renders its component again for each message. This context never changes.
+ */
+const SnackbarContext = createContext<SnackbarActions | null>(null);
 
 /** The props of `SnackbarProvider`. */
 export interface SnackbarProviderProps {
@@ -77,28 +91,68 @@ export default function SnackbarProvider(inProps: SnackbarProviderProps) {
   );
   return (
     <Toast.Provider limit={maxSnack}>
-      {children}
+      <SnackbarActionsProvider>{children}</SnackbarActionsProvider>
       <Toast.Portal>
         <Toast.Viewport className={slot.root}>
-          <SnackbarList toastClass={slot.toast} closeLabel={closeLabel} />
+          <SnackbarList
+            toastClass={slot.toast}
+            closeLabel={closeLabel}
+            swipeDirection={[
+              anchorOrigin.vertical === "top" ? "up" : "down",
+              anchorOrigin.horizontal === "left" ? "left" : "right",
+            ]}
+          />
         </Toast.Viewport>
       </Toast.Portal>
     </Toast.Provider>
   );
 }
 
+/** Gives the app the functions that show and close a message. */
+function SnackbarActionsProvider({ children }: { children: ReactNode }) {
+  const { add, close } = Toast.useToastManager<SnackbarData>();
+  const actions = useMemo<SnackbarActions>(
+    () => ({
+      enqueueSnackbar: ({
+        message,
+        severity = "info",
+        action = null,
+        autoHideDuration = 5000,
+      }) =>
+        add({
+          // The title names the toast, so a screen reader does not reach a dialog with no name.
+          title: message,
+          timeout: autoHideDuration,
+          priority: severity === "error" ? "high" : "low",
+          data: { severity, action },
+        }),
+      closeSnackbar: close,
+    }),
+    [add, close],
+  );
+  return <SnackbarContext value={actions}>{children}</SnackbarContext>;
+}
+
 function SnackbarList({
   toastClass,
   closeLabel,
+  swipeDirection,
 }: {
   toastClass: string;
   closeLabel: string;
+  /** Towards the edges that the messages stand at. */
+  swipeDirection: Toast.Root.Props["swipeDirection"];
 }) {
   const { toasts, close } = Toast.useToastManager<SnackbarData>();
   return toasts.map((toast) => {
     const action = toast.data?.action ?? null;
     return (
-      <Toast.Root key={toast.id} toast={toast} className={toastClass}>
+      <Toast.Root
+        key={toast.id}
+        toast={toast}
+        swipeDirection={swipeDirection}
+        className={toastClass}
+      >
         <Toast.Content>
           {/* The toast itself tells a screen reader, so the alert has no role. */}
           <Alert
@@ -121,7 +175,7 @@ function SnackbarList({
               )
             }
           >
-            <Toast.Description render={<div />} />
+            <Toast.Title render={<div />} />
           </Alert>
         </Toast.Content>
       </Toast.Root>
@@ -136,26 +190,10 @@ function SnackbarList({
  * const { enqueueSnackbar } = useSnackbar();
  * enqueueSnackbar({ message: "Saved", severity: "success" });
  */
-export function useSnackbar() {
-  const { add, close } = Toast.useToastManager<SnackbarData>();
-  return useMemo(
-    () => ({
-      /** Shows a message and returns its id. */
-      enqueueSnackbar: ({
-        message,
-        severity = "info",
-        action = null,
-        autoHideDuration = 5000,
-      }: SnackbarOptions) =>
-        add({
-          description: message,
-          timeout: autoHideDuration,
-          priority: severity === "error" ? "high" : "low",
-          data: { severity, action },
-        }),
-      /** Closes the message with this id, or every message without one. */
-      closeSnackbar: close,
-    }),
-    [add, close],
-  );
+export function useSnackbar(): SnackbarActions {
+  const actions = useContext(SnackbarContext);
+  if (actions == null) {
+    throw new Error("useSnackbar must be used inside a SnackbarProvider.");
+  }
+  return actions;
 }
