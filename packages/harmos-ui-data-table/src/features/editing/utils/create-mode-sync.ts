@@ -32,16 +32,21 @@ export default function createModeSync(
     if (Object.is(next, lastModel)) return;
     const modes = new Map<string, EditMode["mode"]>();
     const changes: Array<{ unit: EditUnit; entry: EditMode }> = [];
+    let hasUnknownRow = false;
     for (const { id: rowKey, field, entry } of model.getEntries()) {
       const id = getRowIdOfKey(table, rowKey);
       // Nothing follows the mode of a row that is not there, so it must count as new later.
-      if (id == null) continue;
+      if (id == null) {
+        hasUnknownRow = true;
+        continue;
+      }
       const key = getUnitKey({ id: rowKey, field });
       modes.set(key, entry.mode);
       if (lastModes.get(key) === entry.mode) continue;
       changes.push({ unit: { id, field }, entry });
     }
-    lastModel = next;
+    // The next call reads the same model again, because the row can be there by then.
+    lastModel = hasUnknownRow ? null : next;
     lastModes = modes;
     // A change can call this function again, so it comes after the new model is stored.
     for (const { unit, entry } of changes) onModeChange(unit, entry);

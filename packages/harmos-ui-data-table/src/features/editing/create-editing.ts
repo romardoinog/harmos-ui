@@ -127,7 +127,11 @@ export default function createEditing(table: Table): FeaturePart<EditingApi> {
       syncModes();
       const stops = [
         ...subscribeEditEvents(table, requests),
-        table.events.subscribe("rowsSet", () => getModes().dropLostRows()),
+        table.events.subscribe("rowsSet", () => {
+          getModes().dropLostRows();
+          // A model of the app can name a row before the row is there.
+          syncModes();
+        }),
       ];
       return () => {
         for (const stop of stops) stop();
