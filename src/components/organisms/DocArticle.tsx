@@ -1,12 +1,9 @@
 import { Typography } from "@romardoinog/harmos-ui";
 
-import { API } from "../../generated/api";
-import {
-  type ApiComponent,
-  type ApiFunction,
-  type DataTablePageApi,
-} from "../../types/api.types";
+import { type DataTablePageApi } from "../../types/api.types";
 import { type PageDoc } from "../../types/docs.types";
+import { getExports, type PageExports } from "../../utils/getExports";
+import { getImportCode } from "../../utils/getImportCode";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
@@ -14,51 +11,7 @@ import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
 import ExampleCard from "./ExampleCard";
 import FunctionSection from "./FunctionSection";
-
-const DATA_TABLE = "@romardoinog/harmos-ui-data-table";
-
-/** The components and functions of a page. */
-interface PageExports {
-  /** `DataTable` with every prop. Only the page with all names has it. */
-  main: ApiComponent | null;
-  components: ReadonlyArray<ApiComponent>;
-  functions: ReadonlyArray<ApiFunction>;
-}
-
-function getExports(
-  names: ReadonlyArray<string>,
-  dataTableApi: DataTablePageApi | null,
-): PageExports {
-  const components: Array<ApiComponent> = [];
-  const functions: Array<ApiFunction> = [];
-  let main: ApiComponent | null = null;
-  for (const name of names) {
-    // Both packages have a `Toolbar`, and a page means the one of its own package.
-    const ownComponent =
-      dataTableApi == null ? null : API.components[`${DATA_TABLE}/${name}`];
-    const component = ownComponent ?? API.components[name] ?? null;
-    const item = API.functions[name] ?? null;
-    if (item != null) functions.push(item);
-    if (component == null) continue;
-    if (dataTableApi == null || name !== "DataTable") {
-      components.push(component);
-    } else if (dataTableApi.propPages != null) main = component;
-  }
-  return { main, components, functions };
-}
-
-/** Writes the import of the first exports of a page. More than three would hide the main one. */
-function getImportCode(
-  api: ReadonlyArray<string>,
-  isDataTable: boolean,
-): string | null {
-  const [main = null] = api;
-  if (main == null) return null;
-  const { packageName } = API.components[main] ??
-    API.functions[main] ?? { packageName: "@romardoinog/harmos-ui" };
-  const names = api.slice(0, 3).join(", ");
-  return `import { ${names} } from "${isDataTable ? DATA_TABLE : packageName}";`;
-}
+import PageTitle from "./PageTitle";
 
 function ArticleHeader({
   doc,
@@ -72,9 +25,7 @@ function ArticleHeader({
       <Typography variant="overline" color="muted">
         {doc.group}
       </Typography>
-      <Typography variant="h3" render={<h1 />}>
-        {doc.title}
-      </Typography>
+      <PageTitle title={doc.title} />
       <Typography color="muted">
         <InlineText text={doc.summary} />
       </Typography>

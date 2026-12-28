@@ -2,25 +2,21 @@ import { Button, Typography } from "@romardoinog/harmos-ui";
 import { Link, useParams } from "@tanstack/react-router";
 
 import { GUIDE_DOCS, getGuideDoc } from "../../content/guideDocs";
+import { getGuideText } from "../../utils/getGuideText";
 import { getPageLink } from "../../utils/getPageLink";
 import { getToc } from "../../utils/getToc";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import GuideText from "../organisms/GuideText";
+import PageTitle from "../organisms/PageTitle";
 import NotFoundView from "./NotFoundView";
 
 import { ArrowRight } from "lucide-react";
-
-const TEXTS = import.meta.glob<string>("../../content/guides/*.md", {
-  eager: true,
-  import: "default",
-  query: "?raw",
-});
 
 /** The page of one guide, with a link to the next one. */
 export default function GuideView() {
   const { slug } = useParams({ from: "/_docs/guides/$slug" });
   const guide = getGuideDoc(slug);
-  const text = TEXTS[`../../content/guides/${slug}.md`] ?? null;
+  const text = getGuideText(slug);
   if (guide == null || text == null) return <NotFoundView />;
   const next = GUIDE_DOCS[GUIDE_DOCS.indexOf(guide) + 1] ?? null;
   const toc = getToc(text);
@@ -30,9 +26,7 @@ export default function GuideView() {
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
         {/* The next guide uses the same component, so the key closes an open list. */}
         <PageTocPicker key={slug} items={toc} />
-        <Typography variant="h3" render={<h1 />}>
-          {guide.title}
-        </Typography>
+        <PageTitle title={guide.title} />
         <Typography color="muted" gutterBottom>
           {guide.summary}
         </Typography>

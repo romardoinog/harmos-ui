@@ -5,6 +5,7 @@ import { getToc } from "../../utils/getToc";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import GuideText from "./GuideText";
+import PageTitle from "./PageTitle";
 
 /** The guide for AI agents of one package: how to hand it to an agent, then its whole text. */
 export default function AgentGuideArticle({
@@ -23,9 +24,7 @@ export default function AgentGuideArticle({
       <title>{`${title} | Harmos UI`}</title>
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
         <PageTocPicker items={toc} />
-        <Typography variant="h3" render={<h1 />}>
-          {title}
-        </Typography>
+        <PageTitle title={title} />
         <Typography color="muted" gutterBottom>
           {summary}
         </Typography>
