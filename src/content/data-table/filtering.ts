@@ -45,7 +45,7 @@ export default {
     {
       file: "Panel",
       title: "The filter dropdown",
-      text: "`showToolbar` adds the button that opens the filter dropdown. The `type` of a column decides its operators and its field. This table starts with one rule from `initialState`, and the button shows the number of rules.",
+      text: "`showToolbar` adds the button that opens the filter dropdown. The `type` of a column decides its operators and its field. This table starts with one rule from `initialState`, and the button shows the number of rules. While a filter or the search is active, the toolbar says how many rows are left, for example `2 filters · 14 of 240 rows`.",
     },
     {
       file: "SeveralRules",

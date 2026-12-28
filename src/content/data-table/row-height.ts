@@ -39,7 +39,7 @@ export default {
     {
       file: "DensityChoice",
       title: "Density",
-      text: "The toolbar has a menu with three densities. Store the choice from `onDensityChange`. Then pass it back in `density`. `disableDensitySelector` removes the menu.",
+      text: "The toolbar has a menu with three densities. Store the choice from `onDensityChange`. Then pass it back in `density`. `disableDensitySelector` removes the menu. With `compact`, the frame has a corner of 16 pixels in place of 24. A class in `classes.frame` has priority.",
     },
     {
       file: "Spacing",

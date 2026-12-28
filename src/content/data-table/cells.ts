@@ -21,7 +21,7 @@ export default {
     {
       file: "FlexCell",
       title: "Fill the whole cell",
-      text: 'By default, long content ends with three dots. If the table draws the text, a tooltip shows all of it. If you use `renderCell`, add your own tooltip. With `display: "flex"`, your component is directly in the cell. To use the whole width, give it the class `flex-auto`.',
+      text: 'By default, long content ends with three dots. If the table draws the text, a tooltip shows all of it. If you use `renderCell`, put `data-cell-text` on the element that holds the text, and the table shows the same tooltip. That element must hold only text and must cut it itself with `min-w-0 truncate`. With `display: "flex"`, your component is directly in the cell. To use the whole width, give it the class `flex-auto`.',
     },
     {
       file: "ClassNames",
