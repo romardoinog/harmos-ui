@@ -13,9 +13,15 @@ import { isAbsolute, join, parse } from "node:path";
 
 const PACKAGE = join(import.meta.dirname, "../packages/harmos-ui");
 
-const entry = globSync("src/**/*.{ts,tsx}", { cwd: PACKAGE })
-  .filter((file) => !file.includes("__tests__"))
-  .map((file) => join(PACKAGE, file));
+/** Lists the source files that match `pattern`, without the tests beside them. */
+const getSources = (pattern: string) =>
+  globSync(pattern, { cwd: PACKAGE }).filter(
+    (file) => !file.includes("__tests__") && !file.includes(".test."),
+  );
+
+const entry = getSources("src/**/*.{ts,tsx}").map((file) =>
+  join(PACKAGE, file),
+);
 
 await build({
   root: PACKAGE,
@@ -57,7 +63,7 @@ function getMissingFiles() {
   return promised.filter((file) => !existsSync(join(PACKAGE, file)));
 }
 
-const components = globSync("src/components/*.{ts,tsx}", { cwd: PACKAGE }).map(
+const components = getSources("src/components/*.{ts,tsx}").map(
   (file) => parse(file).name,
 );
 const missing = getMissingFiles();

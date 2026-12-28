@@ -102,7 +102,7 @@ const sourceFolder = resolve(import.meta.dirname, "../..");
 const sources = readdirSync(sourceFolder, {
   recursive: true,
   encoding: "utf8",
-}).filter((file) => /\.tsx?$/.test(file) && !file.includes("__tests__"));
+}).filter((file) => /(?<!\.test)\.tsx?$/.test(file));
 
 describe("style settings in the source", () => {
   it.each([
