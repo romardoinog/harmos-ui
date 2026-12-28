@@ -1,6 +1,9 @@
 import createModel from "../../../core/create-model";
 import createSelector from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
+import getPivotFields, {
+  findPivotField,
+} from "../../pivoting/utils/get-pivot-fields";
 import { type RowGroupingModel, type TreeApi } from "../types";
 
 type GroupingApi = Pick<
@@ -12,12 +15,21 @@ type GroupingApi = Pick<
   | "setRowGroupingCriteriaIndex"
 >;
 
+/** Lists the row fields of the pivot that have a column. A level without one would hold no group. */
 const selectPivotFields = createSelector(
-  (table: Table) => ({ rows: table.api.getPivotModel().rows }),
-  ({ rows }): RowGroupingModel => {
+  (table: Table) => {
+    const { columns, dataSource, getPivotDerivedColumns } =
+      table.store.getProps();
+    const { rows } = table.api.getPivotModel();
+    return { rows, columns, dataSource, getPivotDerivedColumns };
+  },
+  ({ rows }, table): RowGroupingModel => {
+    const props = table.store.getProps();
+    const pivotFields = getPivotFields(props);
     const fields: Array<string> = [];
     for (const { field, hidden } of rows) {
-      if (hidden !== true) fields.push(field);
+      if (hidden === true) continue;
+      if (findPivotField(props, pivotFields, field) != null) fields.push(field);
     }
     return fields;
   },
