@@ -18,6 +18,7 @@ import { hasShownColumn } from "../grid/control-columns";
 import { useHeadSizes } from "../grid/head-sizes";
 import { selectFilterCounts } from "../header/column-marks";
 import isPanelDisabled from "../panels/is-panel-disabled";
+import joinClasses from "../shell/join-classes";
 import { useAnnounce, useSlots } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
 import useTableProps from "../shell/use-table-props";
@@ -190,8 +191,16 @@ export default function Overlays() {
   if (name === "error") {
     content = <LoadError hasRows={hasRows} hidePicture={hidePicture} />;
   } else if (name !== "loading") {
+    // Without a `height`, the rows keep their place, which can be longer than the screen. The text
+    // then stands at its top and follows the scroll of the page.
+    const isInLongTable = hasRows && height == null;
     content = (
-      <div className={`${slot.empty} *:pointer-events-auto`}>
+      <div
+        className={joinClasses(
+          `${slot.empty} *:pointer-events-auto`,
+          isInLongTable ? "sticky top-0 self-start" : null,
+        )}
+      >
         {Own == null ? (
           <EmptyText name={name} hidePicture={hidePicture} />
         ) : (
