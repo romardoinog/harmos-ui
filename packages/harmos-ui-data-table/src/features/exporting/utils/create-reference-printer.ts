@@ -105,41 +105,58 @@ function printEdges(
   return `${from}:${to}`;
 }
 
+/** A reference as the sheet writes it. */
+export interface SheetReference {
+  /** `#REF!` if a cell is not in the sheet. Null for a range without cells, which has no address. */
+  text: string | null;
+  /** The columns that it reads. */
+  fields: ReadonlyArray<string>;
+}
+
+const BROKEN: SheetReference = { text: MISSING_REFERENCE, fields: [] };
+
 /** Turns the references of a formula into addresses of the sheet, for example `price` into `B2`. */
 export default function createReferencePrinter(
   table: Table,
   data: ExportData,
   rowsAbove: number,
-): (reference: FormulaReference, owner: FormulaCellPlace) => string {
+): (reference: FormulaReference, owner: FormulaCellPlace) => SheetReference {
   const view = selectFormulaView(table);
   const places = createPlaces(table, data, rowsAbove);
   // Every formula of a column often reads the same whole column.
-  const columnTexts = new Map<string, string>();
+  const columnReferences = new Map<string, SheetReference>();
 
   function printCell(
     { id, field }: FormulaCellPlace,
     fixed: { isColumnFixed: boolean; isRowFixed: boolean },
-  ) {
+  ): SheetReference {
     const column = places.columns.get(field);
     const row = places.rows.get(id);
-    if (column == null || row == null) return MISSING_REFERENCE;
-    return printAddress({ column, row, ...fixed });
+    if (column == null || row == null) return BROKEN;
+    const text = printAddress({ column, row, ...fixed });
+    return { text, fields: [field] };
   }
 
   function printSingle(reference: CellReference) {
     const place = resolveCell(reference, view);
-    if (isFormulaError(place)) return MISSING_REFERENCE;
+    if (isFormulaError(place)) return BROKEN;
     return printCell(place, {
       isColumnFixed: reference.column.by === "position",
       isRowFixed: reference.row.by === "position",
     });
   }
 
-  function printArea(reference: AreaReference, owner: FormulaCellPlace) {
+  function printArea(
+    reference: AreaReference,
+    owner: FormulaCellPlace,
+  ): SheetReference {
     const area = resolveArea(reference, view, owner);
-    const edges = isFormulaError(area) ? null : getSheetArea(area, places);
-    if (edges == null) return MISSING_REFERENCE;
-    return printEdges(reference, edges);
+    if (isFormulaError(area)) return BROKEN;
+    const { ids, fields } = area;
+    if (ids.length === 0 || fields.length === 0) return { text: null, fields };
+    const edges = getSheetArea(area, places);
+    if (edges == null) return BROKEN;
+    return { text: printEdges(reference, edges), fields };
   }
 
   return (reference, owner) => {
@@ -150,8 +167,8 @@ export default function createReferencePrinter(
     if (reference.kind === "cell") return printSingle(reference);
     if (reference.kind === "range") return printArea(reference, owner);
     const key = JSON.stringify(reference.column);
-    const text = columnTexts.get(key) ?? printArea(reference, owner);
-    columnTexts.set(key, text);
-    return text;
+    const printed = columnReferences.get(key) ?? printArea(reference, owner);
+    columnReferences.set(key, printed);
+    return printed;
   };
 }

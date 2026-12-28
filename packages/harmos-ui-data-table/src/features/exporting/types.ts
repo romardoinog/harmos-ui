@@ -70,7 +70,10 @@ export interface ExcelExportOptions extends ExportOptions {
    * keeps 31 characters.
    */
   sheetName?: string;
-  /** With false, a formula cell keeps its formula. Default true. */
+  /**
+   * With false, a formula cell keeps its formula, unless Excel would compute another result from the
+   * sheet. The cell then holds the value. Default true.
+   */
   escapeFormulas?: boolean;
   /** Adds a row with the column titles. Default true. */
   includeHeaders?: boolean;

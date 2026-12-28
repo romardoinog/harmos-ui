@@ -36,33 +36,41 @@ function toTypedDate(date: Date, type: ColumnType, text: string): TypedValue {
   return { type: "n", content: String(serial), numberFormat };
 }
 
-/** Chooses the type by the value. The labels of options and formatted texts stay texts. */
-function toTypedValue(
-  { value, text }: ExportCell,
-  column: { type: ColumnType; hasFormatter: boolean },
-): TypedValue {
-  if (isFormulaError(value)) {
-    const isKnown = EXCEL_ERRORS.has(value.code);
-    return { type: isKnown ? "e" : "text", content: value.code };
-  }
-  const { type, hasFormatter } = column;
+/** What decides if the sheet holds the value of a cell or the text that the table shows. */
+interface CellLook {
+  type: ColumnType;
+  hasFormatter: boolean;
+}
+
+/** Says if the sheet holds the label of an option or a formatted text instead of the value. */
+export function isWrittenAsText({ type, hasFormatter }: CellLook): boolean {
+  if (type === "singleSelect" || type === "multiSelect") return true;
   const isTyped =
     type === "number" ||
     type === "boolean" ||
     type === "date" ||
     type === "dateTime";
-  const isShownAsText = type === "singleSelect" || type === "multiSelect";
   // Only the formatter of a typed column is a look. Of another column, it is the content.
-  if (!isTyped && (isShownAsText || hasFormatter)) {
-    return { type: "text", content: text };
+  return !isTyped && hasFormatter;
+}
+
+/** Chooses the type by the value. The labels of options and formatted texts stay texts. */
+function toTypedValue(
+  { value, text }: ExportCell,
+  column: CellLook,
+): TypedValue {
+  if (isFormulaError(value)) {
+    const isKnown = EXCEL_ERRORS.has(value.code);
+    return { type: isKnown ? "e" : "text", content: value.code };
   }
+  if (isWrittenAsText(column)) return { type: "text", content: text };
   if (typeof value === "number" && Number.isFinite(value)) {
     return { type: "n", content: String(value) };
   }
   if (typeof value === "boolean") {
     return { type: "b", content: value ? "1" : "0" };
   }
-  if (value instanceof Date) return toTypedDate(value, type, text);
+  if (value instanceof Date) return toTypedDate(value, column.type, text);
   return { type: "text", content: text };
 }
 
@@ -72,7 +80,7 @@ export interface ExcelCellWriter {
   writeValue: (
     address: string,
     cell: ExportCell,
-    column: { type: ColumnType; hasFormatter: boolean; style: ExcelCellStyle },
+    column: CellLook & { style: ExcelCellStyle },
   ) => string;
   /** Writes a formula with its last result, which Excel shows before it computes again. */
   writeFormula: (
