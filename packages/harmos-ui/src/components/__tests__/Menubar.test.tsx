@@ -50,6 +50,27 @@ const hoverWhileFileIsOpen = async (name: string) => {
 };
 
 describe("Menubar", () => {
+  it.each([
+    { name: "by default", props: {}, expected: "horizontal" },
+    {
+      name: "with orientation vertical",
+      props: { orientation: "vertical" as const },
+      expected: "vertical",
+    },
+  ])("has aria-orientation $expected $name", ({ props, expected }) => {
+    render(
+      <Menubar {...props}>
+        <MenubarMenu label="File">
+          <MenuItem>New</MenuItem>
+        </MenubarMenu>
+      </Menubar>,
+    );
+
+    const bar = screen.getByRole("menubar");
+
+    expect(bar.getAttribute("aria-orientation")).toBe(expected);
+  });
+
   it("does not open a disabled menu on hover while another menu is open", async () => {
     await hoverWhileFileIsOpen("Locked");
 
