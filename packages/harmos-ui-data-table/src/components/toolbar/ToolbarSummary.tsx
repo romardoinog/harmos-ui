@@ -1,40 +1,7 @@
-import createSelector from "../../core/create-selector";
-import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
-import { isPagedByServer } from "../../features/pagination/utils/create-pages";
-import { isDataRow } from "../rows/get-descendant-count";
 import useLabels from "../shell/use-labels";
+import selectResultCount from "./select-result-count";
 import useActiveRules from "./use-active-rules";
-
-/** How many rows of the app a filter or a search leaves. */
-interface ResultCount {
-  shown: number;
-  total: number;
-}
-
-/**
- * Counts the rows of the app, without the groups and totals that the table made. Null if nothing
- * filters, and if a server filters or pages the rows, because the table then has not every row.
- */
-const selectResultCount = createSelector(
-  (table: Table) => ({
-    tree: table.selectors.rowTree(),
-    filteredIds: isPagedByServer(table)
-      ? null
-      : table.selectors.filteredRowIds(),
-  }),
-  ({ tree, filteredIds }): ResultCount | null => {
-    if (filteredIds == null) return null;
-    let shown = 0;
-    let total = 0;
-    for (const node of tree.nodes.values()) {
-      if (!isDataRow(node)) continue;
-      total++;
-      if (filteredIds.has(node.id)) shown++;
-    }
-    return total === 0 ? null : { shown, total };
-  },
-);
 
 /**
  * On a table below 896px, the text takes a line of its own under the buttons, because an open search

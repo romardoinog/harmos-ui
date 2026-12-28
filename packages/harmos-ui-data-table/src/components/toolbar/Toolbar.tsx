@@ -13,6 +13,7 @@ import { useTable } from "../../core/table-context";
 import isForwardArrow from "../../core/utils/is-forward-arrow";
 import joinClasses from "../shell/join-classes";
 import { TOOLBAR_ITEM_ATTRIBUTE, ToolbarContext } from "./toolbar-context";
+import useResultAnnouncement from "./use-result-announcement";
 
 /** The props of `Toolbar`: the props of its `div`. */
 export type ToolbarProps = ComponentProps<"div">;
@@ -69,6 +70,7 @@ export default function Toolbar({
   ref: outerRef = null,
   ...props
 }: ToolbarProps) {
+  useResultAnnouncement();
   const table = useTable();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const setElement = useCallback(
