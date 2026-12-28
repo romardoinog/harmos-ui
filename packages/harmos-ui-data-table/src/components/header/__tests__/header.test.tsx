@@ -188,18 +188,15 @@ describe("column titles", () => {
     expect(screen.getByRole("columnheader", { name: /Own name/ })).toBeTruthy();
   });
 
-  it.each(["table", "cards"] as const)(
-    "writes the titles in bold, in the size of the rows, in the %s layout",
-    (layout) => {
-      renderTable({ layout });
+  it("writes the titles in bold, in the size of the rows, in the table layout", () => {
+    renderTable({ layout: "table" });
 
-      const { classList } = header("Name");
-      expect(classList.contains("text-sm")).toBe(true);
-      expect(classList.contains("font-bold")).toBe(true);
-      expect(classList.contains("text-xs")).toBe(false);
-      expect(classList.contains("font-(weight:--label-weight)")).toBe(false);
-    },
-  );
+    const { classList } = header("Name");
+    expect(classList.contains("text-sm")).toBe(true);
+    expect(classList.contains("font-bold")).toBe(true);
+    expect(classList.contains("text-xs")).toBe(false);
+    expect(classList.contains("font-(weight:--label-weight)")).toBe(false);
+  });
 
   it("makes room for the name of an aggregation below the title", () => {
     renderTable({

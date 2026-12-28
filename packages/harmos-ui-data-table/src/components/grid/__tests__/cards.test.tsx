@@ -179,7 +179,8 @@ describe("ARIA row indexes in cards with column groups", () => {
       .map((row) => Number(row.getAttribute("aria-rowindex")));
   }
 
-  it("starts title row at index 1 and first data row at index 2 in cards without filters", () => {
+  // D3: cards draw no title row, so data rows start at index 1 without filters.
+  it("starts the first data row at index 1 in cards without filters", () => {
     render(
       <DataTable
         label="People"
@@ -190,10 +191,10 @@ describe("ARIA row indexes in cards with column groups", () => {
       />,
     );
 
-    expect(getRowIndexes()).toEqual([1, 2, 3]);
+    expect(getRowIndexes()).toEqual([1, 2]);
   });
 
-  it("places the filter row at index 2 and first data row at index 3 in cards with headerFilters", () => {
+  it("places the filter row at index 1 and first data row at index 2 in cards with headerFilters", () => {
     render(
       <DataTable
         label="People"
@@ -205,7 +206,7 @@ describe("ARIA row indexes in cards with column groups", () => {
       />,
     );
 
-    expect(getRowIndexes()).toEqual([1, 2, 3, 4]);
+    expect(getRowIndexes()).toEqual([1, 2, 3]);
   });
 
   it("still counts rendered group rows in table layout", () => {
@@ -254,19 +255,19 @@ describe("omitting empty card header filter row", () => {
         .getAllByRole("row")
         .map((row) => Number(row.getAttribute("aria-rowindex")));
 
-    // No filterable visible column -> no filter row, title at 1, cards at 2 & 3, rowcount = 3.
-    expect(rowIndexes()).toEqual([1, 2, 3]);
-    expect(grid.getAttribute("aria-rowcount")).toBe("3");
+    // D3: no title row in cards. No filterable visible column -> cards at 1 & 2, rowcount = 2.
+    expect(rowIndexes()).toEqual([1, 2]);
+    expect(grid.getAttribute("aria-rowcount")).toBe("2");
 
-    // Show the filterable column -> filter row appears at index 2, cards move to 3 & 4, rowcount = 4.
+    // Show the filterable column -> filter row appears at index 1, cards move to 2 & 3, rowcount = 3.
     act(() => api().setColumnVisibility("name", true));
-    expect(rowIndexes()).toEqual([1, 2, 3, 4]);
-    expect(grid.getAttribute("aria-rowcount")).toBe("4");
-
-    // Hide it again -> filter row removed, cards return to 2 & 3.
-    act(() => api().setColumnVisibility("name", false));
     expect(rowIndexes()).toEqual([1, 2, 3]);
     expect(grid.getAttribute("aria-rowcount")).toBe("3");
+
+    // Hide it again -> filter row removed, cards return to 1 & 2.
+    act(() => api().setColumnVisibility("name", false));
+    expect(rowIndexes()).toEqual([1, 2]);
+    expect(grid.getAttribute("aria-rowcount")).toBe("2");
   });
 
   it("keeps the header filter row in table layout even when all columns lack filters", () => {

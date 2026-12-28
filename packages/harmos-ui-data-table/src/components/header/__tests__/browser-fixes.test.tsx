@@ -155,12 +155,6 @@ describe("the badges of a title", () => {
   it.each<[string, string, Partial<DataTableProps<Person>>, boolean]>([
     ["before the text of an end-aligned column", "Double", {}, true],
     ["after the text of a start-aligned column", "Copied", {}, false],
-    [
-      "after the text of an end-aligned column in cards",
-      "Double",
-      { layout: "cards" },
-      false,
-    ],
   ])("come %s", (_case, title, props, isBefore) => {
     renderTable([], { ...BADGED, ...props });
 

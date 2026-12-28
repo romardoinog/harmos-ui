@@ -24,6 +24,7 @@ import {
   useDataTableApiRef,
   useDataTableValue,
 } from "../../../index";
+import { HEADER_LABELS } from "../../../labels/header";
 import { ROWS_LABELS } from "../../../labels/rows";
 import { SHELL_LABELS } from "../../../labels/shell";
 import { type DataTableApi } from "../../../types/api";
@@ -878,7 +879,18 @@ describe("grid cards", () => {
       expect(cell(0, 1).textContent).toContain("10");
       expect(cell(0, 1).textContent?.includes("Age")).toBe(hasTitle);
 
-      await user.click(title("Age"));
+      // D3: cards draw no column titles, so sorting happens through the card Sort button.
+      if (layout === "table") {
+        await user.click(title("Age"));
+      } else {
+        expect(screen.queryByRole("columnheader")).toBeNull();
+        await user.click(
+          screen.getByRole("button", { name: HEADER_LABELS.sortRows }),
+        );
+        await user.click(
+          await screen.findByRole("menuitemradio", { name: "Age" }),
+        );
+      }
       expect(firstCellTexts()).toEqual(
         containing(["Banana", "cherry", "date", "apple"]),
       );

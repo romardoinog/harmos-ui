@@ -81,26 +81,8 @@ describe("grid-1: the grid keeps one tab stop", () => {
     expect(tabStops()[0]).toBe(document.activeElement);
   });
 
-  it.each(["ArrowLeft", "Home"])(
-    "on a drawn title after %s on the first title above cards",
-    async (key) => {
-      const { api, user } = renderTable({
-        layout: "cards",
-        getDetailPanelContent: panelContent,
-      });
-      act(() => api().setColumnHeaderFocus("name"));
-
-      await user.keyboard(`{${key}}`);
-
-      expect(api().getState().focused).toEqual({
-        kind: "header",
-        field: "name",
-      });
-      expect(tabStops()).toHaveLength(1);
-    },
-  );
-
-  it("on the title after ArrowUp on a checkbox without a filter cell", async () => {
+  // D3: cards draw no column titles, so ArrowUp on a checkbox without a filter cell stays on the cell.
+  it("on the checkbox after ArrowUp without a filter cell in cards", async () => {
     const { api, user } = renderTable({
       layout: "cards",
       headerFilters: true,
@@ -111,18 +93,12 @@ describe("grid-1: the grid keeps one tab stop", () => {
     await user.keyboard("{ArrowUp}");
 
     expect(api().getState().focused).toEqual({
-      kind: "header",
-      field: CHECK_FIELD,
-    });
-    expect(tabStops()).toHaveLength(1);
-
-    await user.keyboard("{ArrowDown}");
-
-    expect(api().getState().focused).toEqual({
       kind: "cell",
       id: 1,
       field: CHECK_FIELD,
     });
+    expect(tabStops()).toHaveLength(1);
+    expect(tabStops()[0]).toBe(document.activeElement);
   });
 
   it("after ArrowLeft on the first filter above cards", async () => {
@@ -131,9 +107,9 @@ describe("grid-1: the grid keeps one tab stop", () => {
       headerFilters: true,
       checkboxSelection: true,
     });
-    act(() => api().setColumnHeaderFocus("name"));
+    act(() => api().setCellFocus(1, "name"));
 
-    await user.keyboard("{ArrowDown}{ArrowLeft}");
+    await user.keyboard("{ArrowUp}{ArrowLeft}");
 
     expect(api().getState().focused).toEqual({
       kind: "headerFilter",
@@ -152,17 +128,25 @@ describe("grid-1: the grid keeps one tab stop", () => {
     expect(tabStops()[0]).toBe(document.activeElement);
   });
 
+  // D3 + T5a: cards draw no titles; without rows, the first header filter takes the tab stop.
   it.each<[string, Partial<DataTableProps<Person>>]>([
     ["a detail column", { getDetailPanelContent: panelContent }],
     ["a reorder column", { rowReordering: true }],
-  ])("in a drawn title of cards without rows with %s", (_case, props) => {
-    renderTable({ layout: "cards", rows: [], ...props });
+  ])(
+    "in a drawn header filter of cards without rows with %s",
+    (_case, props) => {
+      renderTable({ layout: "cards", headerFilters: true, rows: [], ...props });
 
-    const stops = tabStops();
+      const stops = tabStops();
 
-    expect(stops).toHaveLength(1);
-    expect(header("Name").contains(stops[0] ?? null)).toBe(true);
-  });
+      expect(stops).toHaveLength(1);
+      expect(
+        stops[0]
+          ?.closest("[data-header-filter]")
+          ?.getAttribute("data-header-filter"),
+      ).toBe("name");
+    },
+  );
 
   it("on a group title whose first column changes", async () => {
     const { api, user } = renderTable({

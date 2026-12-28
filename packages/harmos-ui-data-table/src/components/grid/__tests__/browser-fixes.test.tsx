@@ -134,18 +134,23 @@ function classOf(
 }
 
 describe("vertical lines", () => {
-  it.each([
-    { option: "showCellVerticalBorder", role: "gridcell" },
-    { option: "showColumnVerticalBorder", role: "columnheader" },
-  ] as const)(
-    "come with $option in the table layout and not in cards",
-    ({ option, role }) => {
-      expect(classOf({ [option]: true }, role)).not.toBe(classOf({}, role));
-      expect(classOf({ [option]: true, layout: "cards" }, role)).toBe(
-        classOf({ layout: "cards" }, role),
-      );
-    },
-  );
+  it("come with showCellVerticalBorder in the table layout and not in cards", () => {
+    expect(classOf({ showCellVerticalBorder: true }, "gridcell")).not.toBe(
+      classOf({}, "gridcell"),
+    );
+    expect(
+      classOf({ showCellVerticalBorder: true, layout: "cards" }, "gridcell"),
+    ).toBe(classOf({ layout: "cards" }, "gridcell"));
+  });
+
+  // D3: cards draw no column titles, so showColumnVerticalBorder applies only to the table layout.
+  it("come with showColumnVerticalBorder in the table layout and cards draw no column titles", () => {
+    expect(
+      classOf({ showColumnVerticalBorder: true }, "columnheader"),
+    ).not.toBe(classOf({}, "columnheader"));
+    renderTable({ showColumnVerticalBorder: true, layout: "cards" });
+    expect(screen.queryAllByRole("columnheader")).toEqual([]);
+  });
 });
 
 const fieldOf = (element: Element | null) =>

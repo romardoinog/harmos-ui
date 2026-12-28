@@ -139,15 +139,11 @@ describe("top space of the titles", () => {
     expect(readTitle(2)).toEqual({ height: TITLE, hasTopSpace: false });
   });
 
-  it("marks the first title line of the cards without a height", () => {
+  // D3: cards draw no title row, so top space is 0 and no row carries data-top-space.
+  it("draws no title row and adds no top space in cards", () => {
     renderTable({ layout: "cards" });
 
-    expect(readTitle(1)).toEqual({ height: "", hasTopSpace: true });
-  });
-
-  it("leaves the title line of the cards unmarked below a toolbar", () => {
-    renderTable({ layout: "cards", showToolbar: true });
-
+    expect(screen.queryAllByRole("columnheader")).toEqual([]);
     expect(readTitle(1)).toEqual({ height: "", hasTopSpace: false });
   });
 
@@ -159,13 +155,6 @@ describe("top space of the titles", () => {
       expect(classList.contains("items-center")).toBe(true);
       expect(classList.contains("[[data-top-space]>&]:pt-1")).toBe(false);
     }
-  });
-
-  // T4.5: card titles split the space evenly with data-top-space:py-1.5.
-  it("pads the title line of the cards evenly inside of the space", () => {
-    renderTable({ layout: "cards" });
-
-    expect(titleLine(1).classList.contains("data-top-space:py-1.5")).toBe(true);
   });
 });
 
