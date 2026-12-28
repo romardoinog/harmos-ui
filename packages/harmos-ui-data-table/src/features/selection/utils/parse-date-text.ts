@@ -1,5 +1,5 @@
 const DATE_ONLY = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
-const ISO_START = /^\d{4}-\d{2}-\d{2}T/;
+const ISO_START = /^(\d{4})-(\d{2})-(\d{2})T/;
 
 /** The order of the day, the month and the year in the dates that the table shows. */
 const SHOWN_ORDER = new Intl.DateTimeFormat()
@@ -21,8 +21,9 @@ function createDate(
 
 /** Turns an hour with AM or PM into an hour from 0 to 23. */
 function toFullHour(hour: number, text: string) {
-  if (/\bp\.?m\b/i.test(text)) return hour === 12 ? 12 : hour + 12;
-  return /\ba\.?m\b/i.test(text) && hour === 12 ? 0 : hour;
+  // `3:05PM` has no space, so a digit can stand in front too.
+  if (/(?:\b|\d)p\.?m\b/i.test(text)) return hour === 12 ? 12 : hour + 12;
+  return /(?:\b|\d)a\.?m\b/i.test(text) && hour === 12 ? 0 : hour;
 }
 
 /**
@@ -30,7 +31,13 @@ function toFullHour(hour: number, text: string) {
  * text is no date.
  */
 export default function parseDateText(text: string): Date | null {
-  if (ISO_START.test(text)) {
+  const isoStart = ISO_START.exec(text);
+  if (isoStart != null) {
+    const [, year, month, day] = isoStart;
+    // `new Date` turns 31 February into 3 March.
+    const isDay =
+      createDate([Number(year), Number(month), Number(day)], [0, 0, 0]) != null;
+    if (!isDay) return null;
     const date = new Date(text);
     return Number.isNaN(date.getTime()) ? null : date;
   }
