@@ -77,6 +77,7 @@ const CALLS: Record<
   stopGroupingBy: (labels) => [labels.stopGroupingBy(TITLE)],
   activeFilters: (labels, n) => [labels.activeFilters(n)],
   filterCount: (labels, n) => [labels.filterCount(n)],
+  ignoredFilters: (labels, n) => [labels.ignoredFilters(n)],
   resultCount: (labels, n) => [labels.resultCount(n, n)],
   sortPosition: (labels, n) => [labels.sortPosition(n)],
   computedColumnProblem: (labels) => [labels.computedColumnProblem(TITLE)],

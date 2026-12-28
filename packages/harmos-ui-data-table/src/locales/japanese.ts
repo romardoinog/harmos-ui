@@ -169,6 +169,8 @@ const japanese: DataTableLabels = {
   undo: "元に戻す",
   redo: "やり直す",
   filterCount: (count) => `フィルター${formatNumber(count)}件`,
+  ignoredFilters: (count) =>
+    `ピボットではフィルター${formatNumber(count)}件が無視されます`,
   resultCount: (shown, total) =>
     `${formatNumber(total)}行中${formatNumber(shown)}行`,
   closeSearch: "検索を閉じる",

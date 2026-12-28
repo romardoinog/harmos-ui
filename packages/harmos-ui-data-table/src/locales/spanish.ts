@@ -190,6 +190,12 @@ const spanish: DataTableLabels = {
       many: "# de filtros",
       other: "# filtros",
     }),
+  ignoredFilters: (count) =>
+    formatCount(count, {
+      one: "La tabla dinámica ignora # filtro",
+      many: "La tabla dinámica ignora # de filtros",
+      other: "La tabla dinámica ignora # filtros",
+    }),
   resultCount(shown, total) {
     const rows = formatCount(total, {
       one: "# fila",

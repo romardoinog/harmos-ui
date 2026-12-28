@@ -63,7 +63,8 @@ export interface PivotingProps<Row extends object = object> {
    * Whether the pivot shows, if the app keeps it. Change it in `onPivotActiveChange`. Without it, the
    * pivot starts off. An active pivot replaces the columns, their groups, the row grouping and the
    * tree data of the app. While the pivot is active, the filter rules on the columns of the app do not
-   * count. They stay in the filter model and count again after the pivot ends.
+   * count, and the table says how many it ignores. They stay in the filter model and count again after
+   * the pivot ends.
    */
   pivotActive?: boolean;
   /** Runs when a person or a method turns the pivot on or off. */

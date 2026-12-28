@@ -200,6 +200,14 @@ const arabic: DataTableLabels = {
       few: "# عوامل تصفية",
       other: "# عامل تصفية",
     }),
+  ignoredFilters: (count) =>
+    formatCount(count, {
+      one: "يتجاهل الجدول المحوري عامل تصفية واحدًا",
+      two: "يتجاهل الجدول المحوري عاملي تصفية",
+      few: "يتجاهل الجدول المحوري # عوامل تصفية",
+      many: "يتجاهل الجدول المحوري # عامل تصفية",
+      other: "يتجاهل الجدول المحوري # عامل تصفية",
+    }),
   resultCount(shown, total) {
     const rows = formatCount(total, {
       one: "صف واحد",

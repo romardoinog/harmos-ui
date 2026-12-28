@@ -12,6 +12,7 @@ import PanelPlace from "../panels/PanelPlace";
 import Overlays from "../rows/Overlays";
 import CardStrip from "../toolbar/CardStrip";
 import DefaultToolbar from "../toolbar/DefaultToolbar";
+import PivotFilterNote from "../toolbar/PivotFilterNote";
 import CutTextTooltip from "./CutTextTooltip";
 import Footer from "./Footer";
 import LiveRegion from "./LiveRegion";
@@ -71,6 +72,7 @@ function TableLayout() {
       <div className={slot.frame}>
         <ToolbarArea />
         <CardStrip />
+        <PivotFilterNote />
         <FormulaBarArea />
         {/* The cells reach a corner of the frame only where no other part stands in it. */}
         <div className="flex min-h-0 min-w-0 flex-auto [--frame-bottom-corner:var(--frame-corner)] [--top-corner:var(--frame-corner)] has-[~:not(:empty)]:[--frame-bottom-corner:0px] [:not(:empty)~&]:[--top-corner:0px]">

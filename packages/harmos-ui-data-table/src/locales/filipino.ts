@@ -171,6 +171,8 @@ const filipino: DataTableLabels = {
   undo: "I-undo",
   redo: "I-redo",
   filterCount: (count) => `${formatNumber(count)} filter`,
+  ignoredFilters: (count) =>
+    `Hindi isinasama ng pivot ang ${formatNumber(count)} filter`,
   resultCount: (shown, total) =>
     `${formatNumber(shown)} ng ${formatNumber(total)} row`,
   closeSearch: "Isara ang paghahanap",

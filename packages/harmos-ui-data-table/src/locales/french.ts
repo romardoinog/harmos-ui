@@ -192,6 +192,12 @@ const french: DataTableLabels = {
       many: "# de filtres",
       other: "# filtres",
     }),
+  ignoredFilters: (count) =>
+    formatCount(count, {
+      one: "Le tableau croisé ignore # filtre",
+      many: "Le tableau croisé ignore # de filtres",
+      other: "Le tableau croisé ignore # filtres",
+    }),
   resultCount(shown, total) {
     const rows = formatCount(total, {
       one: "# ligne",

@@ -63,7 +63,8 @@ function runOnce(table: Table, run: () => FilteredRowIds): FilteredRowIds {
   }
 }
 
-function isFilteredByServer(table: Table) {
+/** Whether a server filters the rows, so the table shows every row that it gets. */
+export function isFilteredByServer(table: Table) {
   const { filterMode, dataSource } = table.store.getProps();
   return filterMode === "server" || dataSource != null;
 }

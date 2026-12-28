@@ -36,7 +36,7 @@ function withoutFormulas(
 }
 
 /** Returns the columns of the app, with the ones that a formula fills after them. */
-const selectAppColumns = createSelector(
+export const selectAppColumns = createSelector(
   (table: Table) => {
     const { columns, computedColDef, disableComputedColumns, dataSource } =
       table.store.getProps();

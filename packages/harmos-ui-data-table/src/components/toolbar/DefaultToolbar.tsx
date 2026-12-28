@@ -36,7 +36,7 @@ function hasActionsBelow({ store }: Table): boolean {
  * Whether the toolbar is the row that never wraps. Cards need it at every width. The list view has no
  * titles either, and it needs the row where the full toolbar would take several lines.
  */
-function hasCompactRow(table: Table): boolean {
+export function hasCompactRow(table: Table): boolean {
   if (showsCards(table)) return true;
   return table.store.getProps().listView === true && hasActionsBelow(table);
 }

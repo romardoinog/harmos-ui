@@ -177,6 +177,8 @@ const german: DataTableLabels = {
   undo: "Rückgängig",
   redo: "Wiederholen",
   filterCount: (count) => `${formatNumber(count)} Filter`,
+  ignoredFilters: (count) =>
+    `Die Pivot-Tabelle ignoriert ${formatNumber(count)} Filter`,
   resultCount(shown, total) {
     const rows = formatCount(total, { one: "# Zeile", other: "# Zeilen" });
     return `${formatNumber(shown)} von ${rows}`;

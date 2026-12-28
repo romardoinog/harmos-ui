@@ -1,5 +1,6 @@
 import { useTableValue } from "../../core/table-context";
 import useLabels from "../shell/use-labels";
+import selectIgnoredRuleCount from "./select-ignored-rule-count";
 import selectResultCount from "./select-result-count";
 import useActiveRules from "./use-active-rules";
 
@@ -13,16 +14,19 @@ const PLACE =
 
 /**
  * Says how many filters are active and how many rows they and the search leave, for example
- * "2 filters · 14 of 240 rows". It draws nothing without a filter.
+ * "2 filters · 14 of 240 rows", and how many filters a pivot ignores. It draws nothing without a
+ * filter.
  */
 export default function ToolbarSummary() {
-  const { filterCount, resultCount } = useLabels();
+  const { filterCount, resultCount, ignoredFilters } = useLabels();
   const { length: count } = useActiveRules();
   const result = useTableValue(selectResultCount);
+  const ignoredCount = useTableValue(selectIgnoredRuleCount);
 
   const texts: Array<string> = [];
   if (count > 0) texts.push(filterCount(count));
   if (result != null) texts.push(resultCount(result.shown, result.total));
+  if (ignoredCount > 0) texts.push(ignoredFilters(ignoredCount));
   if (texts.length === 0) return null;
   return (
     // `dir` keeps the order of a text in another language than the page.

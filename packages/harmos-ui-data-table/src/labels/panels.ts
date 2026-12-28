@@ -63,6 +63,11 @@ export interface PanelsLabels {
   redo: string;
   /** Shown in the toolbar while filters are active. The count is 1 or more. */
   filterCount: (count: number) => string;
+  /**
+   * Shown in the toolbar or above the rows while a pivot is active: the filters on the columns of
+   * the app, which do not change the pivot. The count is 1 or more.
+   */
+  ignoredFilters: (count: number) => string;
   /** Shown in the toolbar while a filter or a search is active: the rows that it leaves of all. */
   resultCount: (shown: number, total: number) => string;
   /** The button in the open, empty search of the toolbar. */
@@ -181,6 +186,8 @@ export const PANELS_LABELS: PanelsLabels = {
   redo: "Redo",
   filterCount: (count) =>
     count === 1 ? "1 filter" : `${formatNumber(count)} filters`,
+  ignoredFilters: (count) =>
+    `The pivot ignores ${count === 1 ? "1 filter" : `${formatNumber(count)} filters`}`,
   resultCount: (shown, total) =>
     `${formatNumber(shown)} of ${totalRows(total)}`,
   closeSearch: "Close search",
