@@ -14,6 +14,8 @@ import {
   Skeleton,
 } from "@romardoinog/harmos-ui";
 
+import { HEADER_BUTTON } from "../../constants/headerButton";
+
 import { Search } from "lucide-react";
 
 // The form builds the index of every page, so it loads when the dialog opens for the first time.
@@ -47,15 +49,38 @@ function isShortcut(event: KeyboardEvent): boolean {
   return event.key === "/" && !isTyping;
 }
 
-/** The search of the site. ⌘K, Ctrl K or `/` opens it, and Escape closes it. */
-export default function SearchDialog() {
-  const [isOpen, setIsOpen] = useState(false);
+const SearchButton = ({ onClick }: { onClick: () => void }) => {
   // React reads the browser after it has taken over the HTML of the build, so both start equal.
   const isMac = useSyncExternalStore(
     subscribeToNothing,
     getIsMac,
     getIsMacInBuild,
   );
+  return (
+    <Button
+      aria-label="Search"
+      aria-keyshortcuts={isMac ? "Meta+K /" : "Control+K /"}
+      variant="outlined"
+      color="secondary"
+      size="small"
+      startIcon={<Search />}
+      onClick={onClick}
+      // On a phone it is a square like the buttons beside it. On a wider screen, the space after
+      // the tag is the same as above and below it.
+      className={`${HEADER_BUTTON} max-sm:w-8 max-sm:px-0 max-sm:pointer-coarse:w-9 sm:pointer-fine:pe-[calc(0.25rem-var(--default-border-width))]`}
+    >
+      <span className="hidden sm:inline">Search</span>
+      {/* A phone has no keyboard, so its button stays small. */}
+      <Kbd className="hidden rounded-[calc(var(--radius-xl)-0.25rem*var(--corner-scale,1))] sm:inline-flex">
+        {isMac ? "⌘K" : "Ctrl K"}
+      </Kbd>
+    </Button>
+  );
+};
+
+/** The search of the site. ⌘K, Ctrl K or `/` opens it, and Escape closes it. */
+export default function SearchDialog() {
+  const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
     const openOnShortcut = (event: KeyboardEvent) => {
       if (!isShortcut(event)) return;
@@ -67,29 +92,16 @@ export default function SearchDialog() {
   }, []);
   return (
     <>
-      <Button
-        aria-label="Search"
-        aria-keyshortcuts={isMac ? "Meta+K /" : "Control+K /"}
-        variant="outlined"
-        color="secondary"
-        size="small"
-        startIcon={<Search />}
-        onClick={() => setIsOpen(true)}
-        // The space after the tag is the same as above and below it.
-        className="border-field sm:pointer-fine:pe-[calc(0.25rem-var(--default-border-width))]"
-      >
-        <span className="hidden sm:inline">Search</span>
-        {/* A phone has no keyboard, so its button stays small. */}
-        <Kbd className="hidden rounded-[calc(var(--radius-xl)-0.25rem*var(--corner-scale,1))] sm:inline-flex">
-          {isMac ? "⌘K" : "Ctrl K"}
-        </Kbd>
-      </Button>
+      <SearchButton onClick={() => setIsOpen(true)} />
       <Dialog
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        classes={{ backdrop: "backdrop-blur-xs" }}
+        classes={{
+          root: "max-sm:[--overlay-padding:1rem]",
+          backdrop: "backdrop-blur-xs",
+        }}
       >
-        <DialogTitle>Search</DialogTitle>
+        <DialogTitle className="max-sm:pt-4">Search</DialogTitle>
         {/* The results scroll and not the whole content, so the field stays in view. */}
         <DialogContent className="flex flex-col">
           <Suspense

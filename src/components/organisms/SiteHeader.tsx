@@ -8,6 +8,7 @@ import {
 } from "@romardoinog/harmos-ui";
 import { Link, useMatches } from "@tanstack/react-router";
 
+import { HEADER_ICON_BUTTON } from "../../constants/headerButton";
 import useColorMode from "../../hooks/useColorMode";
 import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import useNavGroups from "../../hooks/useNavGroups";
@@ -33,10 +34,9 @@ function PhoneMenu() {
     <>
       <IconButton
         aria-label="Open the menu"
-        edge="start"
         size="small"
         onClick={() => setIsOpen(true)}
-        className="lg:hidden"
+        className={`${HEADER_ICON_BUTTON} lg:hidden`}
       >
         <Menu />
       </IconButton>
@@ -129,12 +129,13 @@ export default function SiteHeader() {
           HARMOS UI
         </Link>
         <HeaderLinks />
-        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <SearchDialog />
           <IconButton
             aria-label={isDark ? "Use light mode" : "Use dark mode"}
             size="small"
             onClick={toggle}
+            className={HEADER_ICON_BUTTON}
           >
             {isDark ? <Sun /> : <Moon />}
           </IconButton>
