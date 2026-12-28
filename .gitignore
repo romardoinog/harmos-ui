@@ -14,3 +14,7 @@ src/generated
 # Written by `bun run api` from the guides of the installed packages.
 public/harmos-ui
 public/harmos-ui-data-table
+# Written by `bun run api` from the pages.
+public/components/*.md
+public/data-table/*.md
+public/guides/*.md

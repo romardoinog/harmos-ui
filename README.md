@@ -19,8 +19,8 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | Command | What it does |
 |---|---|
 | `bun run dev` | Writes the API data and starts the site |
-| `bun run api` | Writes only the API data and the agent guides |
-| `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page and `404.html` have their HTML file |
+| `bun run api` | Writes only the API data, the agent guides and the Markdown files of the pages |
+| `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page has its HTML file and its Markdown file, and that `404.html` exists |
 | `bun run pages` | The build without the API data: `vite build`, then `404.html`, then the check of the files |
 | `bun run preview` | Serves `dist/client` at `http://localhost:4350` as a static host does |
 | `bun run check` | Runs the API data, the types, the lint, the tests and the build, as the `Check` workflow does |
@@ -36,6 +36,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `src/content/data-table` | One file per page of the data table: the same, and the props, column options, methods and types that belong to the page |
 | `src/examples/<page>` | One component per example. The site runs the file and shows the same file as code. The examples of the data table are in `src/examples/data-table/<page>`. |
 | `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. |
+| `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 
 ## How a page reaches the browser
 

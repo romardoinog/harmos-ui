@@ -2,22 +2,9 @@ import { Fragment, type ReactNode } from "react";
 import { Chip, Link, Paper } from "@romardoinog/harmos-ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 
-import { DATA_TABLE_DESCRIPTIONS } from "../../constants/dataTableDescriptions";
-import { PROP_DESCRIPTIONS } from "../../constants/propDescriptions";
-import { API } from "../../generated/api";
 import { type ApiProp, type PageLink } from "../../types/api.types";
+import { getPropInfo } from "../../utils/getPropInfo";
 import InlineText from "../atoms/InlineText";
-
-/** Returns the comment of the code, or else a text of the site. */
-function getDescription(owner: string, { name, description }: ApiProp): string {
-  if (description !== "") return description;
-  const dataTableText = DATA_TABLE_DESCRIPTIONS[owner]?.[name] ?? null;
-  const ownText = dataTableText ?? PROP_DESCRIPTIONS[`${owner}.${name}`];
-  if (ownText != null) return ownText;
-  // The shared texts are about props. `children` of a component is not `children` of a row node.
-  const isComponent = API.components[owner] != null;
-  return isComponent ? (PROP_DESCRIPTIONS[name] ?? "") : "";
-}
 
 /** Returns the page of a name. The page of `history` also explains `history.undo`. */
 function getPage(
@@ -66,11 +53,8 @@ function PropRow({
   page: PageLink | null;
   note: string | null;
 }) {
-  const { name, type, isRequired, defaultValue } = prop;
-  const text = getDescription(owner, prop);
-  // A person sets a prop or a column option. In every other type, `?` marks an optional member.
-  const isSetting =
-    API.components[owner] != null || owner === "DataTableColumn";
+  const { type, defaultValue } = prop;
+  const { label, isRequired, description } = getPropInfo(owner, prop);
   return (
     <div
       id={id}
@@ -78,9 +62,9 @@ function PropRow({
     >
       <dt className="flex flex-wrap items-center gap-2 self-start">
         <code className="font-mono text-sm font-semibold">
-          <PropName>{isSetting || isRequired ? name : `${name}?`}</PropName>
+          <PropName>{label}</PropName>
         </code>
-        {isSetting && isRequired ? (
+        {isRequired ? (
           <Chip label="Required" size="small" color="primary" />
         ) : null}
       </dt>
@@ -93,9 +77,9 @@ function PropRow({
             Default: <code className="font-mono text-ink">{defaultValue}</code>
           </span>
         )}
-        {text === "" ? null : (
+        {description === "" ? null : (
           <span>
-            <InlineText text={text} />
+            <InlineText text={description} />
           </span>
         )}
         {note == null ? null : (

@@ -1,50 +1,13 @@
 import { Typography } from "@romardoinog/harmos-ui";
 
-import {
-  type ApiComponent,
-  type ApiElement,
-  type PageLink,
-} from "../../types/api.types";
+import { type ApiComponent, type PageLink } from "../../types/api.types";
+import { getElementNote } from "../../utils/getElementNote";
+import { getPropNotes } from "../../utils/getPropNotes";
 import { getThemeCode } from "../../utils/getThemeCode";
 import InlineCode from "../atoms/InlineCode";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import PropList from "../molecules/PropList";
-
-/** Returns a note for each prop that works with one element only, for example `minRows`. */
-function getPropNotes(
-  elements: ReadonlyArray<ApiElement>,
-): ReadonlyMap<string, string> {
-  const notes = new Map<string, string>();
-  for (const { switchProp, switchValue, onlyProps } of elements) {
-    const word = switchValue ? "with" : "without";
-    for (const name of onlyProps) {
-      notes.set(name, `Only ${word} \`${switchProp}\`.`);
-    }
-  }
-  return notes;
-}
-
-function ElementNote({ elements }: { elements: ReadonlyArray<ApiElement> }) {
-  let name = "native element";
-  const conditions: Array<string> = [];
-  for (const { tag, switchProp, switchValue } of elements) {
-    const tagName = tag === "html" ? "HTML element" : `\`${tag}\` element`;
-    if (switchProp == null) name = tagName;
-    else {
-      const value = switchValue ? "true" : "false or not set";
-      conditions.push(
-        `If \`${switchProp}\` is ${value}, it is the ${tagName}.`,
-      );
-    }
-  }
-  const text = `It also takes every other prop of its ${name}, for example \`id\`, \`aria-label\` and event handlers.`;
-  return (
-    <p className="border-t border-line px-6 py-4 text-sm text-muted">
-      <InlineText text={[text, ...conditions].join(" ")} />
-    </p>
-  );
-}
 
 function ThemeNote({ component }: { component: ApiComponent }) {
   const { name, parts, isInTheme } = component;
@@ -83,7 +46,7 @@ export default function ApiSection({
   propPages?: ReadonlyMap<string, PageLink> | null;
 }) {
   const { name, description, props, elements } = component;
-  const hasElement = elements.length > 0;
+  const elementNote = getElementNote(elements);
   const id = `api-${name}`;
   return (
     <section id={id} className="flex flex-col gap-4">
@@ -93,7 +56,7 @@ export default function ApiSection({
       <Typography variant="body2" color="muted">
         <InlineText text={description} />
       </Typography>
-      {props.length === 0 && !hasElement ? null : (
+      {props.length === 0 && elementNote == null ? null : (
         <PropList
           id={id}
           owner={name}
@@ -101,7 +64,11 @@ export default function ApiSection({
           pages={propPages}
           notes={getPropNotes(elements)}
         >
-          {hasElement ? <ElementNote elements={elements} /> : null}
+          {elementNote == null ? null : (
+            <p className="border-t border-line px-6 py-4 text-sm text-muted">
+              <InlineText text={elementNote} />
+            </p>
+          )}
         </PropList>
       )}
       <ThemeNote component={component} />

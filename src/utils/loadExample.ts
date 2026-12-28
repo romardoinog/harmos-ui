@@ -1,11 +1,9 @@
 import { type ComponentType } from "react";
 
+import { loadExampleCode } from "./loadExampleCode";
+
 const components = import.meta.glob<ComponentType>("../examples/**/*.tsx", {
   import: "default",
-});
-const codes = import.meta.glob<string>("../examples/**/*.tsx", {
-  import: "default",
-  query: "?raw",
 });
 
 /** An example: the component that runs, and the text of its file. */
@@ -16,20 +14,25 @@ interface LoadedExample {
 
 const cache = new Map<string, Promise<LoadedExample>>();
 
-async function load(path: string): Promise<LoadedExample> {
+async function load(folder: string, file: string): Promise<LoadedExample> {
+  const path = getPath(folder, file);
   const loadComponent = components[path];
-  const loadCode = codes[path];
-  if (loadComponent == null || loadCode == null) {
-    throw new Error(`There is no example at ${path}`);
-  }
+  if (loadComponent == null) throw new Error(`There is no example at ${path}`);
   try {
-    const [Component, code] = await Promise.all([loadComponent(), loadCode()]);
-    return { Component, code: code.trimEnd() };
+    const [Component, code] = await Promise.all([
+      loadComponent(),
+      loadExampleCode(folder, file),
+    ]);
+    return { Component, code };
   } catch (error) {
     // Without this, each later call would get the same failed promise.
     cache.delete(path);
     throw error;
   }
+}
+
+function getPath(folder: string, file: string): string {
+  return `../examples/${folder}/${file}.tsx`;
 }
 
 /**
@@ -38,8 +41,8 @@ async function load(path: string): Promise<LoadedExample> {
  * on each render: `use` renders again after a failure, so the calls would load without an end.
  */
 export function loadExample(folder: string, file: string) {
-  const path = `../examples/${folder}/${file}.tsx`;
-  const example = cache.get(path) ?? load(path);
+  const path = getPath(folder, file);
+  const example = cache.get(path) ?? load(folder, file);
   cache.set(path, example);
   return example;
 }
