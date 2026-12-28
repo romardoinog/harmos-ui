@@ -1,7 +1,7 @@
 {
   "name": "@romardoinog/harmos-ui",
-  "version": "0.2.4",
-  "description": "React components with Material UI's API, styled with Tailwind CSS.",
+  "version": "0.2.5",
+  "description": "A React design system, styled with Tailwind CSS.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
