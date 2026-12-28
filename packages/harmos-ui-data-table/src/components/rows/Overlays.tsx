@@ -21,8 +21,9 @@ import isPanelDisabled from "../panels/is-panel-disabled";
 import { useAnnounce, useSlots } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
 import useTableProps from "../shell/use-table-props";
+import LoadError from "./LoadError";
 import LoadingOverlay, { getRowHeight } from "./LoadingOverlay";
-import retryRows from "./retry-rows";
+import TableMessage from "./TableMessage";
 
 type EmptyState = "noColumns" | "emptyPivot" | "noRows" | "noResults";
 type OverlayName = "loading" | "loadingNext" | "error" | EmptyState;
@@ -44,6 +45,9 @@ const SLOT_NAMES = {
  */
 const COVER_CLASS =
   "pointer-events-none absolute inset-x-0 bottom-0 grid grid-rows-[minmax(0,1fr)] overflow-clip *:min-h-0";
+
+/** Pixels for a `TableMessage` with one line of text and a small button, with the padding around it. */
+const PICTURE_SPACE = 208;
 
 /** Whether a filter can be the reason for no rows. A server sends only the rows that pass. */
 function hasFilter(table: Table) {
@@ -72,39 +76,6 @@ function getOverlayName(table: Table): OverlayName | null {
   return hasFilter(table) ? "noResults" : "noRows";
 }
 
-/** Says that the rows did not load. Under rows that loaded before, it is one line. */
-function LoadError({ hasRows }: { hasRows: boolean }) {
-  const table = useTable();
-  const slot = useSlots();
-  const { loadError, retry } = useLabels();
-  const { height } = useTableProps();
-  let className = `${slot.empty} content-center gap-3 *:pointer-events-auto`;
-  if (hasRows) {
-    className =
-      "bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-card px-(--edge-padding) py-2 text-sm";
-    // With a `height`, the line covers the last rows. In a place of its own, it would make the
-    // scroll area smaller, and `lazyLoading` would take that for a scroll and ask again and again.
-    // Without one, it stays in view while the page scrolls along the rows.
-    className += height == null ? " sticky" : " absolute inset-x-0";
-  }
-  return (
-    <div role="alert" className={className}>
-      <p className="text-stop">{loadError}</p>
-      <Button
-        variant="outlined"
-        size="small"
-        onClick={() => {
-          // The button goes away, and its focus would go to the page.
-          table.store.setState({ hasFocus: true });
-          retryRows(table, ROOT_ROW_ID);
-        }}
-      >
-        {retry}
-      </Button>
-    </div>
-  );
-}
-
 /** A line at the end of a list that loads its next rows. */
 function NextRowsProgress() {
   const { loading } = useLabels();
@@ -115,8 +86,13 @@ function NextRowsProgress() {
   );
 }
 
+interface EmptyTextProps {
+  name: EmptyState;
+  hidePicture: boolean;
+}
+
 /** Says why no rows show, also to a screen reader. */
-function EmptyText({ name }: { name: EmptyState }) {
+function EmptyText({ name, hidePicture }: EmptyTextProps) {
   const { api } = useTable();
   const labels = useLabels();
   const announce = useAnnounce();
@@ -128,8 +104,7 @@ function EmptyText({ name }: { name: EmptyState }) {
   const announceText = useEffectEvent(announce);
   useEffect(() => announceText(text), [text]);
   return (
-    <div className="grid justify-items-center gap-3 text-center text-balance">
-      <p>{text}</p>
+    <TableMessage text={text} hidePicture={hidePicture}>
       {name === "noColumns" && canShowColumns ? (
         <Button
           variant="outlined"
@@ -139,7 +114,7 @@ function EmptyText({ name }: { name: EmptyState }) {
           {labels.showColumns}
         </Button>
       ) : null}
-    </div>
+    </TableMessage>
   );
 }
 
@@ -157,6 +132,18 @@ function useRowsTop(hasRows: boolean): number {
   if (isCards) return 0;
   if (hasRows) return totalHeight;
   return totalHeight + pinnedCount * rowHeight + pinnedEndSpace;
+}
+
+/**
+ * Whether the place below the titles is too low for the picture, one line of text and a button. Without a
+ * `height`, the table grows with its content. A `viewportHeight` of 0 is not measured yet.
+ */
+function useIsTooLow(top: number): boolean {
+  return useTableValue(({ store }) => {
+    const { viewportHeight } = store.getState();
+    if (store.getProps().height == null || viewportHeight === 0) return false;
+    return viewportHeight - top < PICTURE_SPACE;
+  });
 }
 
 /**
@@ -183,6 +170,7 @@ export default function Overlays() {
     ({ selectors }) => selectors.pageRowIds().length > 0,
   );
   const top = useRowsTop(hasRows);
+  const hidePicture = useIsTooLow(top);
   if (name == null) return null;
   if (name === "loadingNext") return <NextRowsProgress />;
 
@@ -191,11 +179,15 @@ export default function Overlays() {
     slotName == null ? null : (slots?.[slotName] ?? null);
   let content: ReactNode = null;
   if (name === "error") {
-    content = <LoadError hasRows={hasRows} />;
+    content = <LoadError hasRows={hasRows} hidePicture={hidePicture} />;
   } else if (name !== "loading") {
     content = (
       <div className={`${slot.empty} *:pointer-events-auto`}>
-        {Own == null ? <EmptyText name={name} /> : <Own />}
+        {Own == null ? (
+          <EmptyText name={name} hidePicture={hidePicture} />
+        ) : (
+          <Own />
+        )}
       </div>
     );
   } else if (Own == null) {

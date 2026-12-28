@@ -5,6 +5,8 @@ export { default as ActionsCell } from "./components/cells/ActionsCell";
 export type * from "./components/cells/ActionsCellItem";
 export { default as ActionsCellItem } from "./components/cells/ActionsCellItem";
 export { default as ColumnMenuItems } from "./components/header/ColumnMenuItems";
+export type * from "./components/rows/TableMessage";
+export { default as TableMessage } from "./components/rows/TableMessage";
 export {
   useDataTable,
   useDataTableApiRef,
