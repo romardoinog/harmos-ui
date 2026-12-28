@@ -10,10 +10,11 @@ import { Link, useMatches } from "@tanstack/react-router";
 
 import useColorMode from "../../hooks/useColorMode";
 import useIsUnknownPath from "../../hooks/useIsUnknownPath";
+import useNavGroups from "../../hooks/useNavGroups";
 import { getPageLink } from "../../utils/getPageLink";
 import { showActiveEntry } from "../../utils/showActiveEntry";
 import Logo from "../atoms/Logo";
-import NavMenu, { useNavGroups } from "./NavMenu";
+import NavMenu from "./NavMenu";
 import SearchDialog from "./SearchDialog";
 
 import { Menu, Moon, Sun } from "lucide-react";

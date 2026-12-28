@@ -3,7 +3,7 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "control",
   title: "Control from outside",
-  group: "Customize",
+  group: "Customization",
   order: 5,
   summary:
     "Your buttons can call the methods of the table, and your app can listen to its events. For one action, use a method. To control a part of the state, use a prop such as `sortModel`.",

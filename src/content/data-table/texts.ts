@@ -3,7 +3,7 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "texts",
   title: "Texts and languages",
-  group: "Customize",
+  group: "Customization",
   order: 3,
   summary:
     "The prop `localeText` replaces the English texts of the table, and also the texts for a screen reader. The package has the texts in six languages. You can also change single texts, or write the texts of a different language.",

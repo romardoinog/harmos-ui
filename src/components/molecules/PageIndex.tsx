@@ -1,10 +1,11 @@
 import { type ReactElement } from "react";
-import { Link, Typography } from "@romardoinog/harmos-ui";
+import { Typography } from "@romardoinog/harmos-ui";
+
+import PageLinks, { type PageLinksProps } from "./PageLinks";
 
 /** One group of links in a `PageIndex`. */
-interface PageIndexGroup {
+interface PageIndexGroup extends Pick<PageLinksProps, "docs"> {
   group: string;
-  docs: ReadonlyArray<{ slug: string; title: string }>;
 }
 
 /** The links to the pages of one package, by group. */
@@ -15,7 +16,7 @@ export default function PageIndex({
 }: {
   groups: ReadonlyArray<PageIndexGroup>;
   /** The heading element of each group, one level below the heading above the list. */
-  groupHeading?: "h3" | "h4";
+  groupHeading?: "h3" | "h4" | "h5";
   /** Returns the router link of a page. */
   renderLink: (slug: string) => ReactElement;
 }) {
@@ -31,19 +32,7 @@ export default function PageIndex({
           <Typography variant="subtitle2" render={<GroupHeading />}>
             {group}
           </Typography>
-          <ul className="flex flex-col gap-2 text-sm">
-            {docs.map(({ slug, title }) => (
-              <li key={slug}>
-                <Link
-                  color="inherit"
-                  className="text-muted hover:text-ink"
-                  render={renderLink(slug)}
-                >
-                  {title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PageLinks docs={docs} renderLink={renderLink} />
         </div>
       ))}
     </div>

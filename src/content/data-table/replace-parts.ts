@@ -3,8 +3,8 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "replace-parts",
   title: "Replace parts",
-  group: "Customize",
-  order: 2,
+  group: "Components",
+  order: 3,
   summary:
     "The prop `slots` replaces whole parts of the table with your own components. If the props and the texts of a part are not sufficient, use `slots`.",
   api: ["DataTable", "useDataTable", "useDataTableValue", "ColumnMenuItems"],

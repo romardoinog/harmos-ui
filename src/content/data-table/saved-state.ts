@@ -3,7 +3,7 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "saved-state",
   title: "Save and restore",
-  group: "Customize",
+  group: "Customization",
   order: 6,
   summary:
     "The table can start with a sort, a filter or hidden columns, and your app can save the changes of a person. The state is plain data, so you can store it as JSON in the browser or on your server.",

@@ -1,7 +1,8 @@
 import { linkOptions } from "@tanstack/react-router";
 
+/** The kinds of pages that a link can open. */
 // `SearchResult` has the same kinds. An import from `searchPages.ts` would load the search index with the menu.
-type PageKind = "overview" | "guide" | "component" | "dataTable";
+export type PageKind = "overview" | "guide" | "component" | "dataTable";
 
 const AGENT_GUIDE_SLUG = "agent-guide";
 

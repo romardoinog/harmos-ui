@@ -1,5 +1,5 @@
 import {
-  DATA_TABLE_GROUPS,
+  DATA_TABLE_SECTIONS,
   type DataTableGroupName,
 } from "../constants/groups";
 import { type NameKind } from "../constants/nameTables";
@@ -19,18 +19,30 @@ export function getDataTableDoc(slug: string): DataTableDoc | null {
   return docsBySlug.get(slug) ?? null;
 }
 
-/** The data table pages per group, for the menu and the overview. */
-export const DATA_TABLE_DOCS_BY_GROUP: ReadonlyArray<{
-  group: DataTableGroupName;
-  docs: ReadonlyArray<DataTableDoc>;
-}> = DATA_TABLE_GROUPS.map((group) => ({
-  group,
-  docs: docs.filter((doc) => doc.group === group),
-}));
+/** One section of the data table pages, with its groups and their pages. */
+interface DataTableSection {
+  title: string;
+  groups: ReadonlyArray<{
+    group: DataTableGroupName;
+    docs: ReadonlyArray<DataTableDoc>;
+  }>;
+}
+
+/** The data table pages by section and group, for the menu and the overviews. */
+export const DATA_TABLE_DOCS_BY_SECTION: ReadonlyArray<DataTableSection> =
+  DATA_TABLE_SECTIONS.map(({ title, groups }) => ({
+    title,
+    groups: groups.map((group) => ({
+      group,
+      docs: docs.filter((doc) => doc.group === group),
+    })),
+  }));
 
 /** Every data table page, in the order of the menu. */
 export const DATA_TABLE_DOCS: ReadonlyArray<DataTableDoc> =
-  DATA_TABLE_DOCS_BY_GROUP.flatMap(({ docs }) => docs);
+  DATA_TABLE_DOCS_BY_SECTION.flatMap(({ groups }) =>
+    groups.flatMap((group) => group.docs),
+  );
 
 /** Says how well a page explains a name. `index` is the place of the name in the page's list. */
 function getScore(doc: DataTableDoc, name: string, index: number): number {

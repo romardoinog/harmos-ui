@@ -3,8 +3,8 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "toolbar",
   title: "Toolbar",
-  group: "Customize",
-  order: 1,
+  group: "Components",
+  order: 2,
   summary:
     "The toolbar is above the table and has the search, the dropdown buttons, the Sort button and the export. Its default buttons show only icons, and a tooltip gives the name of each button. Above cards, the toolbar is one row, and the More button holds the density, the export and the other buttons that do not fit. Add your own buttons to it, or build another toolbar from the same parts.",
   api: [

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useRouter } from "@tanstack/react-router";
 
+import useNavGroups from "../../hooks/useNavGroups";
 import { showActiveEntry } from "../../utils/showActiveEntry";
-import NavMenu, { useNavGroups } from "../organisms/NavMenu";
+import NavMenu from "../organisms/NavMenu";
 
 /** The frame of a documentation page: the menu at the left edge of the screen, and the page in the space beside it. */
 export default function DocsLayout() {

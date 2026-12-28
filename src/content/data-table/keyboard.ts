@@ -3,7 +3,7 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "keyboard",
   title: "Keyboard and accessibility",
-  group: "Customize",
+  group: "Customization",
   order: 7,
   summary:
     "A person can use every part of the table without a mouse. The table is one stop of the Tab key, and the arrow keys move inside it. A screen reader announces each change.",

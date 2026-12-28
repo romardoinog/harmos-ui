@@ -3,8 +3,8 @@ import { type DataTableDoc } from "../../types/docs.types";
 export default {
   slug: "look",
   title: "Look",
-  group: "Customize",
-  order: 4,
+  group: "Customization",
+  order: 1,
   summary:
     "Change the look of the table with Tailwind classes: for one part, for some rows or cells, or for every table in the theme. Your classes have priority over the Harmos UI classes.",
   api: ["DataTable"],

@@ -1,13 +1,10 @@
 import { Button, Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import {
-  DATA_TABLE_DOCS,
-  DATA_TABLE_DOCS_BY_GROUP,
-} from "../../content/dataTableDocs";
+import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
 import { getPageLink } from "../../utils/getPageLink";
 import CodeBlock from "../molecules/CodeBlock";
-import PageIndex from "../molecules/PageIndex";
+import DataTablePageIndex from "../organisms/DataTablePageIndex";
 import DataTablePreview from "../organisms/DataTablePreview";
 
 const STYLES_CODE = `@import "@romardoinog/harmos-ui/styles.css";
@@ -49,17 +46,14 @@ export default function DataTableIndexView() {
       <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Typography variant="h5" render={<h2 />}>
-            Features
+            Every page
           </Typography>
           <Typography color="muted">
             {PAGES_WITH_EXAMPLES} pages with live examples. The search also
             finds a prop, a column option or a method by its name.
           </Typography>
         </div>
-        <PageIndex
-          groups={DATA_TABLE_DOCS_BY_GROUP}
-          renderLink={renderPageLink}
-        />
+        <DataTablePageIndex heading="h3" />
       </section>
       <section className="flex flex-col gap-4">
         <Typography variant="h5" render={<h2 />}>
