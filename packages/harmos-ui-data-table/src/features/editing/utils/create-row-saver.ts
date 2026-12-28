@@ -2,7 +2,15 @@ import { type Table } from "../../../core/table";
 import { type DataSource } from "../../data-source/types";
 import { type RowId, type RowReplacement } from "../../rows/types";
 import applyValues from "./apply-values";
-import isSameValue, { isPlainObject } from "./is-same-value";
+import isSameValue from "./is-same-value";
+import { getRowSaves, isKept, type KeptRow, setVersions } from "./row-saves";
+import {
+  getChangedFields,
+  getRowUpdate,
+  getShownRow,
+  isRemoval,
+  isReplacement,
+} from "./saved-row";
 
 /**
  * The row before and after a save. Both are the same object if no value changed, if the app kept
@@ -31,22 +39,6 @@ function hasChange(
     if (!isSameValue(values[field], Reflect.get(row, field))) return true;
   }
   return false;
-}
-
-function isReplacement(
-  result: object | RowReplacement,
-): result is RowReplacement {
-  return "_action" in result && result._action === "replace";
-}
-
-function isRemoval(result: object) {
-  return "_action" in result && result._action === "delete";
-}
-
-/** Returns the row that the table shows after a save. */
-function getShownRow(result: object | RowReplacement, oldRow: object): object {
-  if (isReplacement(result)) return result.row;
-  return isRemoval(result) ? result : { ...oldRow, ...result };
 }
 
 /** Runs a callback of the app. An error reaches the app and also the caller. */
@@ -80,12 +72,8 @@ function getEditedFields(
   oldRow: object,
   newRow: object,
 ): ReadonlyArray<string> {
-  const fields = new Set(Object.keys(values));
-  for (const field of Object.keys({ ...oldRow, ...newRow })) {
-    const oldValue: unknown = Reflect.get(oldRow, field);
-    if (!isSameValue(oldValue, Reflect.get(newRow, field))) fields.add(field);
-  }
-  return [...fields];
+  const changedFields = getChangedFields(oldRow, newRow);
+  return [...new Set([...Object.keys(values), ...changedFields])];
 }
 
 /**
@@ -97,97 +85,6 @@ function isCurrentSource(
   dataSource: DataSource | undefined,
 ): boolean {
   return Object.is(store.getProps().dataSource, dataSource);
-}
-
-/** A row with running or waiting saves, which share this object. */
-interface KeptRow {
-  /** What the saves read and wrote. Empty for good after the row left the table. */
-  versions: ReadonlyArray<object>;
-}
-
-/** Replaces the versions. A row that left the table gets none, so its saves stay without a row. */
-function setVersions(kept: KeptRow, versions: ReadonlyArray<object>) {
-  if (kept.versions.length > 0) kept.versions = versions;
-}
-
-/**
- * Whether two values are instances of one class. `isSameValue` cannot compare them, and an app that
- * creates its rows again creates them again too, so they do not show that a row was replaced.
- */
-function isSameClass(value: unknown, other: unknown): boolean {
-  if (typeof value !== "object" || value === null) return false;
-  if (typeof other !== "object" || other === null) return false;
-  // `isSameValue` compares these by their content, so its answer holds for them.
-  if (Array.isArray(value) || value instanceof Date) return false;
-  if (isPlainObject(value)) return false;
-  return Object.getPrototypeOf(value) === Object.getPrototypeOf(other);
-}
-
-/**
- * Whether a row is the one of the saves. A new object is the same row if one version holds the same
- * value in every one of the fields, because an app can create its rows again.
- */
-function isKept(
-  { versions }: KeptRow,
-  row: object,
-  fields: ReadonlyArray<string>,
-): boolean {
-  if (versions.includes(row)) return true;
-  // One version for all fields: a row that mixes the values of two versions is another row.
-  return versions.some((version) =>
-    fields.every((field) => {
-      const value: unknown = Reflect.get(row, field);
-      const kept: unknown = Reflect.get(version, field);
-      return isSameValue(kept, value) || isSameClass(kept, value);
-    }),
-  );
-}
-
-/** The rows with a save, by id. */
-interface KeptRows {
-  /** Returns the kept row for a new save. `row` is the row at the start of the save. */
-  join: (id: RowId, row: object | null) => KeptRow;
-  /** Ends the kept row of an id after its last save. */
-  forget: (id: RowId) => void;
-}
-
-/**
- * Creates the rows with a save. A kept row goes away together with its row, so a new row with the
- * same id gets its own one, and not the old edit.
- */
-function createKeptRows(table: Table): KeptRows {
-  // The selectors do not exist yet while the table creates its features, so each read comes later.
-  const { events, store } = table;
-  const keptById = new Map<RowId, KeptRow>();
-
-  function lose(id: RowId) {
-    const kept = keptById.get(id);
-    if (kept != null) kept.versions = [];
-    keptById.delete(id);
-  }
-
-  events.subscribe("rowsDelete", ({ ids }) => {
-    for (const id of ids) lose(id);
-  });
-  events.subscribe("rowsSet", () => {
-    // A row of a server also leaves with its page, and it can come back as the same row.
-    if (store.getProps().dataSource != null) return;
-    for (const id of keptById.keys()) {
-      if (table.selectors.latestRow(id) == null) lose(id);
-    }
-  });
-
-  return {
-    join(id, row) {
-      const current = keptById.get(id);
-      if (current != null) return current;
-      if (row == null) return { versions: [] };
-      const kept = { versions: [row] };
-      keptById.set(id, kept);
-      return kept;
-    },
-    forget: (id) => keptById.delete(id),
-  };
 }
 
 /** Whether the edit has lost its row, so it must not change the row that is there now. */
@@ -263,12 +160,19 @@ function storeRows(table: Table, rows: ReadonlyArray<WaitingRow>) {
     }
   }
   const stored: Array<WaitingRow> = [];
+  const updates: Array<object | RowReplacement> = [];
   for (const row of announced) {
+    const { id, oldRow, result } = row;
+    const currentRow = selectors.latestRow(id);
     // A handler of the events can take a row away or replace it.
-    if (isLost(table, row)) row.resolve(getDropped(table, row));
-    else stored.push(row);
+    if (currentRow == null || isLost(table, row)) {
+      row.resolve(getDropped(table, row));
+      continue;
+    }
+    stored.push(row);
+    updates.push(getRowUpdate(currentRow, oldRow, result));
   }
-  api.updateRows(stored.map(({ result }) => result));
+  api.updateRows(updates);
   for (const { id, kept } of stored) {
     const storedRow = selectors.latestRow(id);
     if (storedRow != null) setVersions(kept, [storedRow]);
@@ -321,7 +225,10 @@ async function saveInTable(
     );
   }
   if (Object.is(result, oldRow)) return { oldRow, newRow: oldRow };
-  return store({ ...edit, newRow: getShownRow(result, oldRow), result });
+  // An answer without an id fails only here, and the app must hear about it too.
+  return reportFailure(table, () =>
+    store({ ...edit, newRow: getShownRow(result, oldRow), result }),
+  );
 }
 
 /**
@@ -330,19 +237,17 @@ async function saveInTable(
  * while the second one waits, the second one is dropped, because its values belong to the old row.
  */
 export default function createRowSaver(table: Table): SaveRow {
-  const running = new Map<RowId, Promise<unknown>>();
-  const keptRows = createKeptRows(table);
+  const { running, keptRows } = getRowSaves(table);
   const store = createRowStore(table);
 
   async function save(
     id: RowId,
     values: Readonly<Record<string, unknown>>,
-    before: Promise<unknown> | null,
+    { queuedRow, kept }: { queuedRow: object | null; kept: KeptRow },
   ) {
     // Read before the first wait, because the values belong to a row of this data source.
     const { dataSource } = table.store.getProps();
-    const queuedRow = table.selectors.latestRow(id);
-    const kept = keptRows.join(id, queuedRow);
+    const before = running.get(id) ?? null;
     // The caller of the save before handles its error.
     if (before != null) await Promise.allSettled([before]);
     // Not `getRow`: with `throttleRowsMs`, the row of the save before can still wait.
@@ -373,16 +278,15 @@ export default function createRowSaver(table: Table): SaveRow {
   }
 
   return async (id, values) => {
-    const current = save(id, values, running.get(id) ?? null);
+    const queuedRow = table.selectors.latestRow(id);
+    const kept = keptRows.join(id, queuedRow);
+    const current = save(id, values, { queuedRow, kept });
     running.set(id, current);
     try {
       return await current;
     } finally {
-      // A save that still waits needs the versions of this one.
-      if (running.get(id) === current) {
-        running.delete(id);
-        keptRows.forget(id);
-      }
+      if (running.get(id) === current) running.delete(id);
+      keptRows.leave(id, kept);
     }
   };
 }

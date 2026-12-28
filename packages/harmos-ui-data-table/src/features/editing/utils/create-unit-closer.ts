@@ -58,7 +58,7 @@ export default function createUnitCloser(
       await saveRow(id, drafts.getChangedValues(id, fields));
       return true;
     } catch {
-      // `onProcessRowUpdateError` or `onDataSourceError` has the error. The edit goes on.
+      // `saveRow` has told the app or the console about the error. The edit goes on.
       return false;
     }
   }

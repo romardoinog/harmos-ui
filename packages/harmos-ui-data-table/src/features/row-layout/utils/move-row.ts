@@ -1,10 +1,23 @@
 import { type Table } from "../../../core/table";
+import {
+  holdRows,
+  isKept,
+  isMoving,
+  type RowHold,
+  setVersions,
+} from "../../editing/utils/row-saves";
+import {
+  getChangedFields,
+  isRemoval,
+  isReplacement,
+  mergeSavedRow,
+} from "../../editing/utils/saved-row";
 import { ROOT_ROW_ID, type RowId } from "../../rows/types";
 import { type DropPosition, type RowOrderChange } from "../types";
 import getReorderedRows from "./get-reordered-rows";
 import getRowMove, { type RowMove } from "./get-row-move";
 import listRowIdsUnder from "./list-row-ids-under";
-import saveMovedRows from "./save-moved-rows";
+import saveMovedRows, { type MovedRow } from "./save-moved-rows";
 
 function toParent(id: RowId | null): RowId | null {
   return id === ROOT_ROW_ID ? null : id;
@@ -107,35 +120,80 @@ export function moveAmongSiblings(table: Table, move: RowMove): void {
   if (change != null) reportChange(table, change);
 }
 
-/** Leaves out the rows that the app deleted during the save, because a move must not add them again. */
-function keepKnownRows(table: Table, savedRows: ReadonlyMap<RowId, object>) {
-  const { getRowModels, getRowId } = table.api;
-  const rowsById = getRowModels();
-  const knownRows = new Map<RowId, object>();
-  for (const [id, row] of savedRows) {
-    // An id that comes from the path is another one after the move.
-    if (rowsById.has(id) || rowsById.has(getRowId(row))) knownRows.set(id, row);
-  }
-  return knownRows;
+/**
+ * Returns the row that is there now, or null if the app deleted or replaced it during the save. A
+ * move must not add the first one again, and not write to the second one.
+ */
+function getCurrentRow(table: Table, moved: MovedRow, { kept }: RowHold) {
+  const { id, newId, oldRow, newRow, shownRow } = moved;
+  const { latestRow } = table.selectors;
+  // `processRowUpdate` can store the row itself, under the new id.
+  const row = latestRow(newId) ?? latestRow(id);
+  if (row == null) return null;
+  const versions = [newRow, shownRow];
+  // After a delete, only a row that already has the new values is the one of the move.
+  const isGone = newId === id && kept.get(id)?.versions.length === 0;
+  if (!isGone) versions.push(oldRow);
+  const fields = getChangedFields(oldRow, newRow);
+  return isKept({ versions }, row, fields) ? row : null;
 }
 
-/** Moves a row next to or into another one. A new parent changes and saves the rows first. */
-export async function moveRow(
+/**
+ * Lists the updates that must follow a move. With `throttleRowsMs`, an older update of the row can
+ * still wait. It would bring back the old group, or the row under its old id.
+ */
+function getLateUpdates(
   table: Table,
-  sourceId: RowId,
-  targetId: RowId,
-  position: DropPosition,
-): Promise<void> {
-  const move = getRowMove(table, sourceId, targetId, position);
-  if (move == null) return;
-  if (move.newParent.id === move.source.parentId) {
-    moveAmongSiblings(table, move);
-    return;
+  { id, newId }: MovedRow,
+  row: object,
+): ReadonlyArray<object> {
+  const latestRow = table.selectors.latestRow(id);
+  if (latestRow == null || Object.is(latestRow, table.api.getRow(id))) {
+    return [];
   }
+  return [newId === id ? row : { ...latestRow, _action: "delete" }];
+}
+
+/** Stores the saved rows at their new place. Returns the change for the app, or null. */
+function storeSavedRows(
+  table: Table,
+  move: RowMove,
+  savedRows: ReadonlyArray<MovedRow>,
+  { hold, oldIndex }: { hold: RowHold; oldIndex: number },
+) {
+  const movedRows = new Map<RowId, object>();
+  const updates: Array<object> = [];
+  for (const saved of savedRows) {
+    const { id, oldRow, result, shownRow } = saved;
+    const currentRow = getCurrentRow(table, saved, hold);
+    if (currentRow == null) continue;
+    if (isRemoval(result)) {
+      updates.push(result);
+      continue;
+    }
+    let row = shownRow;
+    if (!isReplacement(result)) {
+      row = mergeSavedRow(currentRow, oldRow, shownRow);
+    }
+    movedRows.set(id, row);
+    updates.push(...getLateUpdates(table, saved, row));
+  }
+  const change = storeMove(table, move, movedRows, oldIndex);
+  if (updates.length > 0) table.api.updateRows(updates);
+  for (const id of movedRows.keys()) {
+    const kept = hold.kept.get(id);
+    const storedRow = table.selectors.latestRow(id);
+    if (kept != null && storedRow != null) setVersions(kept, [storedRow]);
+  }
+  return change;
+}
+
+/** Moves a row to another parent, which changes and saves the rows first. */
+async function moveToParent(table: Table, move: RowMove, hold: RowHold) {
   // `processRowUpdate` can store the saved rows itself, and then the old place is gone.
   const oldIndex = getOldIndex(table, move);
-  const { rows, errors } = await saveMovedRows(table, move);
-  const change = storeMove(table, move, keepKnownRows(table, rows), oldIndex);
+  const { rows, errors } = await saveMovedRows(table, move, hold.kept);
+  const change = storeSavedRows(table, move, rows, { hold, oldIndex });
   if (errors.length === 0) {
     if (change != null) reportChange(table, change);
     return;
@@ -144,6 +202,42 @@ export async function moveRow(
   // Without a handler, the caller of `setRowPosition` gets the error.
   if (onProcessRowUpdateError == null) throw errors[0];
   for (const error of errors) onProcessRowUpdateError(error);
+}
+
+/**
+ * Moves a row next to or into another one. A move to another parent waits for the running saves of
+ * its rows, and later edits and moves of them wait for this one.
+ */
+export async function moveRow(
+  table: Table,
+  sourceId: RowId,
+  targetId: RowId,
+  position: DropPosition,
+): Promise<void> {
+  const getMove = () => getRowMove(table, sourceId, targetId, position);
+  let move = getMove();
+  if (move == null) return;
+  const ids = listRowIdsUnder(table, sourceId);
+  const isSameParent = move.newParent.id === move.source.parentId;
+  // It saves nothing, so only a move that has not ended can write over it.
+  if (isSameParent && !isMoving(table, ids)) {
+    moveAmongSiblings(table, move);
+    return;
+  }
+  const hold = holdRows(table, ids);
+  try {
+    if (hold.before.length > 0) {
+      await Promise.allSettled(hold.before);
+      // The saves can have changed the tree.
+      move = getMove();
+      if (move == null) return;
+    }
+    if (move.newParent.id !== move.source.parentId) {
+      await moveToParent(table, move, hold);
+    } else moveAmongSiblings(table, move);
+  } finally {
+    hold.release();
+  }
 }
 
 /** Moves a row to an index in the list of its siblings. An index outside of it means its end. */

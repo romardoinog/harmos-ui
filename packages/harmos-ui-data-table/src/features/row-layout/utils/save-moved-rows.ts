@@ -1,5 +1,11 @@
 import { type Table } from "../../../core/table";
-import { type RowId, type RowNode } from "../../rows/types";
+import { type KeptRow, setVersions } from "../../editing/utils/row-saves";
+import { getShownRow } from "../../editing/utils/saved-row";
+import {
+  type RowId,
+  type RowNode,
+  type RowReplacement,
+} from "../../rows/types";
 import getChangedKeys from "./get-changed-keys";
 import { type RowMove } from "./get-row-move";
 import listRowIdsUnder from "./list-row-ids-under";
@@ -47,24 +53,44 @@ function createRowChange(
   };
 }
 
-/** Saves one row with `processRowUpdate`, and returns the row to show. */
-async function saveRow(
-  table: Table,
-  rowId: RowId,
-  newRow: object,
-  oldRow: object,
-): Promise<object> {
-  const { processRowUpdate } = table.store.getProps();
-  if (processRowUpdate == null) return newRow;
-  const saved = await processRowUpdate(newRow, oldRow, { rowId });
-  if (!("_action" in saved) || saved._action !== "replace") return saved;
-  const hasRow = "row" in saved && typeof saved.row === "object";
-  return hasRow && saved.row != null ? saved.row : saved;
+/** One row before and after the save of its move. */
+export interface MovedRow {
+  id: RowId;
+  /** The id after the move, which is another one if it comes from the path. */
+  newId: RowId;
+  oldRow: object;
+  /** The row that the move asked the app to save. */
+  newRow: object;
+  /** What `processRowUpdate` returned, or the new row. */
+  result: object | RowReplacement;
+  /** The row to show. */
+  shownRow: object;
 }
 
-/** The saved rows by id, and the reason of each save that failed. */
-export interface SavedRows {
-  rows: ReadonlyMap<RowId, object>;
+/** Changes one row, and saves it with `processRowUpdate`. */
+async function saveRow(
+  table: Table,
+  id: RowId,
+  oldRow: object,
+  { changeRow, kept }: { changeRow: (row: object) => object; kept?: KeptRow },
+): Promise<MovedRow> {
+  const newRow = changeRow(oldRow);
+  // An edit that starts during the move belongs to one of the two rows.
+  if (kept != null) setVersions(kept, [oldRow, newRow]);
+  const { processRowUpdate } = table.store.getProps();
+  let result: object | RowReplacement = newRow;
+  if (processRowUpdate != null) {
+    result = await processRowUpdate(newRow, oldRow, { rowId: id });
+  }
+  const shownRow = getShownRow(result, oldRow);
+  // It throws without an id, so the answer counts as a failed save.
+  const newId = table.api.getRowId(shownRow);
+  return { id, newId, oldRow, newRow, result, shownRow };
+}
+
+/** The saved rows, and the reason of each save that failed. */
+interface SavedMove {
+  rows: ReadonlyArray<MovedRow>;
   errors: ReadonlyArray<unknown>;
 }
 
@@ -72,26 +98,22 @@ export interface SavedRows {
 export default async function saveMovedRows(
   table: Table,
   move: RowMove,
-): Promise<SavedRows> {
+  keptRows: ReadonlyMap<RowId, KeptRow>,
+): Promise<SavedMove> {
   const changeRow = createRowChange(table, move);
-  const oldRows = table.api.getRowModels();
-  const ids = listRowIdsUnder(table, move.source.id);
-  const saves: Array<Promise<object>> = [];
-  for (const id of ids) {
-    const oldRow = oldRows.get(id);
-    if (oldRow != null) {
-      saves.push(saveRow(table, id, changeRow(oldRow), oldRow));
-    }
+  const saves: Array<Promise<MovedRow>> = [];
+  for (const id of listRowIdsUnder(table, move.source.id)) {
+    // Not `getRow`: with `throttleRowsMs`, a newer version of the row can still wait.
+    const oldRow = table.selectors.latestRow(id);
+    if (oldRow == null) continue;
+    const kept = keptRows.get(id);
+    saves.push(saveRow(table, id, oldRow, { changeRow, kept }));
   }
-  const results = await Promise.allSettled(saves);
-  const rows = new Map<RowId, object>();
+  const rows: Array<MovedRow> = [];
   const errors: Array<unknown> = [];
-  for (let i = 0, len = results.length; i < len; i++) {
-    const id = ids[i];
-    const result = results[i];
-    if (id === undefined || result == null) continue;
-    if (result.status === "fulfilled") rows.set(id, result.value);
-    else errors.push(result.reason);
+  for (const saved of await Promise.allSettled(saves)) {
+    if (saved.status === "fulfilled") rows.push(saved.value);
+    else errors.push(saved.reason);
   }
   return { rows, errors };
 }
