@@ -7,6 +7,7 @@ import { type RowSelectionModel } from "../types";
 import changeRowSelection from "./change-row-selection";
 import isRowSelectable from "./is-row-selectable";
 import {
+  canHaveUnloadedRows,
   EMPTY_ROW_SELECTION,
   getKnownSelection,
   isSameRowSelection,
@@ -16,13 +17,15 @@ import { getAllRowsSelection } from "./select-all-rows";
 /** Reads and changes the selected rows. */
 export interface RowSelection {
   get: () => RowSelectionModel;
-  set: (model: RowSelectionModel) => void;
+  /** Returns the new model. If the app controls the selection, `get` returns it only later. */
+  set: (model: RowSelectionModel) => RowSelectionModel;
   isSelected: (id: RowId) => boolean;
+  /** Returns the new model, as `set` does. */
   select: (
     ids: ReadonlyArray<RowId>,
     isSelected: boolean,
     resets: boolean,
-  ) => void;
+  ) => RowSelectionModel;
   selectAll: (isSelected: boolean, isPageOnly: boolean) => void;
   /** Drops the rows that are gone, and the ones that `isRowSelectable` refuses now. */
   dropUnknown: () => void;
@@ -119,6 +122,15 @@ function createRowModel(table: Table) {
   };
 }
 
+/** Whether an `exclude` model selects no row, and the table knows every row. */
+function excludesEveryRow(table: Table, { type, ids }: RowSelectionModel) {
+  if (type === "include" || canHaveUnloadedRows(table)) return false;
+  for (const id of table.selectors.rowTree().nodes.keys()) {
+    if (!ids.has(id) && isRowSelectable(table, id)) return false;
+  }
+  return true;
+}
+
 /** Creates the selection of the rows. */
 export default function createRowSelection(table: Table): RowSelection {
   const model = createRowModel(table);
@@ -126,6 +138,7 @@ export default function createRowSelection(table: Table): RowSelection {
   function set(next: RowSelectionModel) {
     const known = guardRowSelection(table, getKnownSelection(table, next));
     if (!isSameRowSelection(model.get(), known)) model.set(known);
+    return known;
   }
 
   return {
@@ -141,11 +154,14 @@ export default function createRowSelection(table: Table): RowSelection {
       const usable = isSelected
         ? ids.filter((id) => isRowSelectable(table, id))
         : ids;
-      if (ids.length > 0 && usable.length === 0) return;
+      if (ids.length > 0 && usable.length === 0) return model.get();
       const replaces = isSelected && isSingle(table);
       const base = resets || replaces ? EMPTY_ROW_SELECTION : model.get();
       const changed = replaces ? usable.slice(0, 1) : usable;
-      set(changeRowSelection(table, base, changed, isSelected));
+      const next = changeRowSelection(table, base, changed, isSelected);
+      // An `exclude` model would select each row that comes later.
+      const isCleared = !isSelected && excludesEveryRow(table, next);
+      return set(isCleared ? EMPTY_ROW_SELECTION : next);
     },
     selectAll(isSelected, isPageOnly) {
       if (isSingle(table)) return;

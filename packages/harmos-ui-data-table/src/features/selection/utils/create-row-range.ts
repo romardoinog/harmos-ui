@@ -42,22 +42,21 @@ export default function createRowRange(
 ): RowRange {
   let range: SelectedRange | null = null;
 
-  function startAt(id: RowId) {
-    const result = rows.get();
+  // The result comes from the change and not from `rows.get()`, which returns the old prop until
+  // an app with `rowSelectionModel` passes the new one.
+  function startAt(id: RowId, result: RowSelectionModel) {
     range = { startId: id, endId: id, base: result, result };
   }
 
   return {
     toggle(id) {
-      rows.select([id], !rows.isSelected(id), false);
-      startAt(id);
+      startAt(id, rows.select([id], !rows.isSelected(id), false));
     },
     toggleOnly(id) {
       if (!isRowSelectable(table, id)) return;
       const only = changeRowSelection(table, EMPTY_ROW_SELECTION, [id], true);
       const isOnly = isSameRowSelection(only, rows.get());
-      rows.set(isOnly ? EMPTY_ROW_SELECTION : only);
-      startAt(id);
+      startAt(id, rows.set(isOnly ? EMPTY_ROW_SELECTION : only));
     },
     extend(toId, { fromId, keepsOthers }) {
       if (table.store.getProps().disableMultipleRowSelection === true) {
@@ -78,12 +77,12 @@ export default function createRowRange(
           isGoingOn && isSameRowSelection(last.result, current);
         base = isUntouched ? last.base : current;
       }
-      rows.set(changeRowSelection(table, base, ids, true));
-      range = { startId, endId: toId, base, result: rows.get() };
+      const result = rows.set(changeRowSelection(table, base, ids, true));
+      range = { startId, endId: toId, base, result };
       return true;
     },
     restart() {
-      if (range != null) startAt(range.endId);
+      if (range != null) startAt(range.endId, rows.get());
     },
   };
 }
