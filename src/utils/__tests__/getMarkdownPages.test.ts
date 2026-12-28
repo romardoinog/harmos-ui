@@ -17,6 +17,7 @@ const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const PROPS_TABLE_HEAD = "| Name | Type | Default | Description |";
 const FENCE_OPEN = /^\s*(`{3,}|~{3,})/;
 const FORBIDDEN_NAMES = /\bMUI\b|@mui|Material UI/i;
+const RELATIVE_LINK = /\]\(\s*<?\.\/|^\s{0,3}\[[^\]]+\]:\s*<?\.\//;
 
 /** Counts cells in a Markdown table row, counting only `|` with no `\` before it. */
 function countTableCells(row: string): number {
@@ -57,6 +58,30 @@ function findForbiddenNames(source: string, text: string): Array<string> {
       matches.push(`${source}:${index + 1}: ${line.trim()}`);
     }
   }
+  return matches;
+}
+
+/** Finds lines with a Markdown link starting with `./` outside code blocks. */
+function findRelativeLinks(source: string, text: string): Array<string> {
+  const matches: Array<string> = [];
+  let fence: { char: string; length: number } | null = null;
+
+  for (const [index, line] of text.split("\n").entries()) {
+    if (fence != null) {
+      if (isFenceClose(line, fence)) fence = null;
+      continue;
+    }
+    const open = line.match(FENCE_OPEN)?.[1];
+    if (open != null) {
+      fence = { char: open[0] ?? "`", length: open.length };
+      continue;
+    }
+    const withoutCode = line.replace(/(`+)(?!`)(?:(?!\1).)*\1/g, "");
+    if (RELATIVE_LINK.test(withoutCode)) {
+      matches.push(`${source}:${index + 1}: ${line.trim()}`);
+    }
+  }
+
   return matches;
 }
 
@@ -280,6 +305,14 @@ describe("getMarkdownPages", () => {
 
     expect(componentsGuide?.text).toContain(componentsText);
     expect(dataTableGuide?.text).toContain(dataTableText);
+  });
+
+  it("has no Markdown link starting with ./ outside of code blocks", () => {
+    const matches = pages.flatMap(({ path, text }) =>
+      findRelativeLinks(path, text),
+    );
+
+    expect(matches).toEqual([]);
   });
 
   it("does not name MUI, @mui or Material UI in any Markdown page or public/llms.txt", () => {
