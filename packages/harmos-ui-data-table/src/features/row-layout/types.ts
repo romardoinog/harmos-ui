@@ -201,9 +201,8 @@ export interface RowLayoutProps<Row extends object = object> {
   /** For a table that has no rows yet. Default `skeleton`. */
   loadingVariantWithoutRows?: LoadingVariant;
   /**
-   * How many grey rows a table shows while it loads and has no rows yet. Set it to the number of rows
-   * that usually arrive, so the page does not move. Default 10. The table never shows more grey rows
-   * than its page has, or more than 50. With a `height`, they fill that height instead.
+   * How many grey rows show while the table loads and has no rows, at most the page size or 50.
+   * Default 10. With a `height`, the grey rows fill the table instead.
    */
   loadingRowCount?: number;
 }

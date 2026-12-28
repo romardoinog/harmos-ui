@@ -240,23 +240,29 @@ describe("loadingRowCount with a data source", () => {
     expect(loadedRows()).toHaveLength(2);
   });
 
-  it("ignores the page size in a list that loads while it scrolls", () => {
-    const dataSource: DataSource<Person> = {
-      getRows: () => new Promise<GetRowsResponse<Person>>(() => {}),
-    };
-    render(
-      <DataTable<Person>
-        label="People"
-        columns={COLUMNS}
-        dataSource={dataSource}
-        lazyLoading
-        initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
-        loadingRowCount={30}
-      />,
-    );
+  it.each([
+    { pageSize: 10, props: { loadingRowCount: 30 }, expected: 10 },
+    { pageSize: 5, props: {}, expected: 5 },
+  ])(
+    "stops at the size $pageSize of the first request in a list that loads while it scrolls, with $props",
+    ({ pageSize, props, expected }) => {
+      const dataSource: DataSource<Person> = {
+        getRows: () => new Promise<GetRowsResponse<Person>>(() => {}),
+      };
+      render(
+        <DataTable<Person>
+          label="People"
+          columns={COLUMNS}
+          dataSource={dataSource}
+          lazyLoading
+          initialState={{ pagination: { paginationModel: { pageSize } } }}
+          {...props}
+        />,
+      );
 
-    expect(greyRows()).toHaveLength(30);
-  });
+      expect(greyRows()).toHaveLength(expected);
+    },
+  );
 });
 
 describe("loadingRowCount in the default props of the theme", () => {

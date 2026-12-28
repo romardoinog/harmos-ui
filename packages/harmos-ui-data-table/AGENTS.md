@@ -127,7 +127,7 @@ export default function OrderTable({
 | Check a pasted value | `preProcessEditCellProps` of the column. A paste and a fill leave out each cell with an `error` |
 | A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Each one returns a promise, because its code loads at the first use |
 | Keep the settings of a person | `exportState` of `apiRef`, and `initialState` at the next visit |
-| Loading | `loading`. A `dataSource` shows it itself. If the table usually gets fewer than ten rows, set `loadingRowCount` to that number, so the page does not move when they arrive |
+| Loading | `loading`. A `dataSource` shows it itself. In a table without a `height`, set `loadingRowCount` to the number of rows that usually arrive, so the page does not move. The default is 10 |
 | Another text for an empty table | `localeText={{ noRows: "No orders yet." }}` |
 | A button below the text of an empty table | `slots={{ noRowsOverlay: NoOrders }}`, where `NoOrders` returns `<TableMessage text="No orders yet."><Button>Add order</Button></TableMessage>`. The slots `noResultsOverlay`, `noColumnsOverlay` and `emptyPivotOverlay` work the same |
 | The same picture outside of a table | `TableMessage`, for example in place of a list that did not load. `hidePicture` leaves the picture out |

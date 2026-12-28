@@ -4,7 +4,7 @@ import LinearProgress from "@romardoinog/harmos-ui/LinearProgress";
 import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
 import showsCards from "../../core/utils/shows-cards";
-import { hasPages } from "../../features/pagination/utils/create-pages";
+import { getRequestSize } from "../../features/data-source/utils/get-request-params";
 import {
   DEFAULT_ROW_HEIGHT,
   DENSITY_FACTORS,
@@ -26,7 +26,7 @@ export function getRowHeight({ api, store }: Table): number {
 
 /** Returns how many rows fill the place of the rows. */
 function getSkeletonCount(table: Table): number {
-  const { api, selectors, store } = table;
+  const { selectors, store } = table;
   const rowsCount = selectors.pageRowIds().length;
   if (rowsCount > 0) return Math.min(rowsCount, MAX_SKELETON_ROWS);
   const { viewportHeight } = store.getState();
@@ -34,9 +34,9 @@ function getSkeletonCount(table: Table): number {
   let count = loadingRowCount;
   if (height != null && viewportHeight > 0) {
     count = Math.ceil(viewportHeight / getRowHeight(table));
-  } else if (hasPages(table)) {
-    const { pageSize } = api.getPaginationModel();
-    if (pageSize > 0) count = Math.min(count, pageSize);
+  } else {
+    const size = getRequestSize(table);
+    if (size > 0) count = Math.min(count, size);
   }
   return Math.min(count, MAX_SKELETON_ROWS);
 }
