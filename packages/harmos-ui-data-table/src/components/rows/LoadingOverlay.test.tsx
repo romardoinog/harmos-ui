@@ -120,6 +120,64 @@ describe("the number of grey rows in a table without rows", () => {
 
     expect(greyRows()).toHaveLength(4);
   });
+
+  it("is the loadingRowCount in the list view", () => {
+    renderLoading({
+      listView: true,
+      listViewColumn: { field: "summary" },
+      loadingRowCount: 4,
+    });
+
+    expect(greyRows()).toHaveLength(4);
+  });
+
+  it("is the loadingRowCount in a table with a height until its view is measured", () => {
+    renderLoading({ height: TABLE_HEIGHT, loadingRowCount: 4 });
+
+    expect(greyRows()).toHaveLength(4);
+  });
+
+  it("follows a loadingRowCount that changes while the table loads", () => {
+    const { rerender } = renderLoading({ loadingRowCount: 4 });
+    expect(greyRows()).toHaveLength(4);
+
+    rerender(
+      <DataTable<Person>
+        label="People"
+        rows={NO_PEOPLE}
+        columns={COLUMNS}
+        loading
+        loadingRowCount={6}
+      />,
+    );
+
+    expect(greyRows()).toHaveLength(6);
+  });
+});
+
+describe("a loadingRowCount that is not a whole number from 0", () => {
+  it.each([
+    { loadingRowCount: -3, expected: 0 },
+    { loadingRowCount: Number.NaN, expected: 0 },
+    { loadingRowCount: 2.5, expected: 2 },
+  ])(
+    "shows $expected grey rows with loadingRowCount $loadingRowCount",
+    ({ loadingRowCount, expected }) => {
+      renderLoading({ loadingRowCount });
+
+      expect(greyRows()).toHaveLength(expected);
+      expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
+    },
+  );
+
+  it("shows 50 grey rows with loadingRowCount Infinity and without pages", () => {
+    renderLoading({
+      pagination: false,
+      loadingRowCount: Number.POSITIVE_INFINITY,
+    });
+
+    expect(greyRows()).toHaveLength(50);
+  });
 });
 
 describe("tables where loadingRowCount has no effect", () => {
@@ -144,6 +202,16 @@ describe("tables where loadingRowCount has no effect", () => {
     });
 
     expect(greyRows()).toHaveLength(3);
+  });
+
+  it("shows a line and no grey rows with loadingVariantWithoutRows linear-progress", () => {
+    renderLoading({
+      loadingVariantWithoutRows: "linear-progress",
+      loadingRowCount: 4,
+    });
+
+    expect(screen.getByRole("progressbar")).toBeDefined();
+    expect(greyRows()).toHaveLength(0);
   });
 });
 
@@ -170,6 +238,24 @@ describe("loadingRowCount with a data source", () => {
     expect(await screen.findByText("Ada")).toBeDefined();
     expect(greyRows()).toHaveLength(0);
     expect(loadedRows()).toHaveLength(2);
+  });
+
+  it("ignores the page size in a list that loads while it scrolls", () => {
+    const dataSource: DataSource<Person> = {
+      getRows: () => new Promise<GetRowsResponse<Person>>(() => {}),
+    };
+    render(
+      <DataTable<Person>
+        label="People"
+        columns={COLUMNS}
+        dataSource={dataSource}
+        lazyLoading
+        initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+        loadingRowCount={30}
+      />,
+    );
+
+    expect(greyRows()).toHaveLength(30);
   });
 });
 
