@@ -3,11 +3,13 @@ import { getFooterId } from "./node-ids";
 
 /**
  * Adds a footer to each group that needs one. A footer is in no `children` list, so the sort, the
- * filter and the selection do not meet it.
+ * filter and the selection do not meet it. `last` is the last result for the same tree. It comes back
+ * if the footers are the same, because a new tree runs the sort and the aggregation again.
  */
 export default function addFooterNodes(
   tree: RowTree,
   hasFooter: (node: RowNode) => boolean,
+  last: RowTree | null,
 ): RowTree {
   const footers: Array<RowNode> = [];
   for (const node of tree.nodes.values()) {
@@ -25,6 +27,12 @@ export default function addFooterNodes(
     });
   }
   if (footers.length === 0) return tree;
+  if (
+    last?.nodes.size === tree.nodes.size + footers.length &&
+    footers.every(({ id }) => last.nodes.has(id))
+  ) {
+    return last;
+  }
   const nodes = new Map(tree.nodes);
   for (const footer of footers) nodes.set(footer.id, footer);
   return { ...tree, nodes };

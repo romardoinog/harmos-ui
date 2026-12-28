@@ -1,8 +1,24 @@
 import createSelector, { markPartialRead } from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
+import createGroupingSettings from "../../tree/utils/create-grouping-settings";
 import { type FilteredRowIds, type FilterModel } from "../types";
 import { getQuickWords } from "./create-quick-check";
 import getFilteredRowIds from "./get-filtered-row-ids";
+
+/** What a rule reads from a grouping column. */
+const selectRuleSettings = createGroupingSettings([
+  "type",
+  "leafField",
+  "mainGroupingCriteria",
+  "valueGetter",
+  "filterOperators",
+]);
+
+/** What only the search box reads from a grouping column. */
+const selectSearchSettings = createGroupingSettings([
+  "valueFormatter",
+  "getApplyQuickFilterFn",
+]);
 
 const selectClientRowIds = createSelector(
   (table: Table) => {
@@ -22,7 +38,8 @@ const selectClientRowIds = createSelector(
       formulaFunctions: props.formulaFunctions,
       // The search box leaves out the hidden columns.
       visibility: isSearching ? visibility : null,
-      groupingColDef: props.groupingColDef,
+      ruleSettings: selectRuleSettings(table),
+      searchSettings: isSearching ? selectSearchSettings(table) : null,
       ignoreDiacritics: props.ignoreDiacritics,
       disableChildrenFiltering: props.disableChildrenFiltering,
     };

@@ -4,6 +4,7 @@ import getCellText from "../../../core/utils/get-cell-text";
 import {
   type RowGroupingKey,
   type RowId,
+  type RowNode,
   type RowTree,
 } from "../../rows/types";
 import addFooterNodes from "./add-footer-nodes";
@@ -27,6 +28,12 @@ function readGroupingKey(
   // The rows of an active pivot hold their keys, and the table then has no such column.
   if (column != null) value = table.api.getCellValue(id, field);
   if (value == null) return null;
+  if (value instanceof Date && column?.type === "date") {
+    // The cells show no time, so all rows of one day belong to one group.
+    const day = new Date(value);
+    day.setHours(0, 0, 0, 0);
+    return day;
+  }
   if (typeof value === "string" || typeof value === "number") return value;
   if (typeof value === "boolean" || value instanceof Date) return value;
   if (column == null) return String(value);
@@ -125,17 +132,20 @@ const selectRowTree = createSelector(
       disableAggregation,
     };
   },
-  (input): RowTree => {
+  (input, _table, last): RowTree => {
     const { tree, aggregationModel, isPivotActive } = input;
     const isDisabled = !isPivotActive && input.disableAggregation === true;
     if (isDisabled || Object.keys(aggregationModel).length === 0) return tree;
 
     const getPosition = isPivotActive ? null : input.getAggregationPosition;
-    return addFooterNodes(tree, (node) => {
+    function hasFooter(node: RowNode) {
       const isRoot = node.parentId == null;
       if (getPosition == null) return isRoot;
       return getPosition(isRoot ? null : node) === "footer";
-    });
+    }
+    // An inline `getAggregationPosition` is a new function on each render of the app.
+    const lastTree = last?.input.tree === tree ? last.result : null;
+    return addFooterNodes(tree, hasFooter, lastTree);
   },
 );
 

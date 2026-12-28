@@ -5,6 +5,7 @@ import { type AggregationLookup } from "../types";
 import getActiveAggregations from "./get-active-aggregations";
 import getClientAggregation from "./get-client-aggregation";
 import getServerAggregation from "./get-server-aggregation";
+import { selectGroupsWithoutResult } from "./is-aggregated";
 
 const NO_AGGREGATION: AggregationLookup = new Map();
 
@@ -26,7 +27,7 @@ function readInput(table: Table) {
     aggregationFunctions: props.aggregationFunctions,
     // A new function can change the value of a formula while the rows stay the same.
     formulaFunctions: props.formulaFunctions,
-    getAggregationPosition: props.getAggregationPosition,
+    groupsWithoutResult: selectGroupsWithoutResult(table),
     dataSource: props.dataSource,
     serverAggregateRow: store.getState().serverAggregateRow,
   };
