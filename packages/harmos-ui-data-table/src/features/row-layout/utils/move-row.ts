@@ -164,7 +164,7 @@ function storeSavedRows(
   const movedRows = new Map<RowId, object>();
   const updates: Array<object> = [];
   for (const saved of savedRows) {
-    const { id, oldRow, result, shownRow } = saved;
+    const { id, oldRow, newRow: sentRow, result, shownRow } = saved;
     const currentRow = getCurrentRow(table, saved, hold);
     if (currentRow == null) continue;
     if (isRemoval(result)) {
@@ -173,7 +173,7 @@ function storeSavedRows(
     }
     let row = shownRow;
     if (!isReplacement(result)) {
-      row = mergeSavedRow(currentRow, oldRow, shownRow);
+      row = mergeSavedRow(currentRow, { oldRow, sentRow, result });
     }
     movedRows.set(id, row);
     updates.push(...getLateUpdates(table, saved, row));

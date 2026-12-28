@@ -33,29 +33,41 @@ export function getChangedFields(
   );
 }
 
+/** A row on its way through a save, with the answer. */
+interface RowSave {
+  /** The row at the start of the save. */
+  oldRow: object;
+  /** The row that the app or the server was asked to save. */
+  sentRow: object;
+  result: object | RowReplacement;
+}
+
 /**
  * Writes the change of a save over the row that is there now. The save started from `oldRow`, and
  * another field can have a newer value since then, for example from `updateRows`.
  */
 export function mergeSavedRow(
   row: object,
-  oldRow: object,
-  shownRow: object,
+  { oldRow, sentRow, result }: RowSave,
 ): object {
+  const shownRow = getShownRow(result, oldRow);
   // The object itself, because an instance of a class loses its private fields in a copy.
   if (Object.is(row, oldRow)) return shownRow;
-  const changes = getChangedFields(oldRow, shownRow).map(
-    (field): [string, unknown] => [field, Reflect.get(shownRow, field)],
-  );
+  const changes = Object.entries(shownRow).filter(([field, value]) => {
+    if (!isSameValue(Reflect.get(oldRow, field), value)) return true;
+    // The answer set the field back, and the app can show the sent value already.
+    const isAnswered = Object.hasOwn(result, field);
+    return isAnswered && !isSameValue(Reflect.get(sentRow, field), value);
+  });
   return { ...row, ...Object.fromEntries(changes) };
 }
 
-/** Returns what `updateRows` gets for the answer of the app or the server to a save. */
+/** Returns what `updateRows` gets for the answer to a save. */
 export function getRowUpdate(
   row: object,
-  oldRow: object,
-  result: object | RowReplacement,
+  save: RowSave,
 ): object | RowReplacement {
+  const { result } = save;
   if (isReplacement(result) || isRemoval(result)) return result;
-  return mergeSavedRow(row, oldRow, getShownRow(result, oldRow));
+  return mergeSavedRow(row, save);
 }

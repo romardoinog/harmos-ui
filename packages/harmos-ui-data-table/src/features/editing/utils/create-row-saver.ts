@@ -131,6 +131,8 @@ interface AcceptedRow extends RowEdit {
 }
 
 /** An accepted row that waits to be stored, with the end of its promise. */
+  /** The row that the app was asked to save. */
+  sentRow: object;
 interface WaitingRow extends AcceptedRow {
   resolve: (saved: SavedRow) => void;
   reject: (error: unknown) => void;
@@ -162,15 +164,14 @@ function storeRows(table: Table, rows: ReadonlyArray<WaitingRow>) {
   const stored: Array<WaitingRow> = [];
   const updates: Array<object | RowReplacement> = [];
   for (const row of announced) {
-    const { id, oldRow, result } = row;
-    const currentRow = selectors.latestRow(id);
+    const currentRow = selectors.latestRow(row.id);
     // A handler of the events can take a row away or replace it.
     if (currentRow == null || isLost(table, row)) {
       row.resolve(getDropped(table, row));
       continue;
     }
     stored.push(row);
-    updates.push(getRowUpdate(currentRow, oldRow, result));
+    updates.push(getRowUpdate(currentRow, row));
   }
   api.updateRows(updates);
   for (const { id, kept } of stored) {
@@ -227,9 +228,10 @@ async function saveInTable(
   if (Object.is(result, oldRow)) return { oldRow, newRow: oldRow };
   // An answer without an id fails only here, and the app must hear about it too.
   return reportFailure(table, () =>
-    store({ ...edit, newRow: getShownRow(result, oldRow), result }),
+    store({ ...edit, newRow: shownRow, sentRow: newRow, result }),
   );
 }
+  const shownRow = getShownRow(result, oldRow);
 
 /**
  * Creates the way that every edit takes to the rows. Two saves of the same row run one after the
