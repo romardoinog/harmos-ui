@@ -60,9 +60,12 @@ const ownEnds = new WeakMap<Table, LoadedPage>();
 /** The value of the table's own mark. `forget` knows the table's own call by this object. */
 const OWN_END: PaginationMeta = { hasNextPage: false };
 
-/** An app that passes `paginationMeta` says itself where the rows end. */
+/**
+ * An app whose `paginationMeta` names `hasNextPage` says itself where the rows end. A prop of `{}`
+ * says nothing, and an app that mirrors the meta holds it after the table took its mark back.
+ */
 const isOwner = (table: Table) =>
-  table.store.getProps().paginationMeta === undefined;
+  table.store.getProps().paginationMeta?.hasNextPage === undefined;
 
 /** An app can mirror the mark into its `paginationMeta` prop, so the object tells whose it is. */
 const hasOwnValue = (table: Table) => table.api.getPaginationMeta() === OWN_END;
