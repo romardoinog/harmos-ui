@@ -44,7 +44,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 2. The browser shows the HTML file. Then React takes over the page, and a link opens the next page without a new document.
 3. An example loads when its card comes near the viewport, so the HTML file holds a placeholder for it.
 
-A component that the build renders must not read `window`, `document`, `navigator` or `localStorage` while it renders. Read them in an event handler, in an effect, or with `useSyncExternalStore`, as `src/hooks/useColorMode.ts` does. An example is free of this rule, because only the browser renders it.
+A component that the build renders must not read `window`, `document`, `navigator` or `localStorage` while it renders. Read them in an event handler, in an effect, or with `useSyncExternalStore`, as `src/hooks/useColorMode.ts` does. The rule counts for an example too: only the browser renders it on the site, but `everyExample.test.tsx` renders each one without a browser.
 
 The host must serve `dist/client`. `vite build` writes a file only for an address that answers 200. So `scripts/writeNotFoundPage.ts` asks the built server for an address without a route, and writes the page of `src/components/templates/NotFoundView.tsx` to `dist/client/404.html`. A static host serves that file for an address without an HTML file, and `bun run preview` does the same.
 
