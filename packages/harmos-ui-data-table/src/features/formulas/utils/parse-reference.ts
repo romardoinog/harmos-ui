@@ -33,7 +33,7 @@ function parseRowAddress(reader: TokenReader): RowAddress {
   } else {
     reader.skipCall("ROW");
     const isText = reader.peek().kind === "string";
-    const id = isText ? reader.takeString() : reader.takeInteger();
+    const id = isText ? reader.takeString() : reader.takeNumber();
     address = { by: "id", id };
   }
   reader.skip(")");

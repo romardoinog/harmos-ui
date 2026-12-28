@@ -48,9 +48,21 @@ function parsePlainReference({ reader, references }: ParserState): FormulaNode {
   return { kind: "reference", reference, isFormatted: false };
 }
 
+/** Reads the `#REF!` that a fill writes for a cell outside of the table. */
+function parseMissingReference(reader: TokenReader): FormulaNode {
+  reader.take();
+  const value = createFormulaError("#REF!", "The formula lost a reference.");
+  return { kind: "literal", value };
+}
+
 function parseFormatted({ reader, references }: ParserState): FormulaNode {
   const outerStart = reader.peek().start;
   reader.skipCall("FORMATTED");
+  if (reader.peek().kind === "missingReference") {
+    const node = parseMissingReference(reader);
+    reader.skip(")");
+    return node;
+  }
   const { start } = reader.peek();
   const reference = parseReference(reader);
   const end = reader.getLastEnd();
@@ -101,11 +113,7 @@ function parseValue(state: ParserState): FormulaNode {
       reader.take();
       return { kind: "literal", value: token.value };
     case "missingReference":
-      reader.take();
-      return {
-        kind: "literal",
-        value: createFormulaError("#REF!", "The formula lost a reference."),
-      };
+      return parseMissingReference(reader);
     case "address":
     case "column":
       return parsePlainReference(state);

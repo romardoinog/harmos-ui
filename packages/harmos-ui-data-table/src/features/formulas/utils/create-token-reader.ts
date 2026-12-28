@@ -15,6 +15,8 @@ export interface TokenReader {
   /** Goes past `name(`, which must be there. */
   skipCall: (functionName: string) => void;
   takeString: () => string;
+  /** Takes a number, also a negative one, for example the id of a row. */
+  takeNumber: () => number;
   /** Takes a whole number, also a negative one. */
   takeInteger: () => number;
   /** The end of the token before the current one. */
@@ -60,6 +62,16 @@ export default function createTokenReader(
     index++;
   }
 
+  function takeNumber(isValid: (value: number) => boolean) {
+    const first = peek();
+    const isNegative = first.kind === "operator" && first.operator === "-";
+    if (isNegative) index++;
+    const token = peek();
+    if (token.kind !== "number" || !isValid(token.value)) return fail();
+    index++;
+    return isNegative ? -token.value : token.value;
+  }
+
   return {
     peek,
     take,
@@ -80,17 +92,8 @@ export default function createTokenReader(
       index++;
       return token.value;
     },
-    takeInteger() {
-      const first = peek();
-      const isNegative = first.kind === "operator" && first.operator === "-";
-      if (isNegative) index++;
-      const token = peek();
-      if (token.kind !== "number" || !Number.isInteger(token.value)) {
-        return fail();
-      }
-      index++;
-      return isNegative ? -token.value : token.value;
-    },
+    takeNumber: () => takeNumber(() => true),
+    takeInteger: () => takeNumber(Number.isInteger),
     getLastEnd: () => tokens[index - 1]?.end ?? 0,
   };
 }
