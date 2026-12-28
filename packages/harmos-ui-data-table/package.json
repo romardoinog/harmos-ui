@@ -1,7 +1,7 @@
 {
   "name": "@romardoinog/harmos-ui-data-table",
-  "version": "0.5.0",
-  "description": "A data table in the way of the MUI X Data Grid, built on @romardoinog/harmos-ui.",
+  "version": "0.5.1",
+  "description": "The data table of Harmos UI: sort, filter, edit, group and export rows.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
