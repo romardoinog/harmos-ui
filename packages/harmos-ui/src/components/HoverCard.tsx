@@ -21,7 +21,10 @@ export interface HoverCardProps {
   placement?: Placement;
   /** The wait before the card opens, in milliseconds. */
   enterDelay?: number;
-  /** The wait before the card closes, in milliseconds. */
+  /**
+   * The wait before the card closes after the pointer leaves, in milliseconds. If the focus leaves
+   * the link, the card closes at once.
+   */
   leaveDelay?: number;
   open?: boolean;
   onOpen?: () => void;
