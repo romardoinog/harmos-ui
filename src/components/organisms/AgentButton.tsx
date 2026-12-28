@@ -103,11 +103,14 @@ function AgentMenu({ anchor, markdownPath, onCopy, onClose }: AgentMenuProps) {
   const openChat = async (href: string) => {
     // The new tab takes the focus, and a page without the focus cannot copy. So the copy ends first.
     if (!(await onCopy())) return;
+    const openTab = () => window.open(href, "_blank", "noopener");
     enqueueSnackbar({
       message: "The prompt is copied. Paste it in the chat.",
       severity: "success",
+      // Safari can block a tab that opens after the copy, and `noopener` hides that. A press here is a new click.
+      action: { label: "Open the chat", onClick: openTab },
     });
-    window.open(href, "_blank", "noopener");
+    openTab();
   };
   return (
     <Menu
