@@ -83,6 +83,7 @@ export function hasOwnEnd(table: Table): boolean {
  * mark holds for one page with one sort and filter, so `drop` takes it back when another one shows.
  */
 function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
+  const { getState, setState } = table.store;
   return {
     mark(page: LoadedPage) {
       if (!isOwner(table)) return;
@@ -103,6 +104,9 @@ function createOwnEnd(table: Table, pages: Pick<Pages, "get">) {
       if (isSamePage && marked.order === readOrder(table)) return;
       ownEnds.delete(table);
       if (hasOwnValue(table)) table.api.setPaginationMeta({});
+      // Under a set prop the call writes no state, and the mark would show again without the prop.
+      const isStale = getState().paginationMeta === OWN_END;
+      if (isStale) setState({ paginationMeta: {} });
     },
   };
 }
