@@ -102,6 +102,10 @@ const buttonStyles = createStyles({
 
 /** The props of `ListItemButton`. */
 export interface ListItemButtonProps extends Styled<BaseButton.Props, "root"> {
+  /**
+   * Marks the item as the chosen one, with `aria-current` for a screen reader. An `aria-current`,
+   * `aria-pressed` or `aria-selected` of the app replaces that one.
+   */
   selected?: boolean;
   dense?: boolean;
   color?: Color;
@@ -123,7 +127,15 @@ export function ListItemButton(inProps: ListItemButtonProps) {
     { className, classes },
     { selected, dense, color },
   );
-  return <ButtonBase {...props} className={slot.root} />;
+  const isMarkedByApp =
+    props["aria-pressed"] != null || props["aria-selected"] != null;
+  return (
+    <ButtonBase
+      aria-current={selected && !isMarkedByApp ? "true" : undefined}
+      {...props}
+      className={slot.root}
+    />
+  );
 }
 
 const textStyles = createStyles({
