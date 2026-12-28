@@ -5,6 +5,7 @@ import {
   type CellBlock,
   countCells,
   getDataFields,
+  getPageSelection,
   getSelectedBlock,
   isCellSelectable,
 } from "./cell-blocks";
@@ -74,7 +75,7 @@ export function getDraggedFill(
   table: Table,
   { id, field }: CellCoordinates,
 ): ReadonlyArray<FillCell> {
-  const block = getSelectedBlock(table, table.api.getCellSelectionModel());
+  const block = getSelectedBlock(table, getPageSelection(table));
   const selectedIds = new Set(block.rowIds);
   const rowIds = table.selectors.pageRowIds();
   // A pinned row takes no value, so the fill leaves it out.
@@ -89,7 +90,7 @@ export function getDraggedFill(
 
 /** Returns the selected cells as a block if there are several, or else the one cell. */
 function getSourceBlock(table: Table): CellBlock {
-  const model = table.api.getCellSelectionModel();
+  const model = getPageSelection(table);
   if (countCells(model) > 1) return getSelectedBlock(table, model);
   const cell = getSingleCell(table);
   if (cell == null || !isCellSelectable(table, cell)) {

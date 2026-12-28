@@ -3,16 +3,20 @@ import { memo, useRef } from "react";
 import createSelector from "../../core/create-selector";
 import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
-import addPinnedRowIds from "../../core/utils/add-pinned-row-ids";
 import { isEmptyOnCard } from "../../core/utils/is-left-out-of-card";
 import {
   type CellClassName,
   type PinnedSide,
 } from "../../features/columns/types";
 import { CELL_FIELD_ATTRIBUTE } from "../../features/focus/utils/find-element";
+import { getEndSpace } from "../../features/row-layout/utils/edge-spaces";
+import selectRowSizes from "../../features/row-layout/utils/select-row-sizes";
 import { type RowId } from "../../features/rows/types";
 import { type CellCoordinates } from "../../features/selection/types";
-import { countCells } from "../../features/selection/utils/cell-blocks";
+import {
+  countCells,
+  getPageSelection,
+} from "../../features/selection/utils/cell-blocks";
 import { getSingleCell } from "../../features/selection/utils/get-copy-text";
 import { type CellParams, type ColumnState } from "../../types/column";
 import FillHandle from "../selection/FillHandle";
@@ -39,35 +43,55 @@ const selectFillCell = createSelector(
     const isOn = cellSelection === true && cellSelectionFillHandle === true;
     return {
       model: isOn ? table.api.getCellSelectionModel() : null,
-      // `getSingleCell` reads the focus, and `addPinnedRowIds` the pinned rows.
+      // `getSingleCell` reads the focus, and `getPageSelection` the page and the pinned rows.
       focused: isOn ? table.store.getState().focused : null,
       pageRowIds: table.selectors.pageRowIds(),
       pinnedRows,
       columns: table.selectors.columns(),
     };
   },
-  ({ model, pageRowIds, columns }, table): CellCoordinates | null => {
+  ({ model, columns }, table): CellCoordinates | null => {
     if (model == null) return null;
-    if (countCells(model) <= 1) return getSingleCell(table);
-    const rowIds = addPinnedRowIds(table, pageRowIds);
-    const id = rowIds.findLast((rowId) => (model.get(rowId)?.size ?? 0) > 0);
-    if (id === undefined) return null;
+    const selection = getPageSelection(table);
+    if (countCells(selection) <= 1) return getSingleCell(table);
+    const last = [...selection].at(-1);
+    if (last == null) return null;
+    const [id, fields] = last;
     const field = columns.visibleFields.findLast((visibleField) =>
-      model.get(id)?.has(visibleField),
+      fields.has(visibleField),
     );
     return field === undefined ? null : { id, field };
   },
 );
 
+/** Returns the height of a row of the page, without the space around it and its detail panel. */
+function getHeightOfRow(table: Table, index: number) {
+  const { selectors, store } = table;
+  const { heights, autoIds } = selectRowSizes(table);
+  const rowIds = selectors.pageRowIds();
+  const height = heights[index] ?? 0;
+  if (autoIds.size > 0) {
+    const id = rowIds[index] ?? "";
+    const measured = store.getState().measuredRowHeights.get(id);
+    // A measured height has the space of the last row already.
+    if (autoIds.has(id) && measured !== undefined) return measured;
+  }
+  return index === rowIds.length - 1 ? height + getEndSpace(table) : height;
+}
+
 /** Returns the height of a cell that covers the rows below it. Null for every other cell. */
 function getSpanHeight(table: Table, id: RowId, rowSpan: number) {
   if (rowSpan === 1) return null;
-  const { heights } = table.selectors.rowPositions();
+  const start = selectPageRowIndexes(table).get(id) ?? null;
   // A row that just left the page reads its height once more before React removes it.
-  const start = selectPageRowIndexes(table).get(id) ?? -1;
-  let height = 0;
-  for (let i = start; i < start + rowSpan; i++) height += heights[i] ?? 0;
-  return height;
+  if (start == null) return 0;
+  const last = start + rowSpan - 1;
+  const { tops } = table.selectors.rowPositions();
+  const { spacings } = selectRowSizes(table);
+  const getRowTop = (index: number) =>
+    (tops[index] ?? 0) + (spacings?.[index]?.top ?? 0);
+  // The last row can have an open panel, which stands below the cell.
+  return getRowTop(last) + getHeightOfRow(table, last) - getRowTop(start);
 }
 
 function getOwnClass(

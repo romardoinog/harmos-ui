@@ -8,6 +8,7 @@ import {
   type CellBlock,
   countCells,
   getDataFields,
+  getPageSelection,
   getSelectedBlock,
 } from "./cell-blocks";
 import { getSingleCell } from "./get-copy-text";
@@ -83,9 +84,9 @@ export default function getPasteTargets(
   table: Table,
   data: PasteData,
 ): PasteTargets {
-  const { api, selectors, store } = table;
+  const { selectors, store } = table;
   const none = { extraData: [], fields: [] };
-  const model = api.getCellSelectionModel();
+  const model = getPageSelection(table);
   if (store.getProps().cellSelection === true && countCells(model) > 1) {
     const block = getSelectedBlock(table, model);
     const cells = coverBlock(data, block, { repeatsColumns: true, model });

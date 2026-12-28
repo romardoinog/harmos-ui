@@ -82,7 +82,22 @@ export function getBlockBetween(
   });
 }
 
-/** Returns the smallest rows and columns that hold every selected cell, in the shown order. */
+/**
+ * Returns the selected cells of the open page and of the pinned rows, in the shown order. The cells
+ * of another page stay selected, but a paste must not change what a person does not see.
+ */
+export function getPageSelection(table: Table): CellSelectionModel {
+  const model = table.api.getCellSelectionModel();
+  const shown = new Map<RowId, ReadonlySet<string>>();
+  if (model.size === 0) return shown;
+  for (const id of addPinnedRowIds(table, table.selectors.pageRowIds())) {
+    const fields = model.get(id);
+    if (fields != null && fields.size > 0) shown.set(id, fields);
+  }
+  return shown;
+}
+
+/** Returns the smallest rows and columns that hold every cell of a page selection. */
 export function getSelectedBlock(
   table: Table,
   model: CellSelectionModel,
@@ -91,12 +106,8 @@ export function getSelectedBlock(
   for (const fields of model.values()) {
     for (const field of fields) selectedFields.add(field);
   }
-  const rowIds = addPinnedRowIds(table, table.selectors.visibleRowIds());
   return {
-    rowIds: rowIds.filter((id) => {
-      const fields = model.get(id);
-      return fields != null && fields.size > 0;
-    }),
+    rowIds: [...model.keys()],
     fields: getDataFields(table).filter((field) => selectedFields.has(field)),
   };
 }

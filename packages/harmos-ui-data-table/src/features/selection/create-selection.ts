@@ -21,7 +21,10 @@ import getCopyText from "./utils/get-copy-text";
 import getRowsBetween from "./utils/get-rows-between";
 import isRowSelectable from "./utils/is-row-selectable";
 import { type PointerGesture } from "./utils/pointer-gesture";
-import { EMPTY_ROW_SELECTION } from "./utils/row-selection-model";
+import {
+  canHaveUnloadedRows,
+  EMPTY_ROW_SELECTION,
+} from "./utils/row-selection-model";
 import subscribeCellPointer from "./utils/subscribe-cell-pointer";
 import subscribeClipboardKeys from "./utils/subscribe-clipboard-keys";
 import subscribeFillHandle from "./utils/subscribe-fill-handle";
@@ -57,6 +60,25 @@ function watchRows({ store, selectors }: Table, rows: RowSelection) {
     lastTree = tree;
     lastFilteredIds = filteredIds;
     rows.dropUnknown();
+  });
+}
+
+/** Drops the selected cells of rows that are gone, each time the rows change. */
+function watchCells(table: Table, cells: CellSelection) {
+  const { api, selectors, store } = table;
+  let lastTree = selectors.rowTree();
+  return store.subscribe(() => {
+    const selected = cells.get();
+    // A row of a server also leaves with its page, and it can come back.
+    if (selected.size === 0 || canHaveUnloadedRows(table)) return;
+    const tree = selectors.rowTree();
+    if (tree === lastTree) return;
+    lastTree = tree;
+    const known = new Map(selected);
+    for (const id of selected.keys()) {
+      if (api.getRowNode(id) == null) known.delete(id);
+    }
+    if (known.size < selected.size) cells.set(known);
   });
 }
 
@@ -137,6 +159,7 @@ export default function createSelection(
       const gesture: PointerGesture = { isDrag: false };
       const stops = [
         watchRows(table, rows),
+        watchCells(table, cells),
         // The handle lies on a cell, so it must see the pointer first.
         ...subscribeFillHandle(table, cells, gesture),
         ...subscribeCellPointer(table, cells, gesture),

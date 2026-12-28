@@ -32,6 +32,9 @@ export interface ClipboardPasteOptions<Row extends object = object> {
    * Returns new rows for the lines after the last row. Without it, the table ignores those lines. It
    * does not run while a row or several cells are selected, or if a next page exists. It also does not
    * run with a `dataSource`, pages of a server, tree data, groups or an active pivot.
+   *
+   * An undo takes the new rows out of the table, and a redo adds them again. Neither one calls
+   * `processRowUpdate` for them, so an app that saved the rows must follow in `onUndo` and `onRedo`.
    */
   createRows?(params: {
     count: number;
@@ -206,13 +209,14 @@ export interface SelectionApi<Row extends object = object> {
     keepOtherSelected?: boolean,
   ): void;
   /**
-   * Copies what Ctrl+C copies: several selected cells, else the selected rows, else one cell. Call
-   * it from a click, because a browser refuses the clipboard at other times.
+   * Copies what Ctrl+C copies: several selected cells of the page, else the selected rows, else one
+   * cell. Call it from a click, because a browser refuses the clipboard at other times.
    */
   copySelection(): Promise<void>;
   /**
    * Pastes a text as Ctrl+V does, into the selected cells or rows, or from the one cell on. It
-   * resolves after the rows are saved, and also works with `disableClipboardPaste`.
+   * resolves after the rows are saved, and also works with `disableClipboardPaste`. A paste from one
+   * cell on ends at the last row of the page: it leaves out the other lines if a next page exists.
    */
   pasteText(text: string): Promise<void>;
 }

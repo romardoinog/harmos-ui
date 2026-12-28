@@ -5,7 +5,7 @@ import { type Table } from "../../../core/table";
 import ignoreNextClick from "../../../core/utils/ignore-next-click";
 import { type RowId } from "../../rows/types";
 import { type CellSelectionModel } from "../types";
-import { countCells, mergeCells } from "./cell-blocks";
+import { countCells, getPageSelection, mergeCells } from "./cell-blocks";
 import { type CellSelection } from "./create-cell-selection";
 import { getSingleCell } from "./get-copy-text";
 import { getDraggedFill } from "./get-fill-cells";
@@ -63,7 +63,8 @@ export default function subscribeFillHandle(
     event.preventDefault();
     // Without a block, the handle stands at the focused cell, which can be another one than the
     // selected cell. The fill starts there, so this cell becomes the selection.
-    const cell = countCells(cells.get()) > 1 ? null : getSingleCell(table);
+    const hasBlock = countCells(getPageSelection(table)) > 1;
+    const cell = hasBlock ? null : getSingleCell(table);
     if (cell != null) cells.selectOnly(cell);
     gesture.isDrag = true;
     fill = [];
