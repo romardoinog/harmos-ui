@@ -13,7 +13,11 @@ export interface PivotModel {
     sort?: SortDirection;
     hidden?: boolean;
   }>;
-  /** `aggFunc` is the name of an aggregation function, for example `sum`. */
+  /**
+   * `aggFunc` is the name of an aggregation function, for example `sum`. Name each field once,
+   * because a column of the pivot has one function. For the sum and the average of one field, give
+   * the table a second column with a `valueGetter`.
+   */
   values: ReadonlyArray<{ field: string; aggFunc: string; hidden?: boolean }>;
 }
 
@@ -57,7 +61,8 @@ export interface PivotingProps<Row extends object = object> {
   /**
    * Whether the pivot shows, if the app keeps it. Change it in `onPivotActiveChange`. Without it, the
    * pivot starts off. An active pivot replaces the columns, their groups, the row grouping and the
-   * tree data of the app.
+   * tree data of the app. While the pivot is active, the filter rules on the columns of the app do not
+   * count. They stay in the filter model and count again after the pivot ends.
    */
   pivotActive?: boolean;
   /** Runs when a person or a method turns the pivot on or off. */
