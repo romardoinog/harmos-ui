@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { type DataTableProps } from "../../../types/props";
-import { type DataTableInitialState } from "../../../types/state";
-import { type ComputedColumnsModel } from "../../computed-columns/types";
-import { type DataSource } from "../../data-source/types";
-import { needsFormulas } from "../create-formulas";
+import { type DataTableProps } from "../../types/props";
+import { type DataTableInitialState } from "../../types/state";
+import { type ComputedColumnsModel } from "../computed-columns/types";
+import { type DataSource } from "../data-source/types";
+import { needsFormulas } from "./create-formulas";
 
 const PLAIN: DataTableProps = {
   label: "Items",

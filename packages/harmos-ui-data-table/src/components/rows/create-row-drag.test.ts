@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import createTable from "../../../core/create-table";
-import createRowDrag from "../create-row-drag";
+import createTable from "../../core/create-table";
+import createRowDrag from "./create-row-drag";
 
 const frames: Array<FrameRequestCallback> = [];
 

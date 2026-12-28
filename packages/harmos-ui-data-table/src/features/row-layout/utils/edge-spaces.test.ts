@@ -8,7 +8,7 @@ import {
   getPinnedEndSpace,
   getReservedEndSpace,
   getTopSpace,
-} from "../utils/edge-spaces";
+} from "./edge-spaces";
 
 const ROWS = [
   { id: 1, name: "Alice" },

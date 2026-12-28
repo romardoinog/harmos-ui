@@ -2,7 +2,7 @@ import { Component, type ComponentType, type ReactNode, Suspense } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import lazyPart from "../lazy-part";
+import lazyPart from "./lazy-part";
 
 interface PartProps {
   name: string;

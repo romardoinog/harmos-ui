@@ -2,9 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { DataTable } from "../../../index";
-import { HEADER_LABELS } from "../../../labels/header";
-import { type DataTableColumn } from "../../../types/column";
+import { DataTable } from "../../index";
+import { HEADER_LABELS } from "../../labels/header";
+import { type DataTableColumn } from "../../types/column";
 
 interface Order {
   id: number;

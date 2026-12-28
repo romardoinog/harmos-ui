@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import createNumberTexts from "../create-number-texts";
+import createNumberTexts from "./create-number-texts";
 
 const FORMS = {
   zero: "zero #",

@@ -13,17 +13,17 @@ import {
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import DataTable from "../DataTable";
-import { type FilterModel } from "../features/filtering/types";
-import { type PaginationModel } from "../features/pagination/types";
-import { type RowParams } from "../features/rows/types";
-import { type RowSelectionModel } from "../features/selection/types";
-import { type SortModel } from "../features/sorting/types";
-import { PANELS_LABELS } from "../labels/panels";
-import { ROWS_LABELS } from "../labels/rows";
-import { SHELL_LABELS } from "../labels/shell";
-import { type DataTableApi } from "../types/api";
-import { type DataTableColumn } from "../types/column";
+import DataTable from "./DataTable";
+import { type FilterModel } from "./features/filtering/types";
+import { type PaginationModel } from "./features/pagination/types";
+import { type RowParams } from "./features/rows/types";
+import { type RowSelectionModel } from "./features/selection/types";
+import { type SortModel } from "./features/sorting/types";
+import { PANELS_LABELS } from "./labels/panels";
+import { ROWS_LABELS } from "./labels/rows";
+import { SHELL_LABELS } from "./labels/shell";
+import { type DataTableApi } from "./types/api";
+import { type DataTableColumn } from "./types/column";
 
 type Person = {
   id: number;

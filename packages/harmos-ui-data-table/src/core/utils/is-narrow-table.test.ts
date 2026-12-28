@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import createTable from "../../create-table";
-import isNarrowTable from "../is-narrow-table";
+import createTable from "../create-table";
+import isNarrowTable from "./is-narrow-table";
 
 const cleanUps: Array<() => void> = [];
 

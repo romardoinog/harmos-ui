@@ -1,10 +1,10 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import createTable from "../../../core/create-table";
-import { TableContext } from "../../../core/table-context";
-import selectPageRowIndexes from "../select-page-row-indexes";
-import useShownRows from "../use-shown-rows";
+import createTable from "../../core/create-table";
+import { TableContext } from "../../core/table-context";
+import selectPageRowIndexes from "./select-page-row-indexes";
+import useShownRows from "./use-shown-rows";
 
 afterEach(() => {
   cleanup();

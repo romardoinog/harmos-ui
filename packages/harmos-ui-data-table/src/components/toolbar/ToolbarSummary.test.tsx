@@ -1,9 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { DataTable } from "../../../index";
-import { type DataTableColumn } from "../../../types/column";
-import { type DataTableProps } from "../../../types/props";
+import { DataTable } from "../../index";
+import { type DataTableColumn } from "../../types/column";
+import { type DataTableProps } from "../../types/props";
 
 type Item = { id: number; name: string; group: string; score: number };
 
