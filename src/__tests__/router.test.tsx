@@ -3,6 +3,8 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import buttonDoc from "../content/components/button";
+import lookDoc from "../content/data-table/look";
+import { API } from "../generated/api";
 import { getRouter } from "../router";
 
 /** Renders one address to an HTML string without a browser, as the build does. */
@@ -336,5 +338,49 @@ describe("the data table overview", () => {
     expect(note).toMatch(
       /<a\b[^>]*href="\/data-table\/list-view"[^>]*>List view and cards<\/a>/,
     );
+  });
+});
+
+describe("the data table look page", () => {
+  it("renders the striped rows example section with its title and description", async () => {
+    const html = await renderPage("/data-table/look");
+    const section = getSectionById(html, "StripedRows");
+
+    expect(section).not.toBeNull();
+    if (section == null) return;
+
+    const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+    expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe("Striped rows");
+
+    const example = lookDoc.examples.find(
+      (item) => item.file === "StripedRows",
+    );
+    expect(example).toBeDefined();
+    if (example == null) return;
+
+    const plainText = section.replace(/<[^>]+>/g, "");
+    expect(plainText).toContain(example.text.replaceAll("`", ""));
+  });
+
+  it("lists the stripedRows prop and places the StripedRows example between Rows and Cells", () => {
+    expect(lookDoc.props).toContain("stripedRows");
+
+    const files = lookDoc.examples.map((example) => example.file);
+    const rowsIndex = files.indexOf("Rows");
+    const stripedIndex = files.indexOf("StripedRows");
+    const cellsIndex = files.indexOf("Cells");
+
+    expect(rowsIndex).toBeGreaterThanOrEqual(0);
+    expect(stripedIndex).toBe(rowsIndex + 1);
+    expect(cellsIndex).toBe(stripedIndex + 1);
+  });
+
+  it("exposes stripedRows on DataTable in the generated API", () => {
+    const dataTable = API.components.DataTable;
+
+    expect(dataTable).toBeDefined();
+    if (dataTable == null) return;
+
+    expect(dataTable.props.map((prop) => prop.name)).toContain("stripedRows");
   });
 });
