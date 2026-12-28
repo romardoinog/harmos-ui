@@ -27,6 +27,11 @@
   :is(h2, h3, section)[id] {
     scroll-margin-top: 6rem;
   }
+
+  /* After a page change, a data table scrolls its top into view. It must stop below the app bar too. */
+  [data-table-root] {
+    scroll-margin-top: 5rem;
+  }
 }
 
 /* A new colour for the guide "Colours and dark mode". */

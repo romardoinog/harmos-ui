@@ -6,7 +6,7 @@ export default {
   group: "Customize",
   order: 1,
   summary:
-    "The toolbar is above the table and has the search, the dropdown buttons and the export. Its default buttons show only icons, and a tooltip gives the name of each button. Add your own buttons to it, or build another toolbar from the same parts.",
+    "The toolbar is above the table and has the search, the dropdown buttons and the export. Its default buttons show only icons, and a tooltip gives the name of each button. Above cards, the toolbar is one row, and the More button holds the density, the export and the other buttons that do not fit. Add your own buttons to it, or build another toolbar from the same parts.",
   api: [
     "Toolbar",
     "ToolbarButton",
@@ -39,7 +39,7 @@ export default {
     {
       file: "Actions",
       title: "Add a button",
-      text: "Set `showToolbar`. Pass your button to `toolbarActions`. Your button stands after the buttons of the table and before the search.",
+      text: "Set `showToolbar`. Pass your button to `toolbarActions`. Your button stands after the buttons of the table and before the search. Above cards on a table that is narrower than 480 pixels, it stands in the popover of the More button.",
     },
     {
       file: "OwnToolbar",

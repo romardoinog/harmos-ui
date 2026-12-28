@@ -29,7 +29,7 @@ export default {
     {
       file: "Cards",
       title: "Cards on every screen",
-      text: '`layout="cards"` shows cards at every width. Each value has its column title beside it.',
+      text: '`layout="cards"` shows cards at every width. Each value has its column title beside it. Cards draw no row of column titles, so the Sort button above them sorts the rows.',
     },
     {
       file: "AlwaysTable",

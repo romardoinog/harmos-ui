@@ -8,11 +8,13 @@ import { getPageLink } from "../../utils/getPageLink";
 const Orders = lazy(() => import("../../examples/home/Orders"));
 
 /**
- * The heights in pixels of the switch, the space below it and a table with 5 rows. A box below
- * `@2xl` shows cards. A card is 213 high, but the table counts 264 until the card comes near the
- * view, so the 1396 is for 3 measured cards and 2 others. Below 19rem, the footer has a second line.
+ * The heights in pixels of the switch, the space below it and a table with 5 rows, as the table
+ * first draws them. A box below `@2xl` shows cards. A card is 213 high, but the table counts 254
+ * until the card comes near the view, and the preview starts far below the view. For a finger,
+ * the switch, the toolbar and the footer are higher.
  */
-const PLACEHOLDER_HEIGHTS = "h-[1436px] @min-[19rem]:h-[1396px] @2xl:h-[444px]";
+const PLACEHOLDER_HEIGHTS =
+  "h-[1438px] pointer-coarse:h-[1455px] @2xl:h-[434px] @2xl:pointer-coarse:h-[462px]";
 
 const PLACEHOLDER = (
   // The table picks cards by its own width and not by the one of the screen, so this box does too.

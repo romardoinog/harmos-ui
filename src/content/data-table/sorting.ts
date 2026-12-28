@@ -6,7 +6,7 @@ export default {
   group: "Sort, filter and page",
   order: 1,
   summary:
-    "A click on a column title sorts the rows. Use this page to set the first order, sort by several columns, or compare values in your own way.",
+    "A click on a column title sorts the rows. Cards have no column titles, so the Sort button above them sorts the rows. Use this page to set the first order, sort by several columns, or compare values in your own way.",
   api: ["DataTable"],
   props: [
     "sortModel",
@@ -36,7 +36,7 @@ export default {
     {
       file: "MultipleColumns",
       title: "Several columns",
-      text: 'To sort by two columns, hold Shift, Ctrl or Cmd and click a second column title. A small number shows which column counts first. With `multipleColumnsSortingMode="always"`, as here, no key is necessary.',
+      text: 'To sort by two columns, hold Shift, Ctrl or Cmd and click a second column title. A small number shows which column counts first. With `multipleColumnsSortingMode="always"`, as here, no key is necessary, and each column that you choose in the Sort menu of the cards joins the sort.',
     },
     {
       file: "SortingOrder",

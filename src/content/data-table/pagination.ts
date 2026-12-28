@@ -6,7 +6,7 @@ export default {
   group: "Sort, filter and page",
   order: 5,
   summary:
-    "The table shows its rows in pages of 25. You can change the size of a page, fit it to the height, or load each page from a server.",
+    "The table shows its rows in pages of 25. You can change the size of a page, fit it to the height, or load each page from a server. After a press on Previous or Next, a table without a `height` scrolls the page to its top, if that top is above the view.",
   api: ["DataTable"],
   props: [
     "pageSizeOptions",
@@ -40,7 +40,7 @@ export default {
     {
       file: "Sizes",
       title: "The size of a page",
-      text: "`pageSizeOptions` lists the sizes that a person can select, and -1 shows every row. `initialState` sets the first size. That size must be one of the options. If the number of rows is known and fits the smallest option, the footer shows only that number. The page controls return when the rows need a second page.",
+      text: "`pageSizeOptions` lists the sizes that a person can select, and -1 shows every row. `initialState` sets the first size. That size must be one of the options. If the number of rows is known and fits the smallest option, the footer shows only that number. The page controls return when the rows need a second page. On a table that is narrower than 480 pixels, the range is a button that opens the list of sizes.",
     },
     {
       file: "FitHeight",
