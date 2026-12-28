@@ -12,7 +12,8 @@
     "test": "vitest run",
     "build": "bun run scripts/buildPackages.ts",
     "size": "bun run scripts/checkSize.ts",
-    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run size"
+    "examples": "bun run scripts/checkExamples.ts",
+    "check": "bun run typecheck && bun run examples && bun run lint && bun run test && bun run build && bun run size"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

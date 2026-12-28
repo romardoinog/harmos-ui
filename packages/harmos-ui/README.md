@@ -71,9 +71,10 @@ Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`. 
 | Command | Effect |
 |---|---|
 | `bun install` | Installs the workspace |
-| `bun run check` | Runs the type-check, the lint, the tests, the build and the size check |
+| `bun run check` | Runs the type-check, the check of the examples, the lint, the tests, the build and the size check |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles one import of `Button` from `dist` and fails if the bundle is over the byte limit in `scripts/checkSize.ts` |
+| `bun run examples` | Type-checks the complete examples of `AGENTS.md` and `EXAMPLES.md` against the source, and names the guide and the line of each error |
 
 To publish a new version:
 
