@@ -15,7 +15,7 @@ export default function AutocompleteBox({
   slot,
 }: {
   boxRef: Ref<HTMLDivElement>;
-  input: Pick<Combobox.Input.Props, "aria-label" | "placeholder">;
+  input: Pick<Combobox.Input.Props, "ref" | "aria-label" | "placeholder">;
   multiple: boolean;
   labels: Readonly<Record<"clear" | "open", string>>;
   slot: Readonly<Record<"box" | "input" | "chip" | "action", string>>;

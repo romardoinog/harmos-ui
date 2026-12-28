@@ -1,7 +1,8 @@
-import { type RefObject, useCallback, useRef } from "react";
+import { useRef } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 
 import useFormValue from "../hooks/useFormValue";
+import useKeptFocus from "../hooks/useKeptFocus";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -71,7 +72,7 @@ export default function NumberField(inProps: NumberFieldProps) {
   const slot = useSlotClasses("NumberField", styles, overrides, state);
   const field = { label, helperText, error, disabled, required };
   const boxRef = useRef<HTMLDivElement>(null);
-  const lastFocused = useRef<HTMLInputElement>(null);
+  const keepFocus = useKeptFocus();
   const [current, setCurrent, resets] = useFormValue(
     boxRef,
     value,
@@ -92,8 +93,8 @@ export default function NumberField(inProps: NumberFieldProps) {
       >
         <BaseNumberField.Group ref={boxRef} className={slot.box}>
           <Step part="Decrement" label={decrementLabel} className={slot.step} />
-          <NumberInput
-            lastFocused={lastFocused}
+          <BaseNumberField.Input
+            ref={keepFocus}
             aria-label={ariaLabel}
             aria-describedby={describedBy}
             placeholder={placeholder}
@@ -104,30 +105,6 @@ export default function NumberField(inProps: NumberFieldProps) {
       </BaseNumberField.Root>
     </FieldFrame>
   );
-}
-
-/**
- * The input. Base UI keeps a typed text through a reset, so the `key` of the root replaces the
- * whole field then. If the old input had the focus, the new one gets it.
- */
-function NumberInput({
-  lastFocused,
-  ...props
-}: BaseNumberField.Input.Props & {
-  lastFocused: RefObject<HTMLInputElement | null>;
-}) {
-  const keepFocus = useCallback(
-    (input: HTMLInputElement) => {
-      const last = lastFocused.current;
-      // React also attaches the same input again, and that one takes no focus.
-      if (last != null && last !== input) input.focus();
-      return () => {
-        lastFocused.current = input.matches(":focus") ? input : null;
-      };
-    },
-    [lastFocused],
-  );
-  return <BaseNumberField.Input {...props} ref={keepFocus} />;
 }
 
 /** The button that lowers the number, or the one that raises it. */

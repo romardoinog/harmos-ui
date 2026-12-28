@@ -2,11 +2,13 @@ import { useRef } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 
 import useFormValue from "../hooks/useFormValue";
+import useKeptFocus from "../hooks/useKeptFocus";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import AutocompleteBox from "../utils/AutocompleteBox";
+import AutocompleteOptions from "../utils/AutocompleteOptions";
 import { POPUP, POPUP_ITEM, POPUP_LIST } from "../utils/classes";
 import {
   FIELD_ACTION,
@@ -15,11 +17,8 @@ import {
   type FieldProps,
   type FieldSlot,
 } from "../utils/field";
-import getOptionKey from "../utils/getOptionKey";
 import useCloseWhenDisabled from "../utils/useCloseWhenDisabled";
 import { type SelectOption } from "./Select";
-
-import { CheckIcon } from "../utils/icons";
 
 const styles = createStyles({
   ...FIELD_STYLES,
@@ -186,9 +185,11 @@ function FilterControl<Value, Multiple extends boolean>({
   Exclude<keyof FieldProps, "disabled" | "required">
 > & { slot: ReturnType<typeof styles> }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const [chosen, setChosen] = useFormValue(boxRef, value, defaultValue);
+  const keepFocus = useKeptFocus();
+  const [chosen, setChosen, resets] = useFormValue(boxRef, value, defaultValue);
   return (
     <Combobox.Root
+      key={resets}
       {...props}
       {...useCloseWhenDisabled(disabled)}
       multiple={multiple}
@@ -205,46 +206,15 @@ function FilterControl<Value, Multiple extends boolean>({
     >
       <AutocompleteBox
         boxRef={boxRef}
-        input={{ "aria-label": ariaLabel, placeholder }}
+        input={{ ref: keepFocus, "aria-label": ariaLabel, placeholder }}
         multiple={multiple === true}
         labels={{ clear: clearLabel, open: openLabel }}
         slot={slot}
       />
-      <Options slot={slot} emptyText={loading ? loadingText : noOptionsText} />
+      <AutocompleteOptions
+        slot={slot}
+        emptyText={loading ? loadingText : noOptionsText}
+      />
     </Combobox.Root>
-  );
-}
-
-/** The list of matches below the field. */
-function Options({
-  slot,
-  emptyText,
-}: {
-  slot: Readonly<Record<"popup" | "empty" | "list" | "option", string>>;
-  emptyText: string;
-}) {
-  return (
-    <Combobox.Portal>
-      <Combobox.Positioner sideOffset={6} className="z-50 outline-none">
-        <Combobox.Popup className={slot.popup}>
-          <Combobox.Empty className={slot.empty}>{emptyText}</Combobox.Empty>
-          <Combobox.List className={`${slot.list} data-empty:p-0`}>
-            {(option: SelectOption<unknown>) => (
-              <Combobox.Item
-                key={getOptionKey(option)}
-                value={option}
-                disabled={option.disabled}
-                className={slot.option}
-              >
-                <span className="min-w-0 flex-1">{option.label}</span>
-                <Combobox.ItemIndicator className="shrink-0 text-lg">
-                  <CheckIcon />
-                </Combobox.ItemIndicator>
-              </Combobox.Item>
-            )}
-          </Combobox.List>
-        </Combobox.Popup>
-      </Combobox.Positioner>
-    </Combobox.Portal>
   );
 }
