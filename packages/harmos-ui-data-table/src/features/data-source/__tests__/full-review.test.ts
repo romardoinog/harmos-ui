@@ -278,6 +278,79 @@ describe("lazy loading with an unknown number of rows", () => {
   });
 });
 
+describe("a changed row while the next page of an unknown number of rows loads", () => {
+  /** The first answer for page 2 still holds the rows from before the change. */
+  const OLD_ANSWER: GetRowsResponse = {
+    rows: range(50, 75).map(toRow),
+    rowCount: -1,
+  };
+
+  it.each<{
+    change: string;
+    run: (api: Table["api"], remove: (id: number) => void) => unknown;
+    ids: ReadonlyArray<number>;
+  }>([
+    {
+      change: "a delete by updateRows",
+      run(api, remove) {
+        remove(30);
+        api.updateRows([toDelete(30)]);
+      },
+      // Each later row moved up by one place on the server.
+      ids: range(51, 76),
+    },
+    {
+      change: "an edit by dataSource.editRow",
+      run: (api) =>
+        api.dataSource.editRow({
+          rowId: 30,
+          updatedRow: { id: 30, name: "new" },
+          previousRow: toRow(30),
+        }),
+      ids: range(50, 75),
+    },
+  ])("asks for the same page again after $change", async ({ run, ids }) => {
+    const server = serveList(100);
+    const getRows = vi.fn(
+      async (params: GetRowsParams): Promise<GetRowsResponse> => {
+        const { rows } = await server.getRows(params);
+        return { rows, rowCount: -1 };
+      },
+    );
+    const { table, api } = mount(
+      {
+        getRows,
+        updateRow: ({ updatedRow }) => Promise.resolve(updatedRow),
+      },
+      { pageSizeOptions: [25], dataSourceKeepPreviousData: true },
+    );
+    await settle();
+    api.setPage(1);
+    await settle();
+    expect(visible(table)).toEqual(range(25, 50));
+    const oldAnswer = createPending(OLD_ANSWER);
+    getRows.mockReturnValueOnce(oldAnswer.promise);
+    const pageParams = {
+      start: 50,
+      end: 74,
+      paginationModel: { page: 2, pageSize: 25 },
+    };
+    api.setPage(2);
+    await settle();
+    expect(getRows).toHaveBeenCalledTimes(3);
+    expect(getRows.mock.lastCall?.[0]).toMatchObject(pageParams);
+
+    await run(api, server.remove);
+    await settle();
+    oldAnswer.arrive();
+    await settle();
+
+    expect(getRows).toHaveBeenCalledTimes(4);
+    expect(getRows.mock.lastCall?.[0]).toMatchObject(pageParams);
+    expect(visible(table)).toEqual(ids);
+  });
+});
+
 describe("a lazy table that ends during a request", () => {
   it("sends no other request after the answer", async () => {
     const first = createPending<GetRowsResponse>({

@@ -115,8 +115,10 @@ function failRequest(
  */
 function getRepeatedParams(
   { store }: Table,
-  { parentId, params }: LoadRequest,
+  { parentId, params, isFill }: LoadRequest,
 ): GetRowsParams {
+  // With pages, the list holds one page, and its length says nothing about the place of another.
+  if (!isFill) return params;
   const branch = store.getState().serverBranches?.get(parentId) ?? null;
   // With a known number of rows, a skeleton stands in each gap and loads its row.
   if (branch == null || branch.rowCount !== -1) return params;
