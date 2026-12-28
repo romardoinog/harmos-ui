@@ -1,5 +1,6 @@
 import { createRef, StrictMode } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type DataSource } from "../../features/data-source/types";
@@ -7,6 +8,8 @@ import { type FilterItem } from "../../features/filtering/types";
 import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runtime";
 import { type PivotModel } from "../../features/pivoting/types";
 import { DataTable, Toolbar, ToolbarButton } from "../../index";
+import { PANELS_LABELS } from "../../labels/panels";
+import { SHELL_LABELS } from "../../labels/shell";
 import arabic from "../../locales/arabic";
 import filipino from "../../locales/filipino";
 import french from "../../locales/french";
@@ -702,6 +705,91 @@ describe("what a screen reader hears about the note", () => {
     // A repeated text gets a no-break space, because a screen reader reads only a change.
     expect(spoken().trim()).toBe(ONE_IGNORED);
     expect(spoken()).not.toBe(first);
+  });
+});
+
+describe("the note after a text of the same moment", () => {
+  it("follows the move of a field to the rows in the pivot panel", async () => {
+    const user = userEvent.setup();
+    renderSales({
+      // Without the prop, the table keeps the model that the panel changes.
+      pivotModel: undefined,
+      initialState: {
+        openPanel: "pivot",
+        pivoting: { model: { ...BY_TEAM, rows: [] }, active: true },
+      },
+      filterModel: { items: [TEAM_RULE] },
+    });
+    await screen.findByRole("dialog", { name: PANELS_LABELS.pivot });
+    expect(noteTexts()).toEqual([]);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: PANELS_LABELS.pivotFieldMenu("Team"),
+      }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: PANELS_LABELS.addToRows }),
+    );
+
+    await waitFor(() => expect(noteTexts()).toEqual([ONE_IGNORED]));
+    const moved = PANELS_LABELS.pivotFieldMoved(
+      "Team",
+      PANELS_LABELS.pivotRows,
+      1,
+    );
+    expect(spoken()).toBe(`${moved}. ${ONE_IGNORED}`);
+  });
+
+  it("follows the row count of a search that comes with the rule", () => {
+    const { api } = renderSales({ pivotActive: true });
+    expect(spoken()).toBe("");
+
+    act(() =>
+      api().setFilterModel({ items: [TEAM_RULE], quickFilterValues: ["red"] }),
+    );
+
+    expect(spoken()).toBe("2 of 3 rows. The pivot ignores 1 filter");
+  });
+
+  it("follows the range of the page that the pivot opens", () => {
+    const { api } = renderSales({
+      // The rule leaves four rows on two pages. The pivot has the two teams on one page.
+      rows: [
+        ...SALES,
+        { id: 4, team: "red", size: "Small", cups: 50 },
+        { id: 5, team: "red", size: "Large", cups: 60 },
+      ],
+      pageSizeOptions: [2],
+      initialState: {
+        pagination: { paginationModel: { page: 1, pageSize: 2 } },
+      },
+      filterModel: { items: [TEAM_RULE] },
+    });
+    expect(api().getPaginationModel()).toEqual({ page: 1, pageSize: 2 });
+    expect(spoken()).toBe("");
+
+    act(() => api().setPivotActive(true));
+
+    expect(api().getPaginationModel()).toEqual({ page: 0, pageSize: 2 });
+    const range = SHELL_LABELS.displayedRows({
+      from: 1,
+      to: 2,
+      count: 2,
+      estimated: null,
+    });
+    expect(spoken()).toBe(`${range}. ${ONE_IGNORED}`);
+  });
+
+  it("does not bring back a text of an earlier moment", async () => {
+    const { api } = renderSales({ filterModel: { items: [TEAM_RULE] } });
+    act(() => api().setSortModel([{ field: "team", sort: "asc" }]));
+    expect(spoken()).toBe(SHELL_LABELS.sortedBy("Team", "asc"));
+
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+    act(() => api().setPivotActive(true));
+
+    expect(spoken()).toBe(ONE_IGNORED);
   });
 });
 

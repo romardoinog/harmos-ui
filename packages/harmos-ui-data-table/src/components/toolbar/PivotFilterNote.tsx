@@ -28,7 +28,8 @@ export default function PivotFilterNote() {
   const announceCount = useEffectEvent(() => {
     if (count === lastCountRef.current) return;
     lastCountRef.current = count;
-    if (count > 0) announce(ignoredFilters(count));
+    // The action that changed the number can have a text of its own, which must stay.
+    if (count > 0) announce(ignoredFilters(count), true);
   });
   useEffect(() => announceCount(), [count]);
 
