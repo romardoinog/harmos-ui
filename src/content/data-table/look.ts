@@ -51,7 +51,7 @@ export default {
     {
       file: "ThemeLook",
       title: "One look for every table",
-      text: "Put `defaultProps`, `classes` and `variants` into the theme under `DataTable`. A variant adds its classes only if its props match. The table knows `density`, `loading` and `layout`, which is `table` or `cards`. The style settings of Harmos UI, such as `--color-edge`, `--cell-padding` and `--focus-width`, change the table without a class.",
+      text: "Put `defaultProps`, `classes` and `variants` into the theme under `DataTable`. A variant adds its classes only if its props match. It can match each prop that is a text, a number or a boolean. `layout` is `table` or `cards`, whichever shows. The style settings of Harmos UI, such as `--color-edge`, `--cell-padding` and `--focus-width`, change the table without a class.",
     },
     {
       file: "LightAndDark",
