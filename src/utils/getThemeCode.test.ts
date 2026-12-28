@@ -118,3 +118,46 @@ describe("the sample look of the theme code", () => {
     expect(getThemeCode(makeComponent([], parts))).toContain(line);
   });
 });
+
+describe("the sample look of a component whose default the API does not name", () => {
+  it.each([
+    ["DataTable", 'density: "compact"'],
+    ["InputOTP", 'characters: "alphanumeric"'],
+  ])("of %s differs from its default with %s", (name, look) => {
+    const code = getThemeCode(getComponent(name));
+
+    expect(code).toContain(`defaultProps: { ${look} }`);
+    expect(code).toContain(`variants: [{ props: { ${look} }, `);
+  });
+
+  it("of DataTable does not repeat the client sorting", () => {
+    expect(getThemeCode(getComponent("DataTable"))).not.toContain(
+      "sortingMode",
+    );
+  });
+});
+
+/** Every component with a theme entry whose theme code sets a sample look. */
+const SAMPLE_LOOKS = Object.entries(API.components).flatMap(
+  ([key, component]) => {
+    if (component.themeName == null) return [];
+    const [, name, value] =
+      getThemeCode(component).match(/defaultProps: \{ (\w+): (.+?) \},/) ?? [];
+    return name == null || value == null
+      ? []
+      : [{ key, component, name, value }];
+  },
+);
+
+describe("each sample look of the theme code", () => {
+  it.each(SAMPLE_LOOKS)(
+    "of $key is a look in the API with a value other than the default",
+    ({ component, name, value }) => {
+      const look = component.looks.find((option) => option.name === name);
+      const prop = component.props.find((option) => option.name === name);
+
+      expect(look?.values).toContain(value);
+      expect(value).not.toBe(prop?.defaultValue);
+    },
+  );
+});
