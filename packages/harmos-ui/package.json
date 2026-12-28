@@ -1,6 +1,6 @@
 {
   "name": "@romardoinog/harmos-ui",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A design system for React, built on Base UI and Tailwind CSS.",
   "license": "UNLICENSED",
   "repository": {
