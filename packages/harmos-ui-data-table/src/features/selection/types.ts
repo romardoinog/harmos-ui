@@ -2,7 +2,9 @@ import { type RowId, type RowParams } from "../rows/types";
 
 /** With `exclude`, every row is selected except the ones in `ids`. */
 export interface RowSelectionModel {
+  /** With `include`, the rows in `ids` are selected. With `exclude`, all the others are. */
   type: "include" | "exclude";
+  /** The selected rows, or with `exclude` the rows that are not selected. */
   ids: ReadonlySet<RowId>;
 }
 
@@ -19,7 +21,9 @@ export interface RowSelectionPropagation {
 
 /** One cell by its row and its column. */
 export interface CellCoordinates {
+  /** The id of the row. */
   id: RowId;
+  /** The unique name of the column. */
   field: string;
 }
 
@@ -140,7 +144,9 @@ export interface ClipboardPasteEnd<Row extends object = object> {
 
 /** The part of the state about the selection. */
 export interface SelectionState {
+  /** The selected rows. It does not follow the `rowSelectionModel` prop. */
   rowSelectionModel: RowSelectionModel;
+  /** The selected fields per row id. It does not follow the `cellSelectionModel` prop. */
   cellSelectionModel: CellSelectionModel;
   /** The cells that a fill would change while a person drags the handle. */
   fillPreview: CellSelectionModel | null;

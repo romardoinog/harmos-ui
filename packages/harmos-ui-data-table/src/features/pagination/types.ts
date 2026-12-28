@@ -1,5 +1,6 @@
 /** The current page, from 0, and the number of rows on it. */
 export interface PaginationModel {
+  /** The index of the page, from 0. Default 0. */
   page: number;
   /** -1 shows every row. Default 25, or the first of `pageSizeOptions` if they do not hold 25. */
   pageSize: number;
@@ -59,6 +60,7 @@ export interface PaginationProps {
 
 /** The part of the state about the pages. */
 export interface PaginationState {
+  /** The page and its size. It does not follow the `paginationModel` prop. */
   paginationModel: PaginationModel;
   /** What `setRowCount` or the data source gave. The prop wins. */
   rowCount: number | null;
@@ -69,6 +71,10 @@ export interface PaginationState {
 
 /** The pages part of `initialState`. */
 export interface PaginationInitialState {
+  /**
+   * `paginationModel` holds the page and its size. `rowCount` and `meta` hold what the table knows
+   * about the rows of a server. Default: the first page.
+   */
   pagination?: {
     paginationModel?: Partial<PaginationModel>;
     rowCount?: number;

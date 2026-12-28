@@ -80,6 +80,10 @@ export interface FilterOperator<Row extends object = object> {
 /** An operator of `FILTER_OPERATORS`. It reads only the value, so it fits a column of every row type. */
 export interface BuiltInFilterOperator
   extends Omit<FilterOperator, "getApplyFilterFn"> {
+  /**
+   * Returns the function that says if a value passes the rule. Null if the rule is not complete. It
+   * then filters nothing.
+   */
   getApplyFilterFn(item: FilterItem): ((value: unknown) => boolean) | null;
 }
 
@@ -137,11 +141,13 @@ export interface FilteringProps {
 
 /** The part of the state about the filter. */
 export interface FilteringState {
+  /** The filter rules and the words of the search. It does not follow the `filterModel` prop. */
   filterModel: FilterModel;
 }
 
 /** The filter part of `initialState`. */
 export interface FilteringInitialState {
+  /** `filterModel` holds the filter rules and the words of the search. Default: no filter. */
   filter?: { filterModel?: FilterModel };
 }
 

@@ -6,7 +6,9 @@ export type FormulaErrorCode =
 
 /** The result of a formula that failed. */
 export interface FormulaError {
+  /** Tells an error from a value and from a `FormulaRange`. */
   kind: "error";
+  /** The code that the cell shows, for example `#DIV/0!`. */
   code: FormulaErrorCode;
   /** The reason. The cell shows it in a tooltip. */
   message: string;
@@ -17,7 +19,9 @@ export type FormulaScalar = string | number | boolean | Date | null;
 
 /** The cells of a range, row by row. */
 export interface FormulaRange {
+  /** Tells a range from a value and from a `FormulaError`. */
   kind: "range";
+  /** The values of the cells. An empty cell is null, and a cell whose formula failed is an error. */
   values: ReadonlyArray<FormulaScalar | FormulaError>;
 }
 
@@ -124,6 +128,7 @@ export interface FormulasState {
 export interface FormulaResult {
   /** What the row stores, for example `=price * 2`. */
   source: string;
+  /** What the formula returns, or a `FormulaError` if it failed. */
   value: FormulaScalar | FormulaError;
 }
 

@@ -6,6 +6,7 @@ import { type SortDirection } from "../sorting/types";
  * stays in the pivot panel and does not count.
  */
 export interface PivotModel {
+  /** The fields whose values make the rows. The first one is the outer group. */
   rows: ReadonlyArray<{ field: string; hidden?: boolean }>;
   /** `sort` orders the column groups. Default `asc`. */
   columns: ReadonlyArray<{
@@ -93,12 +94,14 @@ export interface PivotingProps<Row extends object = object> {
 
 /** The part of the state about the pivot. */
 export interface PivotingState {
+  /** The fields of the pivot. It does not follow the `pivotModel` prop. */
   pivotModel: PivotModel;
   pivotActive: boolean;
 }
 
 /** The pivot part of `initialState`. */
 export interface PivotingInitialState {
+  /** `model` holds the fields of the pivot, and `active` turns it on. Default: no fields, and off. */
   pivoting?: { model?: PivotModel; active?: boolean };
 }
 

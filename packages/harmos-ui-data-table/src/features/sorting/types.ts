@@ -5,7 +5,9 @@ export type SortDirection = "asc" | "desc";
 
 /** One column that sorts the table. */
 export interface SortItem {
+  /** The column that sorts the rows. */
   field: string;
+  /** `asc` puts the smallest value first, and `desc` the largest one. */
   sort: SortDirection;
 }
 
@@ -67,11 +69,13 @@ export interface SortingProps {
 
 /** The part of the state about the sort. */
 export interface SortingState {
+  /** The sorted columns. It does not follow the `sortModel` prop. */
   sortModel: SortModel;
 }
 
 /** The sort part of `initialState`. */
 export interface SortingInitialState {
+  /** `sortModel` holds the sorted columns. The first one counts most. Default: no sort. */
   sorting?: { sortModel?: SortModel };
 }
 

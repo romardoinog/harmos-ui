@@ -15,7 +15,9 @@ export type ColumnVisibilityModel = Readonly<Record<string, boolean>>;
 
 /** The pinned fields per edge, in the order that they show. */
 export interface PinnedColumnsModel {
+  /** The columns at the start edge, which is the left side in a left-to-right page. */
   start?: ReadonlyArray<string>;
+  /** The columns at the end edge, which is the right side in a left-to-right page. */
   end?: ReadonlyArray<string>;
 }
 
@@ -65,15 +67,21 @@ export interface AutosizeOptions {
 
 /** The data of a column title for a callback. */
 export interface ColumnHeaderParams<Row extends object = object> {
+  /** The unique name of the column. */
   field: string;
+  /** The column with its defaults and its width. */
   colDef: ColumnState<Row>;
+  /** Reads and changes the table, for example `api.sortColumn(field, "asc")`. */
   api: DataTableApi<Row>;
 }
 
 /** The new place of a column. Both indexes count in all columns, also the hidden ones. */
 export interface ColumnOrderChange {
+  /** The unique name of the column that moved. */
   field: string;
+  /** The index before the move, from 0. */
   oldIndex: number;
+  /** The index after the move, from 0. */
   targetIndex: number;
 }
 
@@ -206,11 +214,15 @@ export interface ColumnsProps<Row extends object = object> {
 
 /** The part of the state about columns. */
 export interface ColumnsState {
+  /**
+   * The hidden columns, which have `false`. It does not follow the `columnVisibilityModel` prop.
+   */
   columnVisibilityModel: ColumnVisibilityModel;
   /** The fields in the order that a person or the app gave them. */
   columnOrder: ReadonlyArray<string>;
   /** The widths that a person or the app set, by field. They win over `flex`. */
   columnWidths: ReadonlyMap<string, number>;
+  /** The pinned fields per edge. It does not follow the `pinnedColumns` prop. */
   pinnedColumns: PinnedColumnsModel;
   /** The field whose menu is open. */
   openColumnMenu: string | null;
@@ -220,6 +232,10 @@ export interface ColumnsState {
 
 /** The columns part of `initialState`. */
 export interface ColumnsInitialState {
+  /**
+   * Which columns show, their order and their widths. In `columnVisibilityModel`, a hidden field has
+   * `false`. Default: every column, in the order of `columns`.
+   */
   columns?: {
     columnVisibilityModel?: ColumnVisibilityModel;
     /** The fields in order. A column that is not in the list comes after the others. */
@@ -227,6 +243,7 @@ export interface ColumnsInitialState {
     /** The widths in pixels, by field. */
     widths?: Readonly<Record<string, number>>;
   };
+  /** The fields that stay in view at the start and the end edge. Default: none. */
   pinnedColumns?: PinnedColumnsModel;
 }
 

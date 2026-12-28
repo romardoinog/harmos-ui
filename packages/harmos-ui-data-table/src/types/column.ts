@@ -33,7 +33,9 @@ export type ColumnType =
 
 /** The data of one cell, for a callback or for `renderCell`. */
 export interface CellParams<Row extends object = object> {
+  /** The id of the row. */
   id: RowId;
+  /** The unique name of the column. */
   field: string;
   /**
    * An empty object in a row that the table makes: a group, a total or a row of a pivot. Read
@@ -56,6 +58,7 @@ export interface CellParams<Row extends object = object> {
   hasFocus: boolean;
   /** Give it to the one control inside the cell, so the Tab key reaches it only in this cell. */
   tabIndex: 0 | -1;
+  /** Reads and changes the table, for example `api.updateRows([{ id, done: true }])`. */
   api: DataTableApi<Row>;
 }
 

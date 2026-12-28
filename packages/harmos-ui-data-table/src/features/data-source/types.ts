@@ -7,8 +7,14 @@ import { type SortModel } from "../sorting/types";
 
 /** What the table asks a server for. */
 export interface GetRowsParams {
+  /** The columns that sort the rows. The first one counts most. Empty without a sort. */
   sortModel: SortModel;
+  /** The filter rules, and the words of the search box in `quickFilterValues`. */
   filterModel: FilterModel;
+  /**
+   * The page that `start` belongs to. For a request of every row, for example the rows of a group, it
+   * is page 0 with the size -1.
+   */
   paginationModel: PaginationModel;
   /** The index of the first row, from 0. */
   start: number;
@@ -39,6 +45,7 @@ export interface ServerPivotColumn {
 
 /** What a server returns for one request. */
 export interface GetRowsResponse<Row extends object = object> {
+  /** The rows from `start` to `end` of the request, sorted and filtered. */
   rows: ReadonlyArray<Row>;
   /** The number of rows over all pages. -1 if the number is unknown. The `rowCount` prop wins. */
   rowCount?: number;

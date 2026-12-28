@@ -74,11 +74,13 @@ export interface AggregationProps<Row extends object = object> {
 
 /** The part of the state about aggregation. */
 export interface AggregationState {
+  /** The function per field. It does not follow the `aggregationModel` prop. */
   aggregationModel: AggregationModel;
 }
 
 /** The aggregation part of `initialState`. */
 export interface AggregationInitialState {
+  /** `model` holds the name of the aggregation function per field. Default: no aggregation. */
   aggregation?: { model?: AggregationModel };
 }
 

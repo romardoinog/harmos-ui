@@ -10,13 +10,17 @@ export type Density = "compact" | "standard" | "comfortable";
 
 /** Rows that stay in view above and below the others. They are not part of `rows`. */
 export interface PinnedRows<Row extends object = object> {
+  /** The rows between the column titles and the other rows. Default: none. */
   top?: ReadonlyArray<Row>;
+  /** The rows below the other rows. Default: none. */
   bottom?: ReadonlyArray<Row>;
 }
 
 /** The data of a row for a callback that returns its height. */
 export interface RowHeightParams<Row extends object = object> {
+  /** The id of the row. */
   id: RowId;
+  /** The row of the app. The callback does not run for a row that the table makes. */
   row: Row;
   /** What the density multiplies a height with. */
   densityFactor: number;
@@ -24,7 +28,9 @@ export interface RowHeightParams<Row extends object = object> {
 
 /** The data of a row with its place on the page. */
 export interface RowPlaceParams<Row extends object = object> {
+  /** The id of the row. */
   id: RowId;
+  /** The row of the app. The callback does not run for a row that the table makes. */
   row: Row;
   /** Counts from 0. */
   indexRelativeToCurrentPage: number;
@@ -57,7 +63,9 @@ export interface RowReorderContext<Row extends object = object> {
   sourceNode: RowNode;
   /** The row that it moves to. */
   targetNode: RowNode;
+  /** Where the row goes: `above` or `below` the target, or `inside` it as its child. */
   dropPosition: DropPosition;
+  /** Reads the table, for example `api.getRow(targetNode.id)`. */
   api: DataTableApi<Row>;
 }
 
@@ -69,7 +77,9 @@ export type LoadingVariant =
 export interface ListViewColumn<Row extends object = object> {
   /** The unique name of the column. It needs no key in the row. */
   field: string;
+  /** Where the content of the rows stands. Default `start`. */
   align?: "start" | "center" | "end";
+  /** Classes for the cell of each row, or a function that returns them. */
   cellClassName?: CellClassName<Row>;
   /** Renders the whole row. */
   renderCell?(params: CellParams<Row>): ReactNode;
@@ -194,20 +204,27 @@ export interface RowLayoutProps<Row extends object = object> {
 
 /** The rows and columns that are in the page now. The end is not part of the range. */
 export interface RenderRange {
+  /** The index of the first row on the page of the table, from 0. */
   firstRowIndex: number;
+  /** The index after the last row, so the range is empty if it is the same as `firstRowIndex`. */
   lastRowIndex: number;
   /** Counts only the columns between the pinned ones. */
   firstColumnIndex: number;
+  /** The index after the last column. It counts only the columns between the pinned ones. */
   lastColumnIndex: number;
 }
 
 /** The part of the state about the size and the place of the rows. */
 export interface RowLayoutState {
+  /** How much space the rows take. It does not follow the `density` prop. */
   density: Density;
+  /** The rows whose detail panel is open. It does not follow the prop with the same name. */
   detailPanelExpandedRowIds: ReadonlySet<RowId>;
   /** The size of the scroll area. 0 before the first measurement, and in a test. */
   viewportWidth: number;
+  /** The height of the scroll area in pixels. 0 before the first measurement, and in a test. */
   viewportHeight: number;
+  /** How far the table is scrolled down, in pixels. */
   scrollTop: number;
   /** The distance from the start edge, so it is also positive in a right-to-left page. */
   scrollStart: number;
@@ -218,6 +235,7 @@ export interface RowLayoutState {
   screenWindow: { top: number; bottom: number } | null;
   /** The measured heights of `auto` rows and detail panels. */
   measuredRowHeights: ReadonlyMap<RowId, number>;
+  /** The measured heights of the detail panels, in pixels by row id. */
   measuredPanelHeights: ReadonlyMap<RowId, number>;
   /** The row that a person drags now, and the place where it would go. */
   rowDrag: {
@@ -229,7 +247,9 @@ export interface RowLayoutState {
 
 /** The rows part of `initialState`: the density, the open detail panels and the scroll position. */
 export interface RowLayoutInitialState {
+  /** How much space the rows take. Default `standard`. */
   density?: Density;
+  /** `expandedRowIds` holds the rows whose detail panel is open. Default: none. */
   detailPanel?: { expandedRowIds?: ReadonlyArray<RowId> };
   /** In pixels. */
   scroll?: { top?: number; start?: number };

@@ -86,6 +86,7 @@ export interface TreeProps<Row extends object = object> {
 
 /** The part of the state about the groups. */
 export interface TreeState {
+  /** The fields that make the groups. It does not follow the `rowGroupingModel` prop. */
   rowGroupingModel: RowGroupingModel;
   /** The groups that a person or the app opened or closed. The others follow the default. */
   expansion: ReadonlyMap<RowId, boolean>;
@@ -93,6 +94,7 @@ export interface TreeState {
 
 /** The grouping part of `initialState`. */
 export interface TreeInitialState {
+  /** `model` holds the fields that make the groups. The first one is the outer group. Default: none. */
   rowGrouping?: { model?: RowGroupingModel };
 }
 

@@ -16,7 +16,9 @@ export type RowNodeType =
 
 /** The place of a row in the tree. A table without groups has only leaves at depth 0. */
 export interface RowNode {
+  /** The id of the row. The table makes the id of a row that is not in `rows`, for example a group. */
   id: RowId;
+  /** What the row is. Only a `leaf`, a `group` of tree data and a `pinnedRow` can be a row of the app. */
   type: RowNodeType;
   /** 0 for a top-level row, and -1 for the root. */
   depth: number;
@@ -54,14 +56,19 @@ export type RowUpdate<Row extends object = object> =
 
 /** Stores the given object itself, so an instance of a class keeps its private fields. */
 export interface RowReplacement<Row extends object = object> {
+  /** Tells a whole row from a part of a row, whose fields the table joins with the old row. */
   _action: "replace";
+  /** The new row. It takes the place of the row with the same id, or is added if there is none. */
   row: Row;
 }
 
 /** The data of one row for a callback. */
 export interface RowParams<Row extends object = object> {
+  /** The id of the row. */
   id: RowId;
+  /** The row of the app. In a click on a row that the table makes, for example a group, it is empty. */
   row: Row;
+  /** Reads and changes the table, for example `api.selectRow(id)`. */
   api: DataTableApi<Row>;
 }
 

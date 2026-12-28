@@ -26,6 +26,7 @@ export type ComputedColumnsModel = ReadonlyArray<ComputedColumn>;
 export interface ComputedColumnIssue {
   /** `field` says that the field is empty or taken. The others are errors of the formula. */
   code: FormulaErrorCode | "field";
+  /** The problem as a sentence. It is English in every language of the table. */
   message: string;
 }
 
@@ -51,6 +52,7 @@ export interface ComputedColumnsProps<Row extends object = object> {
 
 /** The part of the state about computed columns. */
 export interface ComputedColumnsState {
+  /** The computed columns. It does not follow the `computedColumns` prop. */
   computedColumns: ComputedColumnsModel;
   /** The open editor. The field is null for a new column. */
   computedColumnEditor: {
@@ -61,6 +63,7 @@ export interface ComputedColumnsState {
 
 /** The computed columns part of `initialState`. */
 export interface ComputedColumnsInitialState {
+  /** `model` holds the computed columns. Default: none. */
   computedColumns?: { model?: ComputedColumnsModel };
 }
 

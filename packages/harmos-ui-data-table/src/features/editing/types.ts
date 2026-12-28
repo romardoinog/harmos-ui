@@ -26,6 +26,7 @@ export type EditStopReason =
 
 /** The mode of a cell or a row, with what to do when the mode changes. */
 export interface EditMode {
+  /** `edit` shows the editor, and `view` shows the value. */
   mode: CellMode;
   /** Throws the draft away when the mode goes back to `view`. */
   ignoreModifications?: boolean;
@@ -165,7 +166,9 @@ export interface EditingProps<Row extends object = object> {
 
 /** The part of the state about editing. */
 export interface EditingState {
+  /** The mode per row id and field, for `editMode="cell"`. It does not follow the prop. */
   cellModesModel: CellModesModel;
+  /** The mode per row id, for `editMode="row"`. It does not follow the prop. */
   rowModesModel: RowModesModel;
   /** The drafts by row and field. */
   editRows: Readonly<Record<RowId, Readonly<Record<string, EditCellProps>>>>;
