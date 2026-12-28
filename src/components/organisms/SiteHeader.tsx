@@ -125,7 +125,7 @@ export default function SiteHeader() {
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink/10">
             <Logo className="size-3.5" />
           </span>
-          Harmos UI
+          HARMOS UI
         </Link>
         <HeaderLinks />
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
