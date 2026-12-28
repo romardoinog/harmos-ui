@@ -26,7 +26,7 @@ export default {
     {
       file: "Delays",
       title: "Delays",
-      text: "`enterDelay` is the delay before the card opens, and `leaveDelay` is the delay before it closes. Both are in milliseconds. If the pointer only passes the link, the delay keeps the card closed.",
+      text: "`enterDelay` is the delay before the card opens, and `leaveDelay` is the delay before it closes after the pointer leaves. Both are in milliseconds. If the pointer only passes the link, the delay keeps the card closed.",
     },
   ],
 } satisfies ComponentDoc;

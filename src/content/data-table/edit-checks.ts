@@ -12,7 +12,7 @@ export default {
     {
       file: "Check",
       title: "Check a value",
-      text: "`preProcessEditCellProps` runs after each change in the editor. To stop the save, return an `error` text. The text shows above the cell until the value is correct.",
+      text: "`preProcessEditCellProps` runs after each change in the editor. To stop the save, return an `error` text. The text shows above the cell until the value is correct. The function also checks a paste and a fill, and the table leaves out each cell with an `error`.",
     },
     {
       file: "ServerCheck",

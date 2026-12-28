@@ -24,7 +24,6 @@ export default function Permanent() {
             <ListItem key={page} disablePadding>
               <ListItemButton
                 selected={page === openPage}
-                aria-current={page === openPage}
                 onClick={() => setOpenPage(page)}
               >
                 <ListItemText primary={page} />

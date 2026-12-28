@@ -40,7 +40,7 @@ export default {
     {
       file: "Sizes",
       title: "The size of a page",
-      text: "`pageSizeOptions` lists the sizes that a person can select, and -1 shows every row. `initialState` sets the first size. That size must be one of the options. If the number of rows is known and fits the smallest option, the footer shows only that number. The page controls return when the rows need a second page. On a table that is narrower than 480 pixels, the range is a button that opens the list of sizes.",
+      text: "`pageSizeOptions` lists the sizes that a person can select, and -1 shows every row. `initialState` sets the first size. That size must be one of the options. Without it, a table starts with 25, or with the first option if 25 is not in the list. If the number of rows is known and fits the smallest option, the footer shows only that number. The page controls return when the rows need a second page. On a table that is narrower than 480 pixels, the range is a button that opens the list of sizes.",
     },
     {
       file: "FitHeight",

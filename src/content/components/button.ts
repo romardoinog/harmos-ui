@@ -31,7 +31,7 @@ export default {
     {
       file: "Loading",
       title: "Loading",
-      text: "With `loading`, the button shows a spinner, blocks a second click and keeps its width. A button that turns off loses the keyboard focus. `focusableWhenDisabled` keeps it.",
+      text: "With `loading`, the button shows a spinner, blocks a second click and keeps its width. It also keeps the keyboard focus. A button with `disabled` loses the focus, unless you set `focusableWhenDisabled`.",
     },
     {
       file: "AsLink",

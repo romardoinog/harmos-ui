@@ -42,6 +42,7 @@ export default function ServerOptions() {
       label="Book"
       placeholder="Type a part of the title"
       options={books}
+      disableFilter
       loading={isLoading}
       loadingText="Searching…"
       noOptionsText={

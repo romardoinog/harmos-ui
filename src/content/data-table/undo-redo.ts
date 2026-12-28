@@ -12,7 +12,7 @@ export default {
     {
       file: "Buttons",
       title: "Buttons and keys",
-      text: "If a column is `editable`, `showToolbar` shows the two buttons. Change a cell. Then press Ctrl+Z, or Cmd+Z on a Mac. To redo the change, add Shift.",
+      text: "If a column is `editable`, `showToolbar` shows the two buttons. Change a cell. Then press Ctrl+Z, or Cmd+Z on a Mac. To redo the change, add Shift. An undo also changes a row that a filter or another page hides.",
     },
     {
       file: "Steps",

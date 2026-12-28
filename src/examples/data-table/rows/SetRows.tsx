@@ -47,13 +47,7 @@ export default function SetRows() {
 
   return (
     <>
-      <Button
-        variant="contained"
-        loading={isLoading}
-        // `loading` turns the button off. This keeps the keyboard focus on it.
-        focusableWhenDisabled
-        onClick={reload}
-      >
+      <Button variant="contained" loading={isLoading} onClick={reload}>
         Load again
       </Button>
       <DataTable

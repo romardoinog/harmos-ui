@@ -42,13 +42,7 @@ export default function WaitForWork() {
           >
             Wait
           </DialogClose>
-          <Button
-            variant="contained"
-            loading={isSending}
-            // `loading` turns the button off. This keeps the keyboard focus in the dialog.
-            focusableWhenDisabled
-            onClick={sendOrder}
-          >
+          <Button variant="contained" loading={isSending} onClick={sendOrder}>
             Send
           </Button>
         </DialogActions>

@@ -11,7 +11,7 @@ export default {
     {
       file: "Editor",
       title: "Menus of an editor",
-      text: "Each `MenubarMenu` has a `label` and holds `MenuItem`s. The arrow keys move from one menu to the next one.",
+      text: "Each `MenubarMenu` has a `label` and holds `MenuItem`s. The arrow keys move from one menu to the next one. With `orientation` `vertical`, the menus are in a column, and each one opens at the side.",
     },
     {
       file: "ViewOptions",

@@ -21,7 +21,7 @@ export default {
     {
       file: "Loading",
       title: "Loading",
-      text: "`loading` shows a spinner in place of the icon. When the text appears, a screen reader reads it aloud.",
+      text: "`loading` shows a spinner in place of the icon. From then on, a screen reader reads each new text aloud, so it also reads the result.",
     },
     {
       file: "LinksAndButtons",

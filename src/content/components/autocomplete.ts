@@ -26,7 +26,7 @@ export default {
     {
       file: "ServerOptions",
       title: "Options from a server",
-      text: "`onInputChange` receives the text while the person types. Until the options arrive, set `loading`. This example searches only after the person pauses.",
+      text: "`onInputChange` receives the text while the person types. The server picks the options, so `disableFilter` shows each one that it returns. Until the options arrive, set `loading`. This example searches only after the person pauses.",
     },
     {
       file: "States",

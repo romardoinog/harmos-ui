@@ -8,13 +8,7 @@ export default function Loading() {
     setTimeout(() => setIsSaving(false), 2000);
   };
   return (
-    <Button
-      variant="contained"
-      loading={isSaving}
-      // `loading` turns the button off. This keeps the keyboard focus on it.
-      focusableWhenDisabled
-      onClick={save}
-    >
+    <Button variant="contained" loading={isSaving} onClick={save}>
       Save changes
     </Button>
   );

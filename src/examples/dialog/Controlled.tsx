@@ -47,8 +47,6 @@ export default function Controlled() {
             variant="contained"
             color="error"
             loading={isDeleting}
-            // `loading` turns the button off. This keeps the keyboard focus in the dialog.
-            focusableWhenDisabled
             onClick={deleteReport}
           >
             Delete

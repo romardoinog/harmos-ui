@@ -24,7 +24,7 @@ export default {
     {
       file: "Selected",
       title: "Buttons and selection",
-      text: "`ListItemButton` makes the whole item a button. Set `disablePadding` on the item around it. Set `selected` on the button of the current item.",
+      text: "`ListItemButton` makes the whole item a button. Set `disablePadding` on the item around it. Set `selected` on the button of the current item. A screen reader then also says that it is the current one.",
     },
     {
       file: "Links",

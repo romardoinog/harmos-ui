@@ -56,7 +56,7 @@ export default {
     {
       file: "ExcelOptions",
       title: "Excel options",
-      text: "`columnsStyles` sets the width, the number format and the alignment of a column. `rowsBefore` and `rowsAfter` add lines around the table. In Excel, numbers and dates stay real numbers and dates.",
+      text: "`columnsStyles` sets the width, the number format and the alignment of a column. `rowsBefore` and `rowsAfter` add lines around the table. In Excel, numbers and dates stay real numbers and dates. A cell with a formula holds its result. To keep the formula, set `escapeFormulas` to `false`. If Excel would compute another result, the cell still holds the result of the table.",
     },
     {
       file: "PrintOptions",

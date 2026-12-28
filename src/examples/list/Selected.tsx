@@ -25,7 +25,6 @@ export default function Selected() {
           <ListItem key={name} disablePadding>
             <ListItemButton
               selected={name === chosen}
-              aria-current={name === chosen}
               onClick={() => setChosen(name)}
             >
               <ListItemIcon>
