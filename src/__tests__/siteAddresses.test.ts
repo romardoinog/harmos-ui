@@ -1,0 +1,197 @@
+import { createRequestHandler } from "@tanstack/react-router/ssr/server";
+import { describe, expect, it } from "vitest";
+
+import { getRouter } from "../router";
+import { PAGE_ADDRESSES } from "./renderPage";
+
+// A page that appears or vanishes changes this list. Change it only if the change is wanted,
+// because another site can link to each address.
+const ADDRESSES: ReadonlyArray<string> = [
+  "/",
+  "/components",
+  "/components/accordion",
+  "/components/alert",
+  "/components/alert-dialog",
+  "/components/app-bar",
+  "/components/aspect-ratio",
+  "/components/attachment",
+  "/components/autocomplete",
+  "/components/avatar",
+  "/components/backdrop",
+  "/components/badge",
+  "/components/bottom-navigation",
+  "/components/box",
+  "/components/breadcrumbs",
+  "/components/bubble",
+  "/components/button",
+  "/components/button-group",
+  "/components/calendar",
+  "/components/card",
+  "/components/carousel",
+  "/components/checkbox",
+  "/components/chip",
+  "/components/click-away-listener",
+  "/components/code-block",
+  "/components/collapsible",
+  "/components/command",
+  "/components/container",
+  "/components/context-menu",
+  "/components/date-picker",
+  "/components/dialog",
+  "/components/direction",
+  "/components/divider",
+  "/components/drawer",
+  "/components/empty",
+  "/components/fab",
+  "/components/form-control",
+  "/components/grid",
+  "/components/hover-card",
+  "/components/icon-button",
+  "/components/image-list",
+  "/components/input-otp",
+  "/components/item",
+  "/components/kbd",
+  "/components/label",
+  "/components/link",
+  "/components/list",
+  "/components/marker",
+  "/components/masonry",
+  "/components/menu",
+  "/components/menubar",
+  "/components/message",
+  "/components/message-scroller",
+  "/components/modal",
+  "/components/native-select",
+  "/components/navigation-menu",
+  "/components/no-ssr",
+  "/components/number-field",
+  "/components/pagination",
+  "/components/paper",
+  "/components/popover",
+  "/components/popper",
+  "/components/portal",
+  "/components/progress",
+  "/components/questionnaire",
+  "/components/radio-group",
+  "/components/rating",
+  "/components/resizable",
+  "/components/scroll-area",
+  "/components/select",
+  "/components/sidebar",
+  "/components/skeleton",
+  "/components/slider",
+  "/components/snackbar",
+  "/components/speed-dial",
+  "/components/stack",
+  "/components/stepper",
+  "/components/svg-icon",
+  "/components/switch",
+  "/components/table",
+  "/components/table-pagination",
+  "/components/tabs",
+  "/components/text-field",
+  "/components/textarea-autosize",
+  "/components/timeline",
+  "/components/toggle-button",
+  "/components/tooltip",
+  "/components/trace",
+  "/components/transfer-list",
+  "/components/transitions",
+  "/components/typography",
+  "/components/use-media-query",
+  "/data-table",
+  "/data-table/agent-guide",
+  "/data-table/aggregation",
+  "/data-table/cell-selection",
+  "/data-table/cells",
+  "/data-table/clipboard",
+  "/data-table/column-groups",
+  "/data-table/column-menu",
+  "/data-table/column-order",
+  "/data-table/column-pinning",
+  "/data-table/column-size",
+  "/data-table/column-types",
+  "/data-table/column-visibility",
+  "/data-table/columns",
+  "/data-table/computed-columns",
+  "/data-table/control",
+  "/data-table/data-source",
+  "/data-table/detail-panel",
+  "/data-table/edit-cells",
+  "/data-table/edit-checks",
+  "/data-table/editing",
+  "/data-table/export",
+  "/data-table/filtering",
+  "/data-table/formula-references",
+  "/data-table/formulas",
+  "/data-table/header-filters",
+  "/data-table/keyboard",
+  "/data-table/lazy-loading",
+  "/data-table/list-view",
+  "/data-table/look",
+  "/data-table/overlays",
+  "/data-table/pagination",
+  "/data-table/parts",
+  "/data-table/pivoting",
+  "/data-table/reference",
+  "/data-table/replace-parts",
+  "/data-table/row-grouping",
+  "/data-table/row-height",
+  "/data-table/row-order",
+  "/data-table/row-pinning",
+  "/data-table/row-selection",
+  "/data-table/rows",
+  "/data-table/saved-state",
+  "/data-table/search",
+  "/data-table/server-editing",
+  "/data-table/server-groups",
+  "/data-table/sorting",
+  "/data-table/spanning",
+  "/data-table/start",
+  "/data-table/texts",
+  "/data-table/toolbar",
+  "/data-table/tree-data",
+  "/data-table/undo-redo",
+  "/data-table/virtualization",
+  "/guides/agent-guide",
+  "/guides/ai-agents",
+  "/guides/colours",
+  "/guides/installation",
+  "/guides/own-component",
+  "/guides/style-settings",
+  "/guides/theme",
+  "/guides/usage",
+  "/guides/variants",
+];
+
+/**
+ * Asks the router for an address as the server does, and returns the address it redirects to,
+ * or null. It runs the routes and renders no page.
+ */
+async function getRedirect(address: string): Promise<string | null> {
+  const handle = createRequestHandler({
+    createRouter: getRouter,
+    request: new Request(`http://localhost${address}`),
+  });
+  const response = await handle(() => new Response(null));
+  return response.headers.get("Location");
+}
+
+describe("the addresses of the site", () => {
+  it("are exactly the ones of this list", () => {
+    expect([...PAGE_ADDRESSES].sort()).toEqual(ADDRESSES);
+  });
+
+  it("send the old address of the data table to /data-table", async () => {
+    expect(await getRedirect("/components/data-table")).toBe("/data-table");
+  });
+
+  it("do not redirect", async () => {
+    const redirected: Array<string> = [];
+    for (const address of ADDRESSES) {
+      if ((await getRedirect(address)) != null) redirected.push(address);
+    }
+
+    expect(redirected).toEqual([]);
+  });
+});
