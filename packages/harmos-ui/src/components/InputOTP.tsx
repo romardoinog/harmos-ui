@@ -67,6 +67,7 @@ export interface InputOTPProps
   /** The characters that the boxes accept. */
   characters?: "numeric" | "alphanumeric";
   name?: string;
+  /** Moves the focus to the first box when the field appears. It is off by default. */
   autoFocus?: boolean;
   /** Names the group of boxes for a screen reader if it has no `label`. */
   "aria-label"?: string;

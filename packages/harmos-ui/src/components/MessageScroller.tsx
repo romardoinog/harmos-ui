@@ -62,6 +62,7 @@ export interface MessageScrollerProps
   jumpLabel?: string;
   /** Keeps the view in its place when new content comes in at the end. */
   disableFollow?: boolean;
+  /** Gives the app the functions that scroll the chat: `scrollToEnd` and `scrollToMessage`. */
   actionsRef?: Ref<MessageScrollerActions>;
 }
 

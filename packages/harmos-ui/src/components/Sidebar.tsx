@@ -66,6 +66,10 @@ export function SidebarProvider(inProps: SidebarProviderProps) {
 
 /** The props of `Sidebar`. */
 export interface SidebarProps {
+  /**
+   * The edge of the page that the sidebar stands at. `left` and `right` change places on a
+   * right-to-left page. It is `left` by default.
+   */
   side?: "left" | "right";
   /** `floating` is a card beside the page. `inset` makes a card of the `SidebarInset`. */
   variant?: "sidebar" | "floating" | "inset";

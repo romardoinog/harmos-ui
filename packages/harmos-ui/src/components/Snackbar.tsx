@@ -68,6 +68,10 @@ export interface SnackbarProviderProps {
   };
   /** The most messages to show at once. */
   maxSnack?: number;
+  /**
+   * The name of the button that closes a message, for a screen reader. It is "Close" by
+   * default.
+   */
   closeLabel?: string;
   className?: string;
   classes?: SlotClasses<"root" | "toast">;

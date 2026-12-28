@@ -30,8 +30,14 @@ export interface TablePaginationProps
   page: number;
   rowsPerPage: number;
   rowsPerPageOptions?: ReadonlyArray<number>;
+  /** The text in front of the list of page sizes. It is "Rows per page" by default. */
   labelRowsPerPage?: string;
+  /**
+   * The name of the button that goes back, for a screen reader. It is "Previous page" by
+   * default.
+   */
   previousLabel?: string;
+  /** The name of the button that goes on, for a screen reader. It is "Next page" by default. */
   nextLabel?: string;
   /** The text of the shown rows, for example `"1–25 of 42"`. */
   labelDisplayedRows?: (range: {

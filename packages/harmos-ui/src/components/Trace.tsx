@@ -79,9 +79,14 @@ export interface TraceItemProps
     "root" | "line" | "icon" | "title" | "description" | "details"
   > {
   title: ReactNode;
+  /** Shown below the title, also while the details are closed. */
   description?: ReactNode;
   /** Shown in place of the icon of the status. */
   icon?: ReactNode;
+  /**
+   * How far the step is. It sets the icon and its name for a screen reader. It is `done` by
+   * default.
+   */
   status?: TraceStatus;
   /** The name of each status for a screen reader. */
   statusLabels?: Partial<Record<TraceStatus, string>>;

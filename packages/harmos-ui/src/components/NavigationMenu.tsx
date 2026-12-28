@@ -133,6 +133,7 @@ const itemStyles = createStyles({
 /** The props of `NavigationMenuItem`. */
 export interface NavigationMenuItemProps {
   label: ReactNode;
+  /** The address that the item links to. An item with `children` is a button and ignores it. */
   href?: string;
   /** Marks the item of the page that the person is on. */
   active?: boolean;
@@ -212,6 +213,7 @@ export interface NavigationMenuLinkProps
     "root" | "icon" | "title" | "description"
   > {
   title: ReactNode;
+  /** Shown below the title, for example what the page is for. */
   description?: ReactNode;
   icon?: ReactNode;
 }

@@ -62,6 +62,7 @@ export interface ItemProps
     "root" | "media" | "title" | "description" | "actions" | "header" | "footer"
   > {
   title: ReactNode;
+  /** Shown below the title in a muted colour, for example the details of the entry. */
   description?: ReactNode;
   icon?: ReactNode;
   /** Shown in place of `icon`, for example an `<img>` or an `Avatar`. */

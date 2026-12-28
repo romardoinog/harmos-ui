@@ -63,6 +63,7 @@ export interface CommandGroup {
 
 /** The props of `Command`. */
 export interface CommandProps {
+  /** The actions, in their groups. A search hides each group without a match. */
   groups: ReadonlyArray<CommandGroup>;
   /** Runs after the `onSelect` of the chosen option. */
   onSelect?: (option: CommandOption) => void;
@@ -71,6 +72,10 @@ export interface CommandProps {
   emptyText?: string;
   /** The name of the field and of the list for a screen reader. */
   "aria-label"?: string;
+  /**
+   * Moves the focus to the search field when it appears. It is off by default. A `CommandDialog`
+   * takes the focus without it.
+   */
   autoFocus?: boolean;
   className?: string;
   classes?: SlotClasses<CommandSlot>;

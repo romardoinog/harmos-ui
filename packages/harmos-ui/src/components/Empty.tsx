@@ -31,6 +31,7 @@ export interface EmptyProps
   title: ReactNode;
   /** The level of the title for a screen reader. It does not change the look. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Shown below the title, for example how to add the first entry. */
   description?: ReactNode;
   icon?: ReactNode;
   /** The actions below the text, for example a `Button`. */

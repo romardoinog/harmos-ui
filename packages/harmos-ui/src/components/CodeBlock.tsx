@@ -43,6 +43,7 @@ export interface CodeBlockProps
     Omit<ComponentProps<"div">, "title" | "children">,
     "root" | "header" | "title" | "content" | "line" | "lineNumber" | "copy"
   > {
+  /** The text to show. The copy button copies it as it is. */
   code: string;
   /** For example the name of the file. It also names the code for a screen reader. */
   title?: ReactNode;
@@ -50,6 +51,10 @@ export interface CodeBlockProps
   codeLabel?: string;
   /** Shown in the header, before the copy button. */
   actions?: ReactNode;
+  /**
+   * Shows the number of each line in front of it. A copy leaves the numbers out. It is off by
+   * default.
+   */
   lineNumbers?: boolean;
   /** The number of the first line. */
   startLine?: number;
@@ -65,7 +70,9 @@ export interface CodeBlockProps
   renderLine?: (line: string, index: number) => ReactNode;
   /** In pixels. A longer code scrolls. */
   maxHeight?: number;
+  /** Leaves out the copy button. It is off by default. */
   hideCopy?: boolean;
+  /** The text of the copy button. It is "Copy" by default. */
   copyLabel?: string;
   /** Shown for a moment after the copy worked. */
   copiedLabel?: string;

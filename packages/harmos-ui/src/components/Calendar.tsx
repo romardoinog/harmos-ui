@@ -87,7 +87,12 @@ export interface CalendarProps<Range extends boolean = false> {
   minDate?: Date;
   /** The last day that a person can pick. */
   maxDate?: Date;
+  /** Returns true for a day that a person cannot pick. A range can still go across such a day. */
   shouldDisableDate?: (date: Date) => boolean;
+  /**
+   * The months in view at once. They stand side by side from the `md` breakpoint, and below each
+   * other on a narrower screen. It is 1 by default.
+   */
   numberOfMonths?: number;
   /** Shows a list for the month and one for the year. Without `maxDate`, the years end ten years from now. */
   showMonthSelect?: boolean;
@@ -98,10 +103,15 @@ export interface CalendarProps<Range extends boolean = false> {
    * sets the text of a `DatePicker`.
    */
   locale?: DayPickerProps["locale"];
+  /**
+   * Leaves out the days of other months that fill the first and the last week. It is off by
+   * default.
+   */
   hideOutsideDays?: boolean;
   /** Moves the focus to the chosen day, or to today. */
   autoFocus?: boolean;
   color?: Color;
+  /** The name of the calendar for a screen reader. */
   "aria-label"?: string;
   className?: string;
   classes?: SlotClasses<

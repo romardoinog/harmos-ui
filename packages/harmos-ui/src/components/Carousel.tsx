@@ -57,11 +57,25 @@ export interface CarouselProps
   loop?: boolean;
   /** The slide at the start of the view. The first one is 0. */
   index?: number;
+  /** The slide that the carousel starts with if there is no `index`. It is 0 by default. */
   defaultIndex?: number;
   onChange?: (index: number) => void;
+  /**
+   * Leaves out the two arrow buttons. A swipe and the arrow keys still work. It is off by
+   * default.
+   */
   hideArrows?: boolean;
+  /**
+   * Shows one dot for each slide that the view can start with. A press on a dot goes there. It is
+   * off by default.
+   */
   showDots?: boolean;
+  /**
+   * The name of the button that goes back, for a screen reader. It is "Previous slide" by
+   * default.
+   */
   previousLabel?: string;
+  /** The name of the button that goes on, for a screen reader. It is "Next slide" by default. */
   nextLabel?: string;
   /** The name of a slide for a screen reader. The first index is 0. */
   slideLabel?: (index: number, count: number) => string;

@@ -53,6 +53,10 @@ export interface MessageProps
   > {
   /** The side of the chat: `end` for the messages of the person who reads. */
   align?: "start" | "end";
+  /**
+   * Shown beside the content, for example an `Avatar`. In a `MessageGroup`, only the last message
+   * shows it.
+   */
   avatar?: ReactNode;
   /** Shown above the content, for example the name of the person. */
   header?: ReactNode;

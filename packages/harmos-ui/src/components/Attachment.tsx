@@ -78,7 +78,12 @@ export interface AttachmentProps
   icon?: ReactNode;
   /** The address of a preview picture. It takes the place of `icon`. */
   image?: string | null;
+  /** The text of `image` for a screen reader. Without it, the picture is decoration. */
   imageAlt?: string;
+  /**
+   * How far the upload is. `uploading` and `processing` show a bar, and `error` marks the card as
+   * failed. It is `idle` by default.
+   */
   state?: "idle" | "uploading" | "processing" | "error" | "done";
   /** What a screen reader says in front of the title if the upload failed. */
   errorLabel?: string;

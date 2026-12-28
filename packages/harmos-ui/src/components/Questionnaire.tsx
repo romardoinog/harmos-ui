@@ -84,7 +84,12 @@ const DEFAULT_LABELS: QuestionnaireLabels = {
 
 /** The props of `Questionnaire`. */
 export interface QuestionnaireProps {
+  /** The questions in their order. The person sees one at a time. */
   questions: ReadonlyArray<Question>;
+  /**
+   * The answers that are filled in at the start. With `allowOther`, a value that is no option is
+   * the own answer.
+   */
   defaultAnswers?: Answers;
   /** Receives all answers after each change. */
   onChange?: (answers: Answers) => void;
