@@ -1,5 +1,7 @@
 import {
   Children,
+  cloneElement,
+  Fragment,
   isValidElement,
   type KeyboardEvent,
   type ReactNode,
@@ -22,17 +24,45 @@ import { KebabIcon } from "../toolbar/icons";
 /** The props of `ActionsCell`: the params of `renderCell`, and the actions as children. */
 export interface ActionsCellProps<Row extends object = object>
   extends CellParams<Row> {
-  /** One `ActionsCellItem` per action. */
+  /**
+   * One `ActionsCellItem` per action, also inside of a fragment. Each one must be an
+   * `ActionsCellItem` itself, because the table cannot look into a component around it, and
+   * `showInMenu` then has no effect.
+   */
   children: ReactNode;
 }
 
 const MENU_PLACE: ActionsPlace = { isInMenu: true, tabIndex: -1 };
 
+/** Lists the children, and the ones of each fragment in its place. */
+function listActions(children: ReactNode): Array<ReactNode> {
+  const actions: Array<ReactNode> = [];
+  for (const child of Children.toArray(children)) {
+    if (
+      !isValidElement<{ children?: ReactNode }>(child) ||
+      child.type !== Fragment
+    ) {
+      actions.push(child);
+      continue;
+    }
+    for (const action of listActions(child.props.children)) {
+      if (!isValidElement(action)) {
+        actions.push(action);
+        continue;
+      }
+      // The first children of two fragments have the same key.
+      const key = `${child.key}${action.key}`;
+      actions.push(cloneElement(action, { key }));
+    }
+  }
+  return actions;
+}
+
 /** Splits the actions into the buttons of the cell and the items of the menu. */
 function splitActions(children: ReactNode) {
   const buttons: Array<ReactNode> = [];
   const items: Array<ReactNode> = [];
-  for (const child of Children.toArray(children)) {
+  for (const child of listActions(children)) {
     const isInMenu =
       isValidElement<{ showInMenu?: boolean }>(child) &&
       child.props.showInMenu === true;
