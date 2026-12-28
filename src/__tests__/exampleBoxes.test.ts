@@ -32,11 +32,17 @@ function readBoxes(html: string) {
 
 describe("the prerendered page", () => {
   it.each([
-    ["/components/button", "button", button.examples],
-    ["/data-table/sorting", "data-table/sorting", sorting.examples],
+    ["/components/button", "button", button.examples, "md:h-(--wide-height)"],
+    [
+      "/data-table/sorting",
+      "data-table/sorting",
+      sorting.examples,
+      // A data table picks cards by its own width, so the box asks for the width around it.
+      "@min-[719px]:h-(--wide-height)",
+    ],
   ])(
     "holds one grey box per example with its stored height: %s",
-    async (address, prefix, examples) => {
+    async (address, prefix, examples, wideClass) => {
       const stored = examples.map(({ file }) => HEIGHTS[`${prefix}/${file}`]);
       const boxes = readBoxes(await renderPage(address));
 
@@ -53,12 +59,10 @@ describe("the prerendered page", () => {
         }),
       );
       for (const { classes, style } of boxes) {
-        expect(classes).toEqual(
-          expect.arrayContaining([
-            "h-(--phone-height)",
-            "md:h-(--wide-height)",
-          ]),
-        );
+        expect(classes).toContain("h-(--phone-height)");
+        expect(
+          classes.filter((name) => name.endsWith("h-(--wide-height)")),
+        ).toEqual([wideClass]);
         expect(style).not.toHaveProperty("height");
       }
     },

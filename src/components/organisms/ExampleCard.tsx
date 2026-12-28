@@ -48,24 +48,40 @@ const openedExamples = new Set<string>();
 /** The height of the box for an example without a measured height. */
 const DEFAULT_HEIGHT: ExampleHeight = { phone: 320, wide: 320 };
 
+/**
+ * Where the box takes the height of a wide window. A data table picks cards by its own width and
+ * not by the one of the window. It shows its columns in a box of 719 pixels or more.
+ */
+const WIDE_CLASSES = {
+  component: "md:h-(--wide-height)",
+  dataTable: "@min-[719px]:h-(--wide-height)",
+} as const satisfies Record<ExampleKind, string>;
+
 /** A grey box as high as the example that takes its place, so the page does not move when it loads. */
-const ExamplePlaceholder = ({ height }: { height: ExampleHeight | null }) => {
+const ExamplePlaceholder = ({
+  height,
+  kind,
+}: {
+  height: ExampleHeight | null;
+  kind: ExampleKind;
+}) => {
   const { phone, wide } = height ?? DEFAULT_HEIGHT;
   // The build does not know the width of the window, so the HTML holds both heights and CSS picks one.
-  // The type of React knows no CSS variables.
-  const heights = {
+  const heights: CSSProperties & Record<`--${string}`, string> = {
     "--phone-height": `${phone}px`,
     "--wide-height": `${wide}px`,
-  } as CSSProperties;
-  return (
+  };
+  const box = (
     <Skeleton
       variant="rounded"
       width="100%"
       style={heights}
       // The corner of the `Paper` that takes its place.
-      className="h-(--phone-height) rounded-3xl md:h-(--wide-height)"
+      className={`h-(--phone-height) rounded-3xl ${WIDE_CLASSES[kind]}`}
     />
   );
+  if (kind === "component") return box;
+  return <div className="@container">{box}</div>;
 };
 
 /** Returns the `PREVIEW_WIDTHS` that fit in an element, and follows its size. The first render gets none. */
@@ -188,7 +204,7 @@ export default function ExampleCard({
     observer.observe(section);
     return () => observer.disconnect();
   }, [exampleKey, folder, file, isOpened]);
-  const placeholder = <ExamplePlaceholder height={height} />;
+  const placeholder = <ExamplePlaceholder height={height} kind={kind} />;
   let demo = placeholder;
   if (loadingExample != null) {
     demo = (
