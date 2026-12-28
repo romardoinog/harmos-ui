@@ -126,3 +126,85 @@ describe("Stepper", () => {
     expect(currentSteps()).toEqual([null, "step"]);
   });
 });
+
+/** The text of a step without the parts that a screen reader skips. */
+const getSpokenText = (label: string) => {
+  const step = getStep(label).cloneNode(true);
+  if (!(step instanceof HTMLElement)) throw new Error("no element");
+  for (const hidden of step.querySelectorAll("[aria-hidden='true']")) {
+    hidden.remove();
+  }
+  return step.textContent;
+};
+
+describe("Stepper state for a screen reader", () => {
+  it.each([
+    {
+      state: "a done step",
+      label: "Address",
+      props: { activeStep: 1 },
+      word: "Done",
+      otherWord: "Error",
+    },
+    {
+      state: "a step with an error before the active step",
+      label: "Payment",
+      props: { activeStep: 2, hasPaymentError: true },
+      word: "Error",
+      otherWord: "Done",
+    },
+    {
+      state: "an active step with an error",
+      label: "Payment",
+      props: { activeStep: 1, hasPaymentError: true },
+      word: "Error",
+      otherWord: "Done",
+    },
+    {
+      state: "a step with an error after the active step",
+      label: "Payment",
+      props: { activeStep: 0, hasPaymentError: true },
+      word: "Error",
+      otherWord: "Done",
+    },
+  ])(
+    "says $word before the label of $state",
+    ({ label, props, word, otherWord }) => {
+      render(<Order {...props} />);
+
+      const text = getSpokenText(label);
+
+      expect(text).toMatch(new RegExp(`${word}.*${label}`));
+      expect(text).not.toContain(otherWord);
+    },
+  );
+
+  it("says the words of doneLabel and errorLabel in place of the default ones", () => {
+    render(
+      <Order
+        activeStep={2}
+        hasPaymentError
+        doneLabel="Erledigt"
+        errorLabel="Fehler"
+      />,
+    );
+
+    expect(getSpokenText("Address")).toMatch(/Erledigt.*Address/);
+    expect(getSpokenText("Address")).not.toContain("Done");
+    expect(getSpokenText("Payment")).toMatch(/Fehler.*Payment/);
+    expect(getSpokenText("Payment")).not.toContain("Error");
+  });
+
+  it.each([
+    { state: "the active step", label: "Address" },
+    { state: "a later step", label: "Review" },
+  ])("says no state for $state without an error", ({ label }) => {
+    render(<Order activeStep={0} />);
+
+    const text = getSpokenText(label);
+
+    expect(text).toContain(label);
+    expect(text).not.toContain("Done");
+    expect(text).not.toContain("Error");
+  });
+});

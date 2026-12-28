@@ -16,11 +16,15 @@ import { CheckIcon, ErrorIcon } from "../utils/icons";
 interface StepperState {
   activeStep: number;
   orientation: "horizontal" | "vertical";
+  doneLabel: string;
+  errorLabel: string;
 }
 
 const StepperContext = createContext<StepperState & { index: number }>({
   activeStep: 0,
   orientation: "horizontal",
+  doneLabel: "Done",
+  errorLabel: "Error",
   index: 0,
 });
 
@@ -41,6 +45,10 @@ export interface StepperProps extends Styled<ComponentProps<"ol">, "root"> {
   /** Use `vertical` on a phone, because the titles need the width. */
   orientation?: "horizontal" | "vertical";
   color?: Color;
+  /** What a screen reader says in front of the title of a done step. */
+  doneLabel?: string;
+  /** What a screen reader says in front of the title of a step with an error. */
+  errorLabel?: string;
 }
 
 /** Shows where a person is in a task of several steps. Its children are `Step`s. */
@@ -49,6 +57,8 @@ export default function Stepper(inProps: StepperProps) {
     activeStep,
     orientation = "horizontal",
     color = "primary",
+    doneLabel = "Done",
+    errorLabel = "Error",
     children,
     className,
     classes,
@@ -66,7 +76,7 @@ export default function Stepper(inProps: StepperProps) {
         <StepperContext
           // A step is its position, so the index is a stable key.
           key={index}
-          value={{ activeStep, orientation, index }}
+          value={{ activeStep, orientation, doneLabel, errorLabel, index }}
         >
           {step}
         </StepperContext>
@@ -141,7 +151,8 @@ export function Step(inProps: StepProps) {
     classes,
     ...props
   } = useThemeProps("Step", inProps);
-  const { activeStep, orientation, index } = useContext(StepperContext);
+  const { activeStep, orientation, doneLabel, errorLabel, index } =
+    useContext(StepperContext);
   let status: "done" | "active" | "todo" | "error" = "todo";
   if (error) status = "error";
   else if (index < activeStep) status = "done";
@@ -153,8 +164,15 @@ export function Step(inProps: StepProps) {
     { orientation, status },
   );
   let icon: ReactNode = index + 1;
-  if (status === "done") icon = <CheckIcon strokeWidth={3} />;
-  else if (status === "error") icon = <ErrorIcon />;
+  // A screen reader skips the two icons, so a word says the state.
+  let stateLabel: string | null = null;
+  if (status === "done") {
+    icon = <CheckIcon strokeWidth={3} />;
+    stateLabel = doneLabel;
+  } else if (status === "error") {
+    icon = <ErrorIcon />;
+    stateLabel = errorLabel;
+  }
   const isActive = index === activeStep;
   return (
     <li
@@ -163,6 +181,9 @@ export function Step(inProps: StepProps) {
       className={slot.root}
     >
       <span className={slot.icon}>{icon}</span>
+      {stateLabel == null ? null : (
+        <span className="sr-only">{stateLabel}</span>
+      )}
       <div
         className={orientation === "vertical" ? "min-w-0 flex-1" : "min-w-0"}
       >
