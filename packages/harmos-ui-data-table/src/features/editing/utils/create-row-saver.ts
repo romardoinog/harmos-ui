@@ -231,11 +231,11 @@ async function saveInTable(
     );
   }
   if (Object.is(result, oldRow)) return { oldRow, newRow: oldRow };
-  const shownRow = getShownRow(result, oldRow);
-  // An answer without an id fails only here, and the app must hear about it too.
-  return reportFailure(table, () =>
-    store({ ...edit, newRow: shownRow, sentRow: newRow, result }),
-  );
+  // An answer that is no row or has no id fails only here, and the app must hear about it too.
+  return reportFailure(table, () => {
+    const shownRow = getShownRow(result, oldRow);
+    return store({ ...edit, newRow: shownRow, sentRow: newRow, result });
+  });
 }
 
 /** What a save took along when it entered the queue of its row. */
