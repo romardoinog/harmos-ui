@@ -89,11 +89,13 @@ function reportStateChanges(table: Table) {
 
 /**
  * Returns the exported state of a table without `initialState` and without a controlled model.
- * What the app knows about its server is no setting, so those props count as defaults.
+ * What the app knows about its server is no setting, so those props count as defaults. So do the
+ * page sizes, because they can set the first one.
  */
 function getDefaultState({ label, columns, ...props }: DataTableProps) {
-  const { rowCount, paginationMeta } = props;
-  const defaultProps = { label, columns, rowCount, paginationMeta };
+  const { rowCount, paginationMeta, pageSizeOptions } = props;
+  const serverProps = { rowCount, paginationMeta };
+  const defaultProps = { label, columns, ...serverProps, pageSizeOptions };
   const state = getInitialState({ props: defaultProps, initialState: {} });
   return getExportedState(state, defaultProps, state.rowSelectionModel);
 }

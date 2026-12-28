@@ -3,6 +3,7 @@ import createSelector from "../../core/create-selector";
 import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
 import isTableLoading from "../../core/utils/is-table-loading";
+import { type DataTableProps } from "../../types/props";
 import {
   type PaginationApi,
   type PaginationMeta,
@@ -23,6 +24,15 @@ import selectPagedRows, { getPageRowIds } from "./utils/select-paged-rows";
 const DEFAULT_PAGE_SIZE = 25;
 const UNKNOWN_COUNT = -1;
 
+/** Returns the default size, or the first option if a person cannot pick the default. */
+function getFirstPageSize({ pageSizeOptions = [] }: DataTableProps): number {
+  const sizes = pageSizeOptions.map((option) =>
+    typeof option === "object" ? option.value : option,
+  );
+  if (sizes.includes(DEFAULT_PAGE_SIZE)) return DEFAULT_PAGE_SIZE;
+  return sizes[0] ?? DEFAULT_PAGE_SIZE;
+}
+
 /** Returns the state of the pages from the initial state. */
 export function getPaginationInitialState(
   input: InitialStateInput,
@@ -31,7 +41,7 @@ export function getPaginationInitialState(
   return {
     paginationModel: {
       page: 0,
-      pageSize: DEFAULT_PAGE_SIZE,
+      pageSize: getFirstPageSize(input.props),
       ...initial?.paginationModel,
     },
     rowCount: initial?.rowCount ?? null,

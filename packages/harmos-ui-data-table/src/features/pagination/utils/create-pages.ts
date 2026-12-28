@@ -55,7 +55,8 @@ function toShownPage(
   { page, pageSize }: PaginationModel,
   hasLostRows: (page: number) => boolean,
 ) {
-  const requestedPage = Math.max(0, page);
+  // An app can read the page from an address, and `NaN` would show no rows.
+  const requestedPage = Math.max(0, page) || 0;
   if (!hasPages(table)) return requestedPage;
   const count = getKnownCount(table);
   if (count === 0 && hasLostRows(page)) return 0;
@@ -78,7 +79,8 @@ export function getPageOfFirstRow(
 
 /** Whether two models name the same page with the same size. */
 export function isSameModel(a: PaginationModel, b: PaginationModel): boolean {
-  return a.page === b.page && a.pageSize === b.pageSize;
+  // `NaN` equals only itself here, so the app gets the correction of such a page once.
+  return Object.is(a.page, b.page) && a.pageSize === b.pageSize;
 }
 
 function createPageModel(table: Table) {

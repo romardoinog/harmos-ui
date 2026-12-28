@@ -1,7 +1,7 @@
 /** The current page, from 0, and the number of rows on it. */
 export interface PaginationModel {
   page: number;
-  /** -1 shows every row. Default 25. */
+  /** -1 shows every row. Default 25, or the first of `pageSizeOptions` if they do not hold 25. */
   pageSize: number;
 }
 
@@ -24,7 +24,10 @@ export interface PaginationProps {
   onPaginationModelChange?(model: PaginationModel): void;
   /** With `server`, `rows` holds only the current page. Default `client`. */
   paginationMode?: "client" | "server";
-  /** The page sizes that a person can pick. -1 stands for all rows. Default 10, 25, 50 and 100. */
+  /**
+   * The page sizes that a person can pick. -1 stands for all rows. Default 10, 25, 50 and 100. If
+   * they do not hold 25, a table without a size in `initialState` starts with the first one.
+   */
   pageSizeOptions?: ReadonlyArray<number | { value: number; label: string }>;
   /**
    * Shows as many rows as fit without scrolling, and hides the list of page sizes. The table needs a
@@ -34,7 +37,8 @@ export interface PaginationProps {
   autoPageSize?: boolean;
   /**
    * The number of rows on the server, or -1 if it is unknown. It has no effect without
-   * `paginationMode="server"` or a `dataSource`.
+   * `paginationMode="server"` or a `dataSource`. With `paginationMode="server"`, pass `loading` while
+   * a page loads. Without it, the table takes the old rows for the rows of the new page.
    */
   rowCount?: number;
   /** Runs when `setRowCount` or a server gives another number of rows. */
