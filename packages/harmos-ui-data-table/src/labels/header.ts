@@ -1,32 +1,51 @@
 /** The texts of the column titles, their menus and the header filters. */
 export interface HeaderLabels {
+  /** Names the menu button in a column title for a screen reader. `title` is the column title. */
   columnMenu: (title: string) => string;
   /**
    * No part of the table shows this text or the next two. The keys stay, so the labels of an app keep
    * their type.
    */
   previousColumns: string;
+  /** No part of the table shows this text. The key stays, so the labels of an app keep their type. */
   nextColumns: string;
+  /** No part of the table shows this text. The key stays, so the labels of an app keep their type. */
   sortAndColumns: string;
   /** The name of the button above the rows that opens the sort menu. */
   sortRows: string;
+  /** The item that puts the smallest value first, in the column menu and the sort menu. */
   sortAscending: string;
+  /** The item that puts the largest value first, in the column menu and the sort menu. */
   sortDescending: string;
+  /** The item that ends the sort by a column, in the column menu and the sort menu. */
   unsort: string;
+  /** The item of the column menu that keeps the column in view at the start edge of the table. */
   pinToStart: string;
+  /** The item of the column menu that keeps the column in view at the end edge of the table. */
   pinToEnd: string;
+  /** The item of the column menu that lets a pinned column scroll with the others again. */
   unpin: string;
+  /** The item of the column menu that opens the filter panel for the column. */
   filterColumn: string;
+  /** The item of the column menu that hides the column. */
   hideColumn: string;
+  /** The item of the column menu that opens the columns panel. */
   manageColumns: string;
+  /** The item of the column menu that fits the width of the column to its content. */
   autosizeColumn: string;
+  /** The item of the column menu that groups the rows by the column. `title` is the column title. */
   groupBy: (title: string) => string;
+  /** The item of the column menu that ends the grouping by a column. `title` is its title. */
   stopGroupingBy: (title: string) => string;
   /** The title of the choice of an aggregation. */
   aggregation: string;
+  /** The choice under `aggregation` in the column menu that shows no result for the column. */
   noAggregation: string;
+  /** The button of the toolbar and the item of the column menu that add a computed column. */
   addComputedColumn: string;
+  /** The item of the column menu that opens the editor of a computed column. */
   editComputedColumn: string;
+  /** The item of the column menu that removes a computed column. */
   deleteComputedColumn: string;
   /** The name of the button in a title that shows the number of its filters. */
   activeFilters: (count: number) => string;
@@ -36,6 +55,10 @@ export interface HeaderLabels {
   computedColumnMark: string;
   /** The name of the mark on a column whose formula is wrong. The problem is a sentence. */
   computedColumnProblem: (problem: string) => string;
+  /**
+   * Names the edge of a column title that a person drags to change the width, for a screen reader.
+   * `title` is the column title.
+   */
   resizeColumn: (title: string) => string;
   /** Read aloud after a resize with the keyboard. The width is in pixels. */
   columnResized: (title: string, width: number) => string;
@@ -45,7 +68,14 @@ export interface HeaderLabels {
   columnMoveRejected: (title: string) => string;
   /** The name of the field under a title. */
   headerFilter: (title: string) => string;
+  /**
+   * Names the button beside a header filter that opens the list of operators, for a screen reader.
+   * `title` is the column title.
+   */
   headerFilterOperator: (title: string) => string;
+  /**
+   * Names the button that empties a header filter, for a screen reader. `title` is the column title.
+   */
   clearHeaderFilter: (title: string) => string;
 }
 
