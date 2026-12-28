@@ -11,7 +11,9 @@ export async function readPages<Doc>(
   folder: "components" | "data-table",
 ): Promise<ReadonlyArray<Doc>> {
   const base = new URL(`${folder}/`, CONTENT);
-  const files = readdirSync(base).filter((file) => file.endsWith(".ts"));
+  const files = readdirSync(base).filter(
+    (file) => file.endsWith(".ts") && !file.endsWith(".test.ts"),
+  );
   return Promise.all(
     files.map(async (file) => {
       const page: { default: Doc } = await import(new URL(file, base).href);

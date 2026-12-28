@@ -1,10 +1,10 @@
 import { GROUPS, type GroupName } from "../constants/groups";
 import { type ComponentDoc } from "../types/docs.types";
 
-const files = import.meta.glob<ComponentDoc>("./components/*.ts", {
-  eager: true,
-  import: "default",
-});
+const files = import.meta.glob<ComponentDoc>(
+  ["./components/*.ts", "!./components/*.test.ts"],
+  { eager: true, import: "default" },
+);
 
 /** Every component page, in alphabetical order. */
 export const COMPONENT_DOCS: ReadonlyArray<ComponentDoc> = Object.values(

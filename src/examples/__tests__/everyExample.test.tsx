@@ -13,9 +13,9 @@ import { SITE_THEME } from "../../constants/siteTheme";
 
 type ExampleModule = { default?: ComponentType };
 
-// The second pattern leaves out the test files of this folder.
+// The second pattern leaves out the test files, which are no examples.
 const modules = import.meta.glob<ExampleModule>(
-  ["../*/**/*.tsx", "!../__tests__/**"],
+  ["../*/**/*.tsx", "!../**/*.test.tsx"],
   { eager: false },
 );
 

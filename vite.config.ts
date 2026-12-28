@@ -6,7 +6,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [
     tanstackStart({
-      router: { quoteStyle: "double", semicolons: true },
+      router: {
+        quoteStyle: "double",
+        semicolons: true,
+        // A test next to a route file is no route.
+        routeFileIgnorePattern: "\\.test\\.",
+      },
       // Prerender mode: the build writes one HTML file per page into `dist/client`. It starts at the
       // routes without a parameter and follows every link, so it reaches each page of the menu.
       prerender: {

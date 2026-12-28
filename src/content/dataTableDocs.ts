@@ -5,10 +5,10 @@ import {
 import { type NameKind } from "../constants/nameTables";
 import { type DataTableDoc } from "../types/docs.types";
 
-const files = import.meta.glob<DataTableDoc>("./data-table/*.ts", {
-  eager: true,
-  import: "default",
-});
+const files = import.meta.glob<DataTableDoc>(
+  ["./data-table/*.ts", "!./data-table/*.test.ts"],
+  { eager: true, import: "default" },
+);
 
 const docs = Object.values(files).sort((a, b) => a.order - b.order);
 
