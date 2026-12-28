@@ -30,3 +30,91 @@ describe("the theme name of a component", () => {
     expect(getThemeCode(getComponent("Button"))).toContain("    Button: {");
   });
 });
+
+/** A component whose looks all have the values "a", "b" and "c". */
+function makeComponent(
+  defaults: ReadonlyArray<[look: string, defaultValue: string]>,
+  parts: ReadonlyArray<string> = ["root"],
+): ApiComponent {
+  return {
+    name: "Sample",
+    description: "",
+    packageName: "@romardoinog/harmos-ui",
+    props: defaults.map(([name, defaultValue]) => ({
+      name,
+      type: "string",
+      isRequired: false,
+      defaultValue,
+      description: "",
+    })),
+    elements: [],
+    parts,
+    looks: defaults.map(([name]) => ({ name, values: ['"a"', '"b"', '"c"'] })),
+    themeName: "Sample",
+  };
+}
+
+describe("the sample look of the theme code", () => {
+  it("sets the look in the default props and in a variant", () => {
+    const code = getThemeCode(makeComponent([["variant", '"a"']]));
+
+    expect(code).toBe(`const theme = createTheme({
+  components: {
+    Sample: {
+      defaultProps: { variant: "b" },
+      classes: { root: "shadow-sm" },
+      variants: [{ props: { variant: "b" }, classes: { root: "border-2" } }],
+    },
+  },
+});`);
+  });
+
+  it.each<[string, ReadonlyArray<[string, string]>, string]>([
+    [
+      "the first value when the default is another one",
+      [["variant", '"b"']],
+      'defaultProps: { variant: "a" }',
+    ],
+    [
+      "`variant` before the other looks",
+      [
+        ["color", '"a"'],
+        ["size", '"a"'],
+        ["variant", '"a"'],
+      ],
+      'defaultProps: { variant: "b" }',
+    ],
+    [
+      "another look before `color` without a `variant`",
+      [
+        ["color", '"a"'],
+        ["size", '"a"'],
+      ],
+      'defaultProps: { size: "b" }',
+    ],
+  ])("takes %s", (_, defaults, line) => {
+    expect(getThemeCode(makeComponent(defaults))).toContain(line);
+  });
+
+  it.each<[string, ReadonlyArray<[string, string]>]>([
+    ["no looks", []],
+    ["only a color", [["color", '"a"']]],
+  ])("is left out for a component with %s", (_, defaults) => {
+    expect(
+      getThemeCode(makeComponent(defaults)),
+    ).toBe(`const theme = createTheme({
+  components: {
+    Sample: {
+      classes: { root: "shadow-sm" },
+    },
+  },
+});`);
+  });
+
+  it.each([
+    [["input", "label"], 'classes: { input: "shadow-sm" }'],
+    [[], 'classes: { root: "shadow-sm" }'],
+  ])("styles the first part of %j, or else the root", (parts, line) => {
+    expect(getThemeCode(makeComponent([], parts))).toContain(line);
+  });
+});
