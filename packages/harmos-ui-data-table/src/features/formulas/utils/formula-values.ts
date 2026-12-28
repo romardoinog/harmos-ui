@@ -109,11 +109,15 @@ export function compareValues(a: FormulaScalar, b: FormulaScalar): number {
   return left.key < right.key ? -1 : 1;
 }
 
-/** Turns `NaN` and `Infinity` into an error, so no later step joins or compares them. */
+/**
+ * Turns `NaN`, `Infinity` and a date that does not exist into an error, so no later step joins or
+ * compares them.
+ */
 export function toFinite(
   value: FormulaScalar | FormulaError,
 ): FormulaScalar | FormulaError {
-  if (typeof value !== "number" || Number.isFinite(value)) return value;
+  const number = value instanceof Date ? value.getTime() : value;
+  if (typeof number !== "number" || Number.isFinite(number)) return value;
   return createFormulaError("#VALUE!", "The result is not a number.");
 }
 

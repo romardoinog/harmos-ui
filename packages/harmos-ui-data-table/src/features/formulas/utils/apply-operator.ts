@@ -104,7 +104,7 @@ export default function applyOperator(
       return compareValues(left, right) >= 0;
     default: {
       const date = calculateDate(operator, left, right);
-      if (date != null) return date;
+      if (date != null) return toFinite(date);
       const a = toNumber(left);
       if (isFormulaError(a)) return a;
       const b = toNumber(right);
