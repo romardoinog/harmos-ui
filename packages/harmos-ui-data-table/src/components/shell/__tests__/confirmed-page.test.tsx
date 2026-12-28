@@ -14,10 +14,7 @@ import {
   type GetRowsResponse,
 } from "../../../features/data-source/types";
 import { type FilterModel } from "../../../features/filtering/types";
-import {
-  type PaginationMeta,
-  type PaginationModel,
-} from "../../../features/pagination/types";
+import { type PaginationModel } from "../../../features/pagination/types";
 import { type SortModel } from "../../../features/sorting/types";
 import { DataTable } from "../../../index";
 import { ROWS_LABELS } from "../../../labels/rows";
@@ -445,14 +442,6 @@ const ORDER_CHANGES: ReadonlyArray<{
   },
 ];
 
-const CONTROLLED_METAS: ReadonlyArray<{
-  label: string;
-  paginationMeta: PaginationMeta;
-}> = [
-  { label: "hasNextPage true", paginationMeta: { hasNextPage: true } },
-  { label: "empty object", paginationMeta: {} },
-];
-
 describe("own no-next-page mark after walking past the last page", () => {
   it("sets hasNextPage to false and counts 15 rows after returning from empty page 3", async () => {
     const harness = renderServerTable();
@@ -541,30 +530,49 @@ describe("own no-next-page mark after walking past the last page", () => {
     expect(onPaginationMetaChange).toHaveBeenCalledWith({});
   });
 
-  it.each(CONTROLLED_METAS)(
-    "sets no mark and leaves onPaginationMetaChange uncalled when paginationMeta is $label",
-    async ({ paginationMeta }) => {
-      const onPaginationMetaChange = vi.fn();
-      const harness = renderServerTable({
-        paginationMeta,
-        onPaginationMetaChange,
-      });
+  it("sets no mark and leaves onPaginationMetaChange uncalled when paginationMeta sets hasNextPage true", async () => {
+    const onPaginationMetaChange = vi.fn();
+    const harness = renderServerTable({
+      paginationMeta: { hasNextPage: true },
+      onPaginationMetaChange,
+    });
 
-      await walkToEmptyPage(harness);
+    await walkToEmptyPage(harness);
 
-      expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
-      expect(harness.apiRef.current?.getPaginationMeta()).toEqual(
-        paginationMeta,
-      );
-      expect(onPaginationMetaChange).not.toHaveBeenCalled();
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
+    expect(harness.apiRef.current?.getPaginationMeta()).toEqual({
+      hasNextPage: true,
+    });
+    expect(onPaginationMetaChange).not.toHaveBeenCalled();
 
-      await harness.user.click(previousButton());
-      harness.finishLoad();
+    await harness.user.click(previousButton());
+    harness.finishLoad();
 
-      expect(harness.apiRef.current?.getPaginationModel().page).toBe(1);
-      expect(onPaginationMetaChange).not.toHaveBeenCalled();
-    },
-  );
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(1);
+    expect(onPaginationMetaChange).not.toHaveBeenCalled();
+  });
+
+  it("calls onPaginationMetaChange once with hasNextPage false when a constant empty paginationMeta is not mirrored", async () => {
+    const onPaginationMetaChange = vi.fn();
+    const harness = renderServerTable({
+      paginationMeta: {},
+      onPaginationMetaChange,
+    });
+
+    await walkToEmptyPage(harness);
+
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(2);
+    expect(onPaginationMetaChange).toHaveBeenCalledTimes(1);
+    expect(onPaginationMetaChange).toHaveBeenCalledWith({ hasNextPage: false });
+    expect(harness.apiRef.current?.getPaginationMeta()).toEqual({});
+    expect(isNextDisabled()).toBe(false);
+
+    await harness.user.click(previousButton());
+    harness.finishLoad();
+
+    expect(harness.apiRef.current?.getPaginationModel().page).toBe(1);
+    expect(onPaginationMetaChange).toHaveBeenCalledTimes(1);
+  });
 
   it("marks the end and clears it on page 1 with a dataSource returning no pageInfo or rowCount", async () => {
     const { dataSource, getRows, answer } = createSource();
