@@ -14,8 +14,8 @@ import { type ExampleDoc } from "../../types/docs.types";
 import { loadExample } from "../../utils/loadExample";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
-import ExampleBoundary from "../molecules/ExampleBoundary";
 import ExampleCardBar from "../molecules/ExampleCardBar";
+import LoadBoundary from "../molecules/LoadBoundary";
 
 const BOX_CLASSES = {
   component: "flex-wrap items-center p-5 sm:p-8",
@@ -173,7 +173,7 @@ export default function ExampleCard({
   let demo = PLACEHOLDER;
   if (loadingExample != null) {
     demo = (
-      <ExampleBoundary>
+      <LoadBoundary title="This example did not load">
         <Suspense fallback={PLACEHOLDER}>
           <RunningExample
             loadingExample={loadingExample}
@@ -181,7 +181,7 @@ export default function ExampleCard({
             kind={kind}
           />
         </Suspense>
-      </ExampleBoundary>
+      </LoadBoundary>
     );
   }
   return (

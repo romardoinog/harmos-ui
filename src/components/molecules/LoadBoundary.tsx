@@ -1,26 +1,28 @@
 import { Component, type ReactNode } from "react";
 import { Alert, AlertTitle, Button } from "@romardoinog/harmos-ui";
 
-interface ExampleBoundaryProps {
+interface LoadBoundaryProps {
+  /** The title of the message, for example "This example did not load". */
+  title: string;
   children: ReactNode;
 }
 
-interface ExampleBoundaryState {
+interface LoadBoundaryState {
   hasError: boolean;
 }
 
 /**
- * Shows a message and a button that loads the page again in place of an example that fails to load
- * or to render, so the rest of the page stays on screen. It is a class, because React has no hook
+ * Shows a message and a button that loads the page again in place of a part that fails to load or
+ * to render, so the rest of the page stays on screen. It is a class, because React has no hook
  * that catches an error of the children.
  */
-export default class ExampleBoundary extends Component<
-  ExampleBoundaryProps,
-  ExampleBoundaryState
+export default class LoadBoundary extends Component<
+  LoadBoundaryProps,
+  LoadBoundaryState
 > {
-  state: ExampleBoundaryState = { hasError: false };
+  state: LoadBoundaryState = { hasError: false };
 
-  static getDerivedStateFromError(): ExampleBoundaryState {
+  static getDerivedStateFromError(): LoadBoundaryState {
     return { hasError: true };
   }
 
@@ -28,7 +30,7 @@ export default class ExampleBoundary extends Component<
     if (!this.state.hasError) return this.props.children;
     return (
       <Alert severity="error">
-        <AlertTitle>This example did not load</AlertTitle>
+        <AlertTitle>{this.props.title}</AlertTitle>
         <p className="mb-3">
           The connection may be down, or the site may have a new version.
         </p>

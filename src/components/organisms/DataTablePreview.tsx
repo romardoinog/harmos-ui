@@ -3,6 +3,7 @@ import { Skeleton, Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 import { ClientOnly, Link } from "@tanstack/react-router";
 
 import { getPageLink } from "../../utils/getPageLink";
+import LoadBoundary from "../molecules/LoadBoundary";
 
 // The data table is its own package, so the home page loads it after the first paint.
 const Orders = lazy(() => import("../../examples/home/Orders"));
@@ -35,9 +36,11 @@ export default function DataTablePreview() {
       {/* The HTML file of the build holds the placeholder. Without `ClientOnly`, the build would wait
           for the table and write it into the file, and the page would need its code before the first paint. */}
       <ClientOnly fallback={PLACEHOLDER}>
-        <Suspense fallback={PLACEHOLDER}>
-          <Orders />
-        </Suspense>
+        <LoadBoundary title="The table did not load">
+          <Suspense fallback={PLACEHOLDER}>
+            <Orders />
+          </Suspense>
+        </LoadBoundary>
       </ClientOnly>
       <Typography variant="body2" color="muted">
         A card shows every column. For a compact card, see{" "}

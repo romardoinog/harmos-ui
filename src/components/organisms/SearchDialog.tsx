@@ -15,6 +15,7 @@ import {
 } from "@romardoinog/harmos-ui";
 
 import { HEADER_BUTTON } from "../../constants/headerButton";
+import LoadBoundary from "../molecules/LoadBoundary";
 
 import { Search } from "lucide-react";
 
@@ -104,18 +105,21 @@ export default function SearchDialog() {
         <DialogTitle className="max-sm:pt-4">Search</DialogTitle>
         {/* The results scroll and not the whole content, so the field stays in view. */}
         <DialogContent className="flex flex-col">
-          <Suspense
-            fallback={
-              <Skeleton
-                variant="rounded"
-                width="100%"
-                // The height of the search field, which is higher where a finger points.
-                className="h-10 pointer-coarse:h-11"
-              />
-            }
-          >
-            <SearchForm onClose={() => setIsOpen(false)} />
-          </Suspense>
+          {/* Without it, a form that does not load would replace the whole site with the error page. */}
+          <LoadBoundary title="The search did not load">
+            <Suspense
+              fallback={
+                <Skeleton
+                  variant="rounded"
+                  width="100%"
+                  // The height of the search field, which is higher where a finger points.
+                  className="h-10 pointer-coarse:h-11"
+                />
+              }
+            >
+              <SearchForm onClose={() => setIsOpen(false)} />
+            </Suspense>
+          </LoadBoundary>
         </DialogContent>
       </Dialog>
     </>
