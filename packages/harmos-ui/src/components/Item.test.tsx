@@ -222,6 +222,23 @@ describe("Item with actions and attributes of the app", () => {
     },
   );
 
+  it.each<{ name: string; props: Partial<ItemProps>; value: string }>([
+    { name: "aria-hidden", props: { "aria-hidden": true }, value: "true" },
+    { name: "aria-busy", props: { "aria-busy": true }, value: "true" },
+    { name: "aria-live", props: { "aria-live": "polite" }, value: "polite" },
+  ])(
+    "keeps $name on the box around a link, because it describes the whole box",
+    ({ name, props, value }) => {
+      const box = renderBox({ ...props, render: <a href="/rooms/12" /> });
+
+      // A role query skips a hidden item, and a hidden link has no name to search for.
+      const link = screen.getByRole("link", { hidden: true });
+
+      expect(box.getAttribute(name)).toBe(value);
+      expect(link.hasAttribute(name)).toBe(false);
+    },
+  );
+
   it("keeps aria-label on the box without render", () => {
     const box = renderBox({ "aria-label": "Meeting room" });
 

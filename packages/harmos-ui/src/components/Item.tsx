@@ -77,7 +77,8 @@ export interface ItemProps
   /**
    * Another element for the item, for example `<a href="…" />`. With `actions`, the link stands
    * around the title, because a link can't hold a button. A click on the item still opens it, and
-   * the `aria-*` props go to the link. If the item has an `onClick`, use a
+   * the `aria-*` props go to the link. Only `aria-hidden`, `aria-busy` and `aria-live` stay on the
+   * item. If the item has an `onClick`, use a
    * `<button type="button" />`, so that the keyboard reaches it.
    */
   render?: useRender.RenderProp;
@@ -90,13 +91,21 @@ function isPressable(render: ItemProps["render"]) {
   return render.type === "a" || render.type === "button";
 }
 
-/** Splits the `aria-*` props from the others. */
+/** These describe the whole box: a hidden item hides its actions too. */
+const BOX_ARIA_PROPS: ReadonlySet<string> = new Set([
+  "aria-hidden",
+  "aria-busy",
+  "aria-live",
+]);
+
+/** Splits the `aria-*` props of the link from the props of the box. */
 function splitAriaProps(props: Record<string, unknown>) {
   const ariaProps: Record<string, unknown> = {};
   const boxProps: Record<string, unknown> = {};
   for (const name in props) {
-    const target = name.startsWith("aria-") ? ariaProps : boxProps;
-    target[name] = props[name];
+    const isForLink = name.startsWith("aria-") && !BOX_ARIA_PROPS.has(name);
+    if (isForLink) ariaProps[name] = props[name];
+    else boxProps[name] = props[name];
   }
   return { ariaProps, boxProps };
 }
