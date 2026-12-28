@@ -22,11 +22,12 @@ interface Order {
   id: number;
   customer: string;
   total: number;
+  status: string;
 }
 
 const ORDERS: ReadonlyArray<Order> = [
-  { id: 1, customer: "Ben", total: 80 },
-  { id: 2, customer: "Ann", total: 120 },
+  { id: 1, customer: "Ben", total: 80, status: "paid" },
+  { id: 2, customer: "Ann", total: 120, status: "open" },
 ];
 
 const COLUMNS: ReadonlyArray<DataTableColumn<Order>> = [
@@ -185,6 +186,74 @@ describe("Sort in the toolbar of a table with columns", () => {
       toolbar.queryByRole("button", { name: HEADER_LABELS.sortRows }),
     ).toBeNull();
   });
+
+  it("adds Customer and Total to the sort model and shows badge 2 when multipleColumnsSortingMode is always", async () => {
+    const { api, user } = renderOrders({
+      layout: "table",
+      multipleColumnsSortingMode: "always",
+    });
+
+    const button = sortButton();
+    await user.click(button);
+    await user.click(
+      await screen.findByRole("menuitemcheckbox", { name: "Customer" }),
+    );
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Total" }));
+
+    expect(api().getSortModel()).toEqual([
+      { field: "customer", sort: "asc" },
+      { field: "total", sort: "asc" },
+    ]);
+    const badge = button.parentElement;
+    if (badge == null) throw new Error("no badge");
+    expect(within(badge).getByText("2")).toBeDefined();
+  });
+
+  it("sorts descending first and omits Unsort when sortingOrder is ['desc', 'asc']", async () => {
+    const { api, user } = renderOrders({
+      layout: "table",
+      sortingOrder: ["desc", "asc"],
+    });
+
+    await user.click(sortButton());
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "Total" }),
+    );
+
+    expect(api().getSortModel()).toEqual([{ field: "total", sort: "desc" }]);
+    expect(
+      screen.getByRole("menuitemradio", { name: HEADER_LABELS.sortDescending }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("menuitem", { name: HEADER_LABELS.unsort }),
+    ).toBeNull();
+  });
+
+  it("omits a column hidden by columnVisibilityModel from the Sort menu", async () => {
+    const { user } = renderOrders({
+      layout: "table",
+      columns: [...COLUMNS, { field: "status", headerName: "Status" }],
+      columnVisibilityModel: { status: false },
+    });
+
+    await user.click(sortButton());
+
+    const items = await screen.findAllByRole("menuitemradio");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Customer",
+      "Total",
+    ]);
+    expect(screen.queryByRole("menuitemradio", { name: "Status" })).toBeNull();
+  });
+
+  it("shows no Sort button when showToolbar is false", () => {
+    renderOrders({ layout: "table", showToolbar: false });
+
+    expect(screen.queryByRole("toolbar")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: HEADER_LABELS.sortRows }),
+    ).toBeNull();
+  });
 });
 
 describe("order of the one-row toolbar with actions of the app", () => {
@@ -202,5 +271,24 @@ describe("order of the one-row toolbar with actions of the app", () => {
       toolbar.getByRole("button", { name: PANELS_LABELS.search }),
       toolbar.getByRole("button", { name: ROWS_LABELS.moreActions }),
     ]);
+  });
+
+  it("shows no More actions button and leaves Search as the last button when More has no action", () => {
+    renderOrders({
+      layout: "cards",
+      disableDensitySelector: true,
+      disablePivoting: true,
+      disableComputedColumns: true,
+      columns: COLUMNS.map((column) => ({ ...column, disableExport: true })),
+    });
+
+    const toolbar = within(screen.getByRole("toolbar"));
+    expect(
+      toolbar.queryByRole("button", { name: ROWS_LABELS.moreActions }),
+    ).toBeNull();
+    const buttons = toolbar.getAllByRole("button");
+    expect(buttons.at(-1)).toBe(
+      toolbar.getByRole("button", { name: PANELS_LABELS.search }),
+    );
   });
 });
