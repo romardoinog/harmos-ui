@@ -13,11 +13,12 @@ import {
 } from "../constants/groups";
 import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
+import toolbarDoc from "../content/data-table/toolbar";
 import {
   DATA_TABLE_DOCS,
   DATA_TABLE_DOCS_BY_SECTION,
 } from "../content/dataTableDocs";
-import { NAV_CATEGORIES } from "../content/navCategories";
+import { NAV_CATEGORIES, type NavGroup } from "../content/navCategories";
 import { API } from "../generated/api";
 import { getRouter } from "../router";
 import { type DataTableDoc } from "../types/docs.types";
@@ -67,7 +68,7 @@ function getButtons(
   );
 }
 
-/** Returns every category or group `<button>` and section `<p>` of the menu, in order. */
+/** Returns every `<button>` and `<p>` label in the menu, in order. */
 function getMenuLabels(
   menu: string,
 ): Array<{ tag: "button" | "p"; text: string }> {
@@ -80,14 +81,47 @@ function getMenuLabels(
   );
 }
 
-/** Returns every page path listed in `NAV_CATEGORIES`, in menu order. */
-function getNavPaths(): Array<string> {
-  return NAV_CATEGORIES.flatMap(({ sections }) =>
-    sections.flatMap(({ pages, groups }) => [
-      ...pages.map(({ path }) => path),
-      ...groups.flatMap((group) => group.pages.map(({ path }) => path)),
-    ]),
-  );
+/** Returns every page path listed in `groups` and the groups below them, in menu order. */
+function getNavPaths(
+  groups: ReadonlyArray<NavGroup> = NAV_CATEGORIES,
+): Array<string> {
+  return groups.flatMap(({ pages, groups: children }) => [
+    ...pages.map(({ path }) => path),
+    ...getNavPaths(children),
+  ]);
+}
+
+/** Returns the open titles, closed titles, visible page paths and hidden page paths for `openKeys`. */
+function getVisibleMenuState(
+  openKeys: ReadonlySet<string>,
+  groups: ReadonlyArray<NavGroup> = NAV_CATEGORIES,
+): {
+  expanded: Array<string>;
+  collapsed: Array<string>;
+  visiblePaths: Array<string>;
+  hiddenPaths: Array<string>;
+} {
+  const expanded: Array<string> = [];
+  const collapsed: Array<string> = [];
+  const visiblePaths: Array<string> = [];
+  const hiddenPaths: Array<string> = [];
+
+  for (const group of groups) {
+    if (openKeys.has(group.key)) {
+      expanded.push(group.title);
+      visiblePaths.push(...group.pages.map(({ path }) => path));
+      const child = getVisibleMenuState(openKeys, group.groups);
+      expanded.push(...child.expanded);
+      collapsed.push(...child.collapsed);
+      visiblePaths.push(...child.visiblePaths);
+      hiddenPaths.push(...child.hiddenPaths);
+    } else {
+      collapsed.push(group.title);
+      hiddenPaths.push(...getNavPaths([group]));
+    }
+  }
+
+  return { expanded, collapsed, visiblePaths, hiddenPaths };
 }
 
 /** Returns the HTML after the closing `</header>` tag, or null if missing. */
@@ -236,13 +270,17 @@ describe("the pages of the site", () => {
   });
 });
 
-/** Returns every `<button>` inside a `<nav aria-label="On this page">`. */
-function getSectionPickerButtons(html: string): Array<string> {
-  const navs = Array.from(
+/** Returns the HTML of every `<nav aria-label="On this page">`. */
+function getTocNavs(html: string): Array<string> {
+  return Array.from(
     html.matchAll(/<nav\b[^>]*aria-label="On this page"[^>]*>[\s\S]*?<\/nav>/g),
     (match) => match[0],
   );
-  return navs.flatMap((nav) =>
+}
+
+/** Returns every `<button>` inside a `<nav aria-label="On this page">`. */
+function getSectionPickerButtons(html: string): Array<string> {
+  return getTocNavs(html).flatMap((nav) =>
     Array.from(
       nav.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g),
       (match) => match[0],
@@ -265,6 +303,33 @@ describe("the section picker", () => {
     );
 
     expect(trigger).toBeDefined();
+  });
+
+  it("renders the On this page list with its links and no aria-current on /data-table/toolbar", async () => {
+    const html = await renderPage("/data-table/toolbar");
+    const tocList = getTocNavs(html).find((nav) =>
+      /<p\b[^>]*>On this page<\/p>/.test(nav),
+    );
+
+    expect(tocList).toBeDefined();
+    if (tocList == null) return;
+
+    const links = getLinks(tocList);
+    const expectedExampleLinks = toolbarDoc.examples.map(({ file, title }) => ({
+      href: `#${file}`,
+      text: title,
+    }));
+
+    expect(links.length).toBeGreaterThan(expectedExampleLinks.length);
+    expect(links).toEqual(expect.arrayContaining(expectedExampleLinks));
+    expect(links).toContainEqual({ href: "#api-Toolbar", text: "Toolbar API" });
+
+    const linkTags = Array.from(
+      tocList.matchAll(/<a\b[^>]*>/g),
+      (match) => match[0],
+    );
+    expect(linkTags).toHaveLength(links.length);
+    expect(linkTags.filter((tag) => tag.includes("aria-current"))).toEqual([]);
   });
 });
 
@@ -389,20 +454,19 @@ describe("the menu of the docs pages", () => {
         "/guides/installation",
         "/components",
         "/data-table",
-        "/data-table/start",
         "/data-table/sorting",
-        "/data-table/parts",
-        "/data-table/toolbar",
-        "/data-table/replace-parts",
-        "/data-table/look",
-        "/data-table/agent-guide",
       ]),
     );
     expect(links).not.toContain("/components/button");
+    expect(links).not.toContain("/data-table/start");
+    expect(links).not.toContain("/data-table/parts");
+    expect(links).not.toContain("/data-table/look");
+    expect(links).not.toContain("/data-table/agent-guide");
 
-    const partsIndex = links.indexOf("/data-table/parts");
-    const toolbarIndex = links.indexOf("/data-table/toolbar");
-    const replacePartsIndex = links.indexOf("/data-table/replace-parts");
+    const partsLinks = getMenuLinks(await renderPage("/data-table/parts"));
+    const partsIndex = partsLinks.indexOf("/data-table/parts");
+    const toolbarIndex = partsLinks.indexOf("/data-table/toolbar");
+    const replacePartsIndex = partsLinks.indexOf("/data-table/replace-parts");
     expect(partsIndex).toBeGreaterThan(-1);
     expect(partsIndex).toBeLessThan(toolbarIndex);
     expect(toolbarIndex).toBeLessThan(replacePartsIndex);
@@ -430,39 +494,62 @@ describe("the menu of the docs pages", () => {
       DATA_TABLE_SECTIONS.find(({ title }) => title === "Features")?.groups ??
       [];
 
-    expect(
-      labels.filter(({ tag }) => tag === "p").map(({ text }) => text),
-    ).toEqual(["Start", "Features", "Components", "Customization"]);
+    expect(labels.filter(({ tag }) => tag === "p")).toEqual([]);
 
     expect(labels).toEqual([
       { tag: "button", text: "Guides" },
       { tag: "button", text: "Components" },
       ...GROUPS.map((text) => ({ tag: "button" as const, text })),
       { tag: "button", text: "Data table" },
-      { tag: "p", text: "Start" },
-      { tag: "p", text: "Features" },
+      { tag: "button", text: "Start" },
+      { tag: "button", text: "Features" },
       ...featureGroups.map((text) => ({ tag: "button" as const, text })),
-      { tag: "p", text: "Components" },
-      { tag: "p", text: "Customization" },
+      { tag: "button", text: "Components" },
+      { tag: "button", text: "Customization" },
     ]);
   });
 
   it.each([
     {
       path: "/components/button",
-      openCategories: ["Guides", "Components"],
-      openGroup: "Inputs",
-      openGroupKey: "components:Inputs",
+      openTitles: ["Guides", "Components", "Inputs"],
+      openKeys: ["guides", "components", "components:Inputs"],
     },
     {
       path: "/data-table/sorting",
-      openCategories: ["Guides", "Components", "Data table"],
-      openGroup: "Sort, filter and page",
-      openGroupKey: "data-table:Sort, filter and page",
+      openTitles: [
+        "Guides",
+        "Components",
+        "Data table",
+        "Features",
+        "Sort, filter and page",
+      ],
+      openKeys: [
+        "guides",
+        "components",
+        "data-table",
+        "data-table:Features",
+        "data-table:Features:Sort, filter and page",
+      ],
+    },
+    {
+      path: "/data-table/look",
+      openTitles: ["Guides", "Components", "Data table", "Customization"],
+      openKeys: [
+        "guides",
+        "components",
+        "data-table",
+        "data-table:Customization",
+      ],
+    },
+    {
+      path: "/data-table",
+      openTitles: ["Guides", "Components", "Data table"],
+      openKeys: ["guides", "components", "data-table"],
     },
   ])(
-    "opens only $openGroup on $path and keeps every other group closed",
-    async ({ path, openCategories, openGroup, openGroupKey }) => {
+    "opens only the titles above $path and keeps every other title closed",
+    async ({ path, openTitles, openKeys }) => {
       const html = await renderPage(path);
       const menu = getMenus(html)[0];
 
@@ -477,24 +564,18 @@ describe("the menu of the docs pages", () => {
         .filter(({ openTag }) => openTag.includes('aria-expanded="false"'))
         .map(({ text }) => text);
 
-      expect(expanded).toEqual([...openCategories, openGroup]);
-      expect(expanded.length + collapsed.length).toBe(buttons.length);
-      expect(collapsed).not.toContain(openGroup);
+      const expected = getVisibleMenuState(new Set(openKeys));
 
-      const links = new Set(getMenuLinks(html));
-      const allGroups = NAV_CATEGORIES.flatMap(({ sections }) =>
-        sections.flatMap(({ groups }) => groups),
-      );
-      for (const group of allGroups) {
-        if (group.key === openGroupKey) {
-          for (const page of group.pages) {
-            expect(links.has(page.path)).toBe(true);
-          }
-        } else {
-          for (const page of group.pages) {
-            expect(links.has(page.path)).toBe(false);
-          }
-        }
+      expect(expected.expanded).toEqual(openTitles);
+      expect(expanded).toEqual(openTitles);
+      expect(collapsed).toEqual(expected.collapsed);
+      expect(expanded.length + collapsed.length).toBe(buttons.length);
+
+      const links = getMenuLinks(html);
+      expect(links).toEqual(expected.visiblePaths);
+      const linkSet = new Set(links);
+      for (const hiddenPath of expected.hiddenPaths) {
+        expect(linkSet.has(hiddenPath)).toBe(false);
       }
     },
   );
