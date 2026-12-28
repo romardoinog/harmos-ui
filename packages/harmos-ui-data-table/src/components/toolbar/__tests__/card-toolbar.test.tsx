@@ -83,7 +83,7 @@ function CustomToolbar() {
 afterEach(cleanup);
 
 describe("CardToolbar", () => {
-  it("renders one no-wrap row with checkbox, Columns, Filters, Sort, More actions, Search in order", () => {
+  it("renders one no-wrap row with checkbox, Columns, Filters, Sort, Search, More actions in order", () => {
     renderOrders({
       layout: "cards",
       showToolbar: true,
@@ -100,8 +100,8 @@ describe("CardToolbar", () => {
       within(toolbar).getByRole("button", { name: PANELS_LABELS.columns }),
       within(toolbar).getByRole("button", { name: PANELS_LABELS.filters }),
       within(toolbar).getByRole("button", { name: HEADER_LABELS.sortRows }),
-      within(toolbar).getByRole("button", { name: ROWS_LABELS.moreActions }),
       within(toolbar).getByRole("button", { name: PANELS_LABELS.search }),
+      within(toolbar).getByRole("button", { name: ROWS_LABELS.moreActions }),
     ];
 
     for (let index = 0; index < controls.length - 1; index += 1) {
@@ -237,8 +237,8 @@ describe("CardToolbar", () => {
       }),
     ).toBeNull();
     expect(
-      within(toolbar).queryByRole("button", { name: HEADER_LABELS.sortRows }),
-    ).toBeNull();
+      within(toolbar).getByRole("button", { name: HEADER_LABELS.sortRows }),
+    ).toBeDefined();
   });
 
   it("keeps the same focused search box with its value when layout changes from cards to table", async () => {

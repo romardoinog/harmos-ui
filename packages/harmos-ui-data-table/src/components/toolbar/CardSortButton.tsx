@@ -43,8 +43,9 @@ function SortText({ field, sort }: SortItem) {
 }
 
 /**
- * The button that sorts the cards, because cards have no titles with a menu. It shows the number of
- * the sorted columns, and draws nothing if a person can sort by no shown column.
+ * The button that sorts the rows in every layout. Cards and the list view need it, because they have
+ * no column titles to click. It shows the number of the sorted columns, and draws nothing if a person
+ * can sort by no shown column.
  */
 export default function CardSortButton() {
   const { sortRows } = useLabels();

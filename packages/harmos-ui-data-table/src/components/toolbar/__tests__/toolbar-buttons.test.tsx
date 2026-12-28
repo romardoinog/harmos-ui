@@ -67,7 +67,7 @@ describe("toolbar button sizing, grouping and tone", () => {
     if (group === null) return;
 
     const buttons = within(group).getAllByRole("button");
-    expect(buttons).toHaveLength(8);
+    expect(buttons).toHaveLength(9);
     for (const button of buttons) {
       for (const className of [...SMALL_SIZE_CLASSES, ...TONE_CLASSES]) {
         expect(button.classList.contains(className)).toBe(true);

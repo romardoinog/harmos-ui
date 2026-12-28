@@ -46,7 +46,7 @@ export interface QuickFilterProps {
 /** The field is at least 40 spacing steps wide, but never wider than a narrow row, which would cut it. */
 const DEFAULT_WIDTH = "min-w-[min(--spacing(40),100%)] flex-1 @2xl:max-w-72";
 
-/** Gives the closed search the same gap to the frame as the first button of the toolbar. */
+/** Gives a closed search at the end the gap of the first button. `MoreActions` after it undoes it. */
 const END_MARGIN = "-me-(--edge-shift)";
 
 /**

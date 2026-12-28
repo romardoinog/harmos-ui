@@ -94,8 +94,8 @@ export function getCardToolbarParts({
       <CardSortButton />
     </div>,
     isNarrow || shown == null ? null : (
-      // Buttons that need more room than the row has scroll here, so the search stays in view. The
-      // padding keeps their focus rings visible.
+      // Buttons that need more room than the row has scroll here, so the search and `MoreActions`
+      // stay in view. The padding keeps their focus rings visible.
       <div
         key="card-actions"
         className="-my-1 flex min-w-0 items-center gap-1.5 overflow-x-auto p-1"
@@ -103,7 +103,7 @@ export function getCardToolbarParts({
         {shown}
       </div>
     ),
-    <MoreActions key="more" actions={isNarrow ? shown : null} />,
     search,
+    <MoreActions key="more" actions={isNarrow ? shown : null} />,
   ];
 }

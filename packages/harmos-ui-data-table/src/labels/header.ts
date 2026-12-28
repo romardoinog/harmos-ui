@@ -8,7 +8,7 @@ export interface HeaderLabels {
   previousColumns: string;
   nextColumns: string;
   sortAndColumns: string;
-  /** The name of the button that opens the sort menu of the cards. */
+  /** The name of the button above the rows that opens the sort menu. */
   sortRows: string;
   sortAscending: string;
   sortDescending: string;

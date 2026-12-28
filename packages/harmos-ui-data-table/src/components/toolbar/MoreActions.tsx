@@ -26,6 +26,13 @@ const PANEL_NAMES = { [DROPDOWN_TRIGGER_ATTRIBUTE]: "pivot computedColumn" };
 /** A button in the popover is a row with its icon and its text. */
 const ITEM = "w-full justify-start text-start text-ink";
 
+/**
+ * The button is the last one of the row, so its end margin puts it at the usual distance to the
+ * frame. The search before it has the same end margin, for a row that ends with the search. The start
+ * margin undoes that one, so the two buttons keep the gap of the toolbar and do not overlap.
+ */
+const EDGE_MARGINS = "ms-(--edge-shift) -me-(--edge-shift)";
+
 /** Whether there can be a change to take back: an edit, or a step of an app that uses the history. */
 export function hasHistory({ store }: Table): boolean {
   const { columns, historyStackSize, onUndo, onRedo } = store.getProps();
@@ -67,7 +74,7 @@ function MorePopover({ actions }: MoreActionsProps) {
       trigger={
         <ToolbarButton
           startIcon={<KebabIcon />}
-          className="px-0 pointer-coarse:px-0"
+          className={`px-0 pointer-coarse:px-0 ${EDGE_MARGINS}`}
           {...PANEL_NAMES}
           {...getTriggerContent(null, labels.moreActions)}
         />
@@ -101,8 +108,8 @@ function MorePopover({ actions }: MoreActionsProps) {
 }
 
 /**
- * The button of the card toolbar that opens the actions without a place in its row. It draws nothing
- * if there is no such action.
+ * The last button of the one-row toolbar. It opens the actions without a place in that row, and draws
+ * nothing if there is no such action.
  */
 export default function MoreActions({ actions }: MoreActionsProps) {
   const hasOwnActions = useTableValue(hasTableActions);

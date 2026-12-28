@@ -106,7 +106,7 @@ export interface CardSortMenuProps {
 }
 
 /**
- * The sort menu of the cards: the columns to sort by, and the directions of each sorted column. Its
+ * The menu of the sort button: the columns to sort by, and the directions of each sorted column. Its
  * code loads at the first press on the button, see `CardSortButton`.
  */
 export default function CardSortMenu({

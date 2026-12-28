@@ -708,6 +708,7 @@ describe("toolbar container and solid icons", () => {
     renderTable({
       disableColumnSelector: true,
       disableColumnFilter: true,
+      disableColumnSorting: true,
       disablePivoting: true,
       disableComputedColumns: true,
       disableDensitySelector: true,

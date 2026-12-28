@@ -5,6 +5,7 @@ import { useTableValue } from "../../core/table-context";
 import isNarrowTable from "../../core/utils/is-narrow-table";
 import showsCards from "../../core/utils/shows-cards";
 import { CARD_LAYOUT_WIDTH } from "../../features/row-layout/constants";
+import CardSortButton from "./CardSortButton";
 import { getCardToolbarParts } from "./CardToolbar";
 import ColumnsPanelTrigger from "./ColumnsPanelTrigger";
 import ComputedColumnsPanelTrigger from "./ComputedColumnsPanelTrigger";
@@ -80,6 +81,7 @@ function getTableToolbarParts({
       <div className={GROUP}>
         <ColumnsPanelTrigger />
         <FilterPanelTrigger />
+        <CardSortButton />
         <PivotPanelTrigger />
         <ComputedColumnsPanelTrigger />
       </div>

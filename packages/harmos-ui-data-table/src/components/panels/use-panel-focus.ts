@@ -25,8 +25,8 @@ function isTouchScreen() {
 }
 
 /**
- * The sort button above cards. It is the one button of its group that opens a menu, so its
- * `aria-haspopup` tells it apart from the triggers of the panels.
+ * The sort button. It is the first button of the toolbar that opens a menu, so its `aria-haspopup`
+ * tells it apart from the triggers of the panels before it.
  */
 const SORT_BUTTON = '[data-toolbar-group] button[aria-haspopup="menu"]';
 

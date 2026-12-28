@@ -17,7 +17,7 @@ export const EDGE_FOCUS = "[--focus-offset:calc(var(--focus-width)*-1)]";
 export const TOOLBAR_TONE =
   "text-(--toolbar-tone) [--toolbar-tone:var(--color-muted)] hover:[--toolbar-tone:var(--color-ink)] focus-visible:[--toolbar-tone:var(--color-ink)] aria-expanded:[--toolbar-tone:var(--color-ink)]";
 
-/** Replaces the muted colour of `TOOLBAR_TONE` in a button whose filter hides rows. */
+/** Replaces the muted colour of `TOOLBAR_TONE` in a button whose filter, search or sort is active. */
 export const ACTIVE_TONE = "[--toolbar-tone:var(--color-ink)]";
 
 /** Makes a button of the toolbar at least 40px high and wide for a finger. */
