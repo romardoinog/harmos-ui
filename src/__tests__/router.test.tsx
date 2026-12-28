@@ -454,16 +454,37 @@ function getSubheadings(fragment: string): Array<string> {
   );
 }
 
+/** Returns the level and text of every heading (`h1` to `h6`) in an HTML fragment, in order. */
+function getHeadings(fragment: string): Array<{ level: number; text: string }> {
+  return Array.from(
+    fragment.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g),
+    (match) => ({
+      level: Number(match[1]),
+      text: (match[2] ?? "").replace(/<[^>]+>/g, ""),
+    }),
+  );
+}
+
+/** Returns the HTML after the `h2` heading "Every component", or null if missing. */
+function sliceAfterEveryComponent(html: string): string | null {
+  const headingEnd = "Every component</h2>";
+  const headingStart = html.indexOf(headingEnd);
+  if (headingStart === -1) return null;
+  return html.slice(headingStart + headingEnd.length);
+}
+
 describe("the list of every page", () => {
   it("is the same on the home page and on /components, with the data table after the components", async () => {
     const home = getMain(await renderPage("/"));
     const index = getMain(await renderPage("/components"));
-    const headingEnd = "Every component</h2>";
-    const headingStart = home.indexOf(headingEnd);
+    const homeList = sliceAfterEveryComponent(home);
+    const indexList = sliceAfterEveryComponent(index);
 
-    expect(headingStart).toBeGreaterThan(-1);
-    const homeList = home.slice(headingStart + headingEnd.length);
-    const links = getLinks(index);
+    expect(homeList).not.toBeNull();
+    expect(indexList).not.toBeNull();
+    if (homeList == null || indexList == null) return;
+
+    const links = getLinks(indexList);
     const hrefs = links.map(({ href }) => href);
 
     expect(hrefs).toContain("/components/button");
@@ -477,8 +498,33 @@ describe("the list of every page", () => {
 
     const headings = [...GROUPS, "Data table", ...DATA_TABLE_GROUPS];
     expect(getSubheadings(homeList)).toEqual(headings);
-    expect(getSubheadings(index)).toEqual(headings);
+    expect(getSubheadings(indexList)).toEqual(headings);
   });
+});
+
+describe("the heading levels", () => {
+  it.each(["/", "/components", "/data-table"])(
+    "starts with one h1 and never skips a heading level inside <main> on %s",
+    async (path) => {
+      const main = getMain(await renderPage(path));
+      const headings = getHeadings(main);
+
+      expect(headings[0]?.level).toBe(1);
+      expect(headings.filter(({ level }) => level === 1)).toHaveLength(1);
+
+      const skipped: Array<string> = [];
+      for (let index = 1; index < headings.length; index += 1) {
+        const previous = headings[index - 1];
+        const current = headings[index];
+        if (previous && current && current.level > previous.level + 1) {
+          skipped.push(
+            `h${previous.level} "${previous.text}" -> h${current.level} "${current.text}"`,
+          );
+        }
+      }
+      expect(skipped).toEqual([]);
+    },
+  );
 });
 
 /** Returns the HTML of `<section ... aria-label="Components in use">...</section>`, or null if missing. */

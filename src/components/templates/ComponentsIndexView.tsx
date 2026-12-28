@@ -16,11 +16,16 @@ export default function ComponentsIndexView() {
         <Typography className="max-w-2xl" color="muted">
           {COMPONENT_DOCS.length} pages of the package @romardoinog/harmos-ui,
           and {DATA_TABLE_DOCS.length} pages of the package
-          @romardoinog/harmos-ui-data-table. They show live examples, their code
-          and the API.
+          @romardoinog/harmos-ui-data-table. Most pages show live examples,
+          their code and the API.
         </Typography>
       </header>
-      <SiteIndex />
+      <section className="flex flex-col gap-6">
+        <Typography variant="h5" render={<h2 />}>
+          Every component
+        </Typography>
+        <SiteIndex />
+      </section>
     </div>
   );
 }

@@ -166,7 +166,7 @@ export default function HomeView() {
       </Section>
       <Section
         title="Every component"
-        text="The pages of both packages show live examples, their code and the API."
+        text="Most pages of both packages show live examples, their code and the API."
         action={null}
       >
         <SiteIndex />
