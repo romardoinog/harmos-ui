@@ -22,11 +22,16 @@ export type MenubarProps = Styled<BaseMenubar.Props, "root">;
 
 /** A row of menus, as in a desktop app. It holds one `MenubarMenu` per menu. */
 export default function Menubar(inProps: MenubarProps) {
-  const { className, classes, ...props } = useThemeProps("Menubar", inProps);
+  const {
+    orientation = "horizontal",
+    className,
+    classes,
+    ...props
+  } = useThemeProps("Menubar", inProps);
   const slot = useSlotClasses("Menubar", styles, { className, classes }, {});
   return (
     <BarDisabledContext value={props.disabled === true}>
-      <BaseMenubar {...props} className={slot.root} />
+      <BaseMenubar {...props} orientation={orientation} className={slot.root} />
     </BarDisabledContext>
   );
 }
