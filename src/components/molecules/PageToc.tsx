@@ -36,7 +36,7 @@ const TocList = ({ items, onPress }: TocListProps) => (
           {/* A heading can be longer than the column, and a cut heading does not tell where its link goes. */}
           <ListItemText
             primary={title}
-            classes={{ primary: "whitespace-normal" }}
+            classes={{ primary: "whitespace-normal wrap-anywhere" }}
           />
         </ListItemButton>
       </ListItem>
