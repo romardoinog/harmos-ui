@@ -30,6 +30,8 @@ const REPAIRS: ReadonlyArray<Repair> = [
   { id: "4", bike: "Cargo bike", days: 8, isReady: false },
 ];
 
+const READY_RULE = { field: "isReady", operator: "is", value: true };
+
 function RepairToolbar() {
   const api = useDataTable();
   const hasFilter = useDataTableValue(
@@ -46,9 +48,7 @@ function RepairToolbar() {
         startIcon={<BadgeCheck />}
         aria-pressed={isOnlyReady}
         onClick={() =>
-          api.setFilterModel({
-            items: [{ field: "isReady", operator: "is", value: true }],
-          })
+          api.setFilterModel({ items: isOnlyReady ? [] : [READY_RULE] })
         }
       >
         Only ready
