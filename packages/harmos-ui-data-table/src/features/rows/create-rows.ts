@@ -158,11 +158,13 @@ export default function createRows(
       latestRow: (id) => getLatestRow(table, id, queue.getWaiting(id)),
     },
     onPropsChange(previous) {
-      const { rows, pinnedRows, loading } = getProps();
+      const { rows, pinnedRows, loading, dataSource } = getProps();
       if (!Object.is(previous.pinnedRows, pinnedRows)) {
         setState({ pinnedRowsOverride: null });
       }
-      if (!Object.is(previous.rows, rows)) setRows(rows ?? []);
+      // A data source loads the rows in place of the prop, which can still be a new `[]` each time.
+      const hasNewRows = dataSource == null && !Object.is(previous.rows, rows);
+      if (hasNewRows) setRows(rows ?? []);
       // The newest word counts: a new prop replaces what `setLoading` asked for.
       if (previous.loading !== loading) setState({ loadingOverride: null });
     },
