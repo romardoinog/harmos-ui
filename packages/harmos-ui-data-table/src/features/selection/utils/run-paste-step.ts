@@ -1,4 +1,5 @@
 import { type Table } from "../../../core/table";
+import getRowSaver from "../../editing/utils/create-row-saver";
 import { type RowId } from "../../rows/types";
 import { type ClipboardPasteEnd } from "../types";
 import dropRefusedValues from "./drop-refused-values";
@@ -25,15 +26,18 @@ function hasCheck({ selectors }: Table) {
 /** Saves the rows at the same time. A row that the app refuses keeps its values. */
 export async function saveRowValues(
   table: Table,
-  givenValues: RowValues,
+  values: RowValues,
   { oldRows, newRows }: PasteResult,
 ): Promise<void> {
-  const { api } = table;
-  let values = givenValues;
-  if (hasCheck(table)) values = await dropRefusedValues(table, givenValues);
+  const saveRow = getRowSaver(table);
+  const checked = hasCheck(table) ? dropRefusedValues(table, values) : null;
   const ids = [...values.keys()];
   const results = await Promise.allSettled(
-    ids.map((id) => api.saveCellValues(id, values.get(id) ?? {})),
+    ids.map((id) => {
+      // Each save enters the queue before the check ends, so an edit of that time comes later.
+      const accepted = checked?.then((rows) => rows.get(id) ?? {});
+      return saveRow(id, values.get(id) ?? {}, accepted);
+    }),
   );
   ids.forEach((id, index) => {
     const result = results[index];

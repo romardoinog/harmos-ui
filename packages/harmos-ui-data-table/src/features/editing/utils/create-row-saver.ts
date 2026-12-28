@@ -22,10 +22,15 @@ export interface SavedRow {
   newRow: object;
 }
 
-/** Saves new values of one row. Rejects if the app or the server refuses them. */
+/**
+ * Saves new values of one row. Rejects if the app or the server refuses them. `checked` resolves
+ * with the values that stay after a check. The save waits for it at its place in the queue, so a
+ * later edit of the row still comes after it.
+ */
 export type SaveRow = (
   id: RowId,
   values: Readonly<Record<string, unknown>>,
+  checked?: Promise<Readonly<Record<string, unknown>>>,
 ) => Promise<SavedRow>;
 
 /** Whether a value differs from the row. Only the `valueSetter` of a column knows what it changes. */
@@ -126,13 +131,13 @@ async function saveOnServer(
 
 /** A row that the app has accepted. */
 interface AcceptedRow extends RowEdit {
+  /** The row that the app was asked to save. */
+  sentRow: object;
   /** What `processRowUpdate` returned, or the new row. */
   result: object | RowReplacement;
 }
 
 /** An accepted row that waits to be stored, with the end of its promise. */
-  /** The row that the app was asked to save. */
-  sentRow: object;
 interface WaitingRow extends AcceptedRow {
   resolve: (saved: SavedRow) => void;
   reject: (error: unknown) => void;
@@ -226,32 +231,41 @@ async function saveInTable(
     );
   }
   if (Object.is(result, oldRow)) return { oldRow, newRow: oldRow };
+  const shownRow = getShownRow(result, oldRow);
   // An answer without an id fails only here, and the app must hear about it too.
   return reportFailure(table, () =>
     store({ ...edit, newRow: shownRow, sentRow: newRow, result }),
   );
 }
-  const shownRow = getShownRow(result, oldRow);
+
+/** What a save took along when it entered the queue of its row. */
+interface QueuedSave {
+  queuedRow: object | null;
+  kept: KeptRow;
+  checked: Parameters<SaveRow>[2];
+}
 
 /**
  * Creates the way that every edit takes to the rows. Two saves of the same row run one after the
  * other, so the second one starts from the result of the first one. If the app replaces the row
  * while the second one waits, the second one is dropped, because its values belong to the old row.
  */
-export default function createRowSaver(table: Table): SaveRow {
+function createRowSaver(table: Table): SaveRow {
   const { running, keptRows } = getRowSaves(table);
   const store = createRowStore(table);
 
   async function save(
     id: RowId,
-    values: Readonly<Record<string, unknown>>,
-    { queuedRow, kept }: { queuedRow: object | null; kept: KeptRow },
+    givenValues: Readonly<Record<string, unknown>>,
+    { queuedRow, kept, checked }: QueuedSave,
   ) {
     // Read before the first wait, because the values belong to a row of this data source.
     const { dataSource } = table.store.getProps();
     const before = running.get(id) ?? null;
     // The caller of the save before handles its error.
     if (before != null) await Promise.allSettled([before]);
+    let values = givenValues;
+    if (checked != null) values = await checked;
     // Not `getRow`: with `throttleRowsMs`, the row of the save before can still wait.
     const oldRow = table.selectors.latestRow(id);
     // The row left the table while this save waited, so the save is dropped.
@@ -279,10 +293,10 @@ export default function createRowSaver(table: Table): SaveRow {
       : saveOnServer(table, edit);
   }
 
-  return async (id, values) => {
+  return async (id, values, checked) => {
     const queuedRow = table.selectors.latestRow(id);
     const kept = keptRows.join(id, queuedRow);
-    const current = save(id, values, { queuedRow, kept });
+    const current = save(id, values, { queuedRow, kept, checked });
     running.set(id, current);
     try {
       return await current;
@@ -291,4 +305,15 @@ export default function createRowSaver(table: Table): SaveRow {
       keptRows.leave(id, kept);
     }
   };
+}
+
+const saverByTable = new WeakMap<Table, SaveRow>();
+
+/** Returns the way of the edits to the rows of a table, and creates it at the first call. */
+export default function getRowSaver(table: Table): SaveRow {
+  const known = saverByTable.get(table);
+  if (known != null) return known;
+  const saveRow = createRowSaver(table);
+  saverByTable.set(table, saveRow);
+  return saveRow;
 }

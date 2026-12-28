@@ -8,7 +8,7 @@ import createEditModes from "./utils/create-edit-modes";
 import createEditRequests, {
   type EditRequests,
 } from "./utils/create-edit-requests";
-import createRowSaver from "./utils/create-row-saver";
+import getRowSaver from "./utils/create-row-saver";
 import { getDraft, getRowDrafts } from "./utils/draft-state";
 import { createCellModeModel, createRowModeModel } from "./utils/mode-models";
 import subscribeEditEvents from "./utils/subscribe-edit-events";
@@ -81,7 +81,7 @@ function createModeApi(
 
 /** Creates the editing: the modes of the cells and rows, their drafts, and the save. */
 export default function createEditing(table: Table): FeaturePart<EditingApi> {
-  const saveRow = createRowSaver(table);
+  const saveRow = getRowSaver(table);
   const drafts = createDrafts(table);
   const tools = { drafts, saveRow };
   const cells = createEditModes(table, {
@@ -119,7 +119,7 @@ export default function createEditing(table: Table): FeaturePart<EditingApi> {
         const fields = Object.keys(getRowDrafts(table, id) ?? {});
         return applyValues(table, row, drafts.getChangedValues(id, fields));
       },
-      saveCellValues: saveRow,
+      saveCellValues: (id, values) => saveRow(id, values),
     },
     selectors: {},
     onPropsChange: syncModes,
