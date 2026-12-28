@@ -35,7 +35,7 @@ export interface DragMove {
   getHandleProps: (key: string) => {
     onPointerDown: (event: PointerEvent<HTMLElement>) => void;
     onPointerMove: (event: PointerEvent<HTMLElement>) => void;
-    onPointerUp: () => void;
+    onPointerUp: (event: PointerEvent<HTMLElement>) => void;
     onPointerCancel: () => void;
     onLostPointerCapture: () => void;
   };
@@ -160,8 +160,12 @@ export default function useDragMove({
         pointerRef.current = pointer;
         updatePlace(pointer);
       },
-      onPointerUp() {
-        if (drag?.place != null) onDrop(key, drag.place);
+      onPointerUp({ clientX, clientY }) {
+        // The last movement can come right before the release, and `drag` does not have it yet. A
+        // press without a movement drops nothing.
+        const hasMoved = drag != null && pointerRef.current != null;
+        const place = hasMoved ? findPlace(clientX, clientY) : null;
+        if (place != null && canDrop(key, place)) onDrop(key, place);
         endDrag();
       },
       onPointerCancel: endDrag,
