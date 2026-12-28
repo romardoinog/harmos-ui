@@ -1,69 +1,30 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { DataTable, ToolbarButton } from "../../../index";
 import { PANELS_LABELS } from "../../../labels/panels";
 
-type MediaListener = (event: MediaQueryListEvent) => void;
-
-function stubBelowMd(initialMatches: boolean) {
-  let matches = initialMatches;
-  const listeners = new Set<MediaListener>();
-  const mql = {
-    get matches() {
-      return matches;
-    },
-    media: "(width < 48rem)",
-    onchange: null,
-    addEventListener: (_type: string, listener: MediaListener) => {
-      listeners.add(listener);
-    },
-    removeEventListener: (_type: string, listener: MediaListener) => {
-      listeners.delete(listener);
-    },
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => true,
-  } as unknown as MediaQueryList;
-
-  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
-    if (query === "(width < 48rem)") return mql;
-    return {
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => true,
-    } as unknown as MediaQueryList;
+function setViewportWidth(width: number) {
+  const viewport = screen.getByRole("grid").parentElement;
+  if (viewport == null) throw new Error("no viewport");
+  Object.defineProperty(viewport, "clientWidth", {
+    configurable: true,
+    get: () => width,
   });
-
-  return {
-    setBelowMd(next: boolean) {
-      matches = next;
-      const event = {
-        matches: next,
-        media: "(width < 48rem)",
-      } as MediaQueryListEvent;
-      for (const listener of listeners) listener(event);
-    },
-  };
+  act(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
 }
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
 const ROWS = [{ id: 1, name: "Alice" }];
 const COLUMNS = [{ field: "name", headerName: "Name" }];
 
+// T3: toolbar order follows the measured width (< 672 vs >= 672) instead of matchMedia.
 describe("mobile toolbar focus order", () => {
-  it("puts closed Search before toolbarActions below md and after toolbarActions above md", async () => {
-    const media = stubBelowMd(true);
+  it("puts closed Search before toolbarActions below 672 px and after toolbarActions from 672 px", async () => {
     const user = userEvent.setup();
 
     render(
@@ -71,10 +32,13 @@ describe("mobile toolbar focus order", () => {
         label="People"
         rows={ROWS}
         columns={COLUMNS}
+        layout="table"
         showToolbar
         toolbarActions={<ToolbarButton>Add item</ToolbarButton>}
       />,
     );
+
+    setViewportWidth(500);
 
     const exportBtn = screen.getByRole("button", {
       name: PANELS_LABELS.export,
@@ -84,21 +48,21 @@ describe("mobile toolbar focus order", () => {
     });
     const actionBtn = screen.getByRole("button", { name: "Add item" });
 
-    // Below md: Export -> Search -> Add item.
+    // Below 672 px: Export -> Search -> Add item.
     exportBtn.focus();
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement).toBe(searchBtn);
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement).toBe(actionBtn);
 
-    // Reverse below md: Add item -> Search -> Export.
+    // Reverse below 672 px: Add item -> Search -> Export.
     await user.keyboard("{ArrowLeft}");
     expect(document.activeElement).toBe(searchBtn);
     await user.keyboard("{ArrowLeft}");
     expect(document.activeElement).toBe(exportBtn);
 
-    // Switch across breakpoint to wide (>= md): Export -> Add item -> Search.
-    act(() => media.setBelowMd(false));
+    // Switch across breakpoint to wide (>= 672 px): Export -> Add item -> Search.
+    setViewportWidth(800);
 
     exportBtn.focus();
     await user.keyboard("{ArrowRight}");
@@ -106,7 +70,7 @@ describe("mobile toolbar focus order", () => {
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement).toBe(searchBtn);
 
-    // Reverse above md: Search -> Add item -> Export.
+    // Reverse above 672 px: Search -> Add item -> Export.
     await user.keyboard("{ArrowLeft}");
     expect(document.activeElement).toBe(actionBtn);
     await user.keyboard("{ArrowLeft}");

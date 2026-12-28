@@ -32,44 +32,47 @@ function renderTable(props: Partial<DataTableProps<Person>> = {}) {
   return { user: userEvent.setup() };
 }
 
-function queryReservedSlot() {
+function getFooter() {
   const footer = document.querySelector<HTMLElement>("[data-table-footer]");
-  if (footer === null) return null;
-  return footer.querySelector<HTMLElement>(".\\@max-\\[30rem\\]\\:h-5");
+  if (footer === null) throw new Error("no footer");
+  return footer;
 }
 
-describe("reserved selected-count line in the footer", () => {
+// D5: no reserved line is mounted for the selected count while nothing is selected.
+describe("selected-count display in the footer", () => {
   it.each<[string, Partial<DataTableProps<Person>>]>([
     ["default click selection", {}],
     [
       "checkboxSelection with disableRowSelectionOnClick",
       { checkboxSelection: true, disableRowSelectionOnClick: true },
     ],
+    ["cards layout with checkboxes", { layout: "cards", checkboxSelection: true }],
   ])(
-    "mounts the empty selected-count element with @max-[30rem]:h-5 for %s",
+    "renders no reserved selected-count element when nothing is selected for %s",
     (_case, props) => {
       renderTable(props);
 
-      const slot = queryReservedSlot();
-      expect(slot).not.toBeNull();
-      if (slot === null) return;
-
-      expect(slot.textContent).toBe("");
-      expect(slot.classList.contains("@max-[30rem]:h-5")).toBe(true);
-      expect(slot.classList.contains("@max-[30rem]:basis-full")).toBe(true);
-      expect(slot.classList.contains("@[30rem]:empty:hidden")).toBe(true);
+      const footer = getFooter();
+      expect(footer.querySelector(".\\@max-\\[30rem\\]\\:h-5")).toBeNull();
+      expect(
+        screen.queryByText(/selected/i, { ignore: "[aria-live]" }),
+      ).toBeNull();
     },
   );
 
-  it("fills the reserved element when a row is selected", async () => {
+  it("shows the selected count only after a row is selected", async () => {
     const { user } = renderTable();
-    const slot = queryReservedSlot();
-    expect(slot).not.toBeNull();
-    expect(slot?.textContent).toBe("");
+    expect(
+      screen.queryByText(SHELL_LABELS.selectedRows(1), {
+        ignore: "[aria-live]",
+      }),
+    ).toBeNull();
 
     await user.click(screen.getByRole("gridcell", { name: "Alice" }));
 
-    expect(slot?.textContent).toBe(SHELL_LABELS.selectedRows(1));
+    expect(
+      screen.getByText(SHELL_LABELS.selectedRows(1), { ignore: "[aria-live]" }),
+    ).toBeDefined();
   });
 
   it.each<[string, Partial<DataTableProps<Person>>]>([
@@ -79,9 +82,12 @@ describe("reserved selected-count line in the footer", () => {
       "disableRowSelectionOnClick without checkboxes",
       { disableRowSelectionOnClick: true },
     ],
-  ])("omits the reserved element with %s", (_case, props) => {
-    renderTable(props);
+  ])("omits the selected count with %s", async (_case, props) => {
+    const { user } = renderTable(props);
+    await user.click(screen.getByRole("gridcell", { name: "Alice" }));
 
-    expect(queryReservedSlot()).toBeNull();
+    expect(
+      screen.queryByText(/selected/i, { ignore: "[aria-live]" }),
+    ).toBeNull();
   });
 });
