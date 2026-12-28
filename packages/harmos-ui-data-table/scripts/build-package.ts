@@ -25,8 +25,11 @@ function listExportTargets(
   return targets;
 }
 
+/** A test of one file stands next to it, and a `__tests__` folder also holds shared helpers. */
+const TEST_FILE = /__tests__|\.test\.tsx?$/;
+
 const entry = globSync("src/**/*.{ts,tsx}", { cwd: ROOT })
-  .filter((file) => !file.includes("__tests__"))
+  .filter((file) => !TEST_FILE.test(file))
   .map((file) => join(ROOT, file));
 
 await build({
