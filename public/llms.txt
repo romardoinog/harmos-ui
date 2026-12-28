@@ -15,4 +15,4 @@ If the app does not have the packages yet, start with the skill. It holds the lo
 ## Data table: `@romardoinog/harmos-ui-data-table`
 
 - [Agent guide](/harmos-ui-data-table/AGENTS.md): the setup, the rules, the choice of features, and the names to use
-- [Examples](/harmos-ui-data-table/EXAMPLES.md): a list with actions, rows from a server, editing, and groups with totals
+- [Examples](/harmos-ui-data-table/EXAMPLES.md): a list with actions, rows from a server, editing, groups with totals, and a cell with its own text

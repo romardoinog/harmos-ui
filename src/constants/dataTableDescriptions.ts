@@ -9,6 +9,7 @@ export const DATA_TABLE_DESCRIPTIONS: Readonly<
     api: "The methods of the table. Spread the params of `renderCell` to pass it.",
     field:
       "The `field` of the column. Spread the params of `renderCell` to pass it.",
+    id: "The id of the row. Spread the params of `renderCell` to pass it.",
   },
   ColumnMenuItems: {
     field: "The `field` of the column that the items belong to.",

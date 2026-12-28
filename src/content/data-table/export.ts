@@ -61,7 +61,7 @@ export default {
     {
       file: "PrintOptions",
       title: "Print options",
-      text: "`pageStyle` adds CSS for the paper, here A4 in landscape orientation. `includeCheckboxes` prints an empty box in front of each row. `hideToolbar` and `hideFooter` remove the parts around the rows.",
+      text: "`pageStyle` adds CSS for the paper, here A4 in landscape orientation. `includeCheckboxes` prints a box in front of each row, with a tick in the box of a selected row. `hideToolbar` and `hideFooter` remove the parts around the rows.",
     },
     {
       file: "FromCode",

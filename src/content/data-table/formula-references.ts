@@ -32,7 +32,7 @@ export default {
     {
       file: "RowNames",
       title: "Formulas in your data",
-      text: "`REF` names a cell by its column and the `id` of its row, so a sort does not change the result. The table also stores a typed `B2` in this form. A pinned row can hold the total.",
+      text: "`REF` names a cell by its column and the `id` of its row, so a sort does not change the result. With `formulaA1Notation`, the table also stores a typed `B2` in this form. A pinned row can hold the total.",
     },
   ],
   props: [

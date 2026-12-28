@@ -81,7 +81,7 @@ Create the theme outside the component, so that it stays the same object on each
 | `classes`      | Classes for each part of the component, on every use          |
 | `variants`     | Classes for the uses whose props match `props`                |
 
-The API section of each component page shows its parts and a sample theme entry.
+If the theme can change a component, the API section of its page shows its parts and a sample theme entry.
 
 ## Which change wins
 

@@ -63,4 +63,4 @@ A page of the data table works the same way, in the two `data-table` folders. Li
 2. Write the new version in `dependencies` in `package.json`, as an exact version.
 3. Run `bun install` with the token, as in [Run it](#run-it). Commit `package.json` and `bun.lock`.
 4. Run `bun run dev`. The API tables follow the new types.
-5. If the version adds a component, add its page as above.
+5. If the version adds a component, add `src/content/components/<slug>.ts` with its `slug`, `title`, `group`, `summary`, `api` and `examples`, and add its examples as above.

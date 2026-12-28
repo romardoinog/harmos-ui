@@ -4,14 +4,24 @@
  * component, and it wins over the shared text.
  */
 export const PROP_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  "Carousel.onChange": "Receives the number of the new slide.",
+  "Backdrop.open": "Whether it is open. The app keeps the state.",
+  "Carousel.onChange":
+    "Receives the index of the new slide. The first one is 0.",
   "DirectionProvider.direction":
     "The direction of the text: `ltr` from left to right, `rtl` from right to left.",
+  "Modal.open": "Whether it is open. The app keeps the state.",
+  "Popper.open": "Whether it is open. The app keeps the state.",
+  "ResizablePanel.defaultSize":
+    "The size at the start, in percent of the group.",
+  "ResizablePanel.maxSize": "The largest size, in percent of the group.",
+  "ResizablePanel.minSize": "The smallest size, in percent of the group.",
   "TextField.onChange":
     "Runs when a person changes the value. The event comes from the `input`. With `multiline`, it comes from the `textarea`.",
+  "ToggleButtonGroup.value":
+    "The chosen value. Without `exclusive`, it is a list of values. The app keeps it.",
   "TraceItem.onChange": "Runs when a person opens or closes the details.",
   align: "The side that the content lines up with.",
-  anchorOrigin: "The corner that it sits in.",
+  anchorOrigin: "The place where it sits.",
   animation: "`none` keeps it still.",
   children: "The content.",
   className: "Classes for the root. They win over every other class.",

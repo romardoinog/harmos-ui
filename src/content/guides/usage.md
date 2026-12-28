@@ -109,7 +109,7 @@ import { Plus } from "lucide-react";
 
 ## Phone and computer
 
-The components work with a finger and with a mouse. If a person uses a finger, the controls grow to 44px.
+The components work with a finger and with a mouse. If a person uses a finger, the controls are at least 44px high (large controls are 48px).
 
 [Grid](/components/grid) and [Stack](/components/stack) accept one value for each screen width:
 

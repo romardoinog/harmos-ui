@@ -5,7 +5,7 @@ export default {
   title: "Bottom navigation",
   group: "Navigation",
   summary:
-    "A bar at the bottom of a phone with the three to five main screens of an app. On a wide screen, use `Tabs` or a `Drawer`.",
+    "A bar at the bottom of a phone with the three to five main screens of an app. On a wide screen, use a `Sidebar`.",
   api: ["BottomNavigation", "BottomNavigationAction"],
   examples: [
     {

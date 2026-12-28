@@ -84,4 +84,4 @@ export default function NameForm() {
 }
 ```
 
-Next, read [Usage](/guides/usage) for the props that every component shares.
+Next, read [Usage](/guides/usage) for the props that most components share.

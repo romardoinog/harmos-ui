@@ -16,7 +16,7 @@ export default {
     {
       file: "WithFallback",
       title: "Fallback",
-      text: "The server sends the `fallback`, and the browser replaces it. Give it the size of the content, so that the page does not move. This site has no server rendering, so you see only the content.",
+      text: "The server sends the `fallback`, and the browser replaces it. Give it the size of the content, so that the page does not move. This site loads each example only in the browser, so you see only the content.",
     },
   ],
 } satisfies ComponentDoc;

@@ -34,7 +34,7 @@
   }
 }
 
-/* A new colour for the guide "Colours and dark mode". */
+/* A new colour for the guide "New variants and colours". */
 @layer components {
   .tone-brand {
     --tone: var(--color-ink);

@@ -10,7 +10,7 @@ export const GUIDE_DOCS: ReadonlyArray<GuideDoc> = [
   {
     slug: "usage",
     title: "Usage",
-    summary: "The props that every component shares.",
+    summary: "The props that most components share.",
   },
   {
     slug: "theme",

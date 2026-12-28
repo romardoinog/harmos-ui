@@ -32,12 +32,12 @@ Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-da
 
 ## The files
 
-| File             | What it contains                                                                                                                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md`      | The setup, the rules, the component to select for each need, and the names to use                                                                                                   |
-| `EXAMPLES.md`    | Complete code. Components: a form with errors, a list with details, a confirmation, and a row of settings. Data table: a list with actions, rows from a server, editing, and groups |
-| `CUSTOMIZING.md` | Only the components: variables, the theme, new variants and colours, and the parts of each component                                                                                |
-| `llms.txt`       | A short list of the other files                                                                                                                                                     |
+| File             | What it contains                                                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`      | The setup, the rules, the component to select for each need, and the names to use                                                                                                                             |
+| `EXAMPLES.md`    | Complete code. Components: a form with errors, a list with details, a confirmation, and a row of settings. Data table: a list with actions, rows from a server, editing, groups, and a cell with its own text |
+| `CUSTOMIZING.md` | Only the components: variables, the theme, new variants and colours, and the parts of each component                                                                                                          |
+| `llms.txt`       | A short list of the other files                                                                                                                                                                               |
 
 The files are part of the installed version, so they always match the components of the app.
 
