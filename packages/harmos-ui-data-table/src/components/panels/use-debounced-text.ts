@@ -11,11 +11,28 @@ const keepText = (text: string) => text;
 interface Draft {
   text: string;
   isPending: boolean;
-  /** The value under the typed text. */
+  /** Whether the field lost the focus after the last key. */
+  hasLeft: boolean;
+  /** The value that the table uses under the typed text. */
   value: string;
-  /** The value of the last applied text. An app can take a moment to pass it back. */
-  sentValue: string | null;
+  /** The applied values that the app has not passed back yet, the oldest first. */
+  sentValues: ReadonlyArray<string>;
   model: FilterModel;
+}
+
+/**
+ * Returns the draft over a new value of the table. Null if the value comes from outside, because
+ * the timer must not change it back.
+ */
+function followValue(
+  draft: Draft,
+  value: string,
+  model: FilterModel,
+): Draft | null {
+  const index = draft.sentValues.indexOf(value);
+  if (index === -1) return null;
+  const sentValues = draft.sentValues.slice(index + 1);
+  return { ...draft, value, sentValues, model };
 }
 
 /** The text of a field, and the ways to change and to apply it. */
@@ -25,15 +42,18 @@ export interface DebouncedText {
   changeText: (text: string) => void;
   /** Applies the text at once, for example after a click on the clear button. */
   applyText: (text: string) => void;
-  /** Applies a text that still waits, for example when the field loses the focus. */
+  /** Ends the typing when the field loses the focus. A waiting text still waits for its timer. */
+  leave: () => void;
+  /** Like `leave`, but applies a waiting text at once. */
   applyPending: () => void;
 }
 
 /**
- * Holds what a person types until `filterDebounceMs` passed since the last key. The typed text
- * stays as it is while it means the applied value: "alice " applies "alice", and the next word
- * still needs the space. A value from outside replaces the text. If the field goes away, for
- * example with its panel, a waiting text applies at once.
+ * Holds what a person types until `filterDebounceMs` passed since the last key. The typed text stays
+ * until the field loses the focus, because an app can pass a value back late or never. After that,
+ * it stays while it means the value of the table: "alice " means "alice". A value from outside
+ * replaces the text. If the field goes away, for example with its panel, a waiting text applies at
+ * once.
  */
 export default function useDebouncedText({
   value,
@@ -49,61 +69,61 @@ export default function useDebouncedText({
   const { api, elements, store } = useTable();
   const [draft, setDraft] = useState<Draft | null>(null);
   const pendingText = draft?.isPending === true ? draft.text : null;
-
-  const isReplaced =
-    draft?.isPending === true &&
-    value !== draft.value &&
-    value !== draft.sentValue;
-  // The app changed the filter in the meantime, and the timer must not change it back.
-  if (isReplaced) setDraft(null);
-
-  function changeText(text: string) {
-    setDraft({
-      text,
-      isPending: true,
-      value,
-      sentValue: draft?.sentValue ?? null,
-      model: api.getFilterModel(),
-    });
+  const { sentValues = [], hasLeft = false } = draft ?? {};
+  if (draft != null && value !== draft.value) {
+    setDraft(followValue(draft, value, api.getFilterModel()));
   }
 
-  function applyText(text: string) {
+  function changeText(text: string) {
+    const model = api.getFilterModel();
+    const typed = { text, isPending: true, hasLeft: false };
+    setDraft({ ...typed, value, sentValues, model });
+  }
+
+  function apply(text: string, isLeft: boolean) {
+    const next = normalize(text);
+    // The app does not pass back a value that it already has.
+    const isNew = next !== (sentValues.at(-1) ?? value);
     setDraft({
       text,
       isPending: false,
+      hasLeft: isLeft,
       value,
-      sentValue: normalize(text),
+      sentValues: isNew ? [...sentValues, next] : sentValues,
       model: api.getFilterModel(),
     });
     onApply(text);
   }
 
-  function applyPending() {
-    if (pendingText != null) applyText(pendingText);
+  function leave() {
+    if (draft != null) setDraft({ ...draft, hasLeft: true });
   }
 
-  const applyLater = useEffectEvent(applyPending);
+  const applyLater = useEffectEvent((text: string) => apply(text, hasLeft));
   useEffect(() => {
-    if (draft == null || !draft.isPending) return;
+    if (pendingText == null) return;
     const { filterDebounceMs = DEFAULT_DEBOUNCE_MS } = store.getProps();
-    const timer = setTimeout(() => applyLater(), filterDebounceMs);
+    const timer = setTimeout(() => applyLater(pendingText), filterDebounceMs);
     return () => clearTimeout(timer);
-  }, [draft, store]);
+  }, [pendingText, store]);
 
   const applyAtEnd = useEffectEvent(() => {
     // Without a root, the whole table went away, and the app needs no filter any more.
-    if (elements.root == null) return;
+    if (elements.root == null || pendingText == null) return;
     // After another change of the filter, the rule of this field can be gone, and must stay gone.
-    if (draft?.model === api.getFilterModel()) applyPending();
+    if (draft?.model === api.getFilterModel()) apply(pendingText, true);
   });
   useEffect(() => () => applyAtEnd(), []);
 
   const isDraftShown =
-    draft != null && (draft.isPending || normalize(draft.text) === value);
+    draft != null &&
+    (!hasLeft || draft.isPending || normalize(draft.text) === value);
   return {
     text: isDraftShown ? draft.text : value,
     changeText,
-    applyText,
-    applyPending,
+    applyText: (text) => apply(text, false),
+    leave,
+    applyPending: () =>
+      pendingText == null ? leave() : apply(pendingText, true),
   };
 }

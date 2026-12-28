@@ -211,7 +211,7 @@ export default function QuickFilter({
     api.setQuickFilterValues(words);
   }
 
-  const { text, changeText, applyText } = useDebouncedText({
+  const { text, changeText, applyText, leave } = useDebouncedText({
     value,
     onApply: applyWords,
     normalize: (typed) => toWords(typed).join(" "),
@@ -231,9 +231,9 @@ export default function QuickFilter({
       onChange={changeText}
       onClear={() => applyText("")}
       onClose={onClose}
+      onBlur={leave}
       // The field stands in the frame of the table, so both have the same outline.
       outlineClassName="border-edge"
-      // The copy of the toolbar in a print shows no controls.
       className={`print:hidden ${fieldClassName}`}
     />
   );
