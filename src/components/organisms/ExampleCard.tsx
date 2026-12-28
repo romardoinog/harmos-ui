@@ -36,8 +36,12 @@ type LoadingExample = ReturnType<typeof loadExample>;
  */
 const PREVIEW_WIDTHS = [390, 768] as const;
 
-/** An example starts to load 600 pixels before it is in view, so it is often ready when the reader reaches it. */
-const LOAD_MARGIN = "600px 0px";
+/**
+ * An example starts to load 1500 pixels before it is in view. A table with a server shows ten grey rows
+ * for up to 1200 milliseconds, and its height changes when its rows arrive. The distance gives it time
+ * to do that before the reader sees it.
+ */
+const LOAD_MARGIN = "1500px 0px";
 
 /**
  * The examples that came near the viewport since the site opened. When the reader goes back to a
