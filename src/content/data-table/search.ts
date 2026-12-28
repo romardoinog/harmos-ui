@@ -38,7 +38,7 @@ export default {
     {
       file: "HiddenColumns",
       title: "Search in hidden columns",
-      text: "The search ignores the hidden columns. To search them too, set `quickFilterExcludeHiddenColumns` to `false`. In a table with groups, the search always finds the names of the groups. Here, the hidden keywords contain the word `account`.",
+      text: "The search ignores the hidden columns. To search them too, set `quickFilterExcludeHiddenColumns` to `false`. In a table with groups, the search also finds the name of a group whose column is hidden, but not if the name is a date or a boolean. Here, the hidden keywords contain the word `account`.",
     },
     {
       file: "ColumnCheck",
