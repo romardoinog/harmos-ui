@@ -1,6 +1,9 @@
 /** The texts of the column titles, their menus and the header filters. */
 export interface HeaderLabels {
-  /** Names the menu button in a column title for a screen reader. `title` is the column title. */
+  /**
+   * Names the button that opens the column menu, in a column title and in the columns panel, for a
+   * screen reader. With cards, it names the menu itself. `title` is the column title.
+   */
   columnMenu: (title: string) => string;
   /**
    * No part of the table shows this text or the next two. The keys stay, so the labels of an app keep
@@ -13,9 +16,15 @@ export interface HeaderLabels {
   sortAndColumns: string;
   /** The name of the button above the rows that opens the sort menu. */
   sortRows: string;
-  /** The item that puts the smallest value first, in the column menu and the sort menu. */
+  /**
+   * The item that puts the smallest value first, in the column menu and the sort menu. In the pivot
+   * panel, it names the button that sorts the columns of a field this way.
+   */
   sortAscending: string;
-  /** The item that puts the largest value first, in the column menu and the sort menu. */
+  /**
+   * The item that puts the largest value first, in the column menu and the sort menu. In the pivot
+   * panel, it names the button that sorts the columns of a field this way.
+   */
   sortDescending: string;
   /** The item that ends the sort by a column, in the column menu and the sort menu. */
   unsort: string;

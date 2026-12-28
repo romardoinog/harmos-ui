@@ -12,8 +12,8 @@ export interface GetRowsParams {
   /** The filter rules, and the words of the search box in `quickFilterValues`. */
   filterModel: FilterModel;
   /**
-   * The page that `start` belongs to. For a request of every row, for example the rows of a group, it
-   * is page 0 with the size -1.
+   * The page that `start` belongs to. It is page 0 with the size -1 if the table asks for every row at
+   * once. Without `lazyLoading`, it does so for the rows of a group.
    */
   paginationModel: PaginationModel;
   /** The index of the first row, from 0. */
