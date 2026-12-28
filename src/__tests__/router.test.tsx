@@ -122,6 +122,13 @@ describe("the pages of the site", () => {
     },
   );
 
+  it("treats /guides/from-material-ui as an unknown page", async () => {
+    const html = await renderPage("/guides/from-material-ui");
+
+    expect(html).toContain("This page does not exist");
+    expect(html).toContain("Page not found | Harmos UI");
+  });
+
   it.each([
     "/no-such-page",
     "/data-table/no/such/page",
@@ -303,7 +310,7 @@ describe("the header section links", () => {
   );
 
   it.each(["/", "/data-table/sorting"])(
-    "links the logo and the name Harmos UI to the home page with one link on %s",
+    "links the logo and the name HARMOS UI to the home page with one link on %s",
     async (path) => {
       const appBar = getAppBar(await renderPage(path));
 
@@ -316,7 +323,7 @@ describe("the header section links", () => {
       );
       expect(homeLinks).toHaveLength(1);
       expect(getLinks(homeLinks[0] ?? "")).toEqual([
-        { href: "/", text: "Harmos UI" },
+        { href: "/", text: "HARMOS UI" },
       ]);
       expect(homeLinks[0]).toContain("<svg");
     },
@@ -622,5 +629,57 @@ describe("the data table look page", () => {
     if (dataTable == null) return;
 
     expect(dataTable.props.map((prop) => prop.name)).toContain("stripedRows");
+  });
+});
+
+describe("the agent button", () => {
+  it.each([
+    "/components/button",
+    "/data-table/sorting",
+    "/guides/theme",
+    "/guides/agent-guide",
+    "/data-table/agent-guide",
+  ])(
+    "renders one Copy as prompt button and one agent menu button on %s",
+    async (path) => {
+      const buttons = getButtons(await renderPage(path));
+      const copyButtons = buttons.filter(
+        ({ text }) => text === "Copy as prompt",
+      );
+      const menuButtons = buttons.filter(
+        ({ openTag }) =>
+          openTag.match(/\baria-label="([^"]*)"/)?.[1] ===
+          "More ways to use this page with an agent",
+      );
+
+      expect(copyButtons).toHaveLength(1);
+      expect(menuButtons).toHaveLength(1);
+    },
+  );
+
+  it.each(["/", "/components", "/data-table"])(
+    "renders neither agent button on %s",
+    async (path) => {
+      const buttons = getButtons(await renderPage(path));
+      const copyButtons = buttons.filter(
+        ({ text }) => text === "Copy as prompt",
+      );
+      const menuButtons = buttons.filter(
+        ({ openTag }) =>
+          openTag.match(/\baria-label="([^"]*)"/)?.[1] ===
+          "More ways to use this page with an agent",
+      );
+
+      expect(copyButtons).toHaveLength(0);
+      expect(menuButtons).toHaveLength(0);
+    },
+  );
+});
+
+describe("the home page skill command", () => {
+  it("shows npx skills add romardoinog/harmos-ui-skill", async () => {
+    const plainText = getMain(await renderPage("/")).replace(/<[^>]+>/g, "");
+
+    expect(plainText).toContain("npx skills add romardoinog/harmos-ui-skill");
   });
 });
