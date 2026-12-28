@@ -1,7 +1,11 @@
 import { type Table } from "../../../core/table";
+import { waitForRowSaves } from "../../editing/utils/row-saves";
 import { type RowId } from "../../rows/types";
 import { type HistoryStep } from "../types";
-import createWaitingSteps, { type SavedRows } from "./create-waiting-steps";
+import createWaitingSteps, {
+  type SavedRows,
+  type WaitingSteps,
+} from "./create-waiting-steps";
 
 type Direction = "undo" | "redo";
 
@@ -111,6 +115,15 @@ async function runStep(step: HistoryStep, direction: Direction) {
   }
 }
 
+/** Waits for the edits that still save, because the newest one is the next step to take back. */
+async function waitForSteps(table: Table, waiting: WaitingSteps) {
+  do {
+    await waiting.waitForPastes();
+    await waitForRowSaves(table);
+    // A paste can start while the last saves end.
+  } while (waiting.isPasting());
+}
+
 /** Creates the two stacks. The last step of a stack is the next one to run. */
 export default function createStacks(table: Table): HistoryStacks {
   const enqueue = createQueue();
@@ -127,6 +140,7 @@ export default function createStacks(table: Table): HistoryStacks {
   }
 
   async function runNext(direction: Direction) {
+    await waitForSteps(table, waiting);
     const step = lists.getNext(direction);
     if (step == null) return false;
     isRunning = true;

@@ -17,6 +17,8 @@ interface WaitingStep {
 export interface WaitingSteps {
   add: (step: HistoryStep, id: RowId, newRow: object) => void;
   isPasting: () => boolean;
+  /** Resolves after the last running paste. */
+  waitForPastes: () => Promise<void>;
   startPaste: () => void;
   /** Puts the step of a paste in the place of its rows. Null if the paste has no step. */
   endPaste: (rows: SavedRows, step: HistoryStep | null) => void;
@@ -47,12 +49,17 @@ export default function createWaitingSteps(): WaitingSteps {
   let steps: Array<WaitingStep> = [];
   // A second paste can start before the first one is saved.
   let runningPastes = 0;
+  let waiters: Array<() => void> = [];
 
   return {
     add(step, id, newRow) {
       steps.push({ step, saved: { id, newRow } });
     },
     isPasting: () => runningPastes > 0,
+    async waitForPastes() {
+      if (runningPastes === 0) return;
+      await new Promise<void>((resolve) => waiters.push(resolve));
+    },
     startPaste() {
       runningPastes++;
     },
@@ -61,6 +68,9 @@ export default function createWaitingSteps(): WaitingSteps {
       const { earlier, later } = splitSteps(steps, rows);
       const paste = step == null ? [] : [{ step, saved: null }];
       steps = [...earlier, ...paste, ...later];
+      if (runningPastes > 0) return;
+      for (const resolve of waiters) resolve();
+      waiters = [];
     },
     endRun(rows) {
       const { earlier, later } = splitSteps(steps, rows);

@@ -11,8 +11,9 @@ function holdsValues(
   id: RowId,
   values: Readonly<Record<string, unknown>>,
 ) {
-  const { api } = table;
-  const row = api.getRow(id);
+  const { api, selectors } = table;
+  // Not `getRow`: with `throttleRowsMs`, the saved row can still wait.
+  const row = selectors.latestRow(id);
   if (row == null) return false;
   for (const field of Object.keys(values)) {
     // A key without a column is not visible, and a server can change it, for example a time stamp.
@@ -35,32 +36,33 @@ export default function createChangeStep(
   createdRows: ReadonlyMap<RowId, object>,
 ): HistoryStep {
   const { api, selectors } = table;
-
-  function isVisible() {
-    if (changes.length === 0) return true;
-    const pageIds = new Set(selectors.pageRowIds());
-    return changes.some(({ id }) => pageIds.has(id));
-  }
+  // The rows that a failed run has changed already. The next try leaves them out.
+  const doneIds = new Set<RowId>();
+  let hasCreatedRows = true;
 
   async function save(version: "before" | "after") {
     const savedRows = new Map<RowId, object>();
     stacks.setOwnRows(savedRows);
+    const waiting = changes.filter(({ id }) => !doneIds.has(id));
     const results = await Promise.allSettled(
-      changes.map(async ({ id, [version]: values }) => {
+      waiting.map(async ({ id, [version]: values }) => {
         const { oldRow, newRow } = await api.saveCellValues(id, values);
         if (!Object.is(oldRow, newRow)) savedRows.set(id, newRow);
+        doneIds.add(id);
       }),
     );
     // Only after every row, because each saved row must be known as a part of this step.
     for (const result of results) {
       if (result.status === "rejected") throw result.reason;
     }
+    doneIds.clear();
   }
 
   return {
     async undo() {
       await save("before");
       if (createdRows.size === 0) return;
+      hasCreatedRows = false;
       api.updateRows(
         [...createdRows.values()].map((row) => ({
           ...row,
@@ -69,20 +71,22 @@ export default function createChangeStep(
       );
     },
     async redo() {
-      if (createdRows.size > 0) api.updateRows([...createdRows.values()]);
+      // A failed redo has added them already.
+      if (!hasCreatedRows) api.updateRows([...createdRows.values()]);
+      hasCreatedRows = true;
       await save("after");
     },
+    // It does not ask whether the rows are visible: the step of a hidden row still fits the data.
     isValid(direction) {
-      const isUndo = direction === "undo";
       for (const id of createdRows.keys()) {
-        if ((api.getRow(id) != null) !== isUndo) return false;
+        const hasRow = selectors.latestRow(id) != null;
+        if (hasRow !== hasCreatedRows) return false;
       }
       for (const { id, before, after } of changes) {
-        if (!holdsValues(table, id, isUndo ? after : before)) {
-          return false;
-        }
+        const isAfter = (direction === "undo") !== doneIds.has(id);
+        if (!holdsValues(table, id, isAfter ? after : before)) return false;
       }
-      return isVisible();
+      return true;
     },
   };
 }
