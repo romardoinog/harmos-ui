@@ -10,6 +10,7 @@ import {
   getShownRow,
   isRemoval,
   isReplacement,
+  mergeSavedRow,
 } from "./saved-row";
 
 /**
@@ -216,6 +217,18 @@ function createRowStore(table: Table) {
     });
 }
 
+/** Shows the old values again after a refusal, if the app had stored the new ones already. */
+function takeBack(table: Table, edit: RowEdit) {
+  const { id, fields, oldRow, newRow: sentRow } = edit;
+  const row = table.selectors.latestRow(id);
+  if (row == null || isLost(table, edit)) return;
+  const isShown = (field: string) =>
+    !isSameValue(Reflect.get(row, field), Reflect.get(oldRow, field));
+  if (!fields.some(isShown)) return;
+  const save = { oldRow, sentRow, result: oldRow };
+  table.api.updateRows([mergeSavedRow(row, save)]);
+}
+
 /** Asks `processRowUpdate` for the row to store, and stores it. */
 async function saveInTable(
   table: Table,
@@ -230,7 +243,10 @@ async function saveInTable(
       processRowUpdate(newRow, oldRow, { rowId: id }),
     );
   }
-  if (Object.is(result, oldRow)) return { oldRow, newRow: oldRow };
+  if (Object.is(result, oldRow)) {
+    takeBack(table, edit);
+    return { oldRow, newRow: oldRow };
+  }
   // An answer that is no row or has no id fails only here, and the app must hear about it too.
   return reportFailure(table, () => {
     const shownRow = getShownRow(result, oldRow);
