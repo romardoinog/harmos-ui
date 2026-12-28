@@ -224,10 +224,14 @@ export async function moveRow(
     moveAmongSiblings(table, move);
     return;
   }
+  // A generated group has no row of its own.
+  const hasRow = table.selectors.latestRow(sourceId) != null;
   const hold = holdRows(table, ids);
   try {
     if (hold.before.length > 0) {
       await Promise.allSettled(hold.before);
+      // The app deleted the row. The rows below it must not move without it.
+      if (hasRow && hold.kept.get(sourceId)?.versions.length === 0) return;
       // The saves can have changed the tree.
       move = getMove();
       if (move == null) return;
