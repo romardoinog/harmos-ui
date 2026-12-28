@@ -39,13 +39,14 @@ function DetailArea({ id, observe }: { id: RowId; observe: ObserveHeight }) {
   if (row != null && getDetailPanelHeight != null) {
     height = getDetailPanelHeight({ id, row, api: table.api });
   }
-  const isAuto = height === "auto";
+  const hasPanel = hasDetailPanel(table, id);
   const ref = useMeasuredHeight(observe, {
     id,
     part: "measuredPanelHeights",
-    isActive: isAuto,
+    // The content can arrive after the row is open, and only then is there an element to measure.
+    isActive: hasPanel && height === "auto",
   });
-  if (!hasDetailPanel(table, id)) return null;
+  if (!hasPanel) return null;
   return (
     <div
       ref={ref}
