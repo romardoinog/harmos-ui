@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- The logo of `src/components/atoms/Logo.tsx`. Its bar follows the colour mode of the browser, as the tab does. -->
+  <!-- The logo in its tile, as in the app bar (`src/constants/logoPaths.ts`). Tile and bar follow the colour mode of the browser, as the tab does. -->
   <style>
-    .bar { fill: #0b0d17; }
-    @media (prefers-color-scheme: dark) { .bar { fill: #f4f6fa; } }
+    .tile, .bar { fill: #0b0d17; }
+    .tile { fill-opacity: .1; }
+    @media (prefers-color-scheme: dark) { .tile, .bar { fill: #f4f6fa; } }
   </style>
-  <g fill="#6176fc">
-    <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" />
-    <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(-1 0 0 1 512 0)" />
-    <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(1 0 0 -1 0 512)" />
-    <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(-1 0 0 -1 512 512)" />
+  <rect class="tile" width="512" height="512" rx="146" />
+  <!-- In the app bar the logo takes half of the tile. Here it takes 60%, because a tab shows only 16 pixels. -->
+  <g transform="translate(102.4 102.4) scale(.6)">
+    <g fill="#6176fc">
+      <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" />
+      <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(-1 0 0 1 512 0)" />
+      <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(1 0 0 -1 0 512)" />
+      <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(-1 0 0 -1 512 512)" />
+    </g>
+    <path class="bar" fill-rule="evenodd" d="M184 169h144a14 14 0 0 1 14 14v24a12 12 0 0 0 12 12h62a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12h-62a12 12 0 0 0-12 12v24a14 14 0 0 1-14 14H184a14 14 0 0 1-14-14v-24a12 12 0 0 0-12-12H96a12 12 0 0 1-12-12v-50a12 12 0 0 1 12-12h62a12 12 0 0 0 12-12v-24a14 14 0 0 1 14-14Zm41 40a16 16 0 0 0-16 16v62a16 16 0 0 0 16 16h62a16 16 0 0 0 16-16v-62a16 16 0 0 0-16-16Z" />
   </g>
-  <path class="bar" fill-rule="evenodd" d="M184 169h144a14 14 0 0 1 14 14v24a12 12 0 0 0 12 12h62a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12h-62a12 12 0 0 0-12 12v24a14 14 0 0 1-14 14H184a14 14 0 0 1-14-14v-24a12 12 0 0 0-12-12H96a12 12 0 0 1-12-12v-50a12 12 0 0 1 12-12h62a12 12 0 0 0 12-12v-24a14 14 0 0 1 14-14Zm41 40a16 16 0 0 0-16 16v62a16 16 0 0 0 16 16h62a16 16 0 0 0 16-16v-62a16 16 0 0 0-16-16Z" />
 </svg>
