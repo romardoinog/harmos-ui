@@ -12,7 +12,13 @@ import CircularProgress from "./CircularProgress";
 import { CheckIcon, ChevronDownIcon, ErrorIcon } from "../utils/icons";
 
 /** The steps of an agent or a job, in their order. Its children are `TraceItem`s. */
-const Trace = createPart("Trace", "ol", "flex w-full min-w-0 flex-col");
+const Trace = createPart(
+  "Trace",
+  "ol",
+  "flex w-full min-w-0 flex-col",
+  // Safari with VoiceOver reads a list without numbers as no list, so the role is explicit.
+  "list",
+);
 export default Trace;
 
 const styles = createStyles({

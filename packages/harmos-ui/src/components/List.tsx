@@ -10,7 +10,13 @@ import ButtonBase from "../utils/ButtonBase";
 import { ICON_SIZE } from "../utils/classes";
 
 /** A list of `ListItem`s. */
-const List = createPart("List", "ul", "flex w-full min-w-0 flex-col p-1.5");
+const List = createPart(
+  "List",
+  "ul",
+  "flex w-full min-w-0 flex-col p-1.5",
+  // Safari with VoiceOver reads a list without bullets as no list, so the role is explicit.
+  "list",
+);
 export default List;
 
 /** A title between the items of a `List`. */

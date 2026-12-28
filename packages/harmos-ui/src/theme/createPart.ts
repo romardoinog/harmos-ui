@@ -1,4 +1,4 @@
-import { type ComponentProps, type JSX } from "react";
+import { type AriaRole, type ComponentProps, type JSX } from "react";
 import { useRender } from "@base-ui/react/use-render";
 
 import createStyles from "./createStyles";
@@ -18,12 +18,14 @@ export type PartProps<Tag extends keyof JSX.IntrinsicElements> = Styled<
 
 /**
  * Makes a component that is one element with classes and no props of its own, for example
- * `CardContent`. The theme can change it by its name, as every other component.
+ * `CardContent`. The theme can change it by its name, as every other component. An app can replace
+ * the `role`.
  */
 export default function createPart<Tag extends keyof JSX.IntrinsicElements>(
   component: ComponentName,
   tag: Tag,
   classNames: string,
+  role?: AriaRole,
 ) {
   const styles = createStyles({ slots: { root: classNames } });
   return function Part(inProps: PartProps<Tag>) {
@@ -33,7 +35,7 @@ export default function createPart<Tag extends keyof JSX.IntrinsicElements>(
     return useRender({
       defaultTagName: tag,
       render,
-      props: { ...props, className: slot.root },
+      props: { role, ...props, className: slot.root },
     });
   };
 }

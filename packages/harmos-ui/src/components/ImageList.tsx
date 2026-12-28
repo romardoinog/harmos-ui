@@ -29,6 +29,8 @@ export default function ImageList(inProps: ImageListProps) {
     cols = { xs: 2, md: 3 },
     gap = 2,
     rowHeight = 180,
+    // Safari with VoiceOver reads a list without bullets as no list, so the role is explicit.
+    role = "list",
     className,
     classes,
     style,
@@ -44,7 +46,14 @@ export default function ImageList(inProps: ImageListProps) {
     "--row-height": `${rowHeight}px`,
     "--gap": toSpacing(gap),
   };
-  return <ul {...props} className={slot.root} style={{ ...vars, ...style }} />;
+  return (
+    <ul
+      {...props}
+      role={role}
+      className={slot.root}
+      style={{ ...vars, ...style }}
+    />
+  );
 }
 
 const itemStyles = createStyles({
@@ -69,7 +78,10 @@ export interface ImageListItemProps
   /** Shown in a bar over the picture. */
   title?: ReactNode;
   subtitle?: ReactNode;
-  /** Shown at the end of the bar, for example an `IconButton`. */
+  /**
+   * Shown at the end of the bar, for example an `IconButton` with `color="inherit"`. The bar is
+   * dark, and that colour takes over its light text.
+   */
   action?: ReactNode;
 }
 

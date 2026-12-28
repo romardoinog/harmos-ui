@@ -16,11 +16,19 @@ const styles = createStyles({
     // A line with a text in it: a line before the text and one after it.
     hasText: {
       true: {
-        root: "flex items-center gap-3 border-0 text-sm text-muted before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line",
+        root: "flex items-center gap-3 border-0 text-sm text-muted before:flex-1 before:border-line after:flex-1 after:border-line",
       },
     },
   },
   compoundVariants: [
+    {
+      when: { orientation: "horizontal", hasText: true },
+      classes: { root: "before:border-t after:border-t" },
+    },
+    {
+      when: { orientation: "vertical", hasText: true },
+      classes: { root: "flex-col before:border-s after:border-s" },
+    },
     {
       when: { orientation: "horizontal", variant: "inset" },
       classes: { root: "ms-16 w-auto" },
@@ -51,13 +59,22 @@ export default function Divider(inProps: DividerProps) {
     classes,
     ...props
   } = useThemeProps("Divider", inProps);
+  const hasText = props.children != null;
   const slot = useSlotClasses(
     "Divider",
     styles,
     { className, classes },
-    { variant, orientation, hasText: props.children != null },
+    { variant, orientation, hasText },
   );
+  // A screen reader does not read the children of a separator, so a line with a text is a plain
+  // box. A `role` in the props replaces the one of Base UI, also when its value is undefined.
+  const textProps = { role: undefined, "aria-orientation": undefined };
   return (
-    <Separator {...props} orientation={orientation} className={slot.root} />
+    <Separator
+      {...(hasText ? textProps : null)}
+      {...props}
+      orientation={orientation}
+      className={slot.root}
+    />
   );
 }
