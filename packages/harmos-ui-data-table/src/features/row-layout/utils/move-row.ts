@@ -63,13 +63,14 @@ function storeMove(
 ): RowOrderChange | null {
   const { source } = move;
   const oldParent = toParent(source.parentId);
-  const [firstRowId] = movedRows.keys();
-  if (firstRowId === undefined) return null;
+  const [firstRow] = movedRows.values();
+  if (firstRow == null) return null;
   // Not `setRows`, which forgets the updates that wait for `throttleRowsMs`.
   table.events.publish("rowsArrange", {
     rows: getReorderedRows(table, move, movedRows),
   });
-  const place = findNewPlace(table, move, firstRowId);
+  // Not the key of the map: an id that comes from the path of a tree row changes with the move.
+  const place = findNewPlace(table, move, table.api.getRowId(firstRow));
   if (place == null) return null;
   if (place.newParent === oldParent && place.targetIndex === oldIndex) {
     return null;
