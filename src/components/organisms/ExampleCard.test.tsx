@@ -26,7 +26,7 @@ function readBox(html: string) {
 describe("the card of an example that did not load yet", () => {
   it.each([
     ["component" as const, "md:h-(--wide-height)", false],
-    ["dataTable" as const, "@min-[719px]:h-(--wide-height)", true],
+    ["dataTable" as const, "@min-[716px]:h-(--wide-height)", true],
   ])(
     "has a grey box of 320 px if the example has no stored height: %s",
     (kind, wideClass, isInContainer) => {

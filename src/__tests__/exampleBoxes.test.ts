@@ -38,7 +38,7 @@ describe("the prerendered page", () => {
       "data-table/sorting",
       sorting.examples,
       // A data table picks cards by its own width, so the box asks for the width around it.
-      "@min-[719px]:h-(--wide-height)",
+      "@min-[716px]:h-(--wide-height)",
     ],
   ])(
     "holds one grey box per example with its stored height: %s",

@@ -50,11 +50,12 @@ const DEFAULT_HEIGHT: ExampleHeight = { phone: 320, wide: 320 };
 
 /**
  * Where the box takes the height of a wide window. A data table picks cards by its own width and
- * not by the one of the window. It shows its columns in a box of 719 pixels or more.
+ * not by the one of the window. It shows its columns from 672 pixels on, and the padding and the
+ * borders around it take 44 pixels.
  */
 const WIDE_CLASSES = {
   component: "md:h-(--wide-height)",
-  dataTable: "@min-[719px]:h-(--wide-height)",
+  dataTable: "@min-[716px]:h-(--wide-height)",
 } as const satisfies Record<ExampleKind, string>;
 
 /** A grey box as high as the example that takes its place, so the page does not move when it loads. */
