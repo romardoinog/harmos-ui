@@ -47,6 +47,8 @@ export default function useSidebarState({
   const isPhone = useMediaQuery(PHONE);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // Without this, a drawer left open on a phone opens by itself when the screen gets narrow again.
+  if (!isPhone && isDrawerOpen) setIsDrawerOpen(false);
   const isOpen = isPhone ? isDrawerOpen : (open ?? ownOpen);
 
   const setOpen = useCallback(
