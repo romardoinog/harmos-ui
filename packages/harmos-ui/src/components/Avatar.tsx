@@ -112,7 +112,7 @@ export function AvatarGroup(inProps: AvatarGroupProps) {
   );
   const avatars = Children.toArray(children);
   // The avatar with the rest takes one place itself.
-  const shown = avatars.length > max ? max - 1 : avatars.length;
+  const shown = avatars.length > max ? Math.max(max - 1, 0) : avatars.length;
   return (
     <div {...props} className={slot.root}>
       {avatars.slice(0, shown)}

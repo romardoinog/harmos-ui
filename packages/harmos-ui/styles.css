@@ -105,13 +105,14 @@
 
   --animate-indeterminate: indeterminate 1.6s ease-in-out infinite;
 
+  /* `--flow` is -1 on a right-to-left page, so the bar still runs from the start to the end. */
   @keyframes indeterminate {
     0% {
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% * var(--flow, 1)));
     }
 
     100% {
-      transform: translateX(250%);
+      transform: translateX(calc(250% * var(--flow, 1)));
     }
   }
 }

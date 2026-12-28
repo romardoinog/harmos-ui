@@ -21,7 +21,10 @@ const styles = createStyles({
     root: "flex w-full items-start gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm",
     icon: `mt-px shrink-0 text-lg text-(--tone-text) ${ICON_SIZE}`,
     message: "min-w-0 flex-1",
-    action: "-my-1 -me-1.5 flex shrink-0 items-center gap-1",
+    // The negative margin keeps an alert of one line as high as its text and its padding. The
+    // close button is 32px high for a mouse and 44px for a finger.
+    action:
+      "-my-1 -me-1.5 flex shrink-0 items-center gap-1 pointer-coarse:-my-3",
   },
   variants: {
     variant: {

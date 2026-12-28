@@ -40,12 +40,11 @@ export default function AppBar(inProps: AppBarProps) {
     classes,
     ...props
   } = useThemeProps("AppBar", inProps);
-  const hasTone = color !== "default";
   const slot = useSlotClasses(
     "AppBar",
     styles,
     { className, classes },
-    { position, hasTone, color: hasTone ? color : null },
+    { position, hasTone: color !== "default", color },
   );
   return <header {...props} className={slot.root} />;
 }

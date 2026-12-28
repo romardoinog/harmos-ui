@@ -11,7 +11,8 @@ const styles = createStyles({
     track: "h-1.5 w-full overflow-hidden rounded-xs bg-(--tone-text)/18",
     // Without a value, a short bar runs from the start to the end. With reduced motion, it stays
     // still at the start.
-    bar: "h-full rounded-xs bg-(--tone) transition-[width] duration-300 data-indeterminate:w-2/5 motion-safe:data-indeterminate:animate-indeterminate motion-reduce:transition-none",
+    // The text tone keeps the bar readable on its track in both colour schemes.
+    bar: "h-full rounded-xs bg-(--tone-text) transition-[width] duration-300 data-indeterminate:w-2/5 motion-safe:data-indeterminate:animate-indeterminate rtl:[--flow:-1] motion-reduce:transition-none",
   },
 });
 

@@ -41,6 +41,7 @@ const styles = createStyles({
     },
     gutterBottom: { true: { root: "mb-3" } },
     noWrap: { true: { root: "truncate" } },
+    isBlock: { true: { root: "block" } },
   },
 });
 
@@ -90,18 +91,14 @@ export default function Typography(inProps: TypographyProps) {
   let tint: "muted" | "tone" | null = null;
   if (color === "muted") tint = "muted";
   else if (color != null) tint = "tone";
+  // An inline `span` has no width of its own, so these three props have no effect on it.
+  const needsBlock = align !== "left" || gutterBottom || noWrap;
+  const isBlock = render == null && TAGS[variant] === "span" && needsBlock;
   const slot = useSlotClasses(
     "Typography",
     styles,
     { className, classes },
-    {
-      variant,
-      color: tint === "tone" ? color : null,
-      tint,
-      align,
-      gutterBottom,
-      noWrap,
-    },
+    { variant, color, tint, align, gutterBottom, noWrap, isBlock },
   );
   return useRender({
     defaultTagName: TAGS[variant],

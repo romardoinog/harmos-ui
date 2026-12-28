@@ -7,7 +7,7 @@ import { type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import ButtonBase from "../utils/ButtonBase";
-import { HEADING } from "../utils/classes";
+import { HEADING, INNER_FOCUS_RING } from "../utils/classes";
 import Paper, { type PaperProps } from "./Paper";
 
 const cardStyles = createStyles({
@@ -20,12 +20,12 @@ export type CardProps = PaperProps;
 /** A block about one thing, with a header, content and actions. */
 export default function Card(inProps: CardProps) {
   const { className, classes, ...props } = useThemeProps("Card", inProps);
-  const { variant = "outlined", elevation = 1 } = props;
+  const { variant = "outlined", elevation = 1, square = false } = props;
   const slot = useSlotClasses(
     "Card",
     cardStyles,
     { className, classes },
-    { variant, elevation },
+    { variant, elevation, square },
   );
   return <Paper {...props} className={slot.root} />;
 }
@@ -111,7 +111,7 @@ export const CardMedia = createPart(
 
 const actionAreaStyles = createStyles({
   slots: {
-    root: "flex w-full flex-col text-start outline-none transition-colors hover:bg-ink/4 focus-visible:bg-ink/8",
+    root: `flex w-full flex-col text-start transition-colors hover:bg-ink/4 ${INNER_FOCUS_RING}`,
   },
 });
 
