@@ -46,7 +46,10 @@ describe("selected-count display in the footer", () => {
       "checkboxSelection with disableRowSelectionOnClick",
       { checkboxSelection: true, disableRowSelectionOnClick: true },
     ],
-    ["cards layout with checkboxes", { layout: "cards", checkboxSelection: true }],
+    [
+      "cards layout with checkboxes",
+      { layout: "cards", checkboxSelection: true },
+    ],
   ])(
     "renders no reserved selected-count element when nothing is selected for %s",
     (_case, props) => {
