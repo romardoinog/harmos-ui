@@ -105,7 +105,10 @@ const labelStyles = createStyles({
 /** The props of `FormControlLabel`. */
 export interface FormControlLabelProps
   extends Styled<Omit<ComponentProps<"label">, "children">, "root" | "label"> {
-  /** The `Checkbox`, `Radio` or `Switch`. */
+  /**
+   * The `Checkbox`, `Radio` or `Switch`. Its own `name` has to be on this element, so put a
+   * `Tooltip` around the `FormControlLabel` and not around the control.
+   */
   control: ReactElement<{ name?: string }>;
   label: ReactNode;
   labelPlacement?: "end" | "start" | "top" | "bottom";
@@ -135,8 +138,8 @@ export function FormControlLabel(inProps: FormControlLabelProps) {
     </>
   );
   if (group != null && !group.hasName && control.props.name != null) {
-    // Base UI gives a control the name of its nearest field, and a field without a name removes
-    // it. A field per choice keeps the name of the choice, so a form sends its value.
+    // A field of Base UI without a name takes the name of its last control and gives it to all of
+    // them. A field per choice keeps the name of each choice.
     return (
       <Field.Root
         invalid={group.error}
