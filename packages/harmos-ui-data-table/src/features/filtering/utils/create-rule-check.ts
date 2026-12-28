@@ -14,6 +14,12 @@ export type RowCheck = (node: RowNode, row: object) => boolean;
 
 type ValueReader = (node: RowNode) => ReadonlyArray<unknown>;
 
+/** The operators of a text column that name what must not show. */
+const NEGATIVE_OPERATORS: ReadonlySet<string> = new Set([
+  "doesNotContain",
+  "doesNotEqual",
+]);
+
 /** Lists the keys of the generated parents of a row. They have no row that could pass alone. */
 function getParentKeys(
   table: Table,
@@ -107,6 +113,10 @@ export default function createRuleCheck(
     const values = readGroupValues(node);
     // A row outside of the groups has an empty cell.
     if (values.length === 0) return passesValue(null, row, column);
+    // "Is not Asia" must hold for the row and for each of its parents.
+    if (NEGATIVE_OPERATORS.has(item.operator)) {
+      return values.every((value) => passesValue(value, row, column));
+    }
     return values.some((value) => passesValue(value, row, column));
   };
 }
