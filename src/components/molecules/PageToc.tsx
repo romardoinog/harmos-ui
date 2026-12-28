@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Collapsible,
@@ -7,6 +7,9 @@ import {
   ListItemButton,
   ListItemText,
 } from "@romardoinog/harmos-ui";
+
+import useCurrentHeading from "../../hooks/useCurrentHeading";
+import { showActiveEntry } from "../../utils/showActiveEntry";
 
 import { ChevronDown } from "lucide-react";
 
@@ -23,16 +26,26 @@ interface PageTocProps {
 const TITLE = "On this page";
 
 interface TocListProps extends PageTocProps {
+  /** The id of the heading that a person reads now. */
+  currentId?: string | null;
   /** Runs before the browser jumps to the heading. */
   onPress?: () => void;
 }
 
 /** The links to the headings, with the same look as the menu of the site. */
-const TocList = ({ items, onPress }: TocListProps) => (
+const TocList = ({ items, currentId = null, onPress }: TocListProps) => (
   <List className="px-0 py-0">
     {items.map(({ id, title }) => (
       <ListItem key={id} disablePadding>
-        <ListItemButton dense onClick={onPress} render={<a href={`#${id}`} />}>
+        <ListItemButton
+          dense
+          selected={id === currentId}
+          aria-current={id === currentId ? "location" : undefined}
+          onClick={onPress}
+          // The colours of a selected entry, so a link looks the same under the pointer.
+          className="hover:bg-(--tone-text)/12 hover:text-(--tone-text)"
+          render={<a href={`#${id}`} />}
+        >
           {/* A heading can be longer than the column, and a cut heading does not tell where its link goes. */}
           <ListItemText
             primary={title}
@@ -44,10 +57,25 @@ const TocList = ({ items, onPress }: TocListProps) => (
   </List>
 );
 
-/** The headings of the page, at the right edge of a wide screen. `PageTocPicker` shows them on a narrower one. */
+/**
+ * The headings of the page, at the right edge of a wide screen, with a mark on the one that a person reads.
+ * `PageTocPicker` shows them on a narrower screen.
+ */
 export default function PageToc({ items }: PageTocProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const currentId = useCurrentHeading(items.map(({ id }) => id));
+
+  // A long list scrolls on its own, so it follows the mark.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (nav == null) return;
+    if (currentId == null) nav.scrollTop = 0;
+    else showActiveEntry(nav);
+  }, [currentId]);
+
   return (
     <nav
+      ref={navRef}
       aria-label={TITLE}
       // Below 85rem, this column would leave an example less room than a `DataTable` needs. The margin
       // takes back the padding of the page, and the width is the one of the menu on the other side.
@@ -55,7 +83,7 @@ export default function PageToc({ items }: PageTocProps) {
     >
       {/* The padding of the links, so the title stands above their text. */}
       <p className="px-3 pb-2 font-semibold">{TITLE}</p>
-      <TocList items={items} />
+      <TocList items={items} currentId={currentId} />
     </nav>
   );
 }

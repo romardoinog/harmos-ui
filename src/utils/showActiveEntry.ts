@@ -1,14 +1,16 @@
+/** The router marks the link of the open page, and `PageToc` marks the link of the section in view. */
+const ACTIVE_ENTRY = '[aria-current="page"], [aria-current="location"]';
+
 /**
- * Moves the entry of the open page to the middle of the box that scrolls the menu, if it is out of view.
+ * Moves the marked entry of a menu to the middle of the box that scrolls the menu, if it is out of view.
  * It sets `scrollTop`, because `scrollIntoView` would also scroll the page.
  */
 export function showActiveEntry(scrollBox: HTMLElement): void {
-  // The router sets `aria-current` on the link of the open page.
-  const entry = scrollBox.querySelector('[aria-current="page"]');
+  const entry = scrollBox.querySelector(ACTIVE_ENTRY);
   if (entry == null) return;
   const box = scrollBox.getBoundingClientRect();
   const { top, bottom, height } = entry.getBoundingClientRect();
-  // On a narrow screen the sidebar is hidden and every size is 0, so this also returns.
+  // On a narrow screen the box is hidden and every size is 0, so this also returns.
   if (top >= box.top && bottom <= box.bottom) return;
   scrollBox.scrollTop += top - box.top - (box.height - height) / 2;
 }
