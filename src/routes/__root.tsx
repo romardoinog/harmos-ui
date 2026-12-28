@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import font from "@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import NotFoundView from "../components/templates/NotFoundView";
@@ -31,6 +32,15 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: styles },
+      // The browser finds the font only after it has read the styles. This line loads both at once,
+      // so the text does not change its font and its width after the first paint.
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: font,
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
     ],
     scripts: [{ children: MODE_SCRIPT }],
