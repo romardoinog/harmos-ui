@@ -1,0 +1,2646 @@
+{
+  "accordion/Controlled": {
+    "phone": 307,
+    "wide": 327
+  },
+  "accordion/Questions": {
+    "phone": 291,
+    "wide": 315
+  },
+  "accordion/Settings": {
+    "phone": 352,
+    "wide": 368
+  },
+  "accordion/Several": {
+    "phone": 355,
+    "wide": 359
+  },
+  "alert-dialog/ThreeAnswers": {
+    "phone": 143,
+    "wide": 163
+  },
+  "alert-dialog/WaitForWork": {
+    "phone": 143,
+    "wide": 163
+  },
+  "alert-dialog/Widths": {
+    "phone": 143,
+    "wide": 163
+  },
+  "alert-dialog/WithIcon": {
+    "phone": 143,
+    "wide": 163
+  },
+  "alert-dialog/WithTrigger": {
+    "phone": 143,
+    "wide": 163
+  },
+  "alert/Closing": {
+    "phone": 161,
+    "wide": 173
+  },
+  "alert/OwnIcon": {
+    "phone": 207,
+    "wide": 231
+  },
+  "alert/Severities": {
+    "phone": 331,
+    "wide": 355
+  },
+  "alert/TitleAndAction": {
+    "phone": 207,
+    "wide": 191
+  },
+  "alert/Variants": {
+    "phone": 269,
+    "wide": 293
+  },
+  "app-bar/AccountMenu": {
+    "phone": 155,
+    "wide": 187
+  },
+  "app-bar/Colours": {
+    "phone": 372,
+    "wide": 428
+  },
+  "app-bar/SearchBar": {
+    "phone": 148,
+    "wide": 172
+  },
+  "app-bar/Sticky": {
+    "phone": 387,
+    "wide": 411
+  },
+  "app-bar/TitleAndActions": {
+    "phone": 156,
+    "wide": 188
+  },
+  "aspect-ratio/OtherContent": {
+    "phone": 325,
+    "wide": 363
+  },
+  "aspect-ratio/Picture": {
+    "phone": 268,
+    "wide": 375
+  },
+  "aspect-ratio/Ratios": {
+    "phone": 247,
+    "wide": 364
+  },
+  "attachment/IconAndPicture": {
+    "phone": 255,
+    "wide": 193
+  },
+  "attachment/PictureRow": {
+    "phone": 259,
+    "wide": 283
+  },
+  "attachment/Pressable": {
+    "phone": 255,
+    "wide": 193
+  },
+  "attachment/Sizes": {
+    "phone": 347,
+    "wide": 371
+  },
+  "attachment/States": {
+    "phone": 529,
+    "wide": 381
+  },
+  "attachment/UploadList": {
+    "phone": 333,
+    "wide": 357
+  },
+  "autocomplete/Basic": {
+    "phone": 169,
+    "wide": 189
+  },
+  "autocomplete/Controlled": {
+    "phone": 205,
+    "wide": 225
+  },
+  "autocomplete/Multiple": {
+    "phone": 199,
+    "wide": 189
+  },
+  "autocomplete/ServerOptions": {
+    "phone": 169,
+    "wide": 189
+  },
+  "autocomplete/States": {
+    "phone": 299,
+    "wide": 211
+  },
+  "avatar/Group": {
+    "phone": 139,
+    "wide": 163
+  },
+  "avatar/Initials": {
+    "phone": 139,
+    "wide": 163
+  },
+  "avatar/OnlineState": {
+    "phone": 139,
+    "wide": 163
+  },
+  "avatar/Pictures": {
+    "phone": 139,
+    "wide": 163
+  },
+  "avatar/Shapes": {
+    "phone": 139,
+    "wide": 163
+  },
+  "avatar/Sizes": {
+    "phone": 155,
+    "wide": 179
+  },
+  "backdrop/OneBlock": {
+    "phone": 385,
+    "wide": 412
+  },
+  "backdrop/WholePage": {
+    "phone": 143,
+    "wide": 163
+  },
+  "badge/ChangingCount": {
+    "phone": 203,
+    "wide": 163
+  },
+  "badge/Corners": {
+    "phone": 139,
+    "wide": 163
+  },
+  "badge/Counts": {
+    "phone": 143,
+    "wide": 163
+  },
+  "badge/Dot": {
+    "phone": 123,
+    "wide": 147
+  },
+  "badge/Limits": {
+    "phone": 143,
+    "wide": 163
+  },
+  "bottom-navigation/RouterLinks": {
+    "phone": 156,
+    "wide": 180
+  },
+  "bottom-navigation/Screens": {
+    "phone": 310,
+    "wide": 334
+  },
+  "bottom-navigation/WithBadge": {
+    "phone": 156,
+    "wide": 180
+  },
+  "box/Breakpoints": {
+    "phone": 179,
+    "wide": 235
+  },
+  "box/Classes": {
+    "phone": 229,
+    "wide": 181
+  },
+  "box/OtherElement": {
+    "phone": 175,
+    "wide": 199
+  },
+  "breadcrumbs/Path": {
+    "phone": 119,
+    "wide": 143
+  },
+  "breadcrumbs/Separators": {
+    "phone": 155,
+    "wide": 179
+  },
+  "breadcrumbs/Shortened": {
+    "phone": 143,
+    "wide": 155
+  },
+  "breadcrumbs/WithIcons": {
+    "phone": 119,
+    "wide": 143
+  },
+  "bubble/Colours": {
+    "phone": 317,
+    "wide": 321
+  },
+  "bubble/OnePerson": {
+    "phone": 347,
+    "wide": 351
+  },
+  "bubble/Reactions": {
+    "phone": 223,
+    "wide": 247
+  },
+  "bubble/ShowMore": {
+    "phone": 231,
+    "wide": 223
+  },
+  "bubble/Sides": {
+    "phone": 191,
+    "wide": 215
+  },
+  "bubble/Variants": {
+    "phone": 305,
+    "wide": 309
+  },
+  "button-group/ColoursAndSizes": {
+    "phone": 207,
+    "wide": 171
+  },
+  "button-group/EditorToolbar": {
+    "phone": 221,
+    "wide": 189
+  },
+  "button-group/FullWidth": {
+    "phone": 143,
+    "wide": 163
+  },
+  "button-group/Variants": {
+    "phone": 263,
+    "wide": 163
+  },
+  "button-group/Vertical": {
+    "phone": 229,
+    "wide": 241
+  },
+  "button/AsLink": {
+    "phone": 203,
+    "wide": 163
+  },
+  "button/Colours": {
+    "phone": 203,
+    "wide": 163
+  },
+  "button/CustomVariant": {
+    "phone": 143,
+    "wide": 163
+  },
+  "button/Icons": {
+    "phone": 143,
+    "wide": 163
+  },
+  "button/Loading": {
+    "phone": 143,
+    "wide": 163
+  },
+  "button/Sizes": {
+    "phone": 147,
+    "wide": 171
+  },
+  "button/Variants": {
+    "phone": 203,
+    "wide": 163
+  },
+  "calendar/Booking": {
+    "phone": 571,
+    "wide": 427
+  },
+  "calendar/Language": {
+    "phone": 759,
+    "wide": 389
+  },
+  "calendar/Limits": {
+    "phone": 459,
+    "wide": 427
+  },
+  "calendar/MonthSelect": {
+    "phone": 413,
+    "wide": 389
+  },
+  "calendar/Period": {
+    "phone": 833,
+    "wide": 463
+  },
+  "calendar/SingleDate": {
+    "phone": 495,
+    "wide": 463
+  },
+  "card/Clickable": {
+    "phone": 329,
+    "wide": 353
+  },
+  "card/HeaderMenu": {
+    "phone": 245,
+    "wide": 249
+  },
+  "card/Parts": {
+    "phone": 309,
+    "wide": 329
+  },
+  "card/Picture": {
+    "phone": 489,
+    "wide": 513
+  },
+  "card/Shadow": {
+    "phone": 285,
+    "wide": 209
+  },
+  "card/SideBySide": {
+    "phone": 185,
+    "wide": 245
+  },
+  "carousel/Controlled": {
+    "phone": 356,
+    "wide": 451
+  },
+  "carousel/DotsAndLoop": {
+    "phone": 285,
+    "wide": 281
+  },
+  "carousel/Pictures": {
+    "phone": 324,
+    "wide": 427
+  },
+  "carousel/SeveralInView": {
+    "phone": 241,
+    "wide": 261
+  },
+  "carousel/Vertical": {
+    "phone": 379,
+    "wide": 399
+  },
+  "checkbox/Basic": {
+    "phone": 287,
+    "wide": 247
+  },
+  "checkbox/Colours": {
+    "phone": 119,
+    "wide": 143
+  },
+  "checkbox/LabelPlacement": {
+    "phone": 157,
+    "wide": 177
+  },
+  "checkbox/SelectAll": {
+    "phone": 287,
+    "wide": 247
+  },
+  "checkbox/Sizes": {
+    "phone": 143,
+    "wide": 155
+  },
+  "chip/Colours": {
+    "phone": 227,
+    "wide": 155
+  },
+  "chip/Filters": {
+    "phone": 179,
+    "wide": 191
+  },
+  "chip/Icons": {
+    "phone": 179,
+    "wide": 155
+  },
+  "chip/Removable": {
+    "phone": 191,
+    "wide": 163
+  },
+  "chip/Sizes": {
+    "phone": 131,
+    "wide": 155
+  },
+  "chip/Variants": {
+    "phone": 179,
+    "wide": 155
+  },
+  "click-away-listener/ClearSelection": {
+    "phone": 243,
+    "wide": 267
+  },
+  "click-away-listener/OwnPanel": {
+    "phone": 143,
+    "wide": 163
+  },
+  "code-block/Changes": {
+    "phone": 334,
+    "wide": 349
+  },
+  "code-block/Command": {
+    "phone": 169,
+    "wide": 181
+  },
+  "code-block/CustomLines": {
+    "phone": 310,
+    "wide": 325
+  },
+  "code-block/Languages": {
+    "phone": 272,
+    "wide": 284
+  },
+  "code-block/LongCode": {
+    "phone": 418,
+    "wide": 421
+  },
+  "code-block/WithTitle": {
+    "phone": 310,
+    "wide": 325
+  },
+  "collapsible/Details": {
+    "phone": 195,
+    "wide": 215
+  },
+  "collapsible/Disabled": {
+    "phone": 143,
+    "wide": 163
+  },
+  "collapsible/KeepState": {
+    "phone": 143,
+    "wide": 163
+  },
+  "collapsible/ShowMore": {
+    "phone": 241,
+    "wide": 253
+  },
+  "collapsible/TurningIcon": {
+    "phone": 169,
+    "wide": 189
+  },
+  "command/FindPerson": {
+    "phone": 378,
+    "wide": 362
+  },
+  "command/Groups": {
+    "phone": 451,
+    "wide": 403
+  },
+  "command/InWindow": {
+    "phone": 143,
+    "wide": 163
+  },
+  "command/KeywordsAndKeys": {
+    "phone": 364,
+    "wide": 324
+  },
+  "command/OpenWithKeys": {
+    "phone": 143,
+    "wide": 163
+  },
+  "container/ArticlePage": {
+    "phone": 295,
+    "wide": 295
+  },
+  "container/Gutters": {
+    "phone": 227,
+    "wide": 251
+  },
+  "container/Widths": {
+    "phone": 299,
+    "wide": 323
+  },
+  "context-menu/Area": {
+    "phone": 299,
+    "wide": 323
+  },
+  "context-menu/Checkboxes": {
+    "phone": 365,
+    "wide": 452
+  },
+  "context-menu/IconsAndSubMenu": {
+    "phone": 259,
+    "wide": 283
+  },
+  "context-menu/ListOfFiles": {
+    "phone": 294,
+    "wide": 306
+  },
+  "context-menu/SwitchedOff": {
+    "phone": 287,
+    "wide": 299
+  },
+  "data-table/aggregation/AllRows": {
+    "phone": 665,
+    "wide": 458
+  },
+  "data-table/aggregation/ChooseFunction": {
+    "phone": 774,
+    "wide": 409
+  },
+  "data-table/aggregation/GroupTotals": {
+    "phone": 1094,
+    "wide": 527
+  },
+  "data-table/aggregation/OwnFunction": {
+    "phone": 940,
+    "wide": 417
+  },
+  "data-table/aggregation/Total": {
+    "phone": 907,
+    "wide": 417
+  },
+  "data-table/cell-selection/Basic": {
+    "phone": 810,
+    "wide": 373
+  },
+  "data-table/cell-selection/FillHandle": {
+    "phone": 667,
+    "wide": 285
+  },
+  "data-table/cell-selection/FromCode": {
+    "phone": 712,
+    "wide": 341
+  },
+  "data-table/cell-selection/Sum": {
+    "phone": 688,
+    "wide": 321
+  },
+  "data-table/cells/Actions": {
+    "phone": 724,
+    "wide": 285
+  },
+  "data-table/cells/ClassNames": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/cells/Control": {
+    "phone": 592,
+    "wide": 285
+  },
+  "data-table/cells/FlexCell": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/cells/RenderCell": {
+    "phone": 741,
+    "wide": 382
+  },
+  "data-table/clipboard/Buttons": {
+    "phone": 773,
+    "wide": 421
+  },
+  "data-table/clipboard/CheckPaste": {
+    "phone": 532,
+    "wide": 377
+  },
+  "data-table/clipboard/Copy": {
+    "phone": 600,
+    "wide": 341
+  },
+  "data-table/clipboard/NewRows": {
+    "phone": 399,
+    "wide": 297
+  },
+  "data-table/clipboard/Paste": {
+    "phone": 640,
+    "wide": 377
+  },
+  "data-table/clipboard/ReadText": {
+    "phone": 488,
+    "wide": 341
+  },
+  "data-table/column-groups/Basic": {
+    "phone": 760,
+    "wide": 329
+  },
+  "data-table/column-groups/FreeReordering": {
+    "phone": 667,
+    "wide": 329
+  },
+  "data-table/column-groups/Nested": {
+    "phone": 760,
+    "wide": 353
+  },
+  "data-table/column-groups/OwnTitle": {
+    "phone": 652,
+    "wide": 329
+  },
+  "data-table/column-menu/Description": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/column-menu/Look": {
+    "phone": 544,
+    "wide": 301
+  },
+  "data-table/column-menu/OwnMenu": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/column-menu/OwnTitle": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/column-menu/ShortMenu": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/column-order/Drag": {
+    "phone": 652,
+    "wide": 285
+  },
+  "data-table/column-order/FixedColumn": {
+    "phone": 652,
+    "wide": 285
+  },
+  "data-table/column-order/MoveByApp": {
+    "phone": 712,
+    "wide": 341
+  },
+  "data-table/column-order/StartOrder": {
+    "phone": 652,
+    "wide": 285
+  },
+  "data-table/column-order/StoreOrder": {
+    "phone": 688,
+    "wide": 321
+  },
+  "data-table/column-pinning/BothEdges": {
+    "phone": 976,
+    "wide": 285
+  },
+  "data-table/column-pinning/Controlled": {
+    "phone": 820,
+    "wide": 333
+  },
+  "data-table/column-pinning/FixedPin": {
+    "phone": 915,
+    "wide": 285
+  },
+  "data-table/column-pinning/WithCheckboxes": {
+    "phone": 772,
+    "wide": 285
+  },
+  "data-table/column-size/AutosizeOnMount": {
+    "phone": 269,
+    "wide": 285
+  },
+  "data-table/column-size/FitButton": {
+    "phone": 329,
+    "wide": 341
+  },
+  "data-table/column-size/Flex": {
+    "phone": 269,
+    "wide": 285
+  },
+  "data-table/column-size/Resize": {
+    "phone": 305,
+    "wide": 321
+  },
+  "data-table/column-size/StoredWidths": {
+    "phone": 269,
+    "wide": 285
+  },
+  "data-table/column-size/Width": {
+    "phone": 269,
+    "wide": 285
+  },
+  "data-table/column-types/Actions": {
+    "phone": 616,
+    "wide": 285
+  },
+  "data-table/column-types/Custom": {
+    "phone": 682,
+    "wide": 329
+  },
+  "data-table/column-types/LongText": {
+    "phone": 648,
+    "wide": 285
+  },
+  "data-table/column-types/Options": {
+    "phone": 584,
+    "wide": 285
+  },
+  "data-table/column-types/Values": {
+    "phone": 760,
+    "wide": 285
+  },
+  "data-table/column-visibility/AlwaysShown": {
+    "phone": 544,
+    "wide": 338
+  },
+  "data-table/column-visibility/Controlled": {
+    "phone": 496,
+    "wide": 333
+  },
+  "data-table/column-visibility/HiddenAtStart": {
+    "phone": 544,
+    "wide": 338
+  },
+  "data-table/column-visibility/OpenPanel": {
+    "phone": 727,
+    "wide": 341
+  },
+  "data-table/columns/Alignment": {
+    "phone": 821,
+    "wide": 329
+  },
+  "data-table/columns/Basic": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/columns/FromState": {
+    "phone": 488,
+    "wide": 333
+  },
+  "data-table/columns/ValueFormatter": {
+    "phone": 652,
+    "wide": 285
+  },
+  "data-table/columns/ValueGetter": {
+    "phone": 821,
+    "wide": 329
+  },
+  "data-table/computed-columns/Controlled": {
+    "phone": 748,
+    "wide": 422
+  },
+  "data-table/computed-columns/FirstColumns": {
+    "phone": 1472,
+    "wide": 382
+  },
+  "data-table/computed-columns/FromCode": {
+    "phone": 712,
+    "wide": 445
+  },
+  "data-table/computed-columns/Locked": {
+    "phone": 671,
+    "wide": 285
+  },
+  "data-table/control/Clicks": {
+    "phone": 712,
+    "wide": 365
+  },
+  "data-table/control/Events": {
+    "phone": 629,
+    "wide": 413
+  },
+  "data-table/control/GoToRow": {
+    "phone": 589,
+    "wide": 597
+  },
+  "data-table/control/Methods": {
+    "phone": 789,
+    "wide": 385
+  },
+  "data-table/control/StopDefault": {
+    "phone": 676,
+    "wide": 329
+  },
+  "data-table/control/WatchState": {
+    "phone": 686,
+    "wide": 462
+  },
+  "data-table/data-source/Basic": {
+    "phone": 864,
+    "wide": 475
+  },
+  "data-table/data-source/Cache": {
+    "phone": 800,
+    "wide": 478
+  },
+  "data-table/data-source/Errors": {
+    "phone": 1112,
+    "wide": 589
+  },
+  "data-table/data-source/KeepRows": {
+    "phone": 684,
+    "wide": 422
+  },
+  "data-table/data-source/OwnCache": {
+    "phone": 1172,
+    "wide": 645
+  },
+  "data-table/data-source/Revalidate": {
+    "phone": 544,
+    "wide": 589
+  },
+  "data-table/detail-panel/Basic": {
+    "phone": 448,
+    "wide": 285
+  },
+  "data-table/detail-panel/LoadOnOpen": {
+    "phone": 480,
+    "wide": 285
+  },
+  "data-table/detail-panel/OneAtATime": {
+    "phone": 592,
+    "wide": 346
+  },
+  "data-table/detail-panel/SomeRows": {
+    "phone": 549,
+    "wide": 329
+  },
+  "data-table/detail-panel/TableInside": {
+    "phone": 813,
+    "wide": 421
+  },
+  "data-table/edit-cells/ChoicesByRow": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/edit-cells/OwnError": {
+    "phone": 428,
+    "wide": 285
+  },
+  "data-table/edit-cells/SaveOnPick": {
+    "phone": 428,
+    "wide": 285
+  },
+  "data-table/edit-cells/Stars": {
+    "phone": 442,
+    "wide": 285
+  },
+  "data-table/edit-checks/Check": {
+    "phone": 436,
+    "wide": 285
+  },
+  "data-table/edit-checks/OtherFields": {
+    "phone": 411,
+    "wide": 241
+  },
+  "data-table/edit-checks/OwnPlace": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/edit-checks/ParsedText": {
+    "phone": 436,
+    "wide": 285
+  },
+  "data-table/edit-checks/RejectedSave": {
+    "phone": 436,
+    "wide": 285
+  },
+  "data-table/edit-checks/ServerCheck": {
+    "phone": 436,
+    "wide": 285
+  },
+  "data-table/editing/AddRow": {
+    "phone": 392,
+    "wide": 343
+  },
+  "data-table/editing/Cells": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/editing/EditorTypes": {
+    "phone": 832,
+    "wide": 285
+  },
+  "data-table/editing/LockedRows": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/editing/RowMode": {
+    "phone": 708,
+    "wide": 285
+  },
+  "data-table/editing/Save": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/export/CsvOptions": {
+    "phone": 601,
+    "wide": 338
+  },
+  "data-table/export/ExcelOptions": {
+    "phone": 601,
+    "wide": 338
+  },
+  "data-table/export/FromCode": {
+    "phone": 737,
+    "wide": 385
+  },
+  "data-table/export/Menu": {
+    "phone": 837,
+    "wide": 382
+  },
+  "data-table/export/OwnToolbar": {
+    "phone": 638,
+    "wide": 382
+  },
+  "data-table/export/PrintOptions": {
+    "phone": 733,
+    "wide": 382
+  },
+  "data-table/filtering/Controlled": {
+    "phone": 348,
+    "wide": 344
+  },
+  "data-table/filtering/OwnField": {
+    "phone": 553,
+    "wide": 366
+  },
+  "data-table/filtering/OwnOperator": {
+    "phone": 411,
+    "wide": 322
+  },
+  "data-table/filtering/Panel": {
+    "phone": 652,
+    "wide": 366
+  },
+  "data-table/filtering/PickOperators": {
+    "phone": 544,
+    "wide": 366
+  },
+  "data-table/filtering/ServerFilter": {
+    "phone": 1565,
+    "wide": 633
+  },
+  "data-table/filtering/SeveralRules": {
+    "phone": 676,
+    "wide": 410
+  },
+  "data-table/formula-references/CellNames": {
+    "phone": 569,
+    "wide": 585
+  },
+  "data-table/formula-references/FixedCell": {
+    "phone": 421,
+    "wide": 433
+  },
+  "data-table/formula-references/PickCells": {
+    "phone": 377,
+    "wide": 389
+  },
+  "data-table/formula-references/RowNames": {
+    "phone": 533,
+    "wide": 329
+  },
+  "data-table/formula-references/WholeColumn": {
+    "phone": 981,
+    "wide": 417
+  },
+  "data-table/formulas/Bar": {
+    "phone": 735,
+    "wide": 345
+  },
+  "data-table/formulas/Errors": {
+    "phone": 1263,
+    "wide": 477
+  },
+  "data-table/formulas/Functions": {
+    "phone": 760,
+    "wide": 285
+  },
+  "data-table/formulas/InCells": {
+    "phone": 821,
+    "wide": 589
+  },
+  "data-table/formulas/OwnFunction": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/header-filters/Basic": {
+    "phone": 1163,
+    "wide": 417
+  },
+  "data-table/header-filters/HeaderOnly": {
+    "phone": 994,
+    "wide": 426
+  },
+  "data-table/header-filters/Height": {
+    "phone": 443,
+    "wide": 459
+  },
+  "data-table/header-filters/OwnField": {
+    "phone": 769,
+    "wide": 373
+  },
+  "data-table/header-filters/StartRule": {
+    "phone": 584,
+    "wide": 285
+  },
+  "data-table/keyboard/EditKeys": {
+    "phone": 3245,
+    "wide": 1218
+  },
+  "data-table/keyboard/LessChoice": {
+    "phone": 677,
+    "wide": 382
+  },
+  "data-table/keyboard/MoveKeys": {
+    "phone": 4477,
+    "wide": 1614
+  },
+  "data-table/keyboard/OwnKey": {
+    "phone": 580,
+    "wide": 321
+  },
+  "data-table/keyboard/TabKey": {
+    "phone": 339,
+    "wide": 351
+  },
+  "data-table/lazy-loading/Errors": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/lazy-loading/KnownCount": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/lazy-loading/LoadAgain": {
+    "phone": 543,
+    "wide": 555
+  },
+  "data-table/lazy-loading/OwnRequests": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/lazy-loading/RequestSize": {
+    "phone": 519,
+    "wide": 535
+  },
+  "data-table/lazy-loading/UnknownCount": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/list-view/AlwaysTable": {
+    "phone": 269,
+    "wide": 285
+  },
+  "data-table/list-view/Basic": {
+    "phone": 410,
+    "wide": 418
+  },
+  "data-table/list-view/Cards": {
+    "phone": 544,
+    "wide": 559
+  },
+  "data-table/list-view/NarrowScreen": {
+    "phone": 293,
+    "wide": 285
+  },
+  "data-table/list-view/ViewSwitch": {
+    "phone": 339,
+    "wide": 351
+  },
+  "data-table/look/Cells": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/look/LightAndDark": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/look/Parts": {
+    "phone": 250,
+    "wide": 266
+  },
+  "data-table/look/Rows": {
+    "phone": 810,
+    "wide": 373
+  },
+  "data-table/look/StripedRows": {
+    "phone": 940,
+    "wide": 417
+  },
+  "data-table/look/ThemeLook": {
+    "phone": 586,
+    "wide": 312
+  },
+  "data-table/overlays/AllStates": {
+    "phone": 392,
+    "wide": 395
+  },
+  "data-table/overlays/FailedLoad": {
+    "phone": 422,
+    "wide": 405
+  },
+  "data-table/overlays/OutsideTable": {
+    "phone": 305,
+    "wide": 309
+  },
+  "data-table/overlays/OwnMessage": {
+    "phone": 362,
+    "wide": 357
+  },
+  "data-table/pagination/FitHeight": {
+    "phone": 527,
+    "wide": 543
+  },
+  "data-table/pagination/NoPages": {
+    "phone": 403,
+    "wide": 419
+  },
+  "data-table/pagination/OwnControls": {
+    "phone": 624,
+    "wide": 385
+  },
+  "data-table/pagination/ServerPages": {
+    "phone": 684,
+    "wide": 422
+  },
+  "data-table/pagination/Sizes": {
+    "phone": 683,
+    "wide": 422
+  },
+  "data-table/pagination/UnknownCount": {
+    "phone": 684,
+    "wide": 422
+  },
+  "data-table/parts/FindPart": {
+    "phone": 517,
+    "wide": 469
+  },
+  "data-table/parts/SwapParts": {
+    "phone": 606,
+    "wide": 447
+  },
+  "data-table/pivoting/Dates": {
+    "phone": 757,
+    "wide": 373
+  },
+  "data-table/pivoting/OnAndOff": {
+    "phone": 704,
+    "wide": 421
+  },
+  "data-table/pivoting/OwnColumns": {
+    "phone": 648,
+    "wide": 373
+  },
+  "data-table/pivoting/Panel": {
+    "phone": 422,
+    "wide": 426
+  },
+  "data-table/pivoting/ShopsAndSizes": {
+    "phone": 648,
+    "wide": 373
+  },
+  "data-table/replace-parts/ColumnMenu": {
+    "phone": 313,
+    "wide": 329
+  },
+  "data-table/replace-parts/EmptyTable": {
+    "phone": 468,
+    "wide": 471
+  },
+  "data-table/replace-parts/FilterButtons": {
+    "phone": 604,
+    "wide": 426
+  },
+  "data-table/replace-parts/OwnFooter": {
+    "phone": 489,
+    "wide": 334
+  },
+  "data-table/replace-parts/OwnLoading": {
+    "phone": 593,
+    "wide": 385
+  },
+  "data-table/row-grouping/ChooseGroups": {
+    "phone": 1050,
+    "wide": 527
+  },
+  "data-table/row-grouping/ColumnPerLevel": {
+    "phone": 655,
+    "wide": 417
+  },
+  "data-table/row-grouping/OneLevel": {
+    "phone": 400,
+    "wide": 285
+  },
+  "data-table/row-grouping/OpenAndClose": {
+    "phone": 772,
+    "wide": 429
+  },
+  "data-table/row-grouping/OwnGroups": {
+    "phone": 1420,
+    "wide": 505
+  },
+  "data-table/row-grouping/SeveralLevels": {
+    "phone": 655,
+    "wide": 417
+  },
+  "data-table/row-height/AutoHeight": {
+    "phone": 616,
+    "wide": 323
+  },
+  "data-table/row-height/DensityChoice": {
+    "phone": 679,
+    "wide": 384
+  },
+  "data-table/row-height/HeightPerRow": {
+    "phone": 646,
+    "wide": 461
+  },
+  "data-table/row-height/SameHeight": {
+    "phone": 484,
+    "wide": 345
+  },
+  "data-table/row-height/Spacing": {
+    "phone": 650,
+    "wide": 393
+  },
+  "data-table/row-order/Basic": {
+    "phone": 549,
+    "wide": 329
+  },
+  "data-table/row-order/BetweenGroups": {
+    "phone": 943,
+    "wide": 541
+  },
+  "data-table/row-order/LockedRow": {
+    "phone": 549,
+    "wide": 329
+  },
+  "data-table/row-order/MoveFromCode": {
+    "phone": 629,
+    "wide": 329
+  },
+  "data-table/row-order/SaveOrder": {
+    "phone": 648,
+    "wide": 365
+  },
+  "data-table/row-pinning/PinButton": {
+    "phone": 773,
+    "wide": 329
+  },
+  "data-table/row-pinning/TopAndBottom": {
+    "phone": 423,
+    "wide": 439
+  },
+  "data-table/row-pinning/TotalRow": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/row-pinning/UpdatePinned": {
+    "phone": 584,
+    "wide": 385
+  },
+  "data-table/row-selection/Basic": {
+    "phone": 683,
+    "wide": 422
+  },
+  "data-table/row-selection/Checkboxes": {
+    "phone": 602,
+    "wide": 431
+  },
+  "data-table/row-selection/Controlled": {
+    "phone": 672,
+    "wide": 385
+  },
+  "data-table/row-selection/Groups": {
+    "phone": 956,
+    "wide": 461
+  },
+  "data-table/row-selection/SelectableRows": {
+    "phone": 746,
+    "wide": 378
+  },
+  "data-table/row-selection/SingleRow": {
+    "phone": 464,
+    "wide": 321
+  },
+  "data-table/rows/Ids": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/rows/LivePrices": {
+    "phone": 576,
+    "wide": 377
+  },
+  "data-table/rows/Loading": {
+    "phone": 819,
+    "wide": 411
+  },
+  "data-table/rows/SetRows": {
+    "phone": 496,
+    "wide": 341
+  },
+  "data-table/rows/UpdateRows": {
+    "phone": 660,
+    "wide": 341
+  },
+  "data-table/saved-state/KeepInBrowser": {
+    "phone": 676,
+    "wide": 382
+  },
+  "data-table/saved-state/OnlyChanges": {
+    "phone": 792,
+    "wide": 494
+  },
+  "data-table/saved-state/SaveAndRestore": {
+    "phone": 737,
+    "wide": 438
+  },
+  "data-table/saved-state/StartState": {
+    "phone": 690,
+    "wide": 348
+  },
+  "data-table/saved-state/Views": {
+    "phone": 880,
+    "wide": 439
+  },
+  "data-table/search/Box": {
+    "phone": 810,
+    "wide": 426
+  },
+  "data-table/search/ColumnCheck": {
+    "phone": 676,
+    "wide": 382
+  },
+  "data-table/search/HiddenColumns": {
+    "phone": 339,
+    "wide": 322
+  },
+  "data-table/search/Names": {
+    "phone": 339,
+    "wide": 322
+  },
+  "data-table/search/OwnField": {
+    "phone": 823,
+    "wide": 459
+  },
+  "data-table/search/OwnToolbar": {
+    "phone": 733,
+    "wide": 382
+  },
+  "data-table/server-editing/Cells": {
+    "phone": 1472,
+    "wide": 589
+  },
+  "data-table/server-editing/FromCode": {
+    "phone": 1472,
+    "wide": 589
+  },
+  "data-table/server-editing/RefusedSave": {
+    "phone": 1112,
+    "wide": 285
+  },
+  "data-table/server-editing/WholeRow": {
+    "phone": 1508,
+    "wide": 625
+  },
+  "data-table/server-groups/Groups": {
+    "phone": 1472,
+    "wide": 589
+  },
+  "data-table/server-groups/LoadAgain": {
+    "phone": 1472,
+    "wide": 589
+  },
+  "data-table/server-groups/Pivot": {
+    "phone": 695,
+    "wide": 589
+  },
+  "data-table/server-groups/Totals": {
+    "phone": 1472,
+    "wide": 589
+  },
+  "data-table/server-groups/Tree": {
+    "phone": 1112,
+    "wide": 589
+  },
+  "data-table/sorting/Basic": {
+    "phone": 821,
+    "wide": 329
+  },
+  "data-table/sorting/Comparator": {
+    "phone": 808,
+    "wide": 373
+  },
+  "data-table/sorting/EmptyLast": {
+    "phone": 810,
+    "wide": 373
+  },
+  "data-table/sorting/MultipleColumns": {
+    "phone": 940,
+    "wide": 417
+  },
+  "data-table/sorting/ServerSort": {
+    "phone": 1112,
+    "wide": 329
+  },
+  "data-table/sorting/SortingOrder": {
+    "phone": 677,
+    "wide": 329
+  },
+  "data-table/spanning/ColSpan": {
+    "phone": 821,
+    "wide": 329
+  },
+  "data-table/spanning/RowSpanValue": {
+    "phone": 1019,
+    "wide": 373
+  },
+  "data-table/spanning/RowSpanning": {
+    "phone": 943,
+    "wide": 417
+  },
+  "data-table/spanning/Timetable": {
+    "phone": 821,
+    "wide": 329
+  },
+  "data-table/start/Basic": {
+    "phone": 544,
+    "wide": 285
+  },
+  "data-table/start/CustomCells": {
+    "phone": 556,
+    "wide": 285
+  },
+  "data-table/start/ServerMode": {
+    "phone": 481,
+    "wide": 387
+  },
+  "data-table/start/States": {
+    "phone": 366,
+    "wide": 361
+  },
+  "data-table/start/Toolbar": {
+    "phone": 1001,
+    "wide": 483
+  },
+  "data-table/texts/ChangeLanguage": {
+    "phone": 481,
+    "wide": 387
+  },
+  "data-table/texts/ChangeTexts": {
+    "phone": 602,
+    "wide": 431
+  },
+  "data-table/texts/EveryTable": {
+    "phone": 634,
+    "wide": 647
+  },
+  "data-table/texts/Language": {
+    "phone": 569,
+    "wide": 431
+  },
+  "data-table/texts/Numbers": {
+    "phone": 657,
+    "wide": 422
+  },
+  "data-table/texts/ReadyLanguage": {
+    "phone": 602,
+    "wide": 431
+  },
+  "data-table/texts/RightToLeft": {
+    "phone": 665,
+    "wide": 431
+  },
+  "data-table/toolbar/Actions": {
+    "phone": 533,
+    "wide": 382
+  },
+  "data-table/toolbar/ExportButtons": {
+    "phone": 734,
+    "wide": 382
+  },
+  "data-table/toolbar/OwnButton": {
+    "phone": 733,
+    "wide": 382
+  },
+  "data-table/toolbar/OwnToolbar": {
+    "phone": 867,
+    "wide": 426
+  },
+  "data-table/toolbar/SelectionToolbar": {
+    "phone": 669,
+    "wide": 382
+  },
+  "data-table/tree-data/FolderSizes": {
+    "phone": 903,
+    "wide": 461
+  },
+  "data-table/tree-data/Folders": {
+    "phone": 889,
+    "wide": 461
+  },
+  "data-table/tree-data/Icons": {
+    "phone": 770,
+    "wide": 461
+  },
+  "data-table/tree-data/MoveRows": {
+    "phone": 690,
+    "wide": 373
+  },
+  "data-table/tree-data/SearchTree": {
+    "phone": 1026,
+    "wide": 518
+  },
+  "data-table/tree-data/Team": {
+    "phone": 804,
+    "wide": 417
+  },
+  "data-table/undo-redo/Buttons": {
+    "phone": 436,
+    "wide": 338
+  },
+  "data-table/undo-redo/OwnStep": {
+    "phone": 428,
+    "wide": 338
+  },
+  "data-table/undo-redo/OwnToolbar": {
+    "phone": 533,
+    "wide": 338
+  },
+  "data-table/undo-redo/Steps": {
+    "phone": 516,
+    "wide": 382
+  },
+  "data-table/virtualization/Buffers": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/virtualization/GoToRow": {
+    "phone": 503,
+    "wide": 515
+  },
+  "data-table/virtualization/LoadMore": {
+    "phone": 483,
+    "wide": 499
+  },
+  "data-table/virtualization/LongTable": {
+    "phone": 563,
+    "wide": 579
+  },
+  "data-table/virtualization/PageScroll": {
+    "phone": 3737,
+    "wide": 1962
+  },
+  "date-picker/Language": {
+    "phone": 169,
+    "wide": 189
+  },
+  "date-picker/LeaveRequest": {
+    "phone": 315,
+    "wide": 327
+  },
+  "date-picker/Limits": {
+    "phone": 191,
+    "wide": 211
+  },
+  "date-picker/Period": {
+    "phone": 169,
+    "wide": 189
+  },
+  "date-picker/SingleDate": {
+    "phone": 205,
+    "wide": 225
+  },
+  "date-picker/States": {
+    "phone": 299,
+    "wide": 211
+  },
+  "dialog/Controlled": {
+    "phone": 143,
+    "wide": 163
+  },
+  "dialog/FullScreen": {
+    "phone": 143,
+    "wide": 163
+  },
+  "dialog/LongContent": {
+    "phone": 143,
+    "wide": 163
+  },
+  "dialog/WithForm": {
+    "phone": 143,
+    "wide": 163
+  },
+  "dialog/WithTrigger": {
+    "phone": 143,
+    "wide": 163
+  },
+  "direction/ReadDirection": {
+    "phone": 143,
+    "wide": 163
+  },
+  "direction/RightToLeft": {
+    "phone": 276,
+    "wide": 300
+  },
+  "divider/InList": {
+    "phone": 226,
+    "wide": 250
+  },
+  "divider/Variants": {
+    "phone": 259,
+    "wide": 283
+  },
+  "divider/Vertical": {
+    "phone": 153,
+    "wide": 165
+  },
+  "divider/WithText": {
+    "phone": 239,
+    "wide": 255
+  },
+  "drawer/Anchors": {
+    "phone": 203,
+    "wide": 163
+  },
+  "drawer/Filters": {
+    "phone": 143,
+    "wide": 163
+  },
+  "drawer/OwnState": {
+    "phone": 183,
+    "wide": 163
+  },
+  "drawer/Permanent": {
+    "phone": 355,
+    "wide": 379
+  },
+  "drawer/SideMenu": {
+    "phone": 143,
+    "wide": 163
+  },
+  "empty/NoResults": {
+    "phone": 441,
+    "wide": 437
+  },
+  "empty/Outlined": {
+    "phone": 379,
+    "wide": 399
+  },
+  "empty/WithActions": {
+    "phone": 397,
+    "wide": 397
+  },
+  "fab/Colours": {
+    "phone": 155,
+    "wide": 179
+  },
+  "fab/InCorner": {
+    "phone": 389,
+    "wide": 413
+  },
+  "fab/Sizes": {
+    "phone": 155,
+    "wide": 179
+  },
+  "fab/Variants": {
+    "phone": 155,
+    "wide": 179
+  },
+  "form-control/Checkboxes": {
+    "phone": 287,
+    "wide": 263
+  },
+  "form-control/Disabled": {
+    "phone": 229,
+    "wide": 221
+  },
+  "form-control/ErrorState": {
+    "phone": 287,
+    "wide": 263
+  },
+  "form-control/RadioButtons": {
+    "phone": 287,
+    "wide": 263
+  },
+  "grid/Basic": {
+    "phone": 231,
+    "wide": 255
+  },
+  "grid/ColumnCount": {
+    "phone": 143,
+    "wide": 167
+  },
+  "grid/Nested": {
+    "phone": 297,
+    "wide": 247
+  },
+  "grid/Offset": {
+    "phone": 255,
+    "wide": 255
+  },
+  "grid/Responsive": {
+    "phone": 467,
+    "wide": 311
+  },
+  "grid/Spacing": {
+    "phone": 231,
+    "wide": 255
+  },
+  "hover-card/Delays": {
+    "phone": 123,
+    "wide": 147
+  },
+  "hover-card/PersonInText": {
+    "phone": 123,
+    "wide": 147
+  },
+  "hover-card/Placements": {
+    "phone": 123,
+    "wide": 147
+  },
+  "hover-card/WithPicture": {
+    "phone": 123,
+    "wide": 147
+  },
+  "icon-button/Colours": {
+    "phone": 143,
+    "wide": 163
+  },
+  "icon-button/Edge": {
+    "phone": 225,
+    "wide": 245
+  },
+  "icon-button/Favourite": {
+    "phone": 147,
+    "wide": 171
+  },
+  "icon-button/Sizes": {
+    "phone": 147,
+    "wide": 171
+  },
+  "icon-button/WithTooltip": {
+    "phone": 143,
+    "wide": 163
+  },
+  "image-list/Basic": {
+    "phone": 239,
+    "wide": 263
+  },
+  "image-list/Columns": {
+    "phone": 355,
+    "wide": 243
+  },
+  "image-list/Quilted": {
+    "phone": 535,
+    "wide": 559
+  },
+  "image-list/TitleBar": {
+    "phone": 507,
+    "wide": 323
+  },
+  "input-otp/Characters": {
+    "phone": 255,
+    "wide": 271
+  },
+  "input-otp/Groups": {
+    "phone": 191,
+    "wide": 211
+  },
+  "input-otp/Sizes": {
+    "phone": 345,
+    "wide": 353
+  },
+  "input-otp/States": {
+    "phone": 299,
+    "wide": 315
+  },
+  "input-otp/Verify": {
+    "phone": 191,
+    "wide": 211
+  },
+  "item/HeaderAndFooter": {
+    "phone": 225,
+    "wide": 249
+  },
+  "item/Links": {
+    "phone": 279,
+    "wide": 283
+  },
+  "item/Members": {
+    "phone": 515,
+    "wide": 383
+  },
+  "item/Pictures": {
+    "phone": 347,
+    "wide": 371
+  },
+  "item/Sizes": {
+    "phone": 347,
+    "wide": 371
+  },
+  "item/Variants": {
+    "phone": 347,
+    "wide": 371
+  },
+  "kbd/InControls": {
+    "phone": 203,
+    "wide": 163
+  },
+  "kbd/Keys": {
+    "phone": 123,
+    "wide": 147
+  },
+  "kbd/Shortcuts": {
+    "phone": 195,
+    "wide": 219
+  },
+  "label/OwnControl": {
+    "phone": 173,
+    "wide": 197
+  },
+  "label/SettingRow": {
+    "phone": 123,
+    "wide": 147
+  },
+  "link/Colours": {
+    "phone": 163,
+    "wide": 147
+  },
+  "link/InText": {
+    "phone": 171,
+    "wide": 147
+  },
+  "link/NewTab": {
+    "phone": 123,
+    "wide": 147
+  },
+  "link/Underlines": {
+    "phone": 123,
+    "wide": 147
+  },
+  "link/WithRouter": {
+    "phone": 123,
+    "wide": 147
+  },
+  "list/Groups": {
+    "phone": 357,
+    "wide": 349
+  },
+  "list/Links": {
+    "phone": 209,
+    "wide": 233
+  },
+  "list/People": {
+    "phone": 293,
+    "wide": 305
+  },
+  "list/Selected": {
+    "phone": 245,
+    "wide": 269
+  },
+  "list/Settings": {
+    "phone": 218,
+    "wide": 242
+  },
+  "list/Texts": {
+    "phone": 263,
+    "wide": 287
+  },
+  "marker/Icons": {
+    "phone": 209,
+    "wide": 233
+  },
+  "marker/InChat": {
+    "phone": 355,
+    "wide": 339
+  },
+  "marker/LinksAndButtons": {
+    "phone": 259,
+    "wide": 249
+  },
+  "marker/Loading": {
+    "phone": 183,
+    "wide": 195
+  },
+  "marker/Variants": {
+    "phone": 209,
+    "wide": 233
+  },
+  "masonry/Columns": {
+    "phone": 371,
+    "wide": 307
+  },
+  "masonry/Notes": {
+    "phone": 489,
+    "wide": 287
+  },
+  "masonry/Pictures": {
+    "phone": 354,
+    "wide": 691
+  },
+  "menu/Actions": {
+    "phone": 143,
+    "wide": 163
+  },
+  "menu/Checkboxes": {
+    "phone": 143,
+    "wide": 163
+  },
+  "menu/Icons": {
+    "phone": 143,
+    "wide": 163
+  },
+  "menu/Nested": {
+    "phone": 143,
+    "wide": 163
+  },
+  "menu/OwnAnchor": {
+    "phone": 294,
+    "wide": 306
+  },
+  "menu/Placements": {
+    "phone": 203,
+    "wide": 163
+  },
+  "menubar/Disabled": {
+    "phone": 153,
+    "wide": 165
+  },
+  "menubar/Editor": {
+    "phone": 153,
+    "wide": 165
+  },
+  "menubar/ViewOptions": {
+    "phone": 153,
+    "wide": 165
+  },
+  "message-scroller/GoToMessage": {
+    "phone": 479,
+    "wide": 499
+  },
+  "message-scroller/NewMessages": {
+    "phone": 483,
+    "wide": 507
+  },
+  "message-scroller/OlderMessages": {
+    "phone": 419,
+    "wide": 443
+  },
+  "message-scroller/StreamedAnswer": {
+    "phone": 479,
+    "wide": 499
+  },
+  "message/AnswerActions": {
+    "phone": 235,
+    "wide": 207
+  },
+  "message/HeaderAndFooter": {
+    "phone": 275,
+    "wide": 279
+  },
+  "message/SamePerson": {
+    "phone": 307,
+    "wide": 291
+  },
+  "message/Sides": {
+    "phone": 215,
+    "wide": 219
+  },
+  "message/WithFile": {
+    "phone": 277,
+    "wide": 281
+  },
+  "modal/OwnWindow": {
+    "phone": 143,
+    "wide": 163
+  },
+  "modal/PictureViewer": {
+    "phone": 143,
+    "wide": 163
+  },
+  "modal/WithoutBackdrop": {
+    "phone": 143,
+    "wide": 163
+  },
+  "native-select/Controlled": {
+    "phone": 205,
+    "wide": 225
+  },
+  "native-select/DeliveryForm": {
+    "phone": 315,
+    "wide": 327
+  },
+  "native-select/Sizes": {
+    "phone": 345,
+    "wide": 197
+  },
+  "native-select/States": {
+    "phone": 299,
+    "wide": 211
+  },
+  "native-select/Variants": {
+    "phone": 341,
+    "wide": 189
+  },
+  "navigation-menu/CurrentPage": {
+    "phone": 143,
+    "wide": 159
+  },
+  "navigation-menu/IconsAndText": {
+    "phone": 143,
+    "wide": 159
+  },
+  "navigation-menu/OwnContent": {
+    "phone": 143,
+    "wide": 159
+  },
+  "navigation-menu/PanelsAndLinks": {
+    "phone": 143,
+    "wide": 159
+  },
+  "navigation-menu/Vertical": {
+    "phone": 239,
+    "wide": 239
+  },
+  "no-ssr/BrowserValue": {
+    "phone": 123,
+    "wide": 147
+  },
+  "no-ssr/WithFallback": {
+    "phone": 155,
+    "wide": 179
+  },
+  "number-field/Formats": {
+    "phone": 341,
+    "wide": 189
+  },
+  "number-field/Limits": {
+    "phone": 299,
+    "wide": 211
+  },
+  "number-field/Sizes": {
+    "phone": 345,
+    "wide": 197
+  },
+  "number-field/States": {
+    "phone": 407,
+    "wide": 211
+  },
+  "number-field/TicketOrder": {
+    "phone": 205,
+    "wide": 225
+  },
+  "number-field/Variants": {
+    "phone": 341,
+    "wide": 189
+  },
+  "pagination/BookList": {
+    "phone": 351,
+    "wide": 371
+  },
+  "pagination/Disabled": {
+    "phone": 251,
+    "wide": 163
+  },
+  "pagination/FirstAndLast": {
+    "phone": 191,
+    "wide": 163
+  },
+  "pagination/Pages": {
+    "phone": 231,
+    "wide": 163
+  },
+  "pagination/Range": {
+    "phone": 299,
+    "wide": 219
+  },
+  "pagination/Sizes": {
+    "phone": 267,
+    "wide": 171
+  },
+  "paper/AsSection": {
+    "phone": 197,
+    "wide": 225
+  },
+  "paper/Elevations": {
+    "phone": 275,
+    "wide": 203
+  },
+  "paper/Variants": {
+    "phone": 247,
+    "wide": 189
+  },
+  "popover/Placements": {
+    "phone": 203,
+    "wide": 163
+  },
+  "popover/SharedPopover": {
+    "phone": 143,
+    "wide": 163
+  },
+  "popover/ShortForm": {
+    "phone": 143,
+    "wide": 163
+  },
+  "popover/WithTrigger": {
+    "phone": 143,
+    "wide": 163
+  },
+  "popper/OwnHint": {
+    "phone": 143,
+    "wide": 163
+  },
+  "popper/Placements": {
+    "phone": 203,
+    "wide": 163
+  },
+  "popper/PressOutside": {
+    "phone": 143,
+    "wide": 163
+  },
+  "portal/OwnContainer": {
+    "phone": 247,
+    "wide": 187
+  },
+  "portal/PageNotice": {
+    "phone": 143,
+    "wide": 163
+  },
+  "progress/Bar": {
+    "phone": 165,
+    "wide": 189
+  },
+  "progress/Circle": {
+    "phone": 139,
+    "wide": 163
+  },
+  "progress/CircleSizes": {
+    "phone": 163,
+    "wide": 187
+  },
+  "progress/CircleValue": {
+    "phone": 163,
+    "wide": 187
+  },
+  "progress/Steps": {
+    "phone": 193,
+    "wide": 213
+  },
+  "questionnaire/SavedAnswers": {
+    "phone": 367,
+    "wide": 379
+  },
+  "questionnaire/SeveralAnswers": {
+    "phone": 555,
+    "wide": 559
+  },
+  "questionnaire/Survey": {
+    "phone": 469,
+    "wide": 477
+  },
+  "questionnaire/Translated": {
+    "phone": 351,
+    "wide": 363
+  },
+  "radio-group/Basic": {
+    "phone": 265,
+    "wide": 241
+  },
+  "radio-group/ColoursAndSizes": {
+    "phone": 143,
+    "wide": 155
+  },
+  "radio-group/Delivery": {
+    "phone": 287,
+    "wide": 263
+  },
+  "radio-group/Quiz": {
+    "phone": 347,
+    "wide": 319
+  },
+  "radio-group/Row": {
+    "phone": 191,
+    "wide": 199
+  },
+  "rating/Controlled": {
+    "phone": 203,
+    "wide": 155
+  },
+  "rating/OwnScale": {
+    "phone": 179,
+    "wide": 151
+  },
+  "rating/ReadOnly": {
+    "phone": 207,
+    "wide": 231
+  },
+  "rating/Sizes": {
+    "phone": 263,
+    "wide": 157
+  },
+  "resizable/Closing": {
+    "phone": 323,
+    "wide": 347
+  },
+  "resizable/Columns": {
+    "phone": 323,
+    "wide": 347
+  },
+  "resizable/Locked": {
+    "phone": 351,
+    "wide": 363
+  },
+  "resizable/Nested": {
+    "phone": 419,
+    "wide": 443
+  },
+  "resizable/ReadSizes": {
+    "phone": 327,
+    "wide": 351
+  },
+  "resizable/Rows": {
+    "phone": 387,
+    "wide": 411
+  },
+  "scroll-area/BothWays": {
+    "phone": 355,
+    "wide": 379
+  },
+  "scroll-area/FixedActions": {
+    "phone": 419,
+    "wide": 443
+  },
+  "scroll-area/LongList": {
+    "phone": 355,
+    "wide": 379
+  },
+  "scroll-area/PictureRow": {
+    "phone": 281,
+    "wide": 305
+  },
+  "select/Controlled": {
+    "phone": 205,
+    "wide": 225
+  },
+  "select/Multiple": {
+    "phone": 169,
+    "wide": 189
+  },
+  "select/Sizes": {
+    "phone": 345,
+    "wide": 197
+  },
+  "select/States": {
+    "phone": 299,
+    "wide": 211
+  },
+  "select/TaskFilter": {
+    "phone": 329,
+    "wide": 341
+  },
+  "select/Variants": {
+    "phone": 341,
+    "wide": 189
+  },
+  "sidebar/Controlled": {
+    "phone": 419,
+    "wide": 443
+  },
+  "sidebar/IconBar": {
+    "phone": 419,
+    "wide": 443
+  },
+  "sidebar/InnerItems": {
+    "phone": 483,
+    "wide": 507
+  },
+  "sidebar/OwnButton": {
+    "phone": 419,
+    "wide": 443
+  },
+  "sidebar/Parts": {
+    "phone": 419,
+    "wide": 443
+  },
+  "sidebar/Variants": {
+    "phone": 479,
+    "wide": 491
+  },
+  "skeleton/Animation": {
+    "phone": 145,
+    "wide": 169
+  },
+  "skeleton/LoadingCard": {
+    "phone": 401,
+    "wide": 365
+  },
+  "skeleton/Shapes": {
+    "phone": 227,
+    "wide": 187
+  },
+  "skeleton/TextSize": {
+    "phone": 167,
+    "wide": 196
+  },
+  "slider/Basic": {
+    "phone": 251,
+    "wide": 275
+  },
+  "slider/ColoursAndSizes": {
+    "phone": 251,
+    "wide": 275
+  },
+  "slider/Marks": {
+    "phone": 167,
+    "wide": 191
+  },
+  "slider/Range": {
+    "phone": 167,
+    "wide": 191
+  },
+  "slider/SearchArea": {
+    "phone": 195,
+    "wide": 219
+  },
+  "snackbar/Message": {
+    "phone": 143,
+    "wide": 163
+  },
+  "snackbar/Severities": {
+    "phone": 203,
+    "wide": 163
+  },
+  "snackbar/Undo": {
+    "phone": 143,
+    "wide": 163
+  },
+  "snackbar/UntilClosed": {
+    "phone": 143,
+    "wide": 163
+  },
+  "speed-dial/Create": {
+    "phone": 387,
+    "wide": 411
+  },
+  "speed-dial/OwnIcon": {
+    "phone": 387,
+    "wide": 411
+  },
+  "stack/Alignment": {
+    "phone": 175,
+    "wide": 199
+  },
+  "stack/AsList": {
+    "phone": 289,
+    "wide": 313
+  },
+  "stack/Basic": {
+    "phone": 305,
+    "wide": 329
+  },
+  "stack/Dividers": {
+    "phone": 123,
+    "wide": 147
+  },
+  "stack/Responsive": {
+    "phone": 289,
+    "wide": 181
+  },
+  "stepper/Colours": {
+    "phone": 215,
+    "wide": 239
+  },
+  "stepper/NextAndBack": {
+    "phone": 291,
+    "wide": 207
+  },
+  "stepper/States": {
+    "phone": 315,
+    "wide": 339
+  },
+  "stepper/Vertical": {
+    "phone": 323,
+    "wide": 343
+  },
+  "svg-icon/Colours": {
+    "phone": 123,
+    "wide": 147
+  },
+  "svg-icon/InButton": {
+    "phone": 143,
+    "wide": 163
+  },
+  "svg-icon/OwnIcon": {
+    "phone": 123,
+    "wide": 147
+  },
+  "svg-icon/Sizes": {
+    "phone": 135,
+    "wide": 159
+  },
+  "switch/Basic": {
+    "phone": 239,
+    "wide": 227
+  },
+  "switch/Colours": {
+    "phone": 163,
+    "wide": 147
+  },
+  "switch/Settings": {
+    "phone": 239,
+    "wide": 227
+  },
+  "switch/Sizes": {
+    "phone": 143,
+    "wide": 155
+  },
+  "table-pagination/OwnTexts": {
+    "phone": 195,
+    "wide": 163
+  },
+  "table-pagination/WithTable": {
+    "phone": 373,
+    "wide": 341
+  },
+  "table/Basic": {
+    "phone": 336,
+    "wide": 300
+  },
+  "table/Selection": {
+    "phone": 285,
+    "wide": 309
+  },
+  "table/Sorting": {
+    "phone": 304,
+    "wide": 300
+  },
+  "table/StickyHeader": {
+    "phone": 387,
+    "wide": 411
+  },
+  "table/Totals": {
+    "phone": 261,
+    "wide": 285
+  },
+  "tabs/Controlled": {
+    "phone": 244,
+    "wide": 264
+  },
+  "tabs/FullWidth": {
+    "phone": 184,
+    "wide": 208
+  },
+  "tabs/ManyTabs": {
+    "phone": 184,
+    "wide": 208
+  },
+  "tabs/Vertical": {
+    "phone": 231,
+    "wide": 255
+  },
+  "tabs/Views": {
+    "phone": 184,
+    "wide": 208
+  },
+  "tabs/WithIcons": {
+    "phone": 184,
+    "wide": 208
+  },
+  "text-field/Adornments": {
+    "phone": 343,
+    "wide": 189
+  },
+  "text-field/Multiline": {
+    "phone": 237,
+    "wide": 249
+  },
+  "text-field/Sizes": {
+    "phone": 345,
+    "wide": 197
+  },
+  "text-field/States": {
+    "phone": 407,
+    "wide": 211
+  },
+  "text-field/Validation": {
+    "phone": 191,
+    "wide": 211
+  },
+  "text-field/Variants": {
+    "phone": 341,
+    "wide": 189
+  },
+  "textarea-autosize/Basic": {
+    "phone": 205,
+    "wide": 229
+  },
+  "textarea-autosize/CommentBox": {
+    "phone": 237,
+    "wide": 249
+  },
+  "timeline/Basic": {
+    "phone": 207,
+    "wide": 231
+  },
+  "timeline/Colours": {
+    "phone": 251,
+    "wide": 275
+  },
+  "timeline/Icons": {
+    "phone": 231,
+    "wide": 255
+  },
+  "timeline/OrderHistory": {
+    "phone": 291,
+    "wide": 315
+  },
+  "timeline/Times": {
+    "phone": 207,
+    "wide": 231
+  },
+  "toggle-button/ColoursAndSizes": {
+    "phone": 207,
+    "wide": 171
+  },
+  "toggle-button/Exclusive": {
+    "phone": 189,
+    "wide": 173
+  },
+  "toggle-button/Multiple": {
+    "phone": 153,
+    "wide": 173
+  },
+  "toggle-button/Standalone": {
+    "phone": 179,
+    "wide": 163
+  },
+  "toggle-button/Vertical": {
+    "phone": 249,
+    "wide": 261
+  },
+  "toggle-button/ViewSwitch": {
+    "phone": 269,
+    "wide": 289
+  },
+  "tooltip/Controlled": {
+    "phone": 143,
+    "wide": 163
+  },
+  "tooltip/Delay": {
+    "phone": 143,
+    "wide": 163
+  },
+  "tooltip/IconButtons": {
+    "phone": 143,
+    "wide": 163
+  },
+  "tooltip/OnDisabledButton": {
+    "phone": 143,
+    "wide": 163
+  },
+  "tooltip/Placements": {
+    "phone": 203,
+    "wide": 163
+  },
+  "trace/Details": {
+    "phone": 401,
+    "wide": 385
+  },
+  "trace/Icons": {
+    "phone": 223,
+    "wide": 247
+  },
+  "trace/OneOpen": {
+    "phone": 291,
+    "wide": 255
+  },
+  "trace/RunningJob": {
+    "phone": 267,
+    "wide": 287
+  },
+  "trace/Statuses": {
+    "phone": 283,
+    "wide": 307
+  },
+  "transfer-list/Basic": {
+    "phone": 679,
+    "wide": 379
+  },
+  "transfer-list/Limit": {
+    "phone": 715,
+    "wide": 415
+  },
+  "transfer-list/TeamMembers": {
+    "phone": 679,
+    "wide": 379
+  },
+  "transitions/AllTransitions": {
+    "phone": 431,
+    "wide": 355
+  },
+  "transitions/Duration": {
+    "phone": 227,
+    "wide": 179
+  },
+  "transitions/KeepState": {
+    "phone": 233,
+    "wide": 241
+  },
+  "transitions/MoreDetails": {
+    "phone": 213,
+    "wide": 233
+  },
+  "typography/Article": {
+    "phone": 259,
+    "wide": 268
+  },
+  "typography/Colours": {
+    "phone": 163,
+    "wide": 147
+  },
+  "typography/Elements": {
+    "phone": 230,
+    "wide": 241
+  },
+  "typography/LongText": {
+    "phone": 213,
+    "wide": 237
+  },
+  "typography/Variants": {
+    "phone": 578,
+    "wide": 642
+  },
+  "use-media-query/PhoneButton": {
+    "phone": 143,
+    "wide": 163
+  },
+  "use-media-query/ScreenWidth": {
+    "phone": 123,
+    "wide": 147
+  },
+  "use-media-query/SystemSettings": {
+    "phone": 131,
+    "wide": 155
+  }
+}

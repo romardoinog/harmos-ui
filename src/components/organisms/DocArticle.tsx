@@ -70,7 +70,7 @@ interface DocArticleProps {
 
 /** The body of a page: what it is about, the examples, then the API. */
 export default function DocArticle({ page, folder, kind }: DocArticleProps) {
-  const { doc, api } = page;
+  const { doc, api, exampleHeights } = page;
   const isDataTable = kind === "dataTable";
   const { main, tables, components, functions } = api;
   const apiToc = [
@@ -103,6 +103,7 @@ export default function DocArticle({ page, folder, kind }: DocArticleProps) {
             folder={folder}
             example={example}
             kind={kind}
+            height={exampleHeights[example.file] ?? null}
           />
         ))}
         {apiToc.length === 0 ? null : <ArticleApi api={api} />}

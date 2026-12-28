@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type RefObject,
   Suspense,
   use,
@@ -11,6 +12,7 @@ import {
 import { Paper, Skeleton, Typography } from "@romardoinog/harmos-ui";
 
 import { type ExampleDoc } from "../../types/docs.types";
+import { type ExampleHeight } from "../../types/page.types";
 import { loadExample } from "../../utils/loadExample";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
@@ -43,15 +45,28 @@ const LOAD_MARGIN = "600px 0px";
  */
 const openedExamples = new Set<string>();
 
-const PLACEHOLDER = (
-  <Skeleton
-    variant="rounded"
-    height={320}
-    width="100%"
-    // The corner of the `Paper` that takes its place.
-    className="rounded-3xl"
-  />
-);
+/** The height of the box for an example without a measured height. */
+const DEFAULT_HEIGHT: ExampleHeight = { phone: 320, wide: 320 };
+
+/** A grey box as high as the example that takes its place, so the page does not move when it loads. */
+const ExamplePlaceholder = ({ height }: { height: ExampleHeight | null }) => {
+  const { phone, wide } = height ?? DEFAULT_HEIGHT;
+  // The build does not know the width of the window, so the HTML holds both heights and CSS picks one.
+  // The type of React knows no CSS variables.
+  const heights = {
+    "--phone-height": `${phone}px`,
+    "--wide-height": `${wide}px`,
+  } as CSSProperties;
+  return (
+    <Skeleton
+      variant="rounded"
+      width="100%"
+      style={heights}
+      // The corner of the `Paper` that takes its place.
+      className="h-(--phone-height) rounded-3xl md:h-(--wide-height)"
+    />
+  );
+};
 
 /** Returns the `PREVIEW_WIDTHS` that fit in an element, and follows its size. The first render gets none. */
 function useFittingWidths(ref: RefObject<HTMLElement | null>) {
@@ -141,11 +156,14 @@ export default function ExampleCard({
   folder,
   example,
   kind,
+  height,
 }: {
   /** The folder of the example inside `src/examples`. */
   folder: string;
   example: ExampleDoc;
   kind: ExampleKind;
+  /** The measured height of the example. Null for one that nobody has measured yet. */
+  height: ExampleHeight | null;
 }) {
   const { file, title, text } = example;
   const exampleKey = `${folder}/${file}`;
@@ -170,11 +188,12 @@ export default function ExampleCard({
     observer.observe(section);
     return () => observer.disconnect();
   }, [exampleKey, folder, file, isOpened]);
-  let demo = PLACEHOLDER;
+  const placeholder = <ExamplePlaceholder height={height} />;
+  let demo = placeholder;
   if (loadingExample != null) {
     demo = (
       <LoadBoundary title="This example did not load">
-        <Suspense fallback={PLACEHOLDER}>
+        <Suspense fallback={placeholder}>
           <RunningExample
             loadingExample={loadingExample}
             title={title}

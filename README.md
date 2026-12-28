@@ -35,7 +35,8 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `src/content/components` | One file per component page: its title, its summary and its list of examples |
 | `src/content/data-table` | One file per page of the data table: the same, and the props, column options, methods and types that belong to the page |
 | `src/examples/<page>` | One component per example. The site runs the file and shows the same file as code. The examples of the data table are in `src/examples/data-table/<page>`. |
-| `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. `src/generated/pages` holds one file per page with only the API of that page, `pageList.ts` the list of the pages for the menu, and `searchEntries.ts` what the search finds. |
+| `src/content/exampleHeights.json` | The height of each example, for the box that stands in its place until it loads. See [The height of an example](#the-height-of-an-example). |
+| `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. `src/generated/pages` holds one file per page with only the API and the example heights of that page, `pageList.ts` the list of the pages for the menu, and `searchEntries.ts` what the search finds. |
 | `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `harmos-ui-skill` loads every file there as a page. |
 | `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 
@@ -43,7 +44,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 
 1. The build renders each page without a browser and writes it to `dist/client/<address>/index.html`. It starts at the addresses without a parameter and follows every link, so a page that no other page links to gets no file.
 2. The browser shows the HTML file. Then React takes over the page, and a link opens the next page without a new document.
-3. An example loads when its card comes near the viewport, so the HTML file holds a placeholder for it.
+3. An example loads when its card comes near the viewport, so the HTML file holds a grey box for it. The box has the height of the example.
 
 A page with examples gets its texts and its API from the loader of its route, `src/utils/loadPage.ts`. The build writes the result of the loader into the HTML file. When a person follows a link, the browser loads the file of the next page only. So no component may import `src/generated/api.ts`, `src/content/componentDocs.ts` or `src/content/dataTableDocs.ts`: each one holds the data of every page, and all of it would go into the JavaScript of the site.
 
@@ -61,6 +62,25 @@ The data table had its page at `/components/data-table`. No page links to that a
 `bun run dev` shows a changed text or example at once. If you add a page, or change its title, its summary, its group or its `api`, run `bun run api` again, because the menu, the search and the API tables come from `src/generated`.
 
 A page of the data table works the same way, in the two `data-table` folders. List its names in `props`, `columnOptions`, `methods` and `types`. If a name does not exist in the package, `bun run api` stops and says which page has it.
+
+### The height of an example
+
+A grey box stands in the place of an example until it loads. `src/content/exampleHeights.json` holds the height of each example, so the page does not move when the example takes the place of its box. An example without an entry gets a box of 320 pixels. If you add an example, or change how high one is, measure its page again:
+
+1. Open the page in a window of 1440 pixels, for `wide`. Then open it in the phone mode of the developer tools with a width of 375 pixels, for `phone`.
+2. Scroll slowly to the end each time, so that every example loads. Press nothing in the examples.
+3. Run this code in the console. It lists the height of each example.
+
+   ```js
+   Object.fromEntries(
+     Array.from(
+       document.querySelectorAll('article section[id]:not([id^="api-"])'),
+       (section) => [section.id, Math.round(section.lastElementChild.getBoundingClientRect().height)],
+     ),
+   );
+   ```
+
+4. Write the two numbers of the example into `src/content/exampleHeights.json`, and run `bun run api`. If an example grows after it loads, for example when its rows arrive, write the height that it has first.
 
 ## Show a new version of Harmos UI
 

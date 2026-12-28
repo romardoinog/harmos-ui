@@ -17,11 +17,11 @@ type SiteModule = typeof import("../src/utils/getSiteData");
 type PageFile = ReturnType<SiteModule["getSiteData"]>["files"][number];
 
 /** Returns the code of one page. It imports the texts, so `vite dev` shows a changed text at once. */
-const getPageCode = ({ folder, slug, api }: PageFile): string => {
+const getPageCode = ({ folder, slug, ...data }: PageFile): string => {
   return `import doc from "../../../content/${folder}/${slug}";
 import { type PageData } from "../../../types/page.types";
 
-const PAGE: PageData = { doc, api: ${JSON.stringify(api)} };
+const PAGE: PageData = { doc, ...${JSON.stringify(data)} };
 
 export default PAGE;
 `;

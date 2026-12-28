@@ -48,10 +48,22 @@ export interface PageApi {
   functions: ReadonlyArray<ApiFunction>;
 }
 
-/** The data of one page: the hand-written part and the API. */
+/** The height of an example in pixels, measured before anyone uses it. */
+export interface ExampleHeight {
+  /** In a window of 375 pixels with a touch screen. */
+  phone: number;
+  /** In a window of 1440 pixels with a mouse. */
+  wide: number;
+}
+
+/** The heights of the examples of one page, by the `file` of the example. */
+export type ExampleHeights = Readonly<Record<string, ExampleHeight>>;
+
+/** The data of one page: the hand-written part, the API and the heights of its examples. */
 export interface PageData {
   doc: PageDoc<string>;
   api: PageApi;
+  exampleHeights: ExampleHeights;
 }
 
 /** One page in the menu and in the lists of pages. */
