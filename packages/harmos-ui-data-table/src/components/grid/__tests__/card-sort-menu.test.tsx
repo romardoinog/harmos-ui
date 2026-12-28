@@ -43,13 +43,16 @@ function renderCards(props: Partial<DataTableProps<Person>> = {}) {
   return { api, user: userEvent.setup() };
 }
 
-describe("card mode sort and columns menu", () => {
-  it("shows one Sort and columns button and no per-title menu buttons", () => {
+describe("card mode sort menu", () => {
+  it("shows one Sort button and no Sort and columns or per-title menu buttons", () => {
     renderCards();
 
     expect(
-      screen.getAllByRole("button", { name: HEADER_LABELS.sortAndColumns }),
+      screen.getAllByRole("button", { name: HEADER_LABELS.sortRows }),
     ).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: HEADER_LABELS.sortAndColumns }),
+    ).toBeNull();
     expect(
       screen.queryByRole("button", { name: HEADER_LABELS.columnMenu("Name") }),
     ).toBeNull();
@@ -58,14 +61,13 @@ describe("card mode sort and columns menu", () => {
     ).toBeNull();
   });
 
-  it("hides the Sort and columns button when no column is sortable and disableColumnMenu is set", () => {
+  it("hides the Sort button when no column is sortable", () => {
     renderCards({
-      disableColumnMenu: true,
       columns: COLUMNS.map((column) => ({ ...column, sortable: false })),
     });
 
     expect(
-      screen.queryByRole("button", { name: HEADER_LABELS.sortAndColumns }),
+      screen.queryByRole("button", { name: HEADER_LABELS.sortRows }),
     ).toBeNull();
   });
 
@@ -73,12 +75,15 @@ describe("card mode sort and columns menu", () => {
     const { api, user } = renderCards();
 
     await user.click(
-      screen.getByRole("button", { name: HEADER_LABELS.sortAndColumns }),
+      screen.getByRole("button", { name: HEADER_LABELS.sortRows }),
     );
 
     const nameChoice = await screen.findByRole("menuitemradio", {
       name: "Name",
     });
+    expect(
+      screen.queryByRole("menuitem", { name: HEADER_LABELS.manageColumns }),
+    ).toBeNull();
     await user.click(nameChoice);
 
     expect(api().getSortModel()).toEqual([{ field: "name", sort: "asc" }]);
@@ -89,7 +94,8 @@ describe("card mode sort and columns menu", () => {
     ).toBeDefined();
 
     // Choosing a column leaves the menu open so the user can pick the direction next.
-    const descItem = screen.getByRole("menuitem", {
+    // T4: directions use MenuChoice (menuitemradio).
+    const descItem = screen.getByRole("menuitemradio", {
       name: HEADER_LABELS.sortDescending,
     });
     await user.click(descItem);
