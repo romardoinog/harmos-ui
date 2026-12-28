@@ -36,7 +36,7 @@
     "wide": 163
   },
   "alert/Closing": {
-    "phone": 161,
+    "phone": 145,
     "wide": 173
   },
   "alert/OwnIcon": {
@@ -520,11 +520,11 @@
     "wide": 409
   },
   "data-table/aggregation/GroupTotals": {
-    "phone": 1094,
+    "phone": 978,
     "wide": 527
   },
   "data-table/aggregation/OwnFunction": {
-    "phone": 940,
+    "phone": 907,
     "wide": 417
   },
   "data-table/aggregation/Total": {
@@ -536,7 +536,7 @@
     "wide": 373
   },
   "data-table/cell-selection/FillHandle": {
-    "phone": 667,
+    "phone": 652,
     "wide": 285
   },
   "data-table/cell-selection/FromCode": {
@@ -556,7 +556,7 @@
     "wide": 329
   },
   "data-table/cells/Control": {
-    "phone": 592,
+    "phone": 616,
     "wide": 285
   },
   "data-table/cells/FlexCell": {
@@ -588,7 +588,7 @@
     "wide": 377
   },
   "data-table/clipboard/ReadText": {
-    "phone": 488,
+    "phone": 496,
     "wide": 341
   },
   "data-table/column-groups/Basic": {
@@ -596,7 +596,7 @@
     "wide": 329
   },
   "data-table/column-groups/FreeReordering": {
-    "phone": 667,
+    "phone": 652,
     "wide": 329
   },
   "data-table/column-groups/Nested": {
@@ -656,7 +656,7 @@
     "wide": 333
   },
   "data-table/column-pinning/FixedPin": {
-    "phone": 915,
+    "phone": 868,
     "wide": 285
   },
   "data-table/column-pinning/WithCheckboxes": {
@@ -732,7 +732,7 @@
     "wide": 329
   },
   "data-table/columns/FromState": {
-    "phone": 488,
+    "phone": 496,
     "wide": 333
   },
   "data-table/columns/ValueFormatter": {
@@ -756,7 +756,7 @@
     "wide": 445
   },
   "data-table/computed-columns/Locked": {
-    "phone": 671,
+    "phone": 664,
     "wide": 285
   },
   "data-table/control/Clicks": {
@@ -816,7 +816,7 @@
     "wide": 285
   },
   "data-table/detail-panel/OneAtATime": {
-    "phone": 592,
+    "phone": 529,
     "wide": 346
   },
   "data-table/detail-panel/SomeRows": {
@@ -876,7 +876,7 @@
     "wide": 329
   },
   "data-table/editing/EditorTypes": {
-    "phone": 832,
+    "phone": 844,
     "wide": 285
   },
   "data-table/editing/LockedRows": {
@@ -944,7 +944,7 @@
     "wide": 410
   },
   "data-table/formula-references/CellNames": {
-    "phone": 569,
+    "phone": 377,
     "wide": 585
   },
   "data-table/formula-references/FixedCell": {
@@ -964,7 +964,7 @@
     "wide": 417
   },
   "data-table/formulas/Bar": {
-    "phone": 735,
+    "phone": 720,
     "wide": 345
   },
   "data-table/formulas/Errors": {
@@ -1088,7 +1088,7 @@
     "wide": 417
   },
   "data-table/look/ThemeLook": {
-    "phone": 586,
+    "phone": 593,
     "wide": 312
   },
   "data-table/overlays/AllStates": {
@@ -1144,7 +1144,7 @@
     "wide": 373
   },
   "data-table/pivoting/OnAndOff": {
-    "phone": 704,
+    "phone": 672,
     "wide": 421
   },
   "data-table/pivoting/OwnColumns": {
@@ -1192,11 +1192,11 @@
     "wide": 285
   },
   "data-table/row-grouping/OpenAndClose": {
-    "phone": 772,
+    "phone": 654,
     "wide": 429
   },
   "data-table/row-grouping/OwnGroups": {
-    "phone": 1420,
+    "phone": 1109,
     "wide": 505
   },
   "data-table/row-grouping/SeveralLevels": {
@@ -1208,7 +1208,7 @@
     "wide": 323
   },
   "data-table/row-height/DensityChoice": {
-    "phone": 679,
+    "phone": 726,
     "wide": 384
   },
   "data-table/row-height/HeightPerRow": {
@@ -1228,7 +1228,7 @@
     "wide": 329
   },
   "data-table/row-order/BetweenGroups": {
-    "phone": 943,
+    "phone": 761,
     "wide": 541
   },
   "data-table/row-order/LockedRow": {
@@ -1240,7 +1240,7 @@
     "wide": 329
   },
   "data-table/row-order/SaveOrder": {
-    "phone": 648,
+    "phone": 585,
     "wide": 365
   },
   "data-table/row-pinning/PinButton": {
@@ -1256,7 +1256,7 @@
     "wide": 329
   },
   "data-table/row-pinning/UpdatePinned": {
-    "phone": 584,
+    "phone": 593,
     "wide": 385
   },
   "data-table/row-selection/Basic": {
@@ -1268,11 +1268,11 @@
     "wide": 431
   },
   "data-table/row-selection/Controlled": {
-    "phone": 672,
+    "phone": 609,
     "wide": 385
   },
   "data-table/row-selection/Groups": {
-    "phone": 956,
+    "phone": 640,
     "wide": 461
   },
   "data-table/row-selection/SelectableRows": {
@@ -1280,7 +1280,7 @@
     "wide": 378
   },
   "data-table/row-selection/SingleRow": {
-    "phone": 464,
+    "phone": 472,
     "wide": 321
   },
   "data-table/rows/Ids": {
@@ -1373,7 +1373,7 @@
   },
   "data-table/server-groups/Pivot": {
     "phone": 695,
-    "wide": 589
+    "wide": 329
   },
   "data-table/server-groups/Totals": {
     "phone": 1472,
@@ -1412,7 +1412,7 @@
     "wide": 329
   },
   "data-table/spanning/RowSpanValue": {
-    "phone": 1019,
+    "phone": 990,
     "wide": 373
   },
   "data-table/spanning/RowSpanning": {
@@ -1432,7 +1432,7 @@
     "wide": 285
   },
   "data-table/start/ServerMode": {
-    "phone": 481,
+    "phone": 489,
     "wide": 387
   },
   "data-table/start/States": {
@@ -1444,7 +1444,7 @@
     "wide": 483
   },
   "data-table/texts/ChangeLanguage": {
-    "phone": 481,
+    "phone": 489,
     "wide": 387
   },
   "data-table/texts/ChangeTexts": {
@@ -1456,11 +1456,11 @@
     "wide": 647
   },
   "data-table/texts/Language": {
-    "phone": 569,
+    "phone": 586,
     "wide": 431
   },
   "data-table/texts/Numbers": {
-    "phone": 657,
+    "phone": 683,
     "wide": 422
   },
   "data-table/texts/ReadyLanguage": {
@@ -1488,7 +1488,7 @@
     "wide": 426
   },
   "data-table/toolbar/SelectionToolbar": {
-    "phone": 669,
+    "phone": 606,
     "wide": 382
   },
   "data-table/tree-data/FolderSizes": {
@@ -1500,7 +1500,7 @@
     "wide": 461
   },
   "data-table/tree-data/Icons": {
-    "phone": 770,
+    "phone": 809,
     "wide": 461
   },
   "data-table/tree-data/MoveRows": {
@@ -1508,7 +1508,7 @@
     "wide": 373
   },
   "data-table/tree-data/SearchTree": {
-    "phone": 1026,
+    "phone": 1056,
     "wide": 518
   },
   "data-table/tree-data/Team": {
@@ -1548,7 +1548,7 @@
     "wide": 579
   },
   "data-table/virtualization/PageScroll": {
-    "phone": 3737,
+    "phone": 3800,
     "wide": 1962
   },
   "date-picker/Language": {
@@ -1852,8 +1852,8 @@
     "wide": 233
   },
   "list/People": {
-    "phone": 293,
-    "wide": 305
+    "phone": 299,
+    "wide": 323
   },
   "list/Selected": {
     "phone": 245,
