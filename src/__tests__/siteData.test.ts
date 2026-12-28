@@ -92,13 +92,16 @@ function holdsOnlyTypes(clause: string): boolean {
  */
 function walkImports(entries: ReadonlyArray<string>): {
   files: Array<string>;
+  specifiers: Array<string>;
   unresolved: Array<string>;
 } {
   const seen = new Set(entries.map((entry) => join(SOURCE, entry)));
+  const specifiers: Array<string> = [];
   const unresolved: Array<string> = [];
   // A `Set` also visits the entries that the loop adds.
   for (const file of seen) {
     for (const specifier of getRuntimeImports(readFileSync(file, "utf8"))) {
+      specifiers.push(`${relative(SOURCE, file)}: ${specifier}`);
       if (!specifier.startsWith(".")) continue;
       const base = resolve(dirname(file), specifier);
       const target = [`${base}.ts`, `${base}.tsx`].find((path) =>
@@ -112,6 +115,7 @@ function walkImports(entries: ReadonlyArray<string>): {
   }
   return {
     files: Array.from(seen, (file) => relative(SOURCE, file)),
+    specifiers,
     unresolved,
   };
 }
@@ -130,5 +134,17 @@ describe("the JavaScript of the site", () => {
     expect(files).not.toContain("content/componentDocs.ts");
     expect(files).not.toContain("content/dataTableDocs.ts");
     expect(files).not.toContain("utils/getSiteData.ts");
+  });
+
+  it("imports no file with the height of every example", () => {
+    const { specifiers } = walkImports(["router.tsx", "routeTree.gen.ts"]);
+
+    // The list holds the imports of the card, so an import of the heights there shows too.
+    expect(specifiers).toContain(
+      "components/organisms/ExampleCard.tsx: ../../utils/loadExample",
+    );
+    expect(
+      specifiers.filter((entry) => entry.includes("exampleHeights.json")),
+    ).toEqual([]);
   });
 });
