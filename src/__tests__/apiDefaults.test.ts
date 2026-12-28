@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { API } from "../../generated/api";
-import { type ApiComponent } from "../../types/api.types";
+import { API } from "../generated/api";
+import { type ApiComponent } from "../types/api.types";
 
 /** Returns the default of a prop as code, for example `"medium"`, or null if the code gives none. */
 function getDefault(componentName: string, propName: string): string | null {

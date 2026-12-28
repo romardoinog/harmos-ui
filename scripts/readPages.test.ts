@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { API } from "../../src/generated/api";
-import { findWrongExports } from "../readPages";
+import { API } from "../src/generated/api";
+import { findWrongExports } from "./readPages";
 
 describe("findWrongExports", () => {
   it("gives one message with the slug and the name for a name that no package exports", () => {

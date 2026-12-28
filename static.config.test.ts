@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CONFIG_FILE = fileURLToPath(
-  new URL("../../static.config.ts", import.meta.url),
+  new URL("./static.config.ts", import.meta.url),
 );
 const NOT_FOUND_PAGE = "<h1>This page does not exist</h1>";
 /** The files of a small build without `404.html`. */

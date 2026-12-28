@@ -36,6 +36,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `src/content/data-table` | One file per page of the data table: the same, and the props, column options, methods and types that belong to the page |
 | `src/examples/<page>` | One component per example. The site runs the file and shows the same file as code. The examples of the data table are in `src/examples/data-table/<page>`. |
 | `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. |
+| `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `harmos-ui-skill` loads every file there as a page. |
 | `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 
 ## How a page reaches the browser

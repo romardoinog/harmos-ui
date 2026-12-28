@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import Orders from "../examples/home/Orders";
+import Orders from "./Orders";
 
 /** Returns the text and the `aria-pressed` value of each button of the layout switch. */
 function getSwitchButtons(html: string) {

@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import LoadBoundary from "../molecules/LoadBoundary";
+import LoadBoundary from "./LoadBoundary";
 
 const TITLE = "This example did not load";
 

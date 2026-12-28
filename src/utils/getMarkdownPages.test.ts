@@ -1,19 +1,19 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { COMPONENT_DOCS } from "../../content/componentDocs";
-import buttonDoc from "../../content/components/button";
-import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
-import { GUIDE_DOCS } from "../../content/guideDocs";
-import { API } from "../../generated/api";
-import { type ComponentDoc } from "../../types/docs.types";
-import { getMarkdownPages, type MarkdownPage } from "../getMarkdownPages";
-import { loadExampleCode } from "../loadExampleCode";
+import { COMPONENT_DOCS } from "../content/componentDocs";
+import buttonDoc from "../content/components/button";
+import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
+import { GUIDE_DOCS } from "../content/guideDocs";
+import { API } from "../generated/api";
+import { type ComponentDoc } from "../types/docs.types";
+import { getMarkdownPages, type MarkdownPage } from "./getMarkdownPages";
+import { loadExampleCode } from "./loadExampleCode";
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PROPS_TABLE_HEAD = "| Name | Type | Default | Description |";
 const FENCE_OPEN = /^\s*(`{3,}|~{3,})/;
 const FORBIDDEN_NAMES = /\bMUI\b|@mui|Material UI/i;
@@ -256,22 +256,22 @@ describe("getMarkdownPages", () => {
     ];
 
     vi.resetModules();
-    vi.doMock("../../content/componentDocs", () => ({
+    vi.doMock("../content/componentDocs", () => ({
       COMPONENT_DOCS: fixtureDocs,
     }));
-    vi.doMock("../../content/dataTableDocs", () => ({
+    vi.doMock("../content/dataTableDocs", () => ({
       DATA_TABLE_DOCS: [],
     }));
-    vi.doMock("../../content/guideDocs", () => ({
+    vi.doMock("../content/guideDocs", () => ({
       GUIDE_DOCS: [],
     }));
-    vi.doMock("../loadExampleCode", () => ({
+    vi.doMock("./loadExampleCode", () => ({
       loadExampleCode: async (_folder: string, file: string) =>
         file === "TripleFence" ? tripleFenceCode : quadFenceCode,
     }));
 
     try {
-      const fresh = await import("../getMarkdownPages");
+      const fresh = await import("./getMarkdownPages");
       const result = await fresh.getMarkdownPages();
 
       expect(result).toHaveLength(1);
@@ -279,10 +279,10 @@ describe("getMarkdownPages", () => {
       expect(text).toContain(`\`\`\`\`tsx\n${tripleFenceCode}\n\`\`\`\``);
       expect(text).toContain(`\`\`\`\`\`tsx\n${quadFenceCode}\n\`\`\`\`\``);
     } finally {
-      vi.doUnmock("../../content/componentDocs");
-      vi.doUnmock("../../content/dataTableDocs");
-      vi.doUnmock("../../content/guideDocs");
-      vi.doUnmock("../loadExampleCode");
+      vi.doUnmock("../content/componentDocs");
+      vi.doUnmock("../content/dataTableDocs");
+      vi.doUnmock("../content/guideDocs");
+      vi.doUnmock("./loadExampleCode");
       vi.resetModules();
     }
   });

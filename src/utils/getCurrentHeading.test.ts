@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getCurrentHeading } from "../getCurrentHeading";
+import { getCurrentHeading } from "./getCurrentHeading";
 
 describe("getCurrentHeading", () => {
   it("returns the last heading whose top is 128 or less", () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { API } from "../../generated/api";
-import { type ApiComponent } from "../../types/api.types";
-import { getThemeCode } from "../getThemeCode";
+import { API } from "../generated/api";
+import { type ApiComponent } from "../types/api.types";
+import { getThemeCode } from "./getThemeCode";
 
 function getComponent(name: string): ApiComponent {
   const component = API.components[name];

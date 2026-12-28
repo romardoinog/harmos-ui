@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getPagePrompt } from "../getPagePrompt";
+import { getPagePrompt } from "./getPagePrompt";
 
 describe("getPagePrompt", () => {
   it("returns the instruction, an empty line and the Markdown of the page", () => {

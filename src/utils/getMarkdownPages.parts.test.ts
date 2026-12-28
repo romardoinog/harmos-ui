@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { API } from "../../generated/api";
-import { getMarkdownPages } from "../getMarkdownPages";
+import { API } from "../generated/api";
+import { getMarkdownPages } from "./getMarkdownPages";
 
 /** Returns the lines of the section that starts with `### <name>`, up to the next heading. */
 function getSectionLines(text: string, name: string): Array<string> {

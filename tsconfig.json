@@ -21,6 +21,7 @@
     "src",
     "scripts",
     "static.config.ts",
+    "static.config.test.ts",
     "vite.config.ts",
     "vitest.config.ts"
   ]

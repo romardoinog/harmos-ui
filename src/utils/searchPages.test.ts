@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type SearchResult, searchPages } from "../searchPages";
+import { type SearchResult, searchPages } from "./searchPages";
 
 const COMPONENTS_OVERVIEW: SearchResult = {
   kind: "overview",
