@@ -9,22 +9,24 @@ import {
 /**
  * Holds the value of a control, controlled or not. If the form around `elementRef`, or the form
  * with the id `formId`, resets, an own value goes back to its present default, as in a native
- * input. A controlled value stays. The third entry counts the resets.
+ * input. A controlled value stays. The third entry counts the resets. `onReset` receives the reset
+ * event and the value after it.
  */
 export default function useFormValue<Value>(
   elementRef: RefObject<Element | null>,
   value: Value | undefined,
   defaultValue: Value,
   formId?: string,
+  onReset?: (event: Event, value: Value) => void,
 ) {
   // An object, so that a reset renders the control again also if its value stays the same. The
   // browser changes `checked` of the hidden input, and only a new render puts it back.
   const [state, setState] = useState({ own: defaultValue, resets: 0 });
-  const latestDefault = useRef(defaultValue);
+  const latest = useRef({ value, defaultValue, onReset });
 
   // A form action can save the form, and the app then passes the saved value as the new default.
   useLayoutEffect(() => {
-    latestDefault.current = defaultValue;
+    latest.current = { value, defaultValue, onReset };
   });
 
   useEffect(() => {
@@ -39,8 +41,12 @@ export default function useFormValue<Value>(
       // The browser resets the inputs after this event, so the new render has to wait for that.
       timer = window.setTimeout(() => {
         if (event.defaultPrevented) return;
-        const own = latestDefault.current;
+        const { value: controlled, defaultValue: own } = latest.current;
         setState(({ resets }) => ({ own, resets: resets + 1 }));
+        latest.current.onReset?.(
+          event,
+          controlled === undefined ? own : controlled,
+        );
       });
     };
     // The capture phase also gets an event that a handler of the app stops.

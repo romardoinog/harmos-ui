@@ -80,9 +80,9 @@ export default function NumberField(inProps: NumberFieldProps) {
     props.form,
   );
   return (
-    <FieldFrame field={field} slot={slot} name={props.name}>
+    // The key is on the whole field, because the frame holds the validation error.
+    <FieldFrame key={resets} field={field} slot={slot} name={props.name}>
       <BaseNumberField.Root
-        key={resets}
         {...props}
         value={current}
         required={required}

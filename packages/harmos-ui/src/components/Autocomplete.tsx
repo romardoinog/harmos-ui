@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type ComponentProps, useRef } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 
 import useFormValue from "../hooks/useFormValue";
@@ -111,7 +111,10 @@ export interface AutocompleteProps<Value, Multiple extends boolean = false>
       >
     >[0],
   ) => void;
-  /** Receives the text while the person types, for example to load options from a server. */
+  /**
+   * Receives the text while the person types and after a form reset, for example to load options
+   * from a server.
+   */
   onInputChange?: (event: Event, text: string) => void;
   classes?: SlotClasses<
     FieldSlot | "chip" | "action" | "popup" | "list" | "option" | "empty"
@@ -144,23 +147,23 @@ export default function Autocomplete<Value, Multiple extends boolean = false>(
     { variant, color, size, fullWidth, error, disabled, multiple },
   );
   return (
-    <FieldFrame
+    <FilterField
+      {...props}
       field={{ label, helperText, error, disabled, required }}
       slot={slot}
-      name={props.name}
-    >
-      <FilterControl
-        {...props}
-        disabled={disabled}
-        required={required}
-        slot={slot}
-      />
-    </FieldFrame>
+    />
   );
 }
 
-/** The part inside the frame: the box, and the list of matches. */
-function FilterControl<Value, Multiple extends boolean>({
+/** The text that the field shows for a chosen option. With `multiple`, the chips show the options. */
+function getText(chosen: unknown) {
+  const isOption =
+    typeof chosen === "object" && chosen != null && "label" in chosen;
+  return isOption ? String(chosen.label) : "";
+}
+
+/** The frame with the box inside, and the list of matches. */
+function FilterField<Value, Multiple extends boolean>({
   options,
   multiple,
   value,
@@ -176,45 +179,52 @@ function FilterControl<Value, Multiple extends boolean>({
   "aria-label": ariaLabel,
   onChange,
   onInputChange,
-  disabled,
-  required,
+  field,
   slot,
   ...props
-}: Omit<
-  AutocompleteProps<Value, Multiple>,
-  Exclude<keyof FieldProps, "disabled" | "required">
-> & { slot: ReturnType<typeof styles> }) {
+}: Omit<AutocompleteProps<Value, Multiple>, keyof FieldProps> &
+  Pick<ComponentProps<typeof FieldFrame>, "field"> & {
+    slot: ReturnType<typeof styles>;
+  }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const keepFocus = useKeptFocus();
-  const [chosen, setChosen, resets] = useFormValue(boxRef, value, defaultValue);
+  const [chosen, setChosen, resets] = useFormValue(
+    boxRef,
+    value,
+    defaultValue,
+    undefined,
+    (event, next) => onInputChange?.(event, getText(next)),
+  );
   return (
-    <Combobox.Root
-      key={resets}
-      {...props}
-      {...useCloseWhenDisabled(disabled)}
-      multiple={multiple}
-      value={chosen}
-      items={loading ? [] : options}
-      filter={disableFilter ? null : undefined}
-      required={required}
-      isItemEqualToValue={(option, other) => option.value === other.value}
-      onValueChange={(next, details) => {
-        setChosen(next);
-        onChange?.(details.event, next);
-      }}
-      onInputValueChange={(text, { event }) => onInputChange?.(event, text)}
-    >
-      <AutocompleteBox
-        boxRef={boxRef}
-        input={{ ref: keepFocus, "aria-label": ariaLabel, placeholder }}
-        multiple={multiple === true}
-        labels={{ clear: clearLabel, open: openLabel }}
-        slot={slot}
-      />
-      <AutocompleteOptions
-        slot={slot}
-        emptyText={loading ? loadingText : noOptionsText}
-      />
-    </Combobox.Root>
+    // The key is on the whole field, because the frame holds the validation error.
+    <FieldFrame key={resets} field={field} slot={slot} name={props.name}>
+      <Combobox.Root
+        {...props}
+        {...useCloseWhenDisabled(field.disabled === true)}
+        multiple={multiple}
+        value={chosen}
+        items={loading ? [] : options}
+        filter={disableFilter ? null : undefined}
+        required={field.required}
+        isItemEqualToValue={(option, other) => option.value === other.value}
+        onValueChange={(next, details) => {
+          setChosen(next);
+          onChange?.(details.event, next);
+        }}
+        onInputValueChange={(text, { event }) => onInputChange?.(event, text)}
+      >
+        <AutocompleteBox
+          boxRef={boxRef}
+          input={{ ref: keepFocus, "aria-label": ariaLabel, placeholder }}
+          multiple={multiple === true}
+          labels={{ clear: clearLabel, open: openLabel }}
+          slot={slot}
+        />
+        <AutocompleteOptions
+          slot={slot}
+          emptyText={loading ? loadingText : noOptionsText}
+        />
+      </Combobox.Root>
+    </FieldFrame>
   );
 }

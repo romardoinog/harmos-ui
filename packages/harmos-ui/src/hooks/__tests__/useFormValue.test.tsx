@@ -5,6 +5,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
+import { Form } from "@base-ui/react/form";
 import {
   act,
   cleanup,
@@ -490,6 +491,45 @@ describe("An Autocomplete with a typed text after a reset", () => {
     expect(sent()).toEqual([]);
   });
 
+  it.each([
+    { name: "no default", defaultValue: undefined, typed: "zz", first: "" },
+    {
+      name: "a default option",
+      defaultValue: BETA,
+      typed: "Betazz",
+      first: "Beta",
+    },
+  ])(
+    "reports the new text once to onInputChange ($name)",
+    async ({ defaultValue, typed, first }) => {
+      const user = userEvent.setup();
+      const onInputChange = vi.fn<(event: Event, text: string) => void>();
+      render(
+        <BookingForm>
+          <Autocomplete
+            name="field"
+            aria-label="Letter"
+            options={OPTIONS}
+            defaultValue={defaultValue}
+            onInputChange={onInputChange}
+          />
+        </BookingForm>,
+      );
+      await user.type(getInput(), "zz");
+      expect(getInput().value).toBe(typed);
+      expect(onInputChange).toHaveBeenLastCalledWith(expect.any(Event), typed);
+      onInputChange.mockClear();
+
+      act(() => getForm().reset());
+
+      await waitFor(() => expect(getInput().value).toBe(first));
+      await waitFor(() => expect(onInputChange).toHaveBeenCalled());
+      // A second call can come after the first one.
+      await runResetTimer();
+      expect(onInputChange.mock.calls).toEqual([[expect.any(Event), first]]);
+    },
+  );
+
   it("does not take the focus from another element", async () => {
     const user = userEvent.setup();
     render(
@@ -508,6 +548,72 @@ describe("An Autocomplete with a typed text after a reset", () => {
       screen.getByRole("button", { name: "Reset" }),
     );
   });
+});
+
+const REQUIRED_CONTROLS: ReadonlyArray<{
+  name: string;
+  control: ReactElement;
+  role: "textbox" | "combobox";
+  empty: (user: UserEvent) => Promise<void>;
+  first: string;
+}> = [
+  {
+    name: "Autocomplete",
+    control: (
+      <Autocomplete
+        required
+        name="field"
+        aria-label="City"
+        options={CITIES}
+        defaultValue={MANILA}
+      />
+    ),
+    role: "combobox",
+    empty: (user) => user.click(screen.getByRole("button", { name: "Clear" })),
+    first: "Manila",
+  },
+  {
+    name: "NumberField",
+    control: (
+      <NumberField required name="field" aria-label="Guests" defaultValue={5} />
+    ),
+    role: "textbox",
+    empty: (user) => user.clear(screen.getByRole("textbox")),
+    first: "5",
+  },
+];
+
+describe("The validation error of a required control", () => {
+  it.each(REQUIRED_CONTROLS)(
+    "goes away when a reset gives the control its valid default again ($name)",
+    async ({ control, role, empty, first }) => {
+      const user = userEvent.setup();
+      render(
+        <Form aria-label="Booking">
+          {control}
+          <button type="submit">Send</button>
+          <button type="reset">Reset</button>
+        </Form>,
+      );
+      const getField = () => ({
+        text: textOf(role),
+        invalid: screen.getByRole(role).getAttribute("aria-invalid") === "true",
+      });
+      expect(getField()).toEqual({ text: first, invalid: false });
+
+      await empty(user);
+      await user.click(screen.getByRole("button", { name: "Send" }));
+      await waitFor(() =>
+        expect(getField()).toEqual({ text: "", invalid: true }),
+      );
+
+      await pressReset(user);
+
+      await waitFor(() =>
+        expect(getField()).toEqual({ text: first, invalid: false }),
+      );
+    },
+  );
 });
 
 describe("A reset that does not concern the control", () => {
