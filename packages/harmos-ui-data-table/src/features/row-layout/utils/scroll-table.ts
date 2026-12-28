@@ -191,6 +191,23 @@ export function scrollToRowOfPage(table: Table, indexOnPage: number): void {
   if (top != null) scrollTo(table, { top });
 }
 
+/**
+ * Brings the first row of a new page into view, because a press on a page button happens below the
+ * rows. A table that the page scrolls moves only if its top is above the view, and any other table
+ * scrolls itself. The `scroll-margin-top` of the table keeps it clear of a sticky bar.
+ */
+export function scrollToPageStart(table: Table): void {
+  const { root, viewport } = table.elements;
+  if (!scrollsWithPage(table)) {
+    scrollTo(table, { top: 0 });
+    return;
+  }
+  if (root == null || viewport == null) return;
+  const isTopHidden =
+    root.getBoundingClientRect().top < getScrollArea(viewport).top;
+  if (isTopHidden) root.scrollIntoView({ block: "start" });
+}
+
 /** Scrolls until a cell is in view. Returns false if nothing moved. */
 export function scrollToCell(
   table: Table,

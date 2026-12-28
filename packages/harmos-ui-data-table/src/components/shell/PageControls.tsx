@@ -1,8 +1,11 @@
+import Button from "@romardoinog/harmos-ui/Button";
 import IconButton from "@romardoinog/harmos-ui/IconButton";
+import Menu, { MenuCheckboxItem } from "@romardoinog/harmos-ui/Menu";
 import Select from "@romardoinog/harmos-ui/Select";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
+import isNarrowTable from "../../core/utils/is-narrow-table";
 import isTableLoading from "../../core/utils/is-table-loading";
 import { type PaginationProps } from "../../features/pagination/types";
 import {
@@ -10,20 +13,37 @@ import {
   isPagedByApp,
 } from "../../features/pagination/utils/create-pages";
 import selectPageRange from "../../features/pagination/utils/select-page-range";
-import { ROOT_ROW_ID } from "../../features/rows/types";
+import { scrollToPageStart } from "../../features/row-layout/utils/scroll-table";
 import { type DataTableLabels } from "../../types/labels";
-import getDescendantCount from "../rows/get-descendant-count";
+import { TOOLBAR_TONE } from "../toolbar/ToolbarButton";
 import useLabels from "./use-labels";
 import useTableProps from "./use-table-props";
 
 import {
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "@romardoinog/harmos-ui/icons";
+import { KebabIcon } from "../toolbar/icons";
 
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 
 const PAGE_SIZE_CLASSES = { box: "border-edge" };
+
+/**
+ * A range with at most this many characters fits in one line beside the page buttons, also on a
+ * table of 320 pixels. A longer one can break into two lines.
+ */
+const ONE_LINE_LENGTH = 20;
+
+/**
+ * Makes the button as high as its text, so the selected count fits below it. The button is `static`,
+ * so its `after` box fills the start block of the footer, which gives a finger the full height.
+ */
+const RANGE_BUTTON = `static min-h-0 min-w-0 gap-1 rounded-md border-0 p-0 text-sm font-normal hover:bg-transparent after:absolute after:inset-0 pointer-coarse:min-h-0 ${TOOLBAR_TONE}`;
+
+// A print shows a copy of the footer, and an arrow on paper opens nothing.
+const RANGE_BUTTON_CLASSES = { endIcon: "print:hidden" };
 
 function getSizeOptions(
   sizes: NonNullable<PaginationProps["pageSizeOptions"]>,
@@ -38,27 +58,35 @@ function getSizeOptions(
   });
 }
 
-/** Lets a person choose the number of rows on a page. */
-export function PageSizeSelect() {
-  const { api } = useTable();
+/** Returns the page sizes that a person can pick, and the current one. */
+function usePageSizes() {
   const labels = useLabels();
   const { pageSizeOptions = DEFAULT_PAGE_SIZES } = useTableProps();
   const { pageSize } = useTableValue((table) => table.api.getPaginationModel());
+  return { options: getSizeOptions(pageSizeOptions, labels), pageSize };
+}
+
+/** Lets a person choose the number of rows on a page. */
+export function PageSizeSelect() {
+  const { api } = useTable();
+  const { rowsPerPage } = useLabels();
+  const { options, pageSize } = usePageSizes();
   return (
     <div className="flex shrink-0 items-center gap-2">
-      {/* A phone has no room for the text beside the buttons. The field has the same name. */}
+      {/* Before the first measure, the field also shows on a phone, which has no room for this text.
+          The field has the same name. */}
       <span aria-hidden="true" className="hidden @[30rem]:inline">
-        {labels.rowsPerPage}
+        {rowsPerPage}
       </span>
       <Select
-        aria-label={labels.rowsPerPage}
+        aria-label={rowsPerPage}
         size="small"
         // The field grows with its text. The largest width keeps the page buttons in the frame of a
         // phone if the app gives a size a long name.
         className="w-auto max-w-30 min-w-18"
         // The field stands in the frame of the table, so both have the same outline.
         classes={PAGE_SIZE_CLASSES}
-        options={getSizeOptions(pageSizeOptions, labels)}
+        options={options}
         value={pageSize}
         onChange={(_event, size) => {
           if (size != null) api.setPageSize(size);
@@ -66,17 +94,6 @@ export function PageSizeSelect() {
       />
     </div>
   );
-}
-
-/** Returns the number of rows of the app that show, also the ones inside of a closed group. */
-function getTotalCount(table: Table): number {
-  const { nodes, isNested } = table.selectors.rowTree();
-  const root = nodes.get(ROOT_ROW_ID) ?? null;
-  const isServer = table.store.getProps().dataSource != null;
-  // The pages count only the top level, and a server alone knows what its closed groups hold.
-  return isNested && !isServer && root != null
-    ? getDescendantCount(table, root)
-    : table.api.getRowCount();
 }
 
 /**
@@ -100,40 +117,97 @@ export function fitsSmallestPage(table: Table): boolean {
   return count <= smallest;
 }
 
-/** Says how many rows there are, for a table without pages or with a single one. */
-export function RowCountText() {
-  const { totalRows } = useLabels();
-  const count = useTableValue(getTotalCount);
-  // A server can leave the number open, and then the loaded rows and its guess are the news.
-  if (count < 0) return <RowRangeText />;
-  return (
-    // `dir` keeps the order of a text in another language than the page.
-    <span dir="auto" className="whitespace-nowrap tabular-nums">
-      {totalRows(count)}
-    </span>
-  );
+/** Returns the text of the page range, and whether the table does not know the range yet. */
+function useRangeText() {
+  const { displayedRows } = useLabels();
+  const { estimatedRowCount: estimated = null } = useTableProps();
+  const { from, to, count, isMissing } = useTableValue(selectPageRange);
+  return { text: displayedRows({ from, to, count, estimated }), isMissing };
 }
 
-/** Says which rows of all rows the page shows, for example "1–25 of 42". */
-export function RowRangeText() {
-  const { displayedRows } = useLabels();
-  const { estimatedRowCount } = useTableProps();
-  const { from, to, count, isMissing } = useTableValue(selectPageRange);
+/**
+ * Says which rows of all rows the page shows, for example "1–25 of 42". With `isCompact`, it stands
+ * at the start of the footer of a phone or of the cards, in at most two lines.
+ */
+export function RowRangeText({ isCompact }: { isCompact: boolean }) {
+  const { text, isMissing } = useRangeText();
+  let lineClass = "text-center";
+  if (isCompact) {
+    const isShort = text.length <= ONE_LINE_LENGTH;
+    lineClass = isShort ? "whitespace-nowrap" : "line-clamp-2 text-start";
+  }
   return (
     <span
       dir="auto"
       // The hidden text keeps the place, so the buttons beside it do not move.
-      className={`text-center tabular-nums ${isMissing ? "invisible" : ""}`}
+      className={`${lineClass} tabular-nums ${isMissing ? "invisible" : ""}`}
     >
-      {displayedRows({ from, to, count, estimated: estimatedRowCount ?? null })}
+      {text}
     </span>
+  );
+}
+
+/**
+ * Whether a menu replaces the page-size field, because a phone has no room for the field. A single
+ * size leaves nothing to pick.
+ */
+export function hasPageSizeMenu(table: Table): boolean {
+  const { autoPageSize, pageSizeOptions = DEFAULT_PAGE_SIZES } =
+    table.store.getProps();
+  if (autoPageSize === true || pageSizeOptions.length < 2) return false;
+  return isNarrowTable(table);
+}
+
+/** The menu of the page sizes. Its button is the text of the range, or an icon without `hasRange`. */
+export function PageSizeMenu({ hasRange }: { hasRange: boolean }) {
+  const { api } = useTable();
+  const { rowsPerPage } = useLabels();
+  const { options, pageSize } = usePageSizes();
+  const { text, isMissing } = useRangeText();
+  let trigger = (
+    <IconButton aria-label={rowsPerPage}>
+      <KebabIcon />
+    </IconButton>
+  );
+  if (hasRange) {
+    trigger = (
+      <Button
+        aria-label={isMissing ? rowsPerPage : `${rowsPerPage}: ${text}`}
+        color="secondary"
+        className={RANGE_BUTTON}
+        classes={RANGE_BUTTON_CLASSES}
+        endIcon={<ChevronDownIcon />}
+        focusableWhenDisabled
+      >
+        <RowRangeText isCompact />
+      </Button>
+    );
+  }
+  return (
+    <Menu trigger={trigger} disabled={hasRange && isMissing}>
+      {options.map(({ value, label }) => (
+        <MenuCheckboxItem
+          key={value}
+          closeOnClick
+          checked={value === pageSize}
+          onChange={() => api.setPageSize(value)}
+        >
+          {label}
+        </MenuCheckboxItem>
+      ))}
+    </Menu>
   );
 }
 
 /** The buttons to the page before and to the next one. */
 export function PageButtons() {
-  const { api } = useTable();
+  const table = useTable();
   const { previousPage, nextPage } = useLabels();
+  // Only these buttons scroll. A page that the app sets leaves the view where it is.
+  const goToPage = (nextIndex: number) => {
+    table.api.setPage(nextIndex);
+    scrollToPageStart(table);
+  };
   const { page, pageSize } = useTableValue((table) =>
     table.api.getPaginationModel(),
   );
@@ -156,7 +230,7 @@ export function PageButtons() {
         aria-label={previousPage}
         focusableWhenDisabled
         disabled={page === 0}
-        onClick={() => api.setPage(page - 1)}
+        onClick={() => goToPage(page - 1)}
       >
         <ChevronLeftIcon className="rtl:-scale-x-100" />
       </IconButton>
@@ -164,7 +238,7 @@ export function PageButtons() {
         aria-label={nextPage}
         focusableWhenDisabled
         disabled={isLastPage}
-        onClick={() => api.setPage(page + 1)}
+        onClick={() => goToPage(page + 1)}
       >
         <ChevronRightIcon className="rtl:-scale-x-100" />
       </IconButton>
