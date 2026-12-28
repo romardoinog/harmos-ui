@@ -40,7 +40,7 @@ export default function createExporting(
       const { default: createExcelFile } = await loadExport(
         () => import("./utils/create-excel-file"),
       );
-      return createExcelFile(table, options);
+      return await createExcelFile(table, options);
     } finally {
       reportExcelState("finished");
     }

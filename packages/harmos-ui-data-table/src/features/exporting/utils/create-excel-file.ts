@@ -61,11 +61,16 @@ function createWorkbook({ sheetName }: ExcelExportOptions) {
   ].join("");
 }
 
+/** The time of two frames. */
+const DRAW_TIME_MS = 32;
+
 /** Returns the table as an Excel file with one sheet. */
-export default function createExcelFile(
+export default async function createExcelFile(
   table: Table,
   options: ExcelExportOptions,
-): Blob {
+): Promise<Blob> {
+  // The work below blocks the page, so the page first draws that an export runs.
+  await new Promise((resolve) => setTimeout(resolve, DRAW_TIME_MS));
   const styles = createExcelStyles();
   // The sheet adds its styles, so it comes before the file of the styles.
   const sheet = createExcelSheet(table, options, styles);
