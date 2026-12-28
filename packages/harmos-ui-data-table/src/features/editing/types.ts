@@ -79,7 +79,8 @@ export interface EditingColumn<Row extends object = object> {
   /**
    * Checks a value. An `error` in the result, or a rejection, stops the save. A changed `value` in
    * the result does not count: only `valueParser` changes the value. `otherFieldsProps` is empty
-   * without `editMode="row"`.
+   * without `editMode="row"`. It also runs for a paste and a fill, which leave out each cell with an
+   * error. It does not run for the rows of `createRows`.
    */
   preProcessEditCellProps?(params: {
     id: RowId;

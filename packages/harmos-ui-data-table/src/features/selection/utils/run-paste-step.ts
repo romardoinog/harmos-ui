@@ -1,6 +1,7 @@
 import { type Table } from "../../../core/table";
 import { type RowId } from "../../rows/types";
 import { type ClipboardPasteEnd } from "../types";
+import dropRefusedValues from "./drop-refused-values";
 import { type PasteData } from "./get-paste-targets";
 
 /** The new values per row, by field. */
@@ -13,12 +14,23 @@ export interface PasteResult {
   createdRows: Map<RowId, object>;
 }
 
+/** Whether a column has a check of its own. Without one, the saves start in the same turn. */
+function hasCheck({ selectors }: Table) {
+  for (const column of selectors.columns().byField.values()) {
+    if (column.preProcessEditCellProps != null) return true;
+  }
+  return false;
+}
+
 /** Saves the rows at the same time. A row that the app refuses keeps its values. */
 export async function saveRowValues(
-  { api }: Table,
-  values: RowValues,
+  table: Table,
+  givenValues: RowValues,
   { oldRows, newRows }: PasteResult,
 ): Promise<void> {
+  const { api } = table;
+  let values = givenValues;
+  if (hasCheck(table)) values = await dropRefusedValues(table, givenValues);
   const ids = [...values.keys()];
   const results = await Promise.allSettled(
     ids.map((id) => api.saveCellValues(id, values.get(id) ?? {})),
