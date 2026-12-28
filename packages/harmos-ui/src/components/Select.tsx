@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 
+import useFormValue from "../hooks/useFormValue";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -12,6 +14,7 @@ import {
   type FieldProps,
   type FieldSlot,
 } from "../utils/field";
+import getOptionKey from "../utils/getOptionKey";
 
 import { CheckIcon, ChevronDownIcon } from "../utils/icons";
 
@@ -84,6 +87,10 @@ export default function Select<Value, Multiple extends boolean = false>(
     size = "medium",
     fullWidth = true,
     options,
+    multiple,
+    value,
+    // TypeScript cannot link the check of `multiple` to the type `Multiple`, so this needs a cast.
+    defaultValue = (multiple === true ? [] : null) as typeof value,
     placeholder = null,
     "aria-label": ariaLabel,
     onChange,
@@ -97,6 +104,8 @@ export default function Select<Value, Multiple extends boolean = false>(
     { className, classes },
     { variant, color, size, fullWidth, error, disabled },
   );
+  const boxRef = useRef<HTMLButtonElement>(null);
+  const [chosen, setChosen] = useFormValue(boxRef, value, defaultValue);
   return (
     <FieldFrame
       field={{ label, helperText, error, disabled, required }}
@@ -106,19 +115,43 @@ export default function Select<Value, Multiple extends boolean = false>(
       <BaseSelect.Root
         {...props}
         items={options}
+        multiple={multiple}
+        value={chosen}
         required={required}
         modal={false}
-        onValueChange={(value, details) => onChange?.(details.event, value)}
+        onValueChange={(next, details) => {
+          setChosen(next);
+          onChange?.(details.event, next);
+        }}
       >
-        <BaseSelect.Trigger aria-label={ariaLabel} className={slot.box}>
-          <BaseSelect.Value placeholder={placeholder} className={slot.input} />
-          <BaseSelect.Icon className={slot.icon}>
-            <ChevronDownIcon />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
+        <SelectBox
+          ref={boxRef}
+          aria-label={ariaLabel}
+          placeholder={placeholder}
+          slot={slot}
+        />
         <Options options={options} slot={slot} />
       </BaseSelect.Root>
     </FieldFrame>
+  );
+}
+
+/** The box with the chosen text and the arrow. */
+function SelectBox({
+  placeholder,
+  slot,
+  ...props
+}: Pick<BaseSelect.Trigger.Props, "ref" | "aria-label"> & {
+  placeholder: string | null;
+  slot: Readonly<Record<"box" | "input" | "icon", string>>;
+}) {
+  return (
+    <BaseSelect.Trigger {...props} className={slot.box}>
+      <BaseSelect.Value placeholder={placeholder} className={slot.input} />
+      <BaseSelect.Icon className={slot.icon}>
+        <ChevronDownIcon />
+      </BaseSelect.Icon>
+    </BaseSelect.Trigger>
   );
 }
 
@@ -141,7 +174,7 @@ function Options({
           <BaseSelect.List className={slot.list}>
             {options.map((option) => (
               <BaseSelect.Item
-                key={String(option.value)}
+                key={getOptionKey(option)}
                 value={option.value}
                 disabled={option.disabled}
                 className={slot.option}

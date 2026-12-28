@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 
+import useFormValue from "../hooks/useFormValue";
 import createStyles from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -13,6 +15,7 @@ import {
   type FieldProps,
   type FieldSlot,
 } from "../utils/field";
+import getOptionKey from "../utils/getOptionKey";
 import useCloseWhenDisabled from "../utils/useCloseWhenDisabled";
 import { type SelectOption } from "./Select";
 
@@ -23,7 +26,7 @@ const styles = createStyles({
   slots: {
     ...FIELD_STYLES.slots,
     // The cross stands inside a larger button, so its 4px of room count for the gap and the end.
-    chip: "inline-flex h-7 items-center gap-0.5 rounded-lg bg-ink/8 ps-2 pe-1 text-xs font-(weight:--label-weight) outline-none data-highlighted:bg-(--tone) data-highlighted:text-(--on-tone) focus-within:bg-ink/14",
+    chip: "inline-flex h-7 max-w-full min-w-0 items-center gap-0.5 rounded-lg bg-ink/8 ps-2 pe-1 text-xs font-(weight:--label-weight) outline-none data-highlighted:bg-(--tone) data-highlighted:text-(--on-tone) focus-within:bg-ink/14",
     action: FIELD_ACTION,
     popup: POPUP,
     list: POPUP_LIST,
@@ -82,6 +85,11 @@ export interface AutocompleteProps<Value, Multiple extends boolean = false>
     Multiple
   >["defaultValue"];
   multiple?: Multiple;
+  /**
+   * Shows every option of `options`, whatever the person types. Set it if a server picks the
+   * options, because the label of a match does not have to contain the text.
+   */
+  disableFilter?: boolean;
   name?: string;
   placeholder?: string;
   /** Shown if no option matches the text. */
@@ -125,21 +133,11 @@ export default function Autocomplete<Value, Multiple extends boolean = false>(
     color = "primary",
     size = "medium",
     fullWidth = true,
-    options,
-    multiple,
-    placeholder,
-    noOptionsText = "No options",
-    loading = false,
-    loadingText = "Loading…",
-    clearLabel = "Clear",
-    openLabel = "Open",
-    "aria-label": ariaLabel,
-    onChange,
-    onInputChange,
     className,
     classes,
     ...props
   } = useThemeProps("Autocomplete", inProps);
+  const { multiple } = props;
   const slot = useSlotClasses(
     "Autocomplete",
     styles,
@@ -152,28 +150,68 @@ export default function Autocomplete<Value, Multiple extends boolean = false>(
       slot={slot}
       name={props.name}
     >
-      <Combobox.Root
+      <FilterControl
         {...props}
-        {...useCloseWhenDisabled(disabled)}
-        multiple={multiple}
-        items={loading ? [] : options}
+        disabled={disabled}
         required={required}
-        isItemEqualToValue={(option, chosen) => option.value === chosen.value}
-        onValueChange={(value, details) => onChange?.(details.event, value)}
-        onInputValueChange={(text, { event }) => onInputChange?.(event, text)}
-      >
-        <AutocompleteBox
-          input={{ "aria-label": ariaLabel, placeholder }}
-          multiple={multiple === true}
-          labels={{ clear: clearLabel, open: openLabel }}
-          slot={slot}
-        />
-        <Options
-          slot={slot}
-          emptyText={loading ? loadingText : noOptionsText}
-        />
-      </Combobox.Root>
+        slot={slot}
+      />
     </FieldFrame>
+  );
+}
+
+/** The part inside the frame: the box, and the list of matches. */
+function FilterControl<Value, Multiple extends boolean>({
+  options,
+  multiple,
+  value,
+  // TypeScript cannot link the check of `multiple` to the type `Multiple`, so this needs a cast.
+  defaultValue = (multiple === true ? [] : null) as typeof value,
+  disableFilter = false,
+  placeholder,
+  noOptionsText = "No options",
+  loading = false,
+  loadingText = "Loading…",
+  clearLabel = "Clear",
+  openLabel = "Open",
+  "aria-label": ariaLabel,
+  onChange,
+  onInputChange,
+  disabled,
+  required,
+  slot,
+  ...props
+}: Omit<
+  AutocompleteProps<Value, Multiple>,
+  Exclude<keyof FieldProps, "disabled" | "required">
+> & { slot: ReturnType<typeof styles> }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [chosen, setChosen] = useFormValue(boxRef, value, defaultValue);
+  return (
+    <Combobox.Root
+      {...props}
+      {...useCloseWhenDisabled(disabled)}
+      multiple={multiple}
+      value={chosen}
+      items={loading ? [] : options}
+      filter={disableFilter ? null : undefined}
+      required={required}
+      isItemEqualToValue={(option, other) => option.value === other.value}
+      onValueChange={(next, details) => {
+        setChosen(next);
+        onChange?.(details.event, next);
+      }}
+      onInputValueChange={(text, { event }) => onInputChange?.(event, text)}
+    >
+      <AutocompleteBox
+        boxRef={boxRef}
+        input={{ "aria-label": ariaLabel, placeholder }}
+        multiple={multiple === true}
+        labels={{ clear: clearLabel, open: openLabel }}
+        slot={slot}
+      />
+      <Options slot={slot} emptyText={loading ? loadingText : noOptionsText} />
+    </Combobox.Root>
   );
 }
 
@@ -193,7 +231,7 @@ function Options({
           <Combobox.List className={`${slot.list} data-empty:p-0`}>
             {(option: SelectOption<unknown>) => (
               <Combobox.Item
-                key={String(option.value)}
+                key={getOptionKey(option)}
                 value={option}
                 disabled={option.disabled}
                 className={slot.option}

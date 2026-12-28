@@ -1,17 +1,20 @@
-import { type ReactNode } from "react";
+import { type ReactNode, type Ref } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 
 import { type SelectOption } from "../components/Select";
+import getOptionKey from "./getOptionKey";
 
 import { ChevronDownIcon, CloseIcon } from "./icons";
 
 /** The box of an `Autocomplete`: the chosen chips, the input, and the buttons that clear and open. */
 export default function AutocompleteBox({
+  boxRef,
   input: inputProps,
   multiple,
   labels,
   slot,
 }: {
+  boxRef: Ref<HTMLDivElement>;
   input: Pick<Combobox.Input.Props, "aria-label" | "placeholder">;
   multiple: boolean;
   labels: Readonly<Record<"clear" | "open", string>>;
@@ -19,7 +22,7 @@ export default function AutocompleteBox({
 }) {
   const input = <Combobox.Input {...inputProps} className={slot.input} />;
   return (
-    <Combobox.InputGroup className={slot.box}>
+    <Combobox.InputGroup ref={boxRef} className={slot.box}>
       {multiple ? (
         <Chips input={input} chip={slot.chip} removeLabel={labels.clear} />
       ) : (
@@ -50,12 +53,12 @@ function Chips({
       <Combobox.Value>
         {(chosen: ReadonlyArray<SelectOption<unknown>>) =>
           chosen.map((option) => (
-            <Combobox.Chip key={String(option.value)} className={chip}>
-              {option.label}
+            <Combobox.Chip key={getOptionKey(option)} className={chip}>
+              <span className="truncate">{option.label}</span>
               <Combobox.ChipRemove
                 aria-label={`${removeLabel} ${option.label}`}
                 // The corner of the chip minus the 4px around the button.
-                className="grid size-5 place-items-center rounded-[calc(var(--radius-lg)-0.25rem*var(--corner-scale,1))] hover:bg-ink/14"
+                className="grid size-5 shrink-0 place-items-center rounded-[calc(var(--radius-lg)-0.25rem*var(--corner-scale,1))] hover:bg-ink/14"
               >
                 <CloseIcon />
               </Combobox.ChipRemove>
