@@ -222,7 +222,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 - Set the room between blocks with the `spacing` of `Stack` and `Grid`, and not with margins on each child. Align them with `alignItems`, `justifyContent` and `flexWrap` of `Stack`. One step is 4px, so `spacing={4}` is 16px.
 - Don't put a `Card` inside a `Card`. Use a heading and room first, and a card only for one separate thing.
 - Keep the page clean: no gradients, no decoration and no pill shapes, unless the user asks for another style. Then put that style in the two files.
-- Start with the phone. Give `Stack` and `Grid` one value per width: `direction={{ xs: "column", md: "row" }}`.
+- Start with the phone. Give one value per width to the `direction` of `Stack`, `direction={{ xs: "column", md: "row" }}`, and to the `size` of a `Grid` item, `size={{ xs: 12, md: 6 }}`.
 - Show each state: `Skeleton` while the page loads, `Empty` without data, `Alert` for an error.
 - Give an icon-only button an `aria-label`, and each field a `label`.
 
@@ -266,7 +266,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 | One row or one column | `Stack` | `Grid` |
 | Rows and columns | `Grid` | |
 
-This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from another library. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`.
+This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from another library. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`. The one exception is `SidebarGroup`, which is in `./dist/components/SidebarItem.d.ts`.
 
 [EXAMPLES.md](./EXAMPLES.md) has complete code for a form with errors, a list with details, a confirmation before a delete, and a row of settings. Read the one that is closest to your screen first.
 
@@ -283,13 +283,14 @@ Harmos UI has its own names and values. Nothing in the left column works here.
 | `<Select><MenuItem /></Select>` | `<Select options={[{ value, label }]} />` |
 | `event.target` in `onChange` of `Select`, `Checkbox`, `Switch` or `NumberField` | the second argument: `(event, value) => …`. The value of a `Select` or a `NumberField` can be `null` |
 | `(event, date) => …` in `onChange` of `DatePicker` | only the value: `(date) => …` |
-| `<Tabs><Tab /></Tabs>` | `<Tabs tabs={<Tab />}>` with a `TabPanel` per tab |
-| `<AccordionSummary>` | `<AccordionItem summary="…">` |
+| `<Tabs><Tab /></Tabs>` | `<Tabs tabs={<Tab value="…" label="…" />}>` with a `TabPanel` of the same `value` per tab |
+| `<AccordionSummary>` | `<AccordionItem value="…" summary="…">` |
+| `filterOptions={(options) => options}` of `Autocomplete`, for options from a server | `disableFilter` |
 | `<Snackbar open>` | `useSnackbar().enqueueSnackbar({ message })` |
 | `alignItems="flex-start"` of `Stack` | `alignItems="start"`, and the same for `end` and `justifyContent` |
 | a component for the page rules | `baseline.css` |
 
-There is no icon set. Use the icon library of the app.
+Use the icon library of the app. `@romardoinog/harmos-ui/icons` holds only the icons that the components draw themselves, for example an arrow and a check mark.
 
 ## Check your work
 

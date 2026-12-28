@@ -64,7 +64,7 @@ Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.
 
 ## Icons
 
-Harmos UI has no icon set. Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`.
+Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`. Harmos UI brings no full icon set: `@romardoinog/harmos-ui/icons` holds only the icons that its components draw themselves.
 
 ## Work on Harmos UI
 

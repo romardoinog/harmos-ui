@@ -322,27 +322,28 @@ export const PriceRow = createPart("PriceRow", "div", "flex gap-2");
 
 | Name in the theme | Parts | Look |
 |---|---|---|
-| `Autocomplete` | `root` `label` `box` `input` `helperText` `chip` `action` `popup` `list` `option` `empty` | `variant` `color` `size` `fullWidth` `multiple` |
-| `Button` | `root` `startIcon` `endIcon` | `variant` `color` `size` `fullWidth` |
+| `Autocomplete` | `root` `label` `box` `input` `helperText` `chip` `action` `popup` `list` `option` `empty` | `variant` `color` `size` `fullWidth` `multiple` `error` `disabled` |
+| `Button` | `root` `startIcon` `endIcon` | `variant` `color` `size` `fullWidth` `loading` `disabled` |
 | `ButtonGroup` | `root` | `variant` `color` `size` `orientation` `fullWidth` |
 | `Calendar` | `root` `month` `caption` `nav` `weekday` `day` | `color` |
 | `Checkbox`, `Radio` | `root` `indicator` | `color` `size` |
-| `DatePicker` | `root` `label` `box` `input` `helperText` `icon` `clear` `popup` | `variant` `color` `size` `fullWidth` |
+| `DatePicker` | `root` `label` `box` `input` `helperText` `icon` `clear` `popup` | `variant` `color` `size` `fullWidth` `error` `disabled` |
 | `Fab` | `root` | `variant` `color` `size` |
-| `FormControl` | `root` `label` `helperText` | |
-| `FormControlLabel` | `root` `label` | |
-| `FormGroup`, `RadioGroup` | `root` | |
+| `FormControl` | `root` `label` `helperText` | `error` |
+| `FormControlLabel` | `root` `label` | `labelPlacement` |
+| `FormGroup` | `root` | |
 | `IconButton` | `root` | `color` `size` `edge` |
-| `InputOTP` | `root` `label` `group` `box` `separator` `helperText` | `color` `size` `mask` |
+| `InputOTP` | `root` `label` `group` `box` `separator` `helperText` | `color` `size` `mask` `error` `disabled` |
 | `Label` | `root` | `required` |
-| `NativeSelect` | `root` `label` `box` `input` `helperText` `icon` | `variant` `color` `size` `fullWidth` |
-| `NumberField` | `root` `label` `box` `input` `helperText` `step` | `variant` `color` `size` `fullWidth` |
+| `NativeSelect` | `root` `label` `box` `input` `helperText` `icon` | `variant` `color` `size` `fullWidth` `error` `disabled` |
+| `NumberField` | `root` `label` `box` `input` `helperText` `step` | `variant` `color` `size` `fullWidth` `error` `disabled` |
 | `Questionnaire` | `root` `progress` `title` `description` `options` `option` `other` `error` `actions` | |
-| `Rating` | `root` `icon` | `color` `size` |
-| `Select` | `root` `label` `box` `input` `helperText` `icon` `popup` `list` `option` | `variant` `color` `size` `fullWidth` |
+| `RadioGroup` | `root` | `row` |
+| `Rating` | `root` `icon` | `color` `size` `readOnly` |
+| `Select` | `root` `label` `box` `input` `helperText` `icon` `popup` `list` `option` | `variant` `color` `size` `fullWidth` `error` `disabled` |
 | `Slider` | `root` `label` `value` `control` `track` `indicator` `thumb` `mark` | `color` `size` |
 | `Switch` | `root` `thumb` | `color` `size` |
-| `TextField` | `root` `label` `box` `input` `helperText` | `variant` `color` `size` `fullWidth` |
+| `TextField` | `root` `label` `box` `input` `helperText` | `variant` `color` `size` `fullWidth` `error` `disabled` |
 | `ToggleButton` | `root` | `color` `size` |
 | `ToggleButtonGroup` | `root` | `orientation` |
 | `TransferList` | `root` `list` `title` `actions` | |
@@ -354,7 +355,7 @@ export const PriceRow = createPart("PriceRow", "div", "flex gap-2");
 | `Avatar` | `root` `image` | `variant` `color` `size` |
 | `AvatarGroup` | `root` | `size` |
 | `Badge` | `root` `badge` | `variant` `color` |
-| `Chip` | `root` `label` `delete` | `variant` `color` `size` |
+| `Chip` | `root` `label` `delete` | `variant` `color` `size` `disabled` |
 | `CodeBlock` | `root` `header` `title` `content` `line` `lineNumber` `copy` | `wrap` |
 | `Divider` | `root` | `variant` `orientation` |
 | `Empty` | `root` `icon` `title` `description` `actions` | `variant` |
@@ -362,8 +363,8 @@ export const PriceRow = createPart("PriceRow", "div", "flex gap-2");
 | `ItemGroup` | `root` | `divided` |
 | `Kbd`, `KbdGroup` | `root` | |
 | `List`, `ListSubheader`, `ListItemIcon`, `ListItemAvatar` | `root` | |
-| `ListItem` | `root` `secondaryAction` | |
-| `ListItemButton` | `root` | `color` |
+| `ListItem` | `root` `secondaryAction` | `disablePadding` `divider` |
+| `ListItemButton` | `root` | `color` `selected` `dense` |
 | `ListItemText` | `root` `primary` `secondary` | |
 | `SvgIcon` | `root` | `color` `fontSize` |
 | `Table` | `root` | `size` `stickyHeader` |
@@ -375,7 +376,7 @@ export const PriceRow = createPart("PriceRow", "div", "flex gap-2");
 | `Tooltip` | `root` | `placement` |
 | `Trace` | `root` | |
 | `TraceItem` | `root` `line` `icon` `title` `description` `details` | `status` |
-| `Typography` | `root` | `variant` `color` `align` |
+| `Typography` | `root` | `variant` `color` `align` `gutterBottom` `noWrap` |
 
 ### Chat
 
@@ -409,7 +410,7 @@ export const PriceRow = createPart("PriceRow", "div", "flex gap-2");
 | `Accordion`, `AccordionActions` | `root` | |
 | `AccordionItem` | `root` `summary` `icon` `panel` `details` | `disabled` |
 | `AppBar` | `root` | `color` `position` |
-| `Card` | `root` | `variant` `elevation` |
+| `Card` | `root` | `variant` `elevation` `square` |
 | `CardHeader` | `root` `title` `subheader` `action` | |
 | `CardContent`, `CardActions`, `CardMedia`, `CardActionArea` | `root` | |
 | `Collapsible` | `root` `panel` | |
@@ -437,7 +438,7 @@ A `Card` is a `Paper`, so a change to `Paper` reaches every card.
 | `NavigationMenu` | `root` `list` `popup` | `orientation` |
 | `NavigationMenuItem` | `root` `icon` `content` | `active` |
 | `NavigationMenuLink` | `root` `icon` `title` `description` | `active` |
-| `Pagination` | `root` `list` `item` `gap` | `color` `size` |
+| `Pagination` | `root` `list` `item` `gap` | `color` `size` `disabled` |
 | `Sidebar` | `root` `header` `content` `footer` | `side` `variant` `collapsible` |
 | `SidebarGroup` | `root` `label` | |
 | `SidebarItem` | `root` `icon` `label` `badge` `list` | `selected` `disabled` |
@@ -483,4 +484,4 @@ createTheme({
 
 ### Without a place in the theme
 
-These have no look of their own: `ClickAwayListener`, `DirectionProvider`, `Modal`, `NoSsr`, `Popper`, `Portal`, `TextareaAutosize`, `useMediaQuery`, and the transitions `Fade`, `Grow`, `Slide`, `Zoom` and `Collapse`. Use their `className` where they have one.
+These have no look of their own: `ClickAwayListener`, `DialogClose`, `DirectionProvider`, `DrawerClose`, `Modal`, `NoSsr`, `Popper`, `Portal`, `TextareaAutosize`, the hooks `useDirection`, `useMediaQuery` and `useSidebar`, and the transitions `Fade`, `Grow`, `Slide`, `Zoom` and `Collapse`. Use their `className` where they have one.
