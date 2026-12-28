@@ -8,13 +8,8 @@ import {
   type SortingState,
 } from "./types";
 import canPersonSort from "./utils/can-person-sort";
+import getSortingOrder from "./utils/get-sorting-order";
 import selectSortedRowIds from "./utils/select-sorted-row-ids";
-
-const DEFAULT_SORTING_ORDER: ReadonlyArray<SortDirection | null> = [
-  "asc",
-  "desc",
-  null,
-];
 
 /** Returns the state of the sort from the initial state. */
 export function getSortingInitialState(input: InitialStateInput): SortingState {
@@ -38,10 +33,7 @@ function getNextDirection(
   field: string,
   current: SortDirection | null,
 ): SortDirection | null {
-  const order =
-    table.api.getColumn(field)?.sortingOrder ??
-    table.store.getProps().sortingOrder ??
-    DEFAULT_SORTING_ORDER;
+  const order = getSortingOrder(table, field);
   // An order without null starts again at its first direction, because `indexOf` returns -1.
   return order[(order.indexOf(current) + 1) % order.length] ?? null;
 }

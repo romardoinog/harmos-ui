@@ -2,13 +2,16 @@ import Checkbox from "@romardoinog/harmos-ui/Checkbox";
 import { FormControlLabel } from "@romardoinog/harmos-ui/FormControl";
 import IconButton from "@romardoinog/harmos-ui/IconButton";
 
-import { useTable } from "../../../core/table-context";
+import { useTable, useTableValue } from "../../../core/table-context";
+import showsCards from "../../../core/utils/shows-cards";
 import { type ColumnState } from "../../../types/column";
+import getColumnTitle from "../../grid/get-column-title";
+import { canPersonOpenMenu } from "../../header/ColumnMenu";
 import useLabels from "../../shell/use-labels";
 import DropLine from "../DropLine";
 import { DROP_KEY_ATTRIBUTE, type DragMove } from "../use-drag-move";
 
-import { GripIcon } from "../../toolbar/icons";
+import { GripIcon, KebabIcon } from "../../toolbar/icons";
 
 interface ColumnEntryProps {
   column: ColumnState;
@@ -24,9 +27,38 @@ interface ColumnEntryProps {
   hintId: string;
 }
 
-/** One column of the columns panel: its handle and its checkbox. */
+/** Opens the menu of a column in the card layout, because cards have no titles with a menu button. */
+function MenuButton({ column }: Pick<ColumnEntryProps, "column">) {
+  const { api } = useTable();
+  const { columnMenu } = useLabels();
+  const { field } = column;
+  const title = useTableValue((table) => getColumnTitle(table, column));
+  const isShown = useTableValue(
+    (table) => showsCards(table) && canPersonOpenMenu(table, field),
+  );
+  if (!isShown) return null;
+
+  function openMenu() {
+    // The panel closes first, because it gives the focus back and the menu then takes it.
+    api.hidePanel();
+    api.showColumnMenu(field);
+  }
+  return (
+    <IconButton
+      size="small"
+      aria-label={columnMenu(title)}
+      aria-haspopup="menu"
+      className="text-muted"
+      onClick={openMenu}
+    >
+      <KebabIcon />
+    </IconButton>
+  );
+}
+
+/** One column of the columns panel: its handle, its checkbox and the button of its menu. */
 export default function ColumnEntry({
-  column: { field, headerName, hideable },
+  column,
   isVisible,
   isMovable,
   hasHandles,
@@ -36,6 +68,7 @@ export default function ColumnEntry({
 }: ColumnEntryProps) {
   const { api } = useTable();
   const { movePanelColumn } = useLabels();
+  const { field, headerName, hideable } = column;
   const isDragged = drag.draggedKey === field;
   return (
     <li
@@ -75,6 +108,7 @@ export default function ColumnEntry({
         }
         label={<span className="block truncate">{headerName}</span>}
       />
+      <MenuButton column={column} />
       {drag.place?.key === field ? <DropLine side={drag.place.side} /> : null}
     </li>
   );
