@@ -63,23 +63,33 @@ function fitsLevel(table: Table, tree: RowTree, move: RowMove) {
   return firstId !== undefined && tree.nodes.get(firstId)?.type === "leaf";
 }
 
+/** Returns the first row of the app under a group. Its cells made the keys of the group. */
+function getFirstRow(table: Table, { nodes }: RowTree, group: RowNode) {
+  let node: RowNode | null = group;
+  while (node?.type === "group") {
+    const firstId: RowId | null = node.children?.[0] ?? null;
+    node = firstId == null ? null : (nodes.get(firstId) ?? null);
+  }
+  return node == null ? null : table.api.getRow(node.id);
+}
+
 /** Whether a row can take the keys of the groups around its new place. */
 function canChangeGroup(table: Table, tree: RowTree, move: RowMove) {
   if (table.api.getRowGroupingModel().length === 0) return false;
   if (!fitsLevel(table, tree, move)) return false;
-  for (const field of getChangedKeys(
-    tree,
-    move.source,
-    move.newParent,
-  ).keys()) {
+  const { source, newParent } = move;
+  const rowInside = getFirstRow(table, tree, newParent);
+  for (const field of getChangedKeys(tree, source, newParent).keys()) {
     const column = table.api.getColumn(field);
+    if (column?.groupingValueSetter != null) continue;
     // The table cannot turn a computed key back into the value of the row.
-    if (
-      column?.groupingValueGetter != null &&
-      column.groupingValueSetter == null
-    ) {
-      return false;
-    }
+    if (column?.groupingValueGetter != null) return false;
+    if (column?.valueGetter != null) return false;
+    // The key of a list or an object is the shown text, for example "Red, Blue".
+    const value: unknown =
+      rowInside == null ? null : Reflect.get(rowInside, field);
+    const isObject = typeof value === "object" && value != null;
+    if (isObject && !(value instanceof Date)) return false;
   }
   return true;
 }

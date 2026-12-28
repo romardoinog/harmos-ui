@@ -39,7 +39,9 @@ export interface TreeColumn<Row extends object = object> {
   ): RowGroupingKey;
   /**
    * Returns the row with another group key, for a row that moves to another group. Without it, the
-   * table writes the key into `row[field]`.
+   * table writes the key into `row[field]`. If the key is not the value of `row[field]`, no row can
+   * move to another group without this function. This holds for a column with a `valueGetter` or a
+   * `groupingValueGetter`, and for a cell with a list or an object.
    */
   groupingValueSetter?(key: RowGroupingKey, row: Row): Row;
 }
