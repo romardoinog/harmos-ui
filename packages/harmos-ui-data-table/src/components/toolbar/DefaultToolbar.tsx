@@ -1,8 +1,11 @@
+import { type ReactNode } from "react";
+
 import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
+import isNarrowTable from "../../core/utils/is-narrow-table";
 import showsCards from "../../core/utils/shows-cards";
 import { CARD_LAYOUT_WIDTH } from "../../features/row-layout/constants";
-import CardToolbar from "./CardToolbar";
+import { getCardToolbarParts } from "./CardToolbar";
 import ColumnsPanelTrigger from "./ColumnsPanelTrigger";
 import ComputedColumnsPanelTrigger from "./ComputedColumnsPanelTrigger";
 import DensityMenu from "./DensityMenu";
@@ -37,15 +40,23 @@ function hasCompactRow(table: Table): boolean {
   return table.store.getProps().listView === true && hasActionsBelow(table);
 }
 
-/** The toolbar above a table with columns, and above a wide list view. */
-function TableToolbar() {
-  const actions = useTableValue(
-    ({ store }) => store.getProps().toolbarActions ?? null,
-  );
-  const isHistoryShown = useTableValue(hasHistory);
-  const isBelow = useTableValue(hasActionsBelow);
+/** What `getTableToolbarParts` needs to know. */
+interface TableToolbarInput {
+  /** The `toolbarActions` of the app. Null shows none. */
+  actions: ReactNode;
+  isBelow: boolean;
+  isHistoryShown: boolean;
+  search: ReactNode;
+}
+
+/** Returns the parts of the toolbar above a table with columns and above a wide list view. */
+function getTableToolbarParts({
+  actions,
+  isBelow,
+  isHistoryShown,
+  search,
+}: TableToolbarInput): ReadonlyArray<ReactNode> {
   const summary = <ToolbarSummary key="summary" />;
-  const search = <QuickFilter key="search" />;
   const actionsRow =
     actions == null ? null : (
       <div
@@ -57,41 +68,59 @@ function TableToolbar() {
         {actions}
       </div>
     );
-  return (
-    <Toolbar>
-      <div
-        data-toolbar-group=""
-        // The margin puts the first icon close to the line of the cells below. `flex-1` takes only
-        // the room beside the search, so in a narrow table the groups wrap there and the search stays
-        // beside them. The app can turn off every button, and the empty box would still take a gap.
-        className="-ms-(--edge-shift) inline-flex min-h-8 flex-wrap items-center gap-2 not-has-[button]:hidden @max-2xl:flex-1 pointer-coarse:min-h-11 print:hidden @max-5xl:pointer-coarse:flex-1"
-      >
-        <div className={GROUP}>
-          <ColumnsPanelTrigger />
-          <FilterPanelTrigger />
-          <PivotPanelTrigger />
-          <ComputedColumnsPanelTrigger />
-        </div>
-        <div className={GROUP}>
-          <DensityMenu />
-          <ExportMenu />
-        </div>
-        {isHistoryShown ? (
-          <div className={GROUP}>
-            <UndoButton />
-            <RedoButton />
-          </div>
-        ) : null}
+  const buttons = (
+    <div
+      key="buttons"
+      data-toolbar-group=""
+      // The margin puts the first icon close to the line of the cells below. `flex-1` takes only
+      // the room beside the search, so in a narrow table the groups wrap there and the search stays
+      // beside them. The app can turn off every button, and the empty box would still take a gap.
+      className="-ms-(--edge-shift) inline-flex min-h-8 flex-wrap items-center gap-2 not-has-[button]:hidden @max-2xl:flex-1 pointer-coarse:min-h-11 print:hidden @max-5xl:pointer-coarse:flex-1"
+    >
+      <div className={GROUP}>
+        <ColumnsPanelTrigger />
+        <FilterPanelTrigger />
+        <PivotPanelTrigger />
+        <ComputedColumnsPanelTrigger />
       </div>
-      {/* The Tab key and the arrow keys follow the order of the elements. The keys let React move
-      them, so an open search stays open. */}
-      {isBelow ? [summary, search, actionsRow] : [actionsRow, summary, search]}
-    </Toolbar>
+      <div className={GROUP}>
+        <DensityMenu />
+        <ExportMenu />
+      </div>
+      {isHistoryShown ? (
+        <div className={GROUP}>
+          <UndoButton />
+          <RedoButton />
+        </div>
+      ) : null}
+    </div>
   );
+  // The Tab key and the arrow keys follow the order of the elements.
+  return isBelow
+    ? [buttons, summary, search, actionsRow]
+    : [buttons, actionsRow, summary, search];
 }
 
-/** The toolbar of a table without a `toolbar` slot. Each part checks if the app allows it. */
+/**
+ * The toolbar of a table without a `toolbar` slot. Each part checks if the app allows it. One
+ * `Toolbar` holds the parts of both layouts, and the search has the same key in both. React then
+ * moves the search and does not build it again, so an open search stays open when the table changes
+ * between cards and columns.
+ */
 export default function DefaultToolbar() {
   const isCompact = useTableValue(hasCompactRow);
-  return isCompact ? <CardToolbar /> : <TableToolbar />;
+  const isBelow = useTableValue(hasActionsBelow);
+  const isNarrow = useTableValue(isNarrowTable);
+  const isHistoryShown = useTableValue(hasHistory);
+  const actions = useTableValue(
+    ({ store }) => store.getProps().toolbarActions ?? null,
+  );
+  const search = <QuickFilter key="search" />;
+  return (
+    <Toolbar className={isCompact ? "flex-nowrap" : undefined}>
+      {isCompact
+        ? getCardToolbarParts({ actions, isNarrow, search })
+        : getTableToolbarParts({ actions, isBelow, isHistoryShown, search })}
+    </Toolbar>
+  );
 }

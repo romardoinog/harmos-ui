@@ -2,7 +2,6 @@ import { type ReactNode } from "react";
 
 import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
-import isNarrowTable from "../../core/utils/is-narrow-table";
 import hasCheckboxSelection from "../../features/selection/utils/has-checkbox-selection";
 import {
   getAllRowsSelection,
@@ -13,8 +12,6 @@ import CardSortButton from "./CardSortButton";
 import ColumnsPanelTrigger from "./ColumnsPanelTrigger";
 import FilterPanelTrigger from "./FilterPanelTrigger";
 import MoreActions from "./MoreActions";
-import QuickFilter from "./QuickFilter";
-import Toolbar from "./Toolbar";
 import { useToolbarItem } from "./toolbar-context";
 
 function canSelectAll({ store }: Table): boolean {
@@ -61,40 +58,52 @@ export function CardSelectAll() {
   return isShown ? <SelectAllItem /> : null;
 }
 
-/** Returns the buttons of the app. Null for a condition that gave `false`, which shows nothing. */
-function getActions({ store }: Table): ReactNode {
-  const { toolbarActions = null } = store.getProps();
-  return typeof toolbarActions === "boolean" ? null : toolbarActions;
+/** What `getCardToolbarParts` needs to know. */
+interface CardToolbarInput {
+  /** The `toolbarActions` of the app. Null shows none. */
+  actions: ReactNode;
+  /** Whether the table is as narrow as a phone. Then the actions stand in `MoreActions`. */
+  isNarrow: boolean;
+  /** The search field, which `DefaultToolbar` keeps while the layout changes. */
+  search: ReactNode;
 }
 
 /**
- * The default toolbar above cards and above a narrow list view. It is one row that never wraps, so
- * every action without a place in it stands in the popover of `MoreActions`.
+ * Returns the parts of the default toolbar above cards and above a narrow list view, in their order.
+ * The toolbar is one row that never wraps, so every action without a place in it stands in the
+ * popover of `MoreActions`. Each part has a key, because `DefaultToolbar` swaps these parts with the
+ * ones of the table layout inside one `Toolbar`.
  */
-export default function CardToolbar() {
-  const isNarrow = useTableValue(isNarrowTable);
-  const actions = useTableValue(getActions);
-  return (
-    <Toolbar className="flex-nowrap">
-      <CardSelectAll />
+export function getCardToolbarParts({
+  actions,
+  isNarrow,
+  search,
+}: CardToolbarInput): ReadonlyArray<ReactNode> {
+  // A condition of the app that gave `false` shows nothing.
+  const shown = typeof actions === "boolean" ? null : actions;
+  return [
+    <CardSelectAll key="select-all" />,
+    <div
+      key="card-buttons"
+      data-toolbar-group=""
+      // Without a checkbox before it, the first icon stands close to the line of the cards.
+      className="flex shrink-0 items-center first:-ms-(--edge-shift) empty:hidden print:hidden"
+    >
+      <ColumnsPanelTrigger />
+      <FilterPanelTrigger />
+      <CardSortButton />
+    </div>,
+    isNarrow || shown == null ? null : (
+      // Buttons that need more room than the row has scroll here, so the search stays in view. The
+      // padding keeps their focus rings visible.
       <div
-        data-toolbar-group=""
-        // Without a checkbox before it, the first icon stands close to the line of the cards.
-        className="flex shrink-0 items-center first:-ms-(--edge-shift) empty:hidden print:hidden"
+        key="card-actions"
+        className="-my-1 flex min-w-0 items-center gap-1.5 overflow-x-auto p-1"
       >
-        <ColumnsPanelTrigger />
-        <FilterPanelTrigger />
-        <CardSortButton />
+        {shown}
       </div>
-      {isNarrow || actions == null ? null : (
-        // Buttons that need more room than the row has scroll here, so the search stays in view. The
-        // padding keeps their focus rings visible.
-        <div className="-my-1 flex min-w-0 items-center gap-1.5 overflow-x-auto p-1">
-          {actions}
-        </div>
-      )}
-      <MoreActions actions={isNarrow ? actions : null} />
-      <QuickFilter />
-    </Toolbar>
-  );
+    ),
+    <MoreActions key="more" actions={isNarrow ? shown : null} />,
+    search,
+  ];
 }
