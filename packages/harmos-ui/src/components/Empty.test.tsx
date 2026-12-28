@@ -35,3 +35,24 @@ describe("Empty title", () => {
     expect(attributes).not.toContain("headinglevel");
   });
 });
+
+describe("Empty content", () => {
+  it("shows its icon, its title, its description and its actions in this order", () => {
+    const { container } = render(
+      <Empty title="No rooms" description="Add the first one." icon={<i>#</i>}>
+        <button type="button">Add</button>
+      </Empty>,
+    );
+
+    expect(container.textContent).toBe("#No roomsAdd the first one.Add");
+    // The description is no part of the heading.
+    expect(screen.getByRole("heading").textContent).toBe("No rooms");
+    expect(screen.getByRole("button", { name: "Add" })).toBeDefined();
+  });
+
+  it("shows only its title without the other parts", () => {
+    const { container } = render(<Empty title="No rooms" />);
+
+    expect(container.textContent).toBe("No rooms");
+  });
+});

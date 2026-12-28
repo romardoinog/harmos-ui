@@ -1,7 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CardActions, CardContent, CardHeader } from "./Card";
+import Card, {
+  CardActionArea,
+  CardActions,
+  CardContent,
+  CardHeader,
+  CardMedia,
+} from "./Card";
 
 afterEach(cleanup);
 
@@ -54,5 +61,62 @@ describe("CardActions", () => {
     if (content == null) throw new Error("no content element");
 
     expect([...content.classList]).toContain("p-(--card-padding)");
+  });
+});
+
+describe("CardHeader parts", () => {
+  it("shows its avatar, its title, its subheader and its action in this order", () => {
+    const { container } = render(
+      <CardHeader
+        title="Invoices"
+        subheader="Due in May"
+        avatar={<i>#</i>}
+        action={<button type="button">Pay</button>}
+      />,
+    );
+
+    expect(container.textContent).toBe("#InvoicesDue in MayPay");
+    // The subheader is no part of the heading.
+    expect(screen.getByRole("heading").textContent).toBe("Invoices");
+    expect(screen.getByRole("button", { name: "Pay" })).toBeDefined();
+  });
+
+  it("shows only its title without the other parts", () => {
+    const { container } = render(<CardHeader title="Invoices" />);
+
+    expect(container.textContent).toBe("Invoices");
+  });
+});
+
+describe("Card", () => {
+  it("puts its content in the element of render", () => {
+    render(
+      <Card render={<section aria-label="Invoice 7" />}>
+        <CardMedia src="/invoice.png" alt="Scan" />
+        <CardContent>Paid</CardContent>
+      </Card>,
+    );
+
+    const card = screen.getByRole("region", { name: "Invoice 7" });
+
+    expect(card.textContent).toBe("Paid");
+    expect(card.contains(screen.getByRole("img", { name: "Scan" }))).toBe(true);
+  });
+});
+
+describe("CardActionArea", () => {
+  it("is one button with its content, and calls onClick once on a press", async () => {
+    const onClick = vi.fn();
+    render(
+      <CardActionArea onClick={onClick}>
+        <CardHeader title="Invoices" />
+      </CardActionArea>,
+    );
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Invoices" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

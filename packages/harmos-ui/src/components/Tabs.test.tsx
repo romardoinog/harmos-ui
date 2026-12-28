@@ -1,8 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import Tabs, { Tab } from "./Tabs";
+import Tabs, { Tab, TabPanel } from "./Tabs";
 
 afterEach(cleanup);
 
@@ -61,5 +61,76 @@ describe("Tabs", () => {
 
     expect(screen.queryByRole("tab")).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+const PANELS = (
+  <>
+    <TabPanel value="orders">All orders</TabPanel>
+    <TabPanel value="invoices">All invoices</TabPanel>
+  </>
+);
+
+describe("TabPanel", () => {
+  it("shows only the view of the chosen tab, with the name of the tab", () => {
+    render(
+      <Tabs defaultValue="invoices" tabs={TWO_TABS}>
+        {PANELS}
+      </Tabs>,
+    );
+
+    const panel = screen.getByRole("tabpanel", { name: "Invoices" });
+    expect(panel.textContent).toBe("All invoices");
+    expect(screen.queryByText("All orders")).toBeNull();
+  });
+
+  it("changes the view on a press on another tab", async () => {
+    render(<Tabs tabs={TWO_TABS}>{PANELS}</Tabs>);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "Invoices" }));
+
+    expect(await screen.findByText("All invoices")).toBeDefined();
+    await waitFor(() => expect(screen.queryByText("All orders")).toBeNull());
+  });
+
+  it("changes the view when an arrow key moves the focus", async () => {
+    const user = userEvent.setup();
+    render(<Tabs tabs={TWO_TABS}>{PANELS}</Tabs>);
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+
+    expect(await screen.findByText("All invoices")).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole("tab", { name: "Invoices" }),
+    );
+    await waitFor(() => expect(screen.queryByText("All orders")).toBeNull());
+  });
+
+  it("keeps the view of value until the app changes it", async () => {
+    const onChange = vi.fn();
+    const view = (value: string) => (
+      <Tabs value={value} tabs={TWO_TABS} onChange={onChange}>
+        {PANELS}
+      </Tabs>
+    );
+    const { rerender } = render(view("orders"));
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "Invoices" }));
+
+    // The focus and the click of one press can each report the tab, so this checks no count.
+    const names = new Set(onChange.mock.calls.map(([, name]) => name));
+    expect([...names]).toEqual(["invoices"]);
+    expect(isSelected("Orders")).toBe("true");
+    expect(screen.getByText("All orders")).toBeDefined();
+
+    rerender(view("invoices"));
+
+    expect(await screen.findByText("All invoices")).toBeDefined();
+    await waitFor(() => expect(screen.queryByText("All orders")).toBeNull());
   });
 });

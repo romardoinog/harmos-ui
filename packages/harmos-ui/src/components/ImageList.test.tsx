@@ -2,7 +2,7 @@ import { type ReactElement } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import ImageList, { ImageListItem } from "./ImageList";
+import ImageList, { ImageListItem, type ImageListItemProps } from "./ImageList";
 
 afterEach(cleanup);
 
@@ -57,5 +57,33 @@ describe("ImageListItem", () => {
     );
 
     expect(screen.getByRole("button", { name: "Open" })).toBeDefined();
+  });
+
+  it.each<{ name: string; props: ImageListItemProps; text: string }>([
+    { name: "only the picture", props: {}, text: "" },
+    { name: "a title", props: { title: "Beach" }, text: "Beach" },
+    { name: "a subtitle alone", props: { subtitle: "May" }, text: "May" },
+    {
+      name: "a title, a subtitle and an action in this order",
+      props: {
+        title: "Beach",
+        subtitle: "May",
+        action: <button type="button">Open</button>,
+      },
+      text: "BeachMayOpen",
+    },
+  ])("shows $name", ({ props, text }) => {
+    render(
+      <ImageList>
+        <ImageListItem {...props}>
+          <img alt="Sea" src="x" />
+        </ImageListItem>
+      </ImageList>,
+    );
+
+    const item = screen.getByRole("listitem");
+
+    expect(item.textContent).toBe(text);
+    expect(item.contains(screen.getByRole("img", { name: "Sea" }))).toBe(true);
   });
 });

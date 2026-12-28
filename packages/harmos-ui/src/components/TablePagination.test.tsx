@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -170,5 +170,92 @@ describe("TablePagination", () => {
     await user.click(next);
 
     expect(onPageChange.mock.calls).toEqual([[0], [2]]);
+  });
+});
+
+describe("TablePagination page size", () => {
+  const openPageSizes = async (
+    props: Partial<ComponentProps<typeof TablePagination>> = {},
+  ) => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const onRowsPerPageChange = vi.fn();
+    render(
+      <TablePagination
+        count={50}
+        page={1}
+        rowsPerPage={10}
+        onPageChange={onPageChange}
+        onRowsPerPageChange={onRowsPerPageChange}
+        {...props}
+      />,
+    );
+    const select = screen.getByRole("combobox", {
+      name: props.labelRowsPerPage ?? "Rows per page",
+    });
+    await user.click(select);
+    await screen.findByRole("listbox");
+    return { user, select, onPageChange, onRowsPerPageChange };
+  };
+
+  const optionTexts = () =>
+    screen.getAllByRole("option").map((option) => option.textContent);
+
+  it("calls onRowsPerPageChange once with the picked number", async () => {
+    const { user, select, onPageChange, onRowsPerPageChange } =
+      await openPageSizes();
+    expect(select.textContent).toBe("10");
+    expect(optionTexts()).toEqual(["10", "25", "50", "100"]);
+
+    await user.click(screen.getByRole("option", { name: "25" }));
+
+    expect(onRowsPerPageChange.mock.calls).toEqual([[25]]);
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it("offers the page sizes of the app under its own label", async () => {
+    await openPageSizes({
+      labelRowsPerPage: "Orders per page",
+      rowsPerPageOptions: [10, 20],
+    });
+
+    expect(optionTexts()).toEqual(["10", "20"]);
+  });
+});
+
+describe("TablePagination range", () => {
+  it.each([
+    { count: 42, page: 0, text: "1–10 of 42" },
+    { count: 42, page: 4, text: "41–42 of 42" },
+    { count: 0, page: 0, text: "0–0 of 0" },
+  ])("shows $text on page $page", ({ count, page, text }) => {
+    render(
+      <TablePagination
+        count={count}
+        page={page}
+        rowsPerPage={10}
+        onPageChange={vi.fn()}
+        onRowsPerPageChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(text)).toBeDefined();
+  });
+
+  it("shows the text that labelDisplayedRows makes of the range", () => {
+    render(
+      <TablePagination
+        count={42}
+        page={1}
+        rowsPerPage={10}
+        labelDisplayedRows={({ from, to, count }) =>
+          `Orders ${from} to ${to}, ${count} in all`
+        }
+        onPageChange={vi.fn()}
+        onRowsPerPageChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Orders 11 to 20, 42 in all")).toBeDefined();
   });
 });

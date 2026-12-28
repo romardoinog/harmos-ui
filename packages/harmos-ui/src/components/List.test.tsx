@@ -1,7 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import List, { ListItemButton } from "./List";
+import List, {
+  ListItem,
+  ListItemButton,
+  type ListItemProps,
+  ListItemText,
+} from "./List";
 
 afterEach(cleanup);
 
@@ -98,4 +104,64 @@ describe("ListItemButton current item", () => {
       expect(item.hasAttribute("aria-current")).toBe(false);
     },
   );
+});
+
+describe("ListItemButton press", () => {
+  it.each([
+    { name: "calls onClick once", disabled: false, calls: 1 },
+    { name: "does not call onClick while disabled", disabled: true, calls: 0 },
+  ])("$name", async ({ disabled, calls }) => {
+    const onClick = vi.fn();
+    render(
+      <ListItemButton disabled={disabled} onClick={onClick}>
+        Inbox
+      </ListItemButton>,
+    );
+
+    await userEvent
+      .setup({ pointerEventsCheck: 0 })
+      .click(screen.getByRole("button", { name: "Inbox" }));
+
+    expect(onClick).toHaveBeenCalledTimes(calls);
+  });
+});
+
+describe("ListItem", () => {
+  it.each<{ name: string; props: ListItemProps; text: string }>([
+    { name: "only its content", props: {}, text: "Inbox" },
+    {
+      name: "its secondary action after its content",
+      props: { secondaryAction: <button type="button">Delete</button> },
+      text: "InboxDelete",
+    },
+  ])("shows $name", ({ props, text }) => {
+    render(
+      <List>
+        <ListItem {...props}>Inbox</ListItem>
+      </List>,
+    );
+
+    expect(screen.getByRole("listitem").textContent).toBe(text);
+  });
+});
+
+describe("ListItemText", () => {
+  it("shows the second line after the first one", () => {
+    const { container } = render(
+      <ListItemText primary="Ada Lovelace" secondary="Room 12" />,
+    );
+
+    expect(screen.getByText("Ada Lovelace")).toBeDefined();
+    expect(screen.getByText("Room 12")).toBeDefined();
+    expect(container.textContent).toBe("Ada LovelaceRoom 12");
+  });
+
+  it("shows one line without secondary", () => {
+    render(<ListItemText data-testid="text" primary="Ada Lovelace" />);
+
+    const text = screen.getByTestId("text");
+
+    expect(text.textContent).toBe("Ada Lovelace");
+    expect(text.childElementCount).toBe(1);
+  });
 });

@@ -1,5 +1,6 @@
-import { type ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { type ReactNode, useState } from "react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import createTheme from "../theme/createTheme";
@@ -166,6 +167,199 @@ describe("ToggleButton overrides", () => {
             ),
         ),
       ).toEqual([]);
+    },
+  );
+});
+
+const button = (name: string) => screen.getByRole("button", { name });
+
+const isPressed = (name: string) => button(name).getAttribute("aria-pressed");
+
+describe("ToggleButton outside a group", () => {
+  it("changes its state on each press and calls onPressedChange with the event and the state", async () => {
+    const user = userEvent.setup();
+    const onPressedChange = vi.fn();
+    render(<ToggleButton onPressedChange={onPressedChange}>Bold</ToggleButton>);
+    expect(isPressed("Bold")).toBe("false");
+
+    await user.click(button("Bold"));
+    expect(isPressed("Bold")).toBe("true");
+
+    await user.click(button("Bold"));
+    expect(isPressed("Bold")).toBe("false");
+    expect(onPressedChange.mock.calls).toEqual([
+      [expect.any(Event), true],
+      [expect.any(Event), false],
+    ]);
+  });
+
+  it("keeps the state of pressed until the app changes it", async () => {
+    const onPressedChange = vi.fn();
+    const view = (pressed: boolean) => (
+      <ToggleButton pressed={pressed} onPressedChange={onPressedChange}>
+        Bold
+      </ToggleButton>
+    );
+    const { rerender } = render(view(true));
+
+    await userEvent.setup().click(button("Bold"));
+
+    expect(onPressedChange.mock.calls).toEqual([[expect.any(Event), false]]);
+    expect(isPressed("Bold")).toBe("true");
+
+    rerender(view(false));
+
+    expect(isPressed("Bold")).toBe("false");
+  });
+
+  it("does nothing on a press while it is disabled", async () => {
+    const onPressedChange = vi.fn();
+    render(
+      <ToggleButton disabled onPressedChange={onPressedChange}>
+        Bold
+      </ToggleButton>,
+    );
+
+    await userEvent.setup().click(button("Bold"));
+
+    expect(isPressed("Bold")).toBe("false");
+    expect(onPressedChange).not.toHaveBeenCalled();
+  });
+});
+
+const PERIODS = (
+  <>
+    <ToggleButton value="month">Monthly</ToggleButton>
+    <ToggleButton value="year">Yearly</ToggleButton>
+  </>
+);
+
+/** An app that keeps the one name of an exclusive group. */
+function OnePeriod({
+  onChange,
+}: {
+  onChange: (event: Event, value: string | null) => void;
+}) {
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <ToggleButtonGroup
+      exclusive
+      aria-label="Period"
+      value={value}
+      onChange={(event, next) => {
+        onChange(event, next);
+        setValue(next);
+      }}
+    >
+      {PERIODS}
+    </ToggleButtonGroup>
+  );
+}
+
+/** An app that keeps the list of names of a group. */
+function SeveralPeriods({
+  onChange,
+}: {
+  onChange: (event: Event, value: ReadonlyArray<string>) => void;
+}) {
+  const [value, setValue] = useState<ReadonlyArray<string>>([]);
+  return (
+    <ToggleButtonGroup
+      aria-label="Period"
+      value={value}
+      onChange={(event, next) => {
+        onChange(event, next);
+        setValue(next);
+      }}
+    >
+      {PERIODS}
+    </ToggleButtonGroup>
+  );
+}
+
+describe("ToggleButtonGroup", () => {
+  it("gives one name with exclusive, and null when nothing is pressed", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<OnePeriod onChange={onChange} />);
+
+    await user.click(button("Monthly"));
+    expect(isPressed("Monthly")).toBe("true");
+
+    await user.click(button("Yearly"));
+    expect(isPressed("Monthly")).toBe("false");
+    expect(isPressed("Yearly")).toBe("true");
+
+    await user.click(button("Yearly"));
+    expect(isPressed("Yearly")).toBe("false");
+    expect(onChange.mock.calls).toEqual([
+      [expect.any(Event), "month"],
+      [expect.any(Event), "year"],
+      [expect.any(Event), null],
+    ]);
+  });
+
+  it("gives a list of names without exclusive", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<SeveralPeriods onChange={onChange} />);
+
+    await user.click(button("Monthly"));
+    await user.click(button("Yearly"));
+    expect(isPressed("Monthly")).toBe("true");
+    expect(isPressed("Yearly")).toBe("true");
+
+    await user.click(button("Monthly"));
+    expect(isPressed("Monthly")).toBe("false");
+    expect(isPressed("Yearly")).toBe("true");
+    expect(onChange.mock.calls).toEqual([
+      [expect.any(Event), ["month"]],
+      [expect.any(Event), ["month", "year"]],
+      [expect.any(Event), ["year"]],
+    ]);
+  });
+
+  it("keeps the pressed button of value until the app changes it", async () => {
+    render(
+      <ToggleButtonGroup exclusive value="month" onChange={vi.fn()}>
+        {PERIODS}
+      </ToggleButtonGroup>,
+    );
+
+    await userEvent.setup().click(button("Yearly"));
+
+    expect(isPressed("Monthly")).toBe("true");
+    expect(isPressed("Yearly")).toBe("false");
+  });
+
+  it.each([
+    { orientation: "horizontal", key: "{ArrowRight}", other: "{ArrowDown}" },
+    { orientation: "vertical", key: "{ArrowDown}", other: "{ArrowRight}" },
+  ] as const)(
+    "moves the focus with $key and not with $other in a $orientation group",
+    async ({ orientation, key, other }) => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <ToggleButtonGroup
+          orientation={orientation}
+          value={[]}
+          onChange={onChange}
+        >
+          {PERIODS}
+        </ToggleButtonGroup>,
+      );
+      await user.tab();
+      expect(document.activeElement).toBe(button("Monthly"));
+
+      await user.keyboard(other);
+      expect(document.activeElement).toBe(button("Monthly"));
+
+      await user.keyboard(key);
+      await waitFor(() =>
+        expect(document.activeElement).toBe(button("Yearly")),
+      );
+      expect(onChange).not.toHaveBeenCalled();
     },
   );
 });

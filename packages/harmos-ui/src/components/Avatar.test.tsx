@@ -1,9 +1,22 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Avatar, { AvatarGroup } from "./Avatar";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+/** jsdom loads no picture, so this stands in for the loader: a width of 0 is a failed load. */
+const stubPictureLoad = (naturalWidth: number) =>
+  vi.stubGlobal(
+    "Image",
+    class {
+      complete = true;
+      naturalWidth = naturalWidth;
+    },
+  );
 
 describe("Avatar without a picture", () => {
   it("is a picture named by alt", () => {
@@ -31,5 +44,62 @@ describe("AvatarGroup", () => {
     );
 
     expect(container.textContent).toBe("+3");
+  });
+
+  it.each([
+    { count: 5, max: 3, text: "AB+3" },
+    { count: 3, max: 3, text: "ABC" },
+    { count: 6, max: undefined, text: "ABCD+2" },
+    { count: 5, max: undefined, text: "ABCDE" },
+  ])("shows $text for $count avatars with max $max", ({ count, max, text }) => {
+    const { container } = render(
+      <AvatarGroup max={max}>
+        {["A", "B", "C", "D", "E", "F"].slice(0, count).map((initial) => (
+          <Avatar key={initial}>{initial}</Avatar>
+        ))}
+      </AvatarGroup>,
+    );
+
+    expect(container.textContent).toBe(text);
+  });
+});
+
+describe("Avatar with a picture", () => {
+  it("shows the picture in place of its children after the load", () => {
+    stubPictureLoad(40);
+    render(
+      <Avatar src="/ada.png" alt="Ada Lovelace">
+        AL
+      </Avatar>,
+    );
+
+    const picture = screen.getByRole("img", { name: "Ada Lovelace" });
+
+    expect(picture.getAttribute("src")).toBe("/ada.png");
+    expect(screen.queryByText("AL")).toBeNull();
+  });
+
+  it("keeps its children and the name of the person after a failed load", () => {
+    stubPictureLoad(0);
+    render(
+      <Avatar src="/ada.png" alt="Ada Lovelace">
+        AL
+      </Avatar>,
+    );
+
+    const fallback = screen.getByRole("img", { name: "Ada Lovelace" });
+
+    expect(fallback.textContent).toBe("AL");
+  });
+});
+
+describe("Avatar without a picture and children", () => {
+  it("shows an icon that a screen reader skips", () => {
+    const { container } = render(<Avatar />);
+
+    const icon = container.querySelector("svg");
+
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("img")).toBeNull();
   });
 });

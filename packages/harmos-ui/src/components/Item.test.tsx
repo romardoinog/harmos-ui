@@ -1,10 +1,16 @@
+import { type ComponentProps } from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import Item, { ItemGroup } from "./Item";
+import Item, { ItemGroup, type ItemProps } from "./Item";
 
 afterEach(cleanup);
+
+/** Stands in for the link of a router, which takes `to` and no `href`. */
+function RouterLink({ to, ...props }: ComponentProps<"a"> & { to: string }) {
+  return <a href={to} {...props} />;
+}
 
 describe("Item", () => {
   it("shows each content prop", () => {
@@ -116,5 +122,81 @@ describe("ItemGroup", () => {
 
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("link").getAttribute("href")).toBe("/rooms/12");
+  });
+});
+
+describe("Item with actions and render", () => {
+  it.each<{ kind: string; link: ItemProps["render"] }>([
+    { kind: "an <a>", link: <a href="/rooms/12" /> },
+    { kind: "the link of a router", link: <RouterLink to="/rooms/12" /> },
+    {
+      kind: "a function",
+      link: (props) => <a {...props} href="/rooms/12" />,
+    },
+  ])(
+    "puts only the title in the link, so that no button stands in it, with $kind",
+    ({ link }) => {
+      render(
+        <Item
+          title="Room 12"
+          description="Second floor"
+          actions={<button type="button">Edit</button>}
+          render={link}
+        />,
+      );
+
+      const title = screen.getByRole("link", { name: "Room 12" });
+
+      expect(title.getAttribute("href")).toBe("/rooms/12");
+      expect(title.contains(screen.getByRole("button"))).toBe(false);
+    },
+  );
+
+  it("calls onClick on a press of the title and not on one of an action", async () => {
+    const onClick = vi.fn();
+    render(
+      <Item
+        title="Room 12"
+        actions={<button type="button">Edit</button>}
+        render={<button type="button" />}
+        onClick={onClick}
+      />,
+    );
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Room 12" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("puts everything in an element that is no link and no button", () => {
+    render(
+      <Item
+        title="Room 12"
+        actions={<button type="button">Edit</button>}
+        render={<section aria-label="Room" />}
+      />,
+    );
+
+    expect(screen.getByRole("region", { name: "Room" }).textContent).toBe(
+      "Room 12Edit",
+    );
+  });
+});
+
+describe("Item picture", () => {
+  it("shows image in place of icon", () => {
+    render(
+      <Item
+        title="Room 12"
+        icon={<span>icon</span>}
+        image={<img src="/room.png" alt="Room" />}
+      />,
+    );
+
+    expect(screen.getByRole("img", { name: "Room" })).toBeDefined();
+    expect(screen.queryByText("icon")).toBeNull();
   });
 });
