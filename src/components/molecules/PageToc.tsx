@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Button,
   Collapsible,
-  Link,
   List,
   ListItem,
   ListItemButton,
@@ -23,6 +22,28 @@ interface PageTocProps {
 
 const TITLE = "On this page";
 
+interface TocListProps extends PageTocProps {
+  /** Runs before the browser jumps to the heading. */
+  onPress?: () => void;
+}
+
+/** The links to the headings, with the same look as the menu of the site. */
+const TocList = ({ items, onPress }: TocListProps) => (
+  <List className="px-0 py-0">
+    {items.map(({ id, title }) => (
+      <ListItem key={id} disablePadding>
+        <ListItemButton dense onClick={onPress} render={<a href={`#${id}`} />}>
+          {/* A heading can be longer than the column, and a cut heading does not tell where its link goes. */}
+          <ListItemText
+            primary={title}
+            classes={{ primary: "whitespace-normal" }}
+          />
+        </ListItemButton>
+      </ListItem>
+    ))}
+  </List>
+);
+
 /** The headings of the page, at the right edge of a wide screen. `PageTocPicker` shows them on a narrower one. */
 export default function PageToc({ items }: PageTocProps) {
   return (
@@ -32,16 +53,9 @@ export default function PageToc({ items }: PageTocProps) {
       // takes back the padding of the page, and the width is the one of the menu on the other side.
       className="sticky top-24 -me-12 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 pe-6 self-start overflow-y-auto text-sm min-[85rem]:block"
     >
-      <p className="pb-2 font-semibold">{TITLE}</p>
-      <ul className="flex flex-col gap-2">
-        {items.map(({ id, title }) => (
-          <li key={id}>
-            <Link href={`#${id}`} color="inherit" className="text-muted">
-              {title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* The padding of the links, so the title stands above their text. */}
+      <p className="px-3 pb-2 font-semibold">{TITLE}</p>
+      <TocList items={items} />
     </nav>
   );
 }
@@ -69,19 +83,12 @@ export function PageTocPicker({ items }: PageTocProps) {
           </Button>
         }
       >
-        <List className="px-0 pb-0">
-          {items.map(({ id, title }) => (
-            <ListItem key={id} disablePadding>
-              <ListItemButton
-                dense
-                onClick={() => setPressCount((count) => count + 1)}
-                render={<a href={`#${id}`} />}
-              >
-                <ListItemText primary={title} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        <div className="pt-2">
+          <TocList
+            items={items}
+            onPress={() => setPressCount((count) => count + 1)}
+          />
+        </div>
       </Collapsible>
     </nav>
   );
