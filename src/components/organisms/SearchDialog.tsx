@@ -44,6 +44,8 @@ function isShortcut(event: KeyboardEvent): boolean {
   if (isK && !event.shiftKey && !event.altKey) {
     return getIsMac() ? event.metaKey : event.ctrlKey;
   }
+  // With Ctrl, ⌘ or Alt, `/` belongs to the browser too. Some keyboards need Shift to type it.
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
   const isTyping =
     event.target instanceof HTMLElement &&
     event.target.closest("input, textarea, [contenteditable]") != null;

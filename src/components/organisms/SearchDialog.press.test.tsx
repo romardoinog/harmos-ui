@@ -97,6 +97,8 @@ describe("opening the search", () => {
     ["Cmd+K on a Mac", MAC, { key: "k", metaKey: true }],
     ["/ on another computer", LINUX, { key: "/" }],
     ["/ on a Mac", MAC, { key: "/" }],
+    // A guard: some keyboards need Shift to type `/`.
+    ["Shift+/", LINUX, { key: "/", shiftKey: true }],
   ])("opens with %s", async (_, userAgent, key) => {
     setUserAgent(userAgent);
     await renderInRouter(<SearchDialog />);
@@ -117,6 +119,10 @@ describe("a key that leaves the search closed", () => {
     ["Cmd+K on another computer", LINUX, { key: "k", metaKey: true }],
     ["Ctrl+K on a Mac", MAC, { key: "k", ctrlKey: true }],
     ["K alone", LINUX, { key: "k" }],
+    ["Ctrl+/", LINUX, { key: "/", ctrlKey: true }],
+    ["Alt+/", LINUX, { key: "/", altKey: true }],
+    ["Cmd+/ on a Mac", MAC, { key: "/", metaKey: true }],
+    ["Ctrl+/ on a Mac", MAC, { key: "/", ctrlKey: true }],
   ])("does not open with %s", async (_, userAgent, key) => {
     setUserAgent(userAgent);
     await renderInRouter(<SearchDialog />);
