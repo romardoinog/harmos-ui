@@ -65,8 +65,12 @@ async function fillPage(
     copyPart(table, printDocument, FOOTER_ATTRIBUTE);
   }
 
+  const selector = "style[nonce], link[nonce]";
+  const nonce = page.querySelector<HTMLElement>(selector)?.nonce ?? "";
   const addStyle = (css: string) => {
     const style = printDocument.createElement("style");
+    // The frame has the content security policy of the page, which can ask for its nonce.
+    style.nonce = nonce;
     style.textContent = css;
     head.append(style);
   };
