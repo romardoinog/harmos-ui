@@ -167,6 +167,7 @@ const german: DataTableLabels = {
   exportExcel: "Als Excel herunterladen",
   exportPrint: "Drucken",
   exportFailed: "Der Export ist fehlgeschlagen",
+  openFailed: "Öffnen fehlgeschlagen. Bitte erneut versuchen.",
   density: "Zeilenabstand",
   densities: {
     compact: "Kompakt",

@@ -175,6 +175,7 @@ const spanish: DataTableLabels = {
   exportExcel: "Descargar como Excel",
   exportPrint: "Imprimir",
   exportFailed: "No se pudo exportar",
+  openFailed: "No se pudo abrir. Inténtalo de nuevo.",
   density: "Densidad",
   densities: {
     compact: "Compacta",

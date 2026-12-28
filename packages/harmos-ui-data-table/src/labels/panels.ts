@@ -42,6 +42,8 @@ export interface PanelsLabels {
   exportPrint: string;
   /** Read aloud if an export failed. */
   exportFailed: string;
+  /** Read aloud if the code of a panel or of the sort menu did not load. */
+  openFailed: string;
   density: string;
   densities: Readonly<Record<Density, string>>;
   undo: string;
@@ -117,6 +119,7 @@ export const PANELS_LABELS: PanelsLabels = {
   exportExcel: "Download as Excel",
   exportPrint: "Print",
   exportFailed: "The export failed",
+  openFailed: "It could not open. Try again.",
   density: "Density",
   densities: {
     compact: "Compact",

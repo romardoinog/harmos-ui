@@ -159,6 +159,7 @@ const japanese: DataTableLabels = {
   exportExcel: "Excelでダウンロード",
   exportPrint: "印刷",
   exportFailed: "エクスポートに失敗しました",
+  openFailed: "開けませんでした。もう一度お試しください。",
   density: "行の間隔",
   densities: {
     compact: "狭い",

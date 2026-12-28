@@ -184,6 +184,7 @@ const arabic: DataTableLabels = {
   exportExcel: "تنزيل بتنسيق Excel",
   exportPrint: "طباعة",
   exportFailed: "تعذر التصدير",
+  openFailed: "تعذر الفتح. حاول مرة أخرى.",
   density: "الكثافة",
   densities: {
     compact: "متراصة",

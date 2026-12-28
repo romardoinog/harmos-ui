@@ -1,4 +1,11 @@
-import { type ComponentType, type LazyExoticComponent, lazy } from "react";
+import {
+  type ComponentType,
+  createElement,
+  type LazyExoticComponent,
+  lazy,
+  useEffect,
+  useState,
+} from "react";
 
 const Nothing = () => null;
 
@@ -20,4 +27,30 @@ export default function lazyPart<Props extends object>(
       return { default: Missing };
     }
   });
+}
+
+/**
+ * Like `lazyPart`, for a part that a person opens with a button. After a failed load, the next mount
+ * tries again, so a short loss of the network does not turn the button off. `Missing` must take the
+ * part away, because a mounted part never tries again.
+ */
+export function retriedPart<Props extends object>(
+  load: () => Promise<{ default: ComponentType<Props> }>,
+  Missing: ComponentType<Props>,
+): ComponentType<Props> {
+  let Part = lazyPart(load, Failed);
+
+  function Failed(props: Props) {
+    // Only after `Missing` shows: React renders a waiting part again when its load ends, and a new
+    // part at that moment would load without an end.
+    useEffect(() => {
+      Part = lazyPart(load, Failed);
+    }, []);
+    return createElement(Missing, props);
+  }
+
+  return function Retried(props: Props) {
+    const [Shown] = useState(() => Part);
+    return createElement(Shown, props);
+  };
 }

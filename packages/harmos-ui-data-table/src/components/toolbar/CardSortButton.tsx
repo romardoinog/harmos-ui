@@ -1,4 +1,11 @@
-import { Suspense, useCallback, useEffect, useId, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useState,
+} from "react";
 import Badge from "@romardoinog/harmos-ui/Badge";
 
 import { type Table } from "../../core/table";
@@ -8,24 +15,29 @@ import canPersonSort from "../../features/sorting/utils/can-person-sort";
 import { getFieldTitle } from "../grid/get-column-title";
 import { type CardSortMenuProps } from "../header/CardSortMenu";
 import { UnsortIcon } from "../header/menu-icons";
-import lazyPart from "../shell/lazy-part";
+import { retriedPart } from "../shell/lazy-part";
+import { useAnnounce } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
 import { COUNT_BADGE } from "./FilterPanelTrigger";
 import getTriggerContent from "./get-trigger-content";
 import ToolbarButton, { ACTIVE_TONE } from "./ToolbarButton";
 
-/** Stands in for the menu if its code did not load. It turns the button back to closed. */
-function ClosedMenu({ isOpen, onClose }: CardSortMenuProps) {
-  useEffect(() => {
-    if (isOpen) onClose();
-  }, [isOpen, onClose]);
+interface LoadedMenuProps extends CardSortMenuProps {
+  /** Runs if the code of the menu did not load. */
+  onFail: () => void;
+}
+
+/** Stands in for the menu if its code did not load. */
+function MissingMenu({ onFail }: LoadedMenuProps) {
+  const fail = useEffectEvent(onFail);
+  useEffect(() => fail(), []);
   return null;
 }
 
 // The code of the menu loads at the first press, because most visits do not open it.
-const CardSortMenu = lazyPart(
+const CardSortMenu = retriedPart<LoadedMenuProps>(
   () => import("../header/CardSortMenu"),
-  ClosedMenu,
+  MissingMenu,
 );
 
 function hasSortableColumn(table: Table): boolean {
@@ -48,7 +60,8 @@ function SortText({ field, sort }: SortItem) {
  * can sort by no shown column.
  */
 export default function CardSortButton() {
-  const { sortRows } = useLabels();
+  const { sortRows, openFailed } = useLabels();
+  const announce = useAnnounce();
   const hasSort = useTableValue(hasSortableColumn);
   const sortModel = useTableValue(({ api }) => api.getSortModel());
   const descriptionId = useId();
@@ -57,6 +70,13 @@ export default function CardSortButton() {
   const [wasOpened, setWasOpened] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
   if (!hasSort) return null;
+
+  function handleFail() {
+    close();
+    // The next press mounts the menu again, which loads its code again.
+    setWasOpened(false);
+    announce(openFailed);
+  }
 
   const { length: count } = sortModel;
   return (
@@ -90,7 +110,12 @@ export default function CardSortButton() {
       </Badge>
       {wasOpened ? (
         <Suspense fallback={null}>
-          <CardSortMenu isOpen={isOpen} onClose={close} anchorEl={button} />
+          <CardSortMenu
+            isOpen={isOpen}
+            onClose={close}
+            anchorEl={button}
+            onFail={handleFail}
+          />
         </Suspense>
       ) : null}
     </>

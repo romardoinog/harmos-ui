@@ -1,32 +1,48 @@
-import { type ComponentType, Suspense, useEffect, useState } from "react";
+import {
+  type ComponentType,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from "react";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import { type DataTableSlots } from "../../types/props";
 import { type PanelName } from "../../types/state";
-import lazyPart from "../shell/lazy-part";
+import { retriedPart } from "../shell/lazy-part";
+import { useAnnounce } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
 import Dropdown from "./Dropdown";
 import isPanelDisabled from "./is-panel-disabled";
 import useIsReady from "./use-is-ready";
 import useLastButton from "./use-last-button";
 
-/** Stands in for a panel whose code did not load. It closes the panel, so no empty dropdown stays open. */
+/**
+ * Stands in for a panel whose code did not load. It closes the panel, so no empty dropdown stays
+ * open, and tells a screen reader why.
+ */
 function ClosedPanel() {
   const { api } = useTable();
-  useEffect(() => api.hidePanel(), [api]);
+  const { openFailed } = useLabels();
+  const announce = useAnnounce();
+  const close = useEffectEvent(() => {
+    api.hidePanel();
+    announce(openFailed);
+  });
+  useEffect(() => close(), []);
   return null;
 }
 
 // The code of a panel loads when the panel opens first, because most visits open none.
-const ColumnsPanel = lazyPart(
+const ColumnsPanel = retriedPart(
   () => import("./columns/ColumnsPanel"),
   ClosedPanel,
 );
-const FilterPanel = lazyPart(
+const FilterPanel = retriedPart(
   () => import("./filters/FilterPanel"),
   ClosedPanel,
 );
-const PivotPanel = lazyPart(() => import("./pivot/PivotPanel"), ClosedPanel);
+const PivotPanel = retriedPart(() => import("./pivot/PivotPanel"), ClosedPanel);
 
 type PanelSlot = Extract<
   keyof DataTableSlots,

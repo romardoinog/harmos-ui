@@ -161,6 +161,7 @@ const filipino: DataTableLabels = {
   exportExcel: "I-download bilang Excel",
   exportPrint: "I-print",
   exportFailed: "Hindi nagawa ang pag-export",
+  openFailed: "Hindi ito nabuksan. Subukan ulit.",
   density: "Agwat ng mga row",
   densities: {
     compact: "Masinsin",
