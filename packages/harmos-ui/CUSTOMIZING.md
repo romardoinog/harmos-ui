@@ -434,7 +434,8 @@ A `Card` is a `Paper`, so a change to `Paper` reaches every card.
 | `Menu` | `root` | `placement` |
 | `MenuItem` | `root` `icon` | `color` |
 | `MenuCheckboxItem`, `SubMenu` | `root` `icon` | |
-| `Menubar`, `MenubarMenu` | `root` | |
+| `Menubar` | `root` | `orientation` |
+| `MenubarMenu` | `root` | |
 | `NavigationMenu` | `root` `list` `popup` | `orientation` |
 | `NavigationMenuItem` | `root` `icon` `content` | `active` |
 | `NavigationMenuLink` | `root` `icon` `title` `description` | `active` |

@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
+import DirectionProvider from "./DirectionProvider";
 import Menu, { MenuItem } from "./Menu";
 import Menubar, { MenubarMenu } from "./Menubar";
 
@@ -269,6 +270,45 @@ const openFileMenuByKeyboard = async () => {
   await waitFor(() => expect(document.activeElement).toBe(item));
   return { user, rerender };
 };
+
+/** Opens the `File` menu of a bar and returns the side of the button that the menu stands at. */
+const openMenuSide = async (
+  orientation: "horizontal" | "vertical",
+  direction: "ltr" | "rtl" = "ltr",
+) => {
+  const user = userEvent.setup();
+  render(
+    <DirectionProvider direction={direction}>
+      <Menubar orientation={orientation}>
+        <MenubarMenu label="File">
+          <MenuItem>New</MenuItem>
+        </MenubarMenu>
+      </Menubar>
+    </DirectionProvider>,
+  );
+  await user.click(menuButton("File"));
+  const menu = await screen.findByRole("menu");
+  // Base UI computes the position after the menu is in the page.
+  await nextFrame();
+  return menu.getAttribute("data-side");
+};
+
+describe("Menubar placement of an open menu", () => {
+  it("opens a menu at the side of its button in a vertical bar", async () => {
+    // The two names mean the same side in a page that reads from left to right.
+    expect(["inline-end", "right"]).toContain(await openMenuSide("vertical"));
+  });
+
+  it("opens a menu at the left of its button in a vertical bar of a page that reads from right to left", async () => {
+    expect(["inline-end", "left"]).toContain(
+      await openMenuSide("vertical", "rtl"),
+    );
+  });
+
+  it("opens a menu below its button in a horizontal bar", async () => {
+    expect(await openMenuSide("horizontal")).toBe("bottom");
+  });
+});
 
 describe("Menubar after disabled closed its open menu", () => {
   it.each(disablings)(
