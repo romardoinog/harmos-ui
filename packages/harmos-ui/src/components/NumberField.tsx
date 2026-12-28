@@ -71,7 +71,7 @@ export default function NumberField(inProps: NumberFieldProps) {
   const slot = useSlotClasses("NumberField", styles, overrides, state);
   const field = { label, helperText, error, disabled, required };
   const boxRef = useRef<HTMLDivElement>(null);
-  const hadFocus = useRef(false);
+  const lastFocused = useRef<HTMLInputElement>(null);
   const [current, setCurrent, resets] = useFormValue(
     boxRef,
     value,
@@ -93,7 +93,7 @@ export default function NumberField(inProps: NumberFieldProps) {
         <BaseNumberField.Group ref={boxRef} className={slot.box}>
           <Step part="Decrement" label={decrementLabel} className={slot.step} />
           <NumberInput
-            hadFocus={hadFocus}
+            lastFocused={lastFocused}
             aria-label={ariaLabel}
             aria-describedby={describedBy}
             placeholder={placeholder}
@@ -111,17 +111,21 @@ export default function NumberField(inProps: NumberFieldProps) {
  * whole field then. If the old input had the focus, the new one gets it.
  */
 function NumberInput({
-  hadFocus,
+  lastFocused,
   ...props
-}: BaseNumberField.Input.Props & { hadFocus: RefObject<boolean> }) {
+}: BaseNumberField.Input.Props & {
+  lastFocused: RefObject<HTMLInputElement | null>;
+}) {
   const keepFocus = useCallback(
     (input: HTMLInputElement) => {
-      if (hadFocus.current) input.focus();
+      const last = lastFocused.current;
+      // React also attaches the same input again, and that one takes no focus.
+      if (last != null && last !== input) input.focus();
       return () => {
-        hadFocus.current = input.matches(":focus");
+        lastFocused.current = input.matches(":focus") ? input : null;
       };
     },
-    [hadFocus],
+    [lastFocused],
   );
   return <BaseNumberField.Input {...props} ref={keepFocus} />;
 }
