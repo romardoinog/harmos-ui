@@ -5,7 +5,6 @@ import {
   useId,
   useRef,
 } from "react";
-import Checkbox from "@romardoinog/harmos-ui/Checkbox";
 
 import { type TableDomEvent } from "../../core/create-events";
 import { CHECK_FIELD, DETAIL_FIELD, REORDER_FIELD } from "../../core/fields";
@@ -14,11 +13,11 @@ import { useTable, useTableValue } from "../../core/table-context";
 import isTitleDrawn from "../../core/utils/is-title-drawn";
 import { type PinnedSide } from "../../features/columns/types";
 import { HEADER_FIELD_ATTRIBUTE } from "../../features/focus/utils/find-element";
-import { selectSelectAllState } from "../../features/selection/utils/select-all-rows";
 import canPersonSort from "../../features/sorting/utils/can-person-sort";
 import { type ColumnState } from "../../types/column";
 import { type DataTableLabels } from "../../types/labels";
 import ColumnHeader from "../header/ColumnHeader";
+import SelectAllBox from "../selection/SelectAllBox";
 import joinClasses from "../shell/join-classes";
 import { useSlots } from "../shell/shell-context";
 import useLabels from "../shell/use-labels";
@@ -37,23 +36,9 @@ function getAriaSort(table: Table, field: string) {
 }
 
 /** The checkbox in the title. The features select the rows after the `headerClick` around it. */
-function SelectAllBox() {
-  const { selectAllRows, unselectAllRows } = useLabels();
-  const state = useTableValue(selectSelectAllState);
+function TitleCheckbox() {
   const isTabStop = useIsTabStop({ kind: "header", field: CHECK_FIELD });
-  const isSingle = useTableValue(
-    ({ store }) => store.getProps().disableMultipleRowSelection === true,
-  );
-  if (isSingle) return null;
-  return (
-    <Checkbox
-      aria-label={state === "all" ? unselectAllRows : selectAllRows}
-      checked={state === "all"}
-      indeterminate={state === "some"}
-      tabIndex={isTabStop ? 0 : -1}
-      size="small"
-    />
-  );
+  return <SelectAllBox tabIndex={isTabStop ? 0 : -1} />;
 }
 
 /** Returns the name of a column that shows no title. Null for every other column. */
@@ -130,7 +115,7 @@ function HeaderCell({ field, index, isCard, ...place }: HeaderCellProps) {
       onFocus={handleFocus}
       {...getHeaderEvents(table, field)}
     >
-      {field === CHECK_FIELD ? <SelectAllBox /> : null}
+      {field === CHECK_FIELD ? <TitleCheckbox /> : null}
       {isControl ? null : <ColumnHeader field={field} titleId={titleId} />}
     </div>
   );

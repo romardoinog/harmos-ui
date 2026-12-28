@@ -1,14 +1,11 @@
-import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
+import Menu from "@romardoinog/harmos-ui/Menu";
 
 import { useTable, useTableValue } from "../../core/table-context";
 import canPersonSort from "../../features/sorting/utils/can-person-sort";
 import { getFieldTitle } from "../grid/get-column-title";
-import useLabels from "../shell/use-labels";
 import MenuChoice from "./MenuChoice";
 import MenuSection from "./MenuSection";
 import SortMenuItems from "./SortMenuItems";
-
-import { ColumnsIcon } from "../toolbar/icons";
 
 /** Sorts by one column alone. The menu stays open, so a person can also pick the direction. */
 function ColumnChoice({ field }: { field: string }) {
@@ -47,22 +44,17 @@ export interface CardSortMenuProps {
   isOpen: boolean;
   onClose: () => void;
   anchorEl: HTMLElement | null;
-  /** Whether the menu has the item that opens the columns panel. */
-  hasColumnsItem: boolean;
 }
 
 /**
- * The menu above the cards: the columns to sort by, the direction, and the way to the columns
- * panel. Its code loads at the first press on the button, see `GridHeadSortBar`.
+ * The sort menu of the cards: the columns to sort by, and the direction. Its code loads at the
+ * first press on the button, see `CardSortButton`.
  */
 export default function CardSortMenu({
   isOpen,
   onClose,
   anchorEl,
-  hasColumnsItem,
 }: CardSortMenuProps) {
-  const { api } = useTable();
-  const { manageColumns } = useLabels();
   const { visibleFields } = useTableValue(({ selectors }) =>
     selectors.columns(),
   );
@@ -75,16 +67,6 @@ export default function CardSortMenu({
       </MenuSection>
       <MenuSection>
         <DirectionItems />
-      </MenuSection>
-      <MenuSection>
-        {hasColumnsItem ? (
-          <MenuItem
-            icon={<ColumnsIcon />}
-            onClick={() => api.showPanel("columns")}
-          >
-            {manageColumns}
-          </MenuItem>
-        ) : null}
       </MenuSection>
     </Menu>
   );

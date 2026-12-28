@@ -44,6 +44,7 @@ const german: DataTableLabels = {
   previousColumns: "Vorherige Spalten",
   nextColumns: "Nächste Spalten",
   sortAndColumns: "Sortierung und Spalten",
+  sortRows: "Sortieren",
   sortAscending: "Aufsteigend sortieren",
   sortDescending: "Absteigend sortieren",
   unsort: "Sortierung aufheben",

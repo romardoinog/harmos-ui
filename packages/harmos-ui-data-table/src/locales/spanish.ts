@@ -49,6 +49,7 @@ const spanish: DataTableLabels = {
   previousColumns: "Columnas anteriores",
   nextColumns: "Columnas siguientes",
   sortAndColumns: "Orden y columnas",
+  sortRows: "Ordenar",
   sortAscending: "Orden ascendente",
   sortDescending: "Orden descendente",
   unsort: "Quitar orden",

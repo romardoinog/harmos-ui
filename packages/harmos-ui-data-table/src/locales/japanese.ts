@@ -40,6 +40,7 @@ const japanese: DataTableLabels = {
   previousColumns: "前の列",
   nextColumns: "次の列",
   sortAndColumns: "並べ替えと列",
+  sortRows: "並べ替え",
   sortAscending: "昇順で並べ替え",
   sortDescending: "降順で並べ替え",
   unsort: "並べ替えを解除",

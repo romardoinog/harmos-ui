@@ -4,8 +4,10 @@ export interface HeaderLabels {
   /** The names of the buttons that scroll the titles above the cards. */
   previousColumns: string;
   nextColumns: string;
-  /** The button above the cards whose menu sorts and opens the columns panel. */
+  /** No part of the table shows this text. The key stays, so the labels of an app keep their type. */
   sortAndColumns: string;
+  /** The name of the button that opens the sort menu of the cards. */
+  sortRows: string;
   sortAscending: string;
   sortDescending: string;
   unsort: string;
@@ -50,6 +52,7 @@ export const HEADER_LABELS: HeaderLabels = {
   previousColumns: "Previous columns",
   nextColumns: "Next columns",
   sortAndColumns: "Sort and columns",
+  sortRows: "Sort",
   sortAscending: "Sort ascending",
   sortDescending: "Sort descending",
   unsort: "Unsort",

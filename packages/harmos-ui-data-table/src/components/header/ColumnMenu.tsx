@@ -55,8 +55,8 @@ interface ColumnMenuProps {
 
 /**
  * The button with the menu of a column: the actions of the table, or the menu of the app. Above the
- * cards there is no button, because `GridHeadSortBar` has one for all columns. The menu itself still
- * opens there with Ctrl and Enter on a title, and with `api.showColumnMenu`.
+ * cards there is no button, because `CardSortButton` sorts by any column. The menu itself still opens
+ * there with Ctrl and Enter on a title, and with `api.showColumnMenu`.
  */
 export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const { api } = useTable();

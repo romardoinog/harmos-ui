@@ -13,7 +13,6 @@ import { useSlots } from "../shell/shell-context";
 import GridBody from "./GridBody";
 import GridHead from "./GridHead";
 import GridHeadScrollButtons from "./GridHeadScrollButtons";
-import GridHeadSortBar from "./GridHeadSortBar";
 import { selectHeadSizes } from "./head-sizes";
 import { selectRowCounts } from "./row-counts";
 
@@ -90,12 +89,7 @@ function CardTitleButtons({
 }) {
   const hasTitles = useTableValue(hasCardTitles);
   if (!hasTitles) return null;
-  return (
-    <>
-      <GridHeadSortBar />
-      <GridHeadScrollButtons rowRef={titlesRef} />
-    </>
-  );
+  return <GridHeadScrollButtons rowRef={titlesRef} />;
 }
 
 /** The scroll area with the grid: its role, its counts, its titles and its rows. */

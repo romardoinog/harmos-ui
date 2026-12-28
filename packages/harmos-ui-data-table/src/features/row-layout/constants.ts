@@ -18,3 +18,6 @@ export const DEFAULT_BUFFER_PX = 150;
 
 /** In pixels. A narrower table shows each row as a card. */
 export const CARD_LAYOUT_WIDTH = 672;
+
+/** In pixels. A narrower table is about as wide as a phone, so its bars show fewer parts. */
+export const NARROW_TABLE_WIDTH = 480;

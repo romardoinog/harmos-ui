@@ -58,6 +58,7 @@ const arabic: DataTableLabels = {
   previousColumns: "الأعمدة السابقة",
   nextColumns: "الأعمدة التالية",
   sortAndColumns: "الفرز والأعمدة",
+  sortRows: "فرز",
   sortAscending: "فرز تصاعدي",
   sortDescending: "فرز تنازلي",
   unsort: "إلغاء الفرز",

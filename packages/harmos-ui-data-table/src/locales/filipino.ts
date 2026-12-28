@@ -40,6 +40,7 @@ const filipino: DataTableLabels = {
   previousColumns: "Mga nakaraang column",
   nextColumns: "Mga susunod na column",
   sortAndColumns: "Pag-sort at mga column",
+  sortRows: "I-sort",
   sortAscending: "I-sort nang pataas",
   sortDescending: "I-sort nang pababa",
   unsort: "Alisin ang pag-sort",
