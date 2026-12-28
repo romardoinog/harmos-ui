@@ -52,6 +52,8 @@ async function saveNewRow(table: Table, newRow: object, createdRow: object) {
   const rowId = table.api.getRowId(createdRow);
   try {
     const result = await processRowUpdate(newRow, createdRow, { rowId });
+    // The app kept the old row, so the pasted values must not stay.
+    if (Object.is(result, createdRow)) return createdRow;
     // The app can answer with a part of the row, for example with the id of the server.
     return isRemoval(result) ? null : getShownRow(result, newRow);
   } catch (error) {
