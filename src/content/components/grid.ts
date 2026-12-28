@@ -16,7 +16,7 @@ export default {
     {
       file: "Spacing",
       title: "Spacing",
-      text: "`spacing` uses the scale of Tailwind, in steps of 4px. In this component, `spacing={4}` is 16px, and not 32px as in Material UI.",
+      text: "`spacing` uses the scale of Tailwind, in steps of 4px. For example, `spacing={4}` is 16px.",
     },
     {
       file: "Responsive",

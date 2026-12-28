@@ -1,4 +1,20 @@
-Each package has a guide for AI agents, for example Claude Code. With the guide, an agent selects the correct component, avoids the usual mistakes and keeps the look in the theme.
+An agent learns Harmos UI in two steps. The skill gives it the look, the list of components and the install, before the app has the packages. After the install, the guide inside each package gives it the details of that version.
+
+## Install the skill
+
+Run this command in the folder of the app. It asks which agents you use, for example Claude Code, Codex or Antigravity.
+
+```bash
+npx skills add romardoinog/harmos-ui-skill
+```
+
+The skill is in a private repository. You need read access to it, and a Git sign-in on your computer, for example with `gh auth login`.
+
+To install the skill for every app on your computer, add `-g` to the command.
+
+## The guide in each package
+
+With the guide, an agent selects the correct component, avoids the usual mistakes and keeps the look in the theme.
 
 | Package                             | Its guide                             |
 | ----------------------------------- | ------------------------------------- |
@@ -7,7 +23,7 @@ Each package has a guide for AI agents, for example Claude Code. With the guide,
 
 ## Tell the agent where the guides are
 
-An agent does not search `node_modules` automatically. Add these lines to the `AGENTS.md` or `CLAUDE.md` file of the app. If the app has no data table, do not add the second line.
+An agent does not search `node_modules` automatically. Do this step after you install the packages. Add these lines to the `AGENTS.md` or `CLAUDE.md` file of the app. If the app has no data table, do not add the second line.
 
 ```md
 Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.md` and follow it.
@@ -18,7 +34,7 @@ Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-da
 
 | File             | What it contains                                                                                                                                                                    |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md`      | The setup, the rules, the component to select for each need, and the differences from Material UI or MUI X                                                                          |
+| `AGENTS.md`      | The setup, the rules, the component to select for each need, and the names to use                                                                                                   |
 | `EXAMPLES.md`    | Complete code. Components: a form with errors, a list with details, a confirmation, and a row of settings. Data table: a list with actions, rows from a server, editing, and groups |
 | `CUSTOMIZING.md` | Only the components: variables, the theme, new variants and colours, and the parts of each component                                                                                |
 | `llms.txt`       | A short list of the other files                                                                                                                                                     |

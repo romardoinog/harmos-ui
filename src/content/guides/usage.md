@@ -1,4 +1,4 @@
-The components use the prop names of Material UI. If you know one component, you know most of the next one.
+The components share their prop names. If you know one component, you know most of the next one.
 
 ## Look: variant, color and size
 
@@ -20,7 +20,7 @@ The API section of each component page lists the values that the component accep
 
 ## Change one use
 
-`className` changes the root of a component. It replaces `sx`.
+`className` changes the root of a component.
 
 ```tsx
 <Button className="w-full">Save</Button>;
@@ -36,7 +36,7 @@ Your class removes a class of the component that sets the same thing. You do not
 
 ## Change the element
 
-`render` replaces the HTML element. Use it instead of `component`. Use it for the link of a router.
+`render` replaces the HTML element. Use it for the link of a router.
 
 ```tsx
 <Button render={<Link to="/tenants" />}>Tenants</Button>;

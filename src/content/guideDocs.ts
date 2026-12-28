@@ -38,11 +38,6 @@ export const GUIDE_DOCS: ReadonlyArray<GuideDoc> = [
     summary: "Give a component of your app a place in the theme.",
   },
   {
-    slug: "from-material-ui",
-    title: "Move from Material UI",
-    summary: "What stays the same, and what changes.",
-  },
-  {
     slug: "ai-agents",
     title: "Work with AI agents",
     summary: "Give an AI agent the guides that the packages bring.",

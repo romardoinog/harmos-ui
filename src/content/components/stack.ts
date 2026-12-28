@@ -11,7 +11,7 @@ export default {
     {
       file: "Basic",
       title: "Spacing",
-      text: "The default direction is a column. `spacing` uses the scale of Tailwind, in steps of 4px. `spacing={4}` is 16px here, and not 32px as in Material UI.",
+      text: "The default direction is a column. `spacing` uses the scale of Tailwind, in steps of 4px. For example, `spacing={4}` is 16px.",
     },
     {
       file: "Responsive",

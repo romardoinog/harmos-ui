@@ -5,7 +5,7 @@ export default {
   title: "Box",
   group: "Layout",
   summary:
-    "A plain element for your own Tailwind classes. If you used `sx` on a Material UI `Box`, use this component. For children with equal room between them, use `Stack`.",
+    "A plain element for your own Tailwind classes. For children with equal room between them, use `Stack`.",
   api: ["Box"],
   examples: [
     {
