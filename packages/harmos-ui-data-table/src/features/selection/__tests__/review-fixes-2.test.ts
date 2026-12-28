@@ -26,7 +26,7 @@ const MANY = Array.from({ length: COUNT }, (_, index) => ({
 
 /** A table with many rows, and every name selected for a paste of `P`. */
 function setupMany(props: Partial<DataTableProps> = {}) {
-  const controller = setup({ rows: MANY, ...props });
+  const controller = setup({ rows: MANY, pagination: false, ...props });
   const { table, api } = controller;
   api.selectCellRange({ id: 1, field: "name" }, { id: COUNT, field: "name" });
   const countPasted = () =>
