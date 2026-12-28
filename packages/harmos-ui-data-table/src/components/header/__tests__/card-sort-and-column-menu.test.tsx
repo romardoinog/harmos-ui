@@ -131,6 +131,32 @@ describe("CardSortMenu", () => {
       screen.queryByRole("menuitem", { name: HEADER_LABELS.unsort }),
     ).toBeNull();
   });
+
+  it("replaces the sorted column and uses menuitemradio when disableMultipleColumnsSorting is set with multipleColumnsSortingMode='always'", async () => {
+    const { api, user } = renderOrders({
+      layout: "cards",
+      showToolbar: true,
+      multipleColumnsSortingMode: "always",
+      disableMultipleColumnsSorting: true,
+      columns: COLUMNS.slice(0, 2),
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: HEADER_LABELS.sortRows }),
+    );
+
+    const items = await screen.findAllByRole("menuitemradio");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Customer",
+      "Total",
+    ]);
+    expect(screen.queryAllByRole("menuitemcheckbox")).toEqual([]);
+
+    await user.click(screen.getByRole("menuitemradio", { name: "Customer" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Total" }));
+
+    expect(api().getSortModel()).toEqual([{ field: "total", sort: "asc" }]);
+  });
 });
 
 describe("columns panel column menu button", () => {
