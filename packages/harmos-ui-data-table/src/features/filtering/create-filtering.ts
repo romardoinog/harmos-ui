@@ -1,4 +1,5 @@
 import createModel from "../../core/create-model";
+import createSelector from "../../core/create-selector";
 import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
 import {
@@ -16,18 +17,35 @@ import selectFilteredRowIds, {
 const NO_OPERATORS: ReadonlyArray<FilterOperator> = [];
 
 /** Returns the state of the filter from the initial state. */
-export function getFilteringInitialState(
-  input: InitialStateInput,
-): FilteringState {
-  return {
-    filterModel: input.initialState.filter?.filterModel ?? { items: [] },
-  };
+export function getFilteringInitialState({
+  props,
+  initialState,
+}: InitialStateInput): FilteringState {
+  const model = initialState.filter?.filterModel ?? { items: [] };
+  const isSingle = props.disableMultipleColumnsFiltering === true;
+  return { filterModel: isSingle ? keepFirstRule(model) : model };
 }
+
+/** Returns a model with one rule at most. A shorter model stays the same object. */
+function keepFirstRule(model: FilterModel): FilterModel {
+  if (model.items.length <= 1) return model;
+  return { ...model, items: model.items.slice(0, 1) };
+}
+
+/** Returns the model of the app. The selector keeps a cut model the same object between reads. */
+const selectGivenModel = createSelector(
+  ({ store }: Table) => {
+    const { filterModel, disableMultipleColumnsFiltering } = store.getProps();
+    return { filterModel, isSingle: disableMultipleColumnsFiltering === true };
+  },
+  ({ filterModel, isSingle }) =>
+    filterModel != null && isSingle ? keepFirstRule(filterModel) : filterModel,
+);
 
 function createFilterModel(table: Table) {
   const { getState, getProps, setState } = table.store;
   return createModel(table, {
-    readProp: () => getProps().filterModel,
+    readProp: () => selectGivenModel(table),
     readState: () => getState().filterModel,
     writeState: (filterModel) => setState({ filterModel }),
     onChange: (model) => getProps().onFilterModelChange?.(model),
@@ -75,10 +93,8 @@ function createApi(table: Table): FilteringApi {
 
   return {
     getFilterModel: model.get,
-    setFilterModel(next) {
-      const isTooLong = isSingle() && next.items.length > 1;
-      model.set(isTooLong ? { ...next, items: next.items.slice(0, 1) } : next);
-    },
+    setFilterModel: (next) =>
+      model.set(isSingle() ? keepFirstRule(next) : next),
     upsertFilterItem: (item) => upsertFilterItems([item]),
     upsertFilterItems,
     deleteFilterItem(item) {

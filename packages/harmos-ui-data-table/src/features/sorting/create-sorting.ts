@@ -1,4 +1,5 @@
 import createModel from "../../core/create-model";
+import createSelector from "../../core/create-selector";
 import { type FeaturePart } from "../../core/feature";
 import { type InitialStateInput, type Table } from "../../core/table";
 import {
@@ -6,20 +7,41 @@ import {
   type SortItem,
   type SortingApi,
   type SortingState,
+  type SortModel,
 } from "./types";
 import canPersonSort from "./utils/can-person-sort";
 import getSortingOrder from "./utils/get-sorting-order";
 import selectSortedRowIds from "./utils/select-sorted-row-ids";
 
 /** Returns the state of the sort from the initial state. */
-export function getSortingInitialState(input: InitialStateInput): SortingState {
-  return { sortModel: input.initialState.sorting?.sortModel ?? [] };
+export function getSortingInitialState({
+  props,
+  initialState,
+}: InitialStateInput): SortingState {
+  const model = initialState.sorting?.sortModel ?? [];
+  const isSingle = props.disableMultipleColumnsSorting === true;
+  return { sortModel: isSingle ? keepFirstItem(model) : model };
 }
+
+/** Returns a model with one column at most. A shorter model stays the same object. */
+function keepFirstItem(model: SortModel): SortModel {
+  return model.length > 1 ? model.slice(0, 1) : model;
+}
+
+/** Returns the model of the app. The selector keeps a cut model the same object between reads. */
+const selectGivenModel = createSelector(
+  ({ store }: Table) => {
+    const { sortModel, disableMultipleColumnsSorting } = store.getProps();
+    return { sortModel, isSingle: disableMultipleColumnsSorting === true };
+  },
+  ({ sortModel, isSingle }) =>
+    sortModel != null && isSingle ? keepFirstItem(sortModel) : sortModel,
+);
 
 function createSortModel(table: Table) {
   const { getState, getProps, setState } = table.store;
   return createModel(table, {
-    readProp: () => getProps().sortModel,
+    readProp: () => selectGivenModel(table),
     readState: () => getState().sortModel,
     writeState: (sortModel) => setState({ sortModel }),
     onChange: (model) => getProps().onSortModelChange?.(model),
@@ -46,7 +68,7 @@ function createApi(table: Table): SortingApi {
   return {
     getSortModel: model.get,
     setSortModel: (items) =>
-      model.set(isSingle() && items.length > 1 ? items.slice(0, 1) : items),
+      model.set(isSingle() ? keepFirstItem(items) : items),
     sortColumn(field, direction, allowMultipleSorting = false) {
       const items = model.get();
       const index = items.findIndex((item) => item.field === field);
