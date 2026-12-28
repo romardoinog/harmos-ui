@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { trimPathRight, useLocation } from "@tanstack/react-router";
 
-import { NAV_CATEGORIES, type NavPage } from "../content/navCategories";
+import { NAV_CATEGORIES, type NavGroup } from "../content/navCategories";
 
 /** The open parts of the menu, and the function that opens or closes one. */
 export interface NavGroups {
-  /** The keys of the open categories and groups. */
+  /** The keys of the open titles. */
   openKeys: ReadonlySet<string>;
   onToggle: (key: string, open: boolean) => void;
 }
@@ -13,22 +13,21 @@ export interface NavGroups {
 /** These two are short while their groups are closed, so they start open on every page. */
 const OPEN_AT_START: ReadonlyArray<string> = ["guides", "components"];
 
-/** Returns the keys of the category and the group that hold a page. */
-function getKeysOf(pathname: string): ReadonlyArray<string> {
-  const hasPage = ({ pages }: { pages: ReadonlyArray<NavPage> }) =>
-    pages.some(({ path }) => path === pathname);
-  for (const { key, sections } of NAV_CATEGORIES) {
-    for (const section of sections) {
-      if (hasPage(section)) return [key];
-      const group = section.groups.find(hasPage);
-      if (group != null) return [key, group.key];
-    }
+/** Returns the keys of every title above a page, from the category down. Empty if no group has the page. */
+function getKeysOf(
+  pathname: string,
+  groups: ReadonlyArray<NavGroup> = NAV_CATEGORIES,
+): ReadonlyArray<string> {
+  for (const group of groups) {
+    if (group.pages.some(({ path }) => path === pathname)) return [group.key];
+    const keys = getKeysOf(pathname, group.groups);
+    if (keys.length > 0) return [group.key, ...keys];
   }
   return [];
 }
 
 /**
- * Keeps the open parts of the menu, and opens the category and the group of the new page after a navigation.
+ * Keeps the open parts of the menu, and opens every title above the new page after a navigation.
  * Call it in a component that stays mounted: the drawer on a phone unmounts `NavMenu` when it closes, and state inside `NavMenu` would be lost.
  */
 export default function useNavGroups(): NavGroups {
