@@ -6,7 +6,7 @@ export default {
   group: "Sort, filter and page",
   order: 1,
   summary:
-    "A click on a column title sorts the rows. With `showToolbar`, the Sort button does the same from a menu. Cards have no column titles, so the Sort button is always above them. Use this page to set the first order, sort by several columns, or compare values in your own way.",
+    "A click on a column title sorts the rows. With `showToolbar`, the Sort button does the same from a menu. Cards have no column titles, so they also show the Sort button without a toolbar. If no visible column can be sorted, the button does not show. Use this page to set the first order, sort by several columns, or compare values in your own way.",
   api: ["DataTable"],
   props: [
     "sortModel",
