@@ -13,6 +13,7 @@ import {
 } from "../constants/groups";
 import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
+import overlaysDoc from "../content/data-table/overlays";
 import toolbarDoc from "../content/data-table/toolbar";
 import {
   DATA_TABLE_DOCS,
@@ -263,6 +264,7 @@ describe("the pages of the site", () => {
     ["/guides/theme", "<title>Theme | Harmos UI</title>"],
     ["/guides/agent-guide", "<title>Agent guide | Harmos UI</title>"],
     ["/data-table/formulas", "<title>Formulas | Harmos UI</title>"],
+    ["/data-table/overlays", "<title>Overlays | Harmos UI</title>"],
   ])("each kind of page has its title: %s", async (path, title) => {
     const html = await renderPage(path);
 
@@ -874,6 +876,10 @@ describe("the data table sections", () => {
         docs.map(({ slug }) => slug),
       ) ?? [];
     expect(customizationSlugs).toContain("look");
+    const textsIndex = customizationSlugs.indexOf("texts");
+    const overlaysIndex = customizationSlugs.indexOf("overlays");
+    expect(textsIndex).toBeGreaterThanOrEqual(0);
+    expect(overlaysIndex).toBe(textsIndex + 1);
   });
 });
 
@@ -918,6 +924,29 @@ describe("the data table look page", () => {
     if (dataTable == null) return;
 
     expect(dataTable.props.map((prop) => prop.name)).toContain("stripedRows");
+  });
+});
+
+describe("the data table overlays page", () => {
+  it("renders the four example headings and names TableMessage in the API section", async () => {
+    const html = await renderPage("/data-table/overlays");
+
+    expect(overlaysDoc.examples).toHaveLength(4);
+    for (const { file, title } of overlaysDoc.examples) {
+      const section = getSectionById(html, file);
+      expect(section).not.toBeNull();
+      if (section == null) continue;
+
+      const heading = section.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
+    }
+
+    const apiSection = getSectionById(html, "api-TableMessage");
+    expect(apiSection).not.toBeNull();
+    if (apiSection == null) return;
+
+    const apiHeading = apiSection.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/);
+    expect(apiHeading?.[1]?.replace(/<[^>]+>/g, "")).toBe("TableMessage");
   });
 });
 
