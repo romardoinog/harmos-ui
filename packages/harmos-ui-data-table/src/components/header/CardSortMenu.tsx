@@ -20,14 +20,18 @@ const ITEM_HEIGHT = "pointer-fine:[&_[role^=menuitem]]:min-h-10";
 /** Sorts by a column. The menu stays open, so a person can also pick the direction. */
 function ColumnChoice({ field }: { field: string }) {
   const { api } = useTable();
-  const { multipleColumnsSortingMode } = useTableProps();
+  const { multipleColumnsSortingMode, disableMultipleColumnsSorting } =
+    useTableProps();
   const isSortable = useTableValue((table) => canPersonSort(table, field));
   const title = useTableValue((table) => getFieldTitle(table, field)) ?? "";
   const items = useTableValue((table) => table.api.getSortModel());
   if (!isSortable) return null;
 
   const direction = items.find((item) => item.field === field)?.sort;
-  const isAdded = multipleColumnsSortingMode === "always";
+  // With `disableMultipleColumnsSorting`, `sortColumn` keeps one column, so a choice replaces it.
+  const isAdded =
+    multipleColumnsSortingMode === "always" &&
+    disableMultipleColumnsSorting !== true;
   function choose() {
     const isDone = direction != null && (isAdded || items.length === 1);
     // Without a direction, `sortColumn` takes the first one of the `sortingOrder`.
