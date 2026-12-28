@@ -25,6 +25,12 @@ interface FormulaWait {
 
 const NO_PROPS: Pick<DataTableProps, "localeText"> = {};
 const NO_ROWS: ReadonlyArray<object> = [];
+// The promise of a table that has nothing to wait for. `use` reads `status` and returns at once.
+// Without it, `use` suspends one time for each promise that it does not know, also a settled one.
+const NO_WAIT: Promise<void> = Object.assign(Promise.resolve(), {
+  status: "fulfilled",
+  value: undefined,
+});
 
 const CALLBACK_NAME = /^on[A-Z]/;
 // The props through which a table reaches the app or its data, and the ones the waiting table sets.
@@ -37,6 +43,8 @@ const LEFT_OUT: ReadonlySet<string> = new Set([
 ]);
 
 let formulaCode: Promise<void> | null = null;
+/** Whether a table of the page has waited for that code. It stays true, also after a failed load. */
+let hasWaited = false;
 
 async function loadBoth() {
   // Both must end before a table starts: with the engine still on its way, it would start early.
@@ -57,6 +65,7 @@ async function loadBoth() {
  * formula. The promise never rejects, and the tables that wait at the same time share it.
  */
 function loadFormulaCode(): Promise<void> {
+  hasWaited = true;
   formulaCode ??= loadBoth();
   return formulaCode;
 }
@@ -91,15 +100,21 @@ interface TableWithFormulasProps {
 function TableWithFormulas({ props, wait }: TableWithFormulasProps) {
   // New props that bring the first formula wait here too, so the table never gets them early.
   // Props without a formula never wait, also if a render that React threw away has set the wait.
+  let promise = NO_WAIT;
   if (needsFormulas(props)) {
     // Only the engine changes what the rows hold. With the engine here, a table never waits for
     // the editor: a formula that opens before the editor is here takes the plain field.
     const isMissing = getFormulaRuntime() == null;
     if (wait.promise == null && isMissing) wait.promise = loadFormulaCode();
-    // React expects `use` again in the render after a wait. A table waits one time: if the load
-    // failed, it starts without the code, asks for it once more and shows each formula as text.
-    if (wait.promise != null) use(wait.promise);
+    // A table waits one time: if the load failed, it starts without the code, asks for it once more
+    // and shows each formula as text.
+    promise = wait.promise ?? NO_WAIT;
   }
+  // React logs an error if a component suspends with `use` and skips it in the next render. That
+  // render can have a new `wait` without a promise: if React drops a first render of `DataTable`, it
+  // drops the state too. So after the first wait of the page, each render calls `use`. Before it,
+  // no render does: a `use` in a test keeps a sync `act` from showing the parts that load on demand.
+  if (hasWaited) use(promise);
   return <StartedTable props={props} />;
 }
 
