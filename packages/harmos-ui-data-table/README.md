@@ -88,7 +88,7 @@ To test against a newer version, change the version in `devDependencies` and run
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles a plain table from `dist` and fails over the byte limit in `scripts/check-size.ts` |
 
-`DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, the sort menu of the cards, and the print and CSV export. If a change imports one of them statically, the size check fails.
+`DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, the menu of the sort button, and the print and CSV export. If a change imports one of them statically, the size check fails.
 
 A table with a formula column or a computed column waits for the formula engine before it starts. If the engine is missing, the table asks for the engine and the formula editor together and waits until both requests have ended. If the engine is here, the table starts at once, also while the formula editor is still on its way. Until it starts, it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
 

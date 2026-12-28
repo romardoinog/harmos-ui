@@ -105,7 +105,7 @@ export default function OrderTable({
 
 | Need | Use |
 |---|---|
-| Search box, column and filter dropdowns, density, export | `showToolbar` |
+| Search box, column and filter dropdowns, sort menu, density, export | `showToolbar` |
 | An "Add" button beside them | `toolbarActions={<Button>…</Button>}` |
 | A sort, a filter or a page size at the start | `initialState`, see [below](#the-state-at-the-start) |
 | Checkboxes and an action on several rows | `checkboxSelection`, `disableRowSelectionOnClick`, and `getSelectedRows` of `apiRef` |
@@ -184,9 +184,8 @@ Inside of a part in `slots`, call `useDataTable()` for the methods and `useDataT
 - `listView` with a `listViewColumn` draws your own short row.
 - Don't hide columns by width with classes, and don't build a second list for the phone.
 - Cards draw no column titles. `renderHeader`, `onColumnHeaderClick` and `setColumnHeaderFocus` of `apiRef` do nothing there. The fields of `headerFilters` stay above the cards.
-- With `showToolbar`, the toolbar of the cards is one row: select-all, Columns, Filters, Sort, More and Search. More holds the pivot, the computed columns, the density, the export, undo and redo. A `listView` table that is narrower than 672 pixels gets the same row, without select-all.
+- With `showToolbar`, the toolbar of the cards is one row: select-all, Columns, Filters, Sort, Search and More. More holds the pivot, the computed columns, the density, the export, undo and redo. A `listView` table that is narrower than 672 pixels gets the same row, without select-all.
 - On a table of cards or of the list view that is narrower than 480 pixels, `toolbarActions` move into More.
-- The Sort button sorts the cards, and a number on it counts the sorted columns. With `multipleColumnsSortingMode="always"`, each chosen column joins the sort.
 - Without `showToolbar`, a strip above the cards holds select-all, Sort and Columns, and Filters while a filter is active. With your own `slots.toolbar`, the strip holds select-all and Sort. A `listView` table has no strip.
 - The menu of a column opens from the menu button of that column in the columns panel, or with `showColumnMenu` of `apiRef`.
 
@@ -199,6 +198,7 @@ Don't build these parts again, and don't work against them:
 - **Footer of a narrow table.** In cards, and on a table narrower than 480 pixels, the footer is one row: the range at the start, Previous and Next at the end. The selected count is a small line under the range. It shows only while rows are selected, and `hideFooterSelectedRowCount` hides it.
 - **Page size on a narrow table.** On a table narrower than 480 pixels, the range is a button that opens the list of `pageSizeOptions`. With `hideFooterRowCount`, an icon button opens the list. With `autoPageSize`, `hideFooterPagination`, a single option, or a footer with a count only, there is no list.
 - **Scroll after a page change.** After a press on Previous or Next, a table without a `height` scrolls the page to the top of the table, if that top is above the view. A table with a `height` scrolls its own rows to the top. `setPage` of `apiRef`, a sort and a filter scroll nothing. If a sticky bar covers the top of the page, give the table a `scroll-mt-*` class in `classes.root`.
+- **Sort button.** The toolbar of `showToolbar` has a Sort button after Filters, above columns, cards and the list view. Its menu lists the sortable columns that show, then ascending, descending and unsort for each sorted column. Unsort shows only if the `sortingOrder` holds `null`. A number on the button counts the sorted columns. With `multipleColumnsSortingMode="always"`, each chosen column joins the sort. A click on a column title still sorts. If a person can sort no shown column, for example with `disableColumnSorting`, the button does not show.
 - **Text of the filter.** While a filter or the search is active, the toolbar says how many rows are left, for example "2 filters · 14 of 240 rows". The one-row toolbar of cards and of a narrow list view has no room for the text. There, the Filters button shows the number of filters, and the footer shows the number of rows.
 - **Rules of the selection.** `setRowSelectionModel`, the `rowSelectionModel` prop, `initialState` and a restored state all follow `isRowSelectable` and `disableMultipleRowSelection`. The table drops the id of a loaded row that `isRowSelectable` rejects. With `disableMultipleRowSelection`, it keeps only the first id, and an `exclude` model becomes an empty selection.
 - **Corner of a compact table.** `density="compact"` gives the frame a corner of 16 pixels. The other densities have 24 pixels. A class in `classes.frame` wins.
