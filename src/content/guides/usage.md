@@ -61,15 +61,51 @@ On most components, `onChange` receives the event first and the new value second
 
 ## Icons
 
-Harmos UI has no icon set. Pass an icon from any library:
+Harmos UI has no icon set of its own. Pass an icon to any component that takes one. Use the icons of one set on a screen, because each set has its own line and size. A button that shows only an icon needs an `aria-label`, so that a screen reader can name it.
+
+| Icon set                                         | Use it for                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| [Generative Icons](https://generativeicons.com/) | The default. Animated icons that play when a pointer enters them          |
+| [Lucide](https://lucide.dev/icons/)              | Simple icons without motion, or a name that the default set does not have |
+
+Both draw lines with round ends and round corners, which match the corners of Harmos UI. Both are free: the first has the MIT License and the second has the ISC License.
+
+### Generative Icons
+
+Save each icon as an SVG file in your app. `--weight 2.5` makes its lines about as thick as the ones of Lucide.
+
+```bash
+npx generative-icons search notification
+npx generative-icons export bell --weight 2.5 --out src/icons/bell.svg
+```
+
+In an app with Vite, add the plugin `vite-plugin-svgr`. It turns the file into a component:
+
+```tsx
+import Bell from "./icons/bell.svg?react";
+
+<Button startIcon={<Bell />}>Notify me</Button>;
+```
+
+The icon takes the colour and the size of the button. Keep the default style `outline`, because `solid` has no lines.
+
+If the app uses TypeScript, add this line to a `.d.ts` file of the app, for example `src/vite-env.d.ts`. Without it, TypeScript does not know the import with `?react`:
+
+```ts
+/// <reference types="vite-plugin-svgr/client" />
+```
+
+If one page shows the same icon more than once, export one file for each place, and give each file its own `--id-prefix`. The motion uses the ids in the file, and an id must exist only once on a page.
+
+The file plays its motion also for a person who asked the computer for less motion. For an icon that must follow that setting, use the component `AnimatedIcon` of `@lottiefiles/generative-icons-react`. It needs a colour as a hex value, so it does not follow the theme.
+
+### Lucide
 
 ```tsx
 import { Plus } from "lucide-react";
 
 <Button startIcon={<Plus />}>Add tenant</Button>;
 ```
-
-A button that shows only an icon needs an `aria-label`, so that a screen reader can name it.
 
 ## Phone and computer
 
