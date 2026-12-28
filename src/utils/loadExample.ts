@@ -2,9 +2,11 @@ import { type ComponentType } from "react";
 
 import { loadExampleCode } from "./loadExampleCode";
 
-const components = import.meta.glob<ComponentType>("../examples/**/*.tsx", {
-  import: "default",
-});
+const components = import.meta.glob<ComponentType>(
+  // The tests of the examples do not belong in the built site.
+  ["../examples/**/*.tsx", "!../examples/**/*.test.tsx"],
+  { import: "default" },
+);
 
 /** An example: the component that runs, and the text of its file. */
 interface LoadedExample {

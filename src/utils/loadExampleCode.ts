@@ -1,7 +1,8 @@
-const codes = import.meta.glob<string>("../examples/**/*.tsx", {
-  import: "default",
-  query: "?raw",
-});
+const codes = import.meta.glob<string>(
+  // The tests of the examples do not belong in the built site.
+  ["../examples/**/*.tsx", "!../examples/**/*.test.tsx"],
+  { import: "default", query: "?raw" },
+);
 
 /** Loads the text of the file of an example. `folder` is the folder inside `src/examples`. */
 export async function loadExampleCode(
