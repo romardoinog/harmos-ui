@@ -16,12 +16,22 @@ const DEFAULT_SCROLL_END_THRESHOLD = 80;
 /** In pixels. The stored part of the screen moves in these steps, so most scrolls draw nothing. */
 const SCREEN_STEP = 200;
 
+/**
+ * Whether a table that had a size is hidden now, for example in a closed tab. It keeps its size and
+ * its rows, so that what a person typed in a row is still there when the table shows again.
+ */
+function isHidden({ store }: Table, { clientWidth, clientHeight }: Element) {
+  const isEmpty = clientWidth === 0 && clientHeight === 0;
+  return isEmpty && store.getState().viewportHeight > 0;
+}
+
 /** Stores the size of the scroll area, and reports a new one. */
 function measureViewport(table: Table, viewport: HTMLElement) {
   const { getState, getProps, setState, batch } = table.store;
   const { clientWidth: width, clientHeight: height } = viewport;
   const { viewportWidth, viewportHeight } = getState();
   if (width === viewportWidth && height === viewportHeight) return;
+  if (isHidden(table, viewport)) return;
   batch(() => {
     setState({ viewportWidth: width, viewportHeight: height });
     getProps().onResize?.({ width, height });
@@ -34,6 +44,7 @@ function measureViewport(table: Table, viewport: HTMLElement) {
  * the page scrolls, and in cards, where the titles scroll away with the rows.
  */
 function measureScreen(table: Table, viewport: HTMLElement) {
+  if (isHidden(table, viewport)) return;
   const { getState, getProps, setState } = table.store;
   const { rows } = table.elements;
   const hasHeight = getProps().height != null;
@@ -94,6 +105,8 @@ function createScrollEndReport(table: Table, viewport: HTMLElement) {
     }
     const visibleRowsCount = table.selectors.pageRowIds().length;
     if (visibleRowsCount === reportedCount) return;
+    // The next rows are a new list, which can have as many rows as the old one.
+    if (visibleRowsCount === 0) reportedCount = null;
     // Without a layout or rows, there is no end to see yet.
     if (!isScroll && (viewport.clientHeight === 0 || visibleRowsCount === 0)) {
       return;
