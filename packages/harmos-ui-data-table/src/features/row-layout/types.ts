@@ -200,6 +200,12 @@ export interface RowLayoutProps<Row extends object = object> {
   loadingVariant?: LoadingVariant;
   /** For a table that has no rows yet. Default `skeleton`. */
   loadingVariantWithoutRows?: LoadingVariant;
+  /**
+   * How many grey rows a table shows while it loads and has no rows yet. Set it to the number of rows
+   * that usually arrive, so the page does not move. Default 10. The table never shows more grey rows
+   * than its page has, or more than 50. With a `height`, they fill that height instead.
+   */
+  loadingRowCount?: number;
 }
 
 /** The rows and columns that are in the page now. The end is not part of the range. */

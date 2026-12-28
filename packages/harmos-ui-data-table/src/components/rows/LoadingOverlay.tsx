@@ -4,6 +4,7 @@ import LinearProgress from "@romardoinog/harmos-ui/LinearProgress";
 import { type Table } from "../../core/table";
 import { useTableValue } from "../../core/table-context";
 import showsCards from "../../core/utils/shows-cards";
+import { hasPages } from "../../features/pagination/utils/create-pages";
 import {
   DEFAULT_ROW_HEIGHT,
   DENSITY_FACTORS,
@@ -14,8 +15,6 @@ import useLabels from "../shell/use-labels";
 import useTableProps from "../shell/use-table-props";
 import SkeletonCells from "./SkeletonCells";
 
-/** How many rows a table without rows and without a height shows at most while it loads. */
-const DEFAULT_SKELETON_ROWS = 10;
 /** More rows than a screen has. */
 const MAX_SKELETON_ROWS = 50;
 
@@ -31,14 +30,15 @@ function getSkeletonCount(table: Table): number {
   const rowsCount = selectors.pageRowIds().length;
   if (rowsCount > 0) return Math.min(rowsCount, MAX_SKELETON_ROWS);
   const { viewportHeight } = store.getState();
-  if (store.getProps().height != null && viewportHeight > 0) {
-    const count = Math.ceil(viewportHeight / getRowHeight(table));
-    return Math.min(count, MAX_SKELETON_ROWS);
+  const { height, loadingRowCount = 10 } = store.getProps();
+  let count = loadingRowCount;
+  if (height != null && viewportHeight > 0) {
+    count = Math.ceil(viewportHeight / getRowHeight(table));
+  } else if (hasPages(table)) {
+    const { pageSize } = api.getPaginationModel();
+    if (pageSize > 0) count = Math.min(count, pageSize);
   }
-  const { pageSize } = api.getPaginationModel();
-  return pageSize > 0
-    ? Math.min(pageSize, DEFAULT_SKELETON_ROWS)
-    : DEFAULT_SKELETON_ROWS;
+  return Math.min(count, MAX_SKELETON_ROWS);
 }
 
 /** Grey rows at the places of the columns. */
