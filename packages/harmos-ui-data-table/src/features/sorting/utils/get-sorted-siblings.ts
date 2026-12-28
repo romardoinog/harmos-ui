@@ -17,6 +17,8 @@ interface SortKeys {
   cells: ReadonlyArray<{ id: RowId; field: string }>;
   /** The rows whose formula failed. They come last in both directions. */
   failed: ReadonlySet<number>;
+  /** Whether the app gave the comparator of the column. */
+  isFromApp: boolean;
 }
 
 function isFormulaError(value: unknown) {
@@ -51,8 +53,11 @@ function readSortKeys(
     values.push(value);
     cells.push({ id, field: item.field });
   }
-  const compare = getComparator(source.column, item.sort);
-  return { compare, values, cells, failed };
+  const { column } = source;
+  const compare = getComparator(column, item.sort);
+  const isFromApp =
+    column.sortComparator != null || column.getSortComparator != null;
+  return { compare, values, cells, failed, isFromApp };
 }
 
 function compareRows(keys: SortKeys, a: number, b: number): number {
@@ -66,11 +71,37 @@ function compareRows(keys: SortKeys, a: number, b: number): number {
   return compare(values[a], values[b], aCell, bCell);
 }
 
-/** Sorts the rows of one parent. Rows that compare as equal keep the order of the app. */
+/** Lists the index of each row, in the last order as far as it knows the rows. */
+function getStartOrder(
+  ids: ReadonlyArray<RowId>,
+  lastOrder: ReadonlyArray<RowId>,
+): Array<number> {
+  const waiting = new Map<RowId, number>();
+  for (let i = 0, len = ids.length; i < len; i++) {
+    const id = ids[i];
+    if (id !== undefined) waiting.set(id, i);
+  }
+  const indexes: Array<number> = [];
+  for (const id of lastOrder) {
+    const index = waiting.get(id);
+    if (index === undefined) continue;
+    indexes.push(index);
+    waiting.delete(id);
+  }
+  for (const index of waiting.values()) indexes.push(index);
+  return indexes;
+}
+
+/**
+ * Sorts the rows of one parent. Rows that compare as equal keep the order of the app. The sort of
+ * the browser needs few comparisons on a list that is almost in order, so it starts from the last
+ * order. After an edit of one row, it then does not compare every text again.
+ */
 export default function getSortedSiblings(
   table: Table,
   ids: ReadonlyArray<RowId>,
   sortModel: SortModel,
+  lastOrder: ReadonlyArray<RowId> | null,
 ): ReadonlyArray<RowId> {
   const allKeys: Array<SortKeys> = [];
   for (const item of sortModel) {
@@ -78,12 +109,19 @@ export default function getSortedSiblings(
     if (keys != null) allKeys.push(keys);
   }
   if (allKeys.length === 0) return ids;
+  // A comparator of the app can answer 1 for two equal cells. Such rows would change places on each
+  // start from the last order.
+  const canStartFromLast = !allKeys.some((keys) => keys.isFromApp);
   // Sorts indexes and not ids, so that a comparison needs no lookup by id.
-  const indexes = Array.from(ids.keys());
+  const indexes =
+    lastOrder != null && canStartFromLast
+      ? getStartOrder(ids, lastOrder)
+      : Array.from(ids.keys());
   indexes.sort((a, b) => {
     for (const keys of allKeys) {
       const result = compareRows(keys, a, b);
-      if (result !== 0) return result;
+      // `Infinity - Infinity` is NaN, and the two cells are equal.
+      if (result !== 0 && !Number.isNaN(result)) return result;
     }
     return a - b;
   });

@@ -1,10 +1,21 @@
 import createSelector, { markPartialRead } from "../../../core/create-selector";
 import { type Table } from "../../../core/table";
 import { ROOT_ROW_ID, type RowId, type RowTree } from "../../rows/types";
+import createGroupingSettings from "../../tree/utils/create-grouping-settings";
 import { type SortModel } from "../types";
 import getSortedSiblings from "./get-sorted-siblings";
 
 const NO_SORT: SortModel = [];
+
+/** What the sort reads from a grouping column. */
+const selectGroupingSettings = createGroupingSettings([
+  "type",
+  "leafField",
+  "mainGroupingCriteria",
+  "valueGetter",
+  "sortComparator",
+  "getSortComparator",
+]);
 
 type SortSiblings = (
   ids: ReadonlyArray<RowId>,
@@ -51,8 +62,7 @@ const selectSortedOrder = createSelector(
   (table: Table) => {
     const { selectors, store } = table;
     const tree = selectors.rowTree();
-    const { disableChildrenSorting, formulaFunctions, groupingColDef } =
-      store.getProps();
+    const { disableChildrenSorting, formulaFunctions } = store.getProps();
     const isGrouped = hasGroups(table);
     return {
       tree,
@@ -63,15 +73,18 @@ const selectSortedOrder = createSelector(
       // A new function can change the value of a formula while the rows stay the same.
       formulaFunctions,
       aggregation: isGrouped ? selectors.aggregation() : null,
-      groupingColDef: isGrouped ? groupingColDef : null,
+      groupingSettings: isGrouped ? selectGroupingSettings(table) : null,
       onlyTopLevel: disableChildrenSorting === true,
     };
   },
-  ({ tree, sortModel, onlyTopLevel }, table) =>
-    listTree(tree, (ids, depth) => {
+  ({ tree, sortModel, onlyTopLevel }, table, last): ReadonlyArray<RowId> => {
+    // The result of a tree lists the rows of all levels, so only a flat list can start from it.
+    const lastOrder = tree.isNested ? null : (last?.result ?? null);
+    return listTree(tree, (ids, depth) => {
       if (onlyTopLevel && depth > 0) return ids;
-      return getSortedSiblings(table, ids, sortModel);
-    }),
+      return getSortedSiblings(table, ids, sortModel, lastOrder);
+    });
+  },
 );
 
 const sortingTables = new WeakSet<Table>();
