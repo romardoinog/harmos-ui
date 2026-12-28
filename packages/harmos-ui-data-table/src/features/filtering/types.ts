@@ -29,7 +29,10 @@ export interface FilterModel {
   quickFilterValues?: ReadonlyArray<unknown>;
   /** How the words of the search box work together. Default `and`. */
   quickFilterLogicOperator?: LogicOperator;
-  /** Leaves the hidden columns out of the search. Default true. */
+  /**
+   * Leaves the hidden columns out of the search. The search still finds the names of the groups,
+   * because they show without their column. Default true.
+   */
   quickFilterExcludeHiddenColumns?: boolean;
 }
 
