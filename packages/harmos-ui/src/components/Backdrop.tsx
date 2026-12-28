@@ -1,14 +1,15 @@
 import { type ComponentProps } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
 
 import createStyles from "../theme/createStyles";
 import { type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { Fade } from "./Transitions";
+import { BACKDROP } from "../utils/classes";
 
 const styles = createStyles({
   slots: {
-    root: "fixed inset-0 z-40 grid place-items-center bg-backdrop text-snow",
+    root: `${BACKDROP} z-40 grid place-items-center text-snow`,
   },
 });
 
@@ -25,8 +26,10 @@ export default function Backdrop(inProps: BackdropProps) {
   );
   const slot = useSlotClasses("Backdrop", styles, { className, classes }, {});
   return (
-    <Fade in={open}>
-      <div {...props} className={slot.root} />
-    </Fade>
+    // The panel is the backdrop itself, with no box around it. The opacity of a box would keep the
+    // `z-index` of the backdrop inside it, and the box would take a place in the layout.
+    <Collapsible.Root open={open} render={({ children }) => <>{children}</>}>
+      <Collapsible.Panel {...props} className={slot.root} />
+    </Collapsible.Root>
   );
 }

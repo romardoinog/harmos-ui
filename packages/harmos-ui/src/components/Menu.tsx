@@ -210,7 +210,7 @@ export function SubMenu(inProps: SubMenuProps) {
       >
         {icon == null ? null : <span className={slot.icon}>{icon}</span>}
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ChevronRightIcon className={slot.icon} />
+        <ChevronRightIcon className={`${slot.icon} rtl:-scale-x-100`} />
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner sideOffset={4} className="z-50 outline-none">

@@ -35,9 +35,11 @@ export default function Modal({
       }}
     >
       <Dialog.Portal>
-        {hideBackdrop ? null : (
-          <Dialog.Backdrop forceRender className={`${BACKDROP} z-50`} />
-        )}
+        {/* Without a look it still stands there, so a press outside does not reach the page. */}
+        <Dialog.Backdrop
+          forceRender
+          className={hideBackdrop ? "fixed inset-0 z-50" : `${BACKDROP} z-50`}
+        />
         <Dialog.Popup
           aria-label={label}
           className={joinClasses(

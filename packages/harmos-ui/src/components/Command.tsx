@@ -191,7 +191,8 @@ export function CommandDialog(inProps: CommandDialogProps) {
     >
       {trigger == null ? null : <Dialog.Trigger render={trigger} />}
       <Dialog.Portal>
-        <Dialog.Backdrop className={backdrop} />
+        {/* Without `forceRender`, a window inside another one has no backdrop. */}
+        <Dialog.Backdrop forceRender className={backdrop} />
         <Dialog.Viewport className={viewport}>
           <Dialog.Popup aria-label={label} className={root}>
             <Command

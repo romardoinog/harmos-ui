@@ -12,7 +12,7 @@ import { PlusIcon } from "../utils/icons";
 
 const styles = createStyles({
   slots: {
-    root: "group/dial fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 sm:right-6 sm:bottom-6",
+    root: "group/dial fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 sm:end-6 sm:bottom-6",
     icon: `transition-transform group-data-popup-open/dial:rotate-45 motion-reduce:transition-none ${ICON_SIZE}`,
     actions:
       "flex flex-col items-end gap-2 outline-none transition-[opacity,translate] duration-150 data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
@@ -60,7 +60,8 @@ export default function SpeedDial(inProps: SpeedDialProps) {
           side="top"
           align="end"
           sideOffset={12}
-          className="z-30"
+          // The layer of every popup, so that the actions show over a dialog too.
+          className="z-50"
         >
           <BaseMenu.Popup className={slot.actions}>{children}</BaseMenu.Popup>
         </BaseMenu.Positioner>

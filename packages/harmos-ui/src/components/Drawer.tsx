@@ -12,8 +12,9 @@ const styles = createStyles({
   slots: {
     backdrop: `${BACKDROP} z-50`,
     viewport: "fixed inset-0 z-50 flex",
-    // The panel follows the finger while a person swipes it away.
-    root: "flex translate-x-(--drawer-swipe-movement-x) translate-y-(--drawer-swipe-movement-y) flex-col text-ink outline-none transition-[translate] duration-300 ease-out data-swiping:transition-none motion-reduce:transition-none",
+    // The panel follows the finger while a person swipes it away. Base UI writes `transform` in the
+    // `style` during a swipe, and a `translate` class would move the panel a second time.
+    root: "flex [transform:translate(var(--drawer-swipe-movement-x),var(--drawer-swipe-movement-y))] flex-col text-ink outline-none transition-[transform] duration-300 ease-out data-swiping:transition-none motion-reduce:transition-none",
     content:
       "min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--drawer-padding)",
     handle: "mx-auto mt-3 h-1 w-10 shrink-0 rounded-xs bg-ink/20",
@@ -22,19 +23,19 @@ const styles = createStyles({
     anchor: {
       left: {
         viewport: "justify-start",
-        root: "h-full w-80 max-w-[85vw] rounded-e-3xl pt-[env(safe-area-inset-top)] data-starting-style:-translate-x-full data-ending-style:-translate-x-full rtl:data-starting-style:translate-x-full rtl:data-ending-style:translate-x-full",
+        root: "h-full w-80 max-w-[85vw] rounded-e-3xl pt-[env(safe-area-inset-top)] data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)] rtl:data-starting-style:[transform:translateX(100%)] rtl:data-ending-style:[transform:translateX(100%)]",
       },
       right: {
         viewport: "justify-end",
-        root: "h-full w-80 max-w-[85vw] rounded-s-3xl pt-[env(safe-area-inset-top)] data-starting-style:translate-x-full data-ending-style:translate-x-full rtl:data-starting-style:-translate-x-full rtl:data-ending-style:-translate-x-full",
+        root: "h-full w-80 max-w-[85vw] rounded-s-3xl pt-[env(safe-area-inset-top)] data-starting-style:[transform:translateX(100%)] data-ending-style:[transform:translateX(100%)] rtl:data-starting-style:[transform:translateX(-100%)] rtl:data-ending-style:[transform:translateX(-100%)]",
       },
       top: {
         viewport: "items-start",
-        root: "max-h-[85dvh] w-full rounded-b-3xl pt-[env(safe-area-inset-top)] data-starting-style:-translate-y-full data-ending-style:-translate-y-full",
+        root: "max-h-[85dvh] w-full rounded-b-3xl pt-[env(safe-area-inset-top)] data-starting-style:[transform:translateY(-100%)] data-ending-style:[transform:translateY(-100%)]",
       },
       bottom: {
         viewport: "items-end",
-        root: "max-h-[85dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] data-starting-style:translate-y-full data-ending-style:translate-y-full",
+        root: "max-h-[85dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] data-starting-style:[transform:translateY(100%)] data-ending-style:[transform:translateY(100%)]",
       },
     },
     variant: {
@@ -42,7 +43,7 @@ const styles = createStyles({
         root: "border-edge bg-overlay shadow-(--drawer-shadow) overlay-filter",
       },
       permanent: {
-        root: "bg-card h-full max-w-none shrink-0 translate-none rounded-none border-edge shadow-none",
+        root: "bg-card h-full max-w-none shrink-0 [transform:none] rounded-none border-edge shadow-none",
       },
     },
   },

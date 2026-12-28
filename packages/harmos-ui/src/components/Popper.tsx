@@ -28,7 +28,15 @@ export default function Popper({
   className,
 }: PopperProps) {
   return (
-    <Popover.Root open={open}>
+    <Popover.Root
+      open={open}
+      // The app alone closes a popper. Without this, it would swallow the Escape of a dialog
+      // around it.
+      onOpenChange={(_, details) => {
+        details.cancel();
+        details.allowPropagation();
+      }}
+    >
       <Popover.Portal>
         <Popover.Positioner
           {...getPlacement(placement)}
