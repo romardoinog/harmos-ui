@@ -26,20 +26,21 @@ function hasCheck({ selectors }: Table) {
 /** Saves the rows at the same time. A row that the app refuses keeps its values. */
 export async function saveRowValues(
   table: Table,
-  values: RowValues,
+  valuesById: RowValues,
   { oldRows, newRows }: PasteResult,
 ): Promise<void> {
   const saveRow = getRowSaver(table);
-  const checked = hasCheck(table) ? dropRefusedValues(table, values) : null;
-  const ids = [...values.keys()];
+  const isChecked = hasCheck(table);
+  const rows = [...valuesById];
   const results = await Promise.allSettled(
-    ids.map((id) => {
-      // Each save enters the queue before the check ends, so an edit of that time comes later.
-      const accepted = checked?.then((rows) => rows.get(id) ?? {});
-      return saveRow(id, values.get(id) ?? {}, accepted);
+    rows.map(([id, values]) => {
+      if (!isChecked) return saveRow(id, values);
+      // The save enters the queue before the check ends, so an edit of that time comes later. Each
+      // row has its own check, so a slow one holds no other row.
+      return saveRow(id, values, dropRefusedValues(table, id, values));
     }),
   );
-  ids.forEach((id, index) => {
+  rows.forEach(([id], index) => {
     const result = results[index];
     // `onProcessRowUpdateError` or `onDataSourceError` has the reason of a refusal.
     if (result?.status !== "fulfilled") return;

@@ -2,7 +2,6 @@ import { type Table } from "../../../core/table";
 import { type EditCellProps } from "../../editing/types";
 import isSameValue from "../../editing/utils/is-same-value";
 import { type RowId } from "../../rows/types";
-import { type RowValues } from "./run-paste-step";
 
 type Values = Readonly<Record<string, unknown>>;
 
@@ -49,20 +48,16 @@ async function isAccepted(
   }
 }
 
-/** Leaves out each value of a paste or a fill that the check of its column refuses. */
+/** Leaves out each value of a pasted or filled row that the check of its column refuses. */
 export default async function dropRefusedValues(
   table: Table,
-  valuesById: RowValues,
-): Promise<RowValues> {
-  const rows = await Promise.all(
-    [...valuesById].map(async ([id, values]): Promise<[RowId, Values]> => {
-      const entries = Object.entries(values);
-      const answers = await Promise.all(
-        entries.map(([field]) => isAccepted(table, { id, field }, values)),
-      );
-      const accepted = entries.filter((_, index) => answers[index] === true);
-      return [id, Object.fromEntries(accepted)];
-    }),
+  id: RowId,
+  values: Values,
+): Promise<Values> {
+  const entries = Object.entries(values);
+  const answers = await Promise.all(
+    entries.map(([field]) => isAccepted(table, { id, field }, values)),
   );
-  return new Map(rows);
+  const accepted = entries.filter((_, index) => answers[index] === true);
+  return Object.fromEntries(accepted);
 }
