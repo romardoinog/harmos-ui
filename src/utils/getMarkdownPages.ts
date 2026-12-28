@@ -1,4 +1,4 @@
-import { AGENT_GUIDES } from "../content/agentGuides";
+import { AGENT_GUIDES, type AgentGuide } from "../content/agentGuides";
 import { COMPONENT_DOCS } from "../content/componentDocs";
 import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
 import { GUIDE_DOCS } from "../content/guideDocs";
@@ -146,10 +146,17 @@ function getGuidePageText(
   return `${joinParts([`# ${title}`, summary, text.trim()])}\n`;
 }
 
+/** Returns the text of an agent guide. A link to a file beside it, `./EXAMPLES.md`, leads to the folder of the package. */
+function getAgentGuideText({ text, folder }: AgentGuide): string {
+  return text.replaceAll("](./", `](${folder}/`);
+}
+
 function getGuidePage(guide: GuideDoc): MarkdownPage {
   const { slug } = guide;
   let text = getGuideText(slug);
-  if (slug === AGENT_GUIDE_SLUG) text = AGENT_GUIDES.components.text;
+  if (slug === AGENT_GUIDE_SLUG) {
+    text = getAgentGuideText(AGENT_GUIDES.components);
+  }
   return { path: `/guides/${slug}.md`, text: getGuidePageText(guide, text) };
 }
 
@@ -157,7 +164,8 @@ async function getDataTablePage(doc: DataTableDoc): Promise<MarkdownPage> {
   const { slug } = doc;
   const path = `/data-table/${slug}.md`;
   if (slug === AGENT_GUIDE_SLUG) {
-    return { path, text: getGuidePageText(doc, AGENT_GUIDES.dataTable.text) };
+    const text = getAgentGuideText(AGENT_GUIDES.dataTable);
+    return { path, text: getGuidePageText(doc, text) };
   }
   const folder = `data-table/${slug}`;
   return { path, text: await getDocText(doc, folder, getDataTableApi(doc)) };
