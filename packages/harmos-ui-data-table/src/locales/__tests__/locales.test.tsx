@@ -121,6 +121,14 @@ describe("the texts of each language", () => {
     },
   );
 
+  it.each([{ language: "English", labels: ENGLISH }, ...LANGUAGES])(
+    "holds a non-empty sortRows label in $language",
+    ({ labels }) => {
+      expect(typeof labels.sortRows).toBe("string");
+      expect(labels.sortRows.trim().length).toBeGreaterThan(0);
+    },
+  );
+
   it.each(LANGUAGES)(
     "has no `undefined` or `NaN` in a text of a function in $language",
     ({ labels }) => {
