@@ -8,11 +8,8 @@ export type SlotNames = Readonly<Record<DataTableSlot, string>>;
 /** What the parts of one table share besides the table itself. It changes only with the look. */
 export interface Shell {
   slots: SlotNames;
-  /**
-   * Says a text to a screen reader in place of the last one. An addition follows the text of the
-   * same moment, for example "14 of 240 rows. The pivot ignores 2 filters".
-   */
-  announce: (text: string, isAddition?: boolean) => void;
+  /** Says a text to a screen reader. */
+  announce: (text: string) => void;
   /** The element that a screen reader watches. */
   liveRegionRef: RefObject<HTMLDivElement | null>;
 }

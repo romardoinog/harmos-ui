@@ -1,4 +1,4 @@
-import { createRef, StrictMode } from "react";
+import { createRef, StrictMode, useState } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import loadFormulaRuntime from "../../features/formulas/utils/load-formula-runti
 import { type PivotModel } from "../../features/pivoting/types";
 import { DataTable, Toolbar, ToolbarButton } from "../../index";
 import { PANELS_LABELS } from "../../labels/panels";
+import { ROWS_LABELS } from "../../labels/rows";
 import { SHELL_LABELS } from "../../labels/shell";
 import arabic from "../../locales/arabic";
 import filipino from "../../locales/filipino";
@@ -193,7 +194,7 @@ function renderSales(props: SaleProps = {}, width: number | null = null) {
   };
 }
 
-/** The live region repeats the text of the note, so a query for the shown note skips it. */
+/** A live region repeats the text of the note, so a query for the shown note skips it. */
 const findNotes = () =>
   screen.queryAllByText(/The pivot ignores/, { ignore: "[aria-live]" });
 
@@ -207,11 +208,39 @@ function getOnlyNote(): HTMLElement {
   return note;
 }
 
+/** The text of the first live region, which says everything but the note. */
 function spoken(): string {
   const region = document.querySelector('[aria-live="polite"]');
   if (region == null) throw new Error("There is no live region.");
   return region.textContent ?? "";
 }
+
+/** The second live region of the table, which the note has for itself. */
+function getNoteRegion(): Element {
+  const [, region] = document.querySelectorAll('[aria-live="polite"]');
+  if (region == null) throw new Error("The note has no live region.");
+  return region;
+}
+
+const spokenNote = () => getNoteRegion().textContent;
+
+/** Moves the unused field Team to the rows with its menu in the open pivot panel. */
+async function moveTeamToRows() {
+  const user = userEvent.setup();
+  await screen.findByRole("dialog", { name: PANELS_LABELS.pivot });
+  await user.click(
+    screen.getByRole("button", { name: PANELS_LABELS.pivotFieldMenu("Team") }),
+  );
+  await user.click(
+    await screen.findByRole("menuitem", { name: PANELS_LABELS.addToRows }),
+  );
+}
+
+const TEAM_MOVED = PANELS_LABELS.pivotFieldMoved(
+  "Team",
+  PANELS_LABELS.pivotRows,
+  1,
+);
 
 /** The text beside the buttons of the default toolbar. Empty without one. */
 const summaryText = () =>
@@ -386,6 +415,7 @@ describe("no note without an ignored filter", () => {
 
     expect(noteTexts()).toEqual([]);
     expect(spoken()).not.toContain("The pivot ignores");
+    expect(spokenNote()).toBe("");
   });
 
   it("shows no note if pivotingColDef gives a pivot column the field of the rule", () => {
@@ -429,6 +459,7 @@ describe("no note without an ignored filter", () => {
     expect(apiRef.current?.isPivotActive()).toBe(true);
     expect(noteTexts()).toEqual([]);
     expect(spoken()).not.toContain("The pivot ignores");
+    expect(spokenNote()).toBe("");
   });
 });
 
@@ -487,10 +518,12 @@ describe("the place of the note", () => {
     expect(getOnlyNote().closest(TOOLBAR_SELECTOR)).toBeNull();
     // The note only moved, so a screen reader has nothing new to hear.
     expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
 
     rerenderSales({ ...props, layout: "table" });
     expect(getOnlyNote().closest(TOOLBAR_SELECTOR)).not.toBeNull();
     expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
   });
 });
 
@@ -558,14 +591,14 @@ describe("the note after a change", () => {
 
     rerenderSales({ pivotActive: true, filterModel: { items: [TEAM_RULE] } });
     expect(noteTexts()).toEqual([ONE_IGNORED]);
-    expect(spoken()).toBe(ONE_IGNORED);
+    expect(spokenNote()).toBe(ONE_IGNORED);
 
     rerenderSales({
       pivotActive: true,
       filterModel: { items: [TEAM_RULE, CUPS_RULE] },
     });
     expect(noteTexts()).toEqual([TWO_IGNORED]);
-    expect(spoken()).toBe(TWO_IGNORED);
+    expect(spokenNote()).toBe(TWO_IGNORED);
 
     rerenderSales({ pivotActive: true, filterModel: { items: [] } });
     expect(noteTexts()).toEqual([]);
@@ -602,11 +635,16 @@ describe("what a screen reader hears about the note", () => {
         { filterModel: { items: [TEAM_RULE] }, ...props },
         width,
       );
+      // A screen reader misses the first text of a region that comes into the page with it.
+      const region = getNoteRegion();
+      expect(region.textContent).toBe("");
       expect(spoken()).toBe("");
 
       act(() => api().setPivotActive(true));
 
-      expect(spoken()).toBe(ONE_IGNORED);
+      expect(getNoteRegion()).toBe(region);
+      expect(region.textContent).toBe(ONE_IGNORED);
+      expect(spoken()).toBe("");
     },
   );
 
@@ -624,6 +662,7 @@ describe("what a screen reader hears about the note", () => {
 
       expect(noteTexts()).toEqual([ONE_IGNORED]);
       expect(spoken()).toBe("");
+      expect(spokenNote()).toBe("");
     },
   );
 
@@ -632,11 +671,11 @@ describe("what a screen reader hears about the note", () => {
       pivotActive: true,
       initialState: { filter: { filterModel: { items: [TEAM_RULE] } } },
     });
-    expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
 
     act(() => api().setFilterModel({ items: [TEAM_RULE, CUPS_RULE] }));
 
-    expect(spoken()).toBe(TWO_IGNORED);
+    expect(spokenNote()).toBe(TWO_IGNORED);
   });
 
   it("hears nothing if another rule leaves the number the same", () => {
@@ -649,6 +688,7 @@ describe("what a screen reader hears about the note", () => {
 
     expect(noteTexts()).toEqual([ONE_IGNORED]);
     expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
   });
 
   it("hears nothing at the start with an active pivot in StrictMode", () => {
@@ -669,6 +709,7 @@ describe("what a screen reader hears about the note", () => {
 
     expect(noteTexts()).toEqual([ONE_IGNORED]);
     expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
   });
 
   it("does not hear the text again after new rows", () => {
@@ -685,32 +726,133 @@ describe("what a screen reader hears about the note", () => {
     expect(rowTexts()).toContainEqual(expect.stringMatching(/green.*50/));
     expect(noteTexts()).toEqual([ONE_IGNORED]);
     expect(spoken()).not.toContain("The pivot ignores");
+    expect(spokenNote()).toBe("");
 
     act(() => api().updateRows([{ id: 3, cups: 45 }]));
     expect(rowTexts()).toContainEqual(expect.stringMatching(/blue.*45/));
     expect(noteTexts()).toEqual([ONE_IGNORED]);
     expect(spoken()).not.toContain("The pivot ignores");
+    expect(spokenNote()).toBe("");
   });
 
   it("hears the text each time that the pivot starts", () => {
     const { api } = renderSales({ filterModel: { items: [TEAM_RULE] } });
 
     act(() => api().setPivotActive(true));
-    const first = spoken();
-    expect(first).toBe(ONE_IGNORED);
+    expect(spokenNote()).toBe(ONE_IGNORED);
 
+    // The empty region makes the same text a change, which a screen reader reads again.
     act(() => api().setPivotActive(false));
-    act(() => api().setPivotActive(true));
+    expect(spokenNote()).toBe("");
 
-    // A repeated text gets a no-break space, because a screen reader reads only a change.
-    expect(spoken().trim()).toBe(ONE_IGNORED);
-    expect(spoken()).not.toBe(first);
+    act(() => api().setPivotActive(true));
+    expect(spokenNote()).toBe(ONE_IGNORED);
+  });
+
+  it("hears the text each time that a filter comes back", () => {
+    const { api } = renderSales({ pivotActive: true });
+
+    act(() => api().setFilterModel({ items: [TEAM_RULE] }));
+    expect(spokenNote()).toBe(ONE_IGNORED);
+
+    act(() => api().setFilterModel({ items: [] }));
+    expect(spokenNote()).toBe("");
+
+    act(() => api().setFilterModel({ items: [TEAM_RULE] }));
+    expect(spokenNote()).toBe(ONE_IGNORED);
+  });
+});
+
+describe("the changes of the live region of the note", () => {
+  type Sales = ReturnType<typeof renderSales>;
+
+  const PROPS: SaleProps = {
+    initialState: { filter: { filterModel: { items: [TEAM_RULE] } } },
+  };
+
+  /** Starts the pivot, so the region holds the note, and watches the region from then on. */
+  function renderSpokenNote() {
+    const sales = renderSales(PROPS);
+    act(() => sales.api().setPivotActive(true));
+    const region = getNoteRegion();
+    expect(region.textContent).toBe(ONE_IGNORED);
+    const observer = new MutationObserver(() => {});
+    observer.observe(region, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return { sales, observer };
+  }
+
+  it.each<{ change: string; run: (sales: Sales) => void }>([
+    {
+      change: "new rows",
+      run({ rerenderSales }) {
+        const green = { id: 4, team: "green", size: "Large", cups: 50 };
+        rerenderSales({ ...PROPS, rows: [...SALES, green] });
+        expect(rowTexts()).toContainEqual(expect.stringMatching(/green.*50/));
+      },
+    },
+    {
+      change: "updateRows",
+      run({ api }) {
+        act(() => api().updateRows([{ id: 3, cups: 45 }]));
+        expect(rowTexts()).toContainEqual(expect.stringMatching(/blue.*45/));
+      },
+    },
+    {
+      change: "a sort",
+      run({ api }) {
+        const field = JSON.stringify(["cups"]);
+        act(() => api().setSortModel([{ field, sort: "asc" }]));
+        expect(spoken()).toBe(SHELL_LABELS.sortedBy("Cups", "asc"));
+      },
+    },
+    {
+      change: "a new layout",
+      run({ rerenderSales }) {
+        rerenderSales({ ...PROPS, layout: "cards" });
+        expect(getOnlyNote().closest(TOOLBAR_SELECTOR)).toBeNull();
+      },
+    },
+    {
+      change: "a new density",
+      run({ api }) {
+        act(() => api().setDensity("compact"));
+        expect(api().getDensity()).toBe("compact");
+      },
+    },
+    {
+      change: "another rule with the same number",
+      run({ api }) {
+        act(() => api().setFilterModel({ items: [CUPS_RULE] }));
+        expect(api().getFilterModel().items).toEqual([CUPS_RULE]);
+      },
+    },
+  ])("are none after $change", ({ run }) => {
+    const { sales, observer } = renderSpokenNote();
+
+    run(sales);
+
+    expect(observer.takeRecords()).toHaveLength(0);
+    expect(spokenNote()).toBe(ONE_IGNORED);
+    observer.disconnect();
+  });
+
+  it("are one after a second rule", () => {
+    const { sales, observer } = renderSpokenNote();
+
+    act(() => sales.api().setFilterModel({ items: [TEAM_RULE, CUPS_RULE] }));
+
+    expect(observer.takeRecords()).toHaveLength(1);
+    expect(spokenNote()).toBe(TWO_IGNORED);
+    observer.disconnect();
   });
 });
 
 describe("the note after a text of the same moment", () => {
-  it("follows the move of a field to the rows in the pivot panel", async () => {
-    const user = userEvent.setup();
+  it("leaves the text of a field that moved to the rows in the pivot panel", async () => {
     renderSales({
       // Without the prop, the table keeps the model that the panel changes.
       pivotModel: undefined,
@@ -720,28 +862,59 @@ describe("the note after a text of the same moment", () => {
       },
       filterModel: { items: [TEAM_RULE] },
     });
-    await screen.findByRole("dialog", { name: PANELS_LABELS.pivot });
     expect(noteTexts()).toEqual([]);
 
-    await user.click(
-      screen.getByRole("button", {
-        name: PANELS_LABELS.pivotFieldMenu("Team"),
-      }),
-    );
-    await user.click(
-      await screen.findByRole("menuitem", { name: PANELS_LABELS.addToRows }),
-    );
+    await moveTeamToRows();
 
     await waitFor(() => expect(noteTexts()).toEqual([ONE_IGNORED]));
-    const moved = PANELS_LABELS.pivotFieldMoved(
-      "Team",
-      PANELS_LABELS.pivotRows,
-      1,
-    );
-    expect(spoken()).toBe(`${moved}. ${ONE_IGNORED}`);
+    expect(spoken()).toBe(TEAM_MOVED);
+    expect(spokenNote()).toBe(ONE_IGNORED);
   });
 
-  it("follows the row count of a search that comes with the rule", () => {
+  it("leaves the text of a moved field if the app passes the pivotModel back later", async () => {
+    function LateSales() {
+      const [model, setModel] = useState<PivotModel>({ ...BY_TEAM, rows: [] });
+      return (
+        <DataTable<Sale>
+          label="Sales"
+          rows={SALES}
+          columns={COLUMNS}
+          layout="table"
+          showToolbar
+          pivotActive
+          pivotModel={model}
+          onPivotModelChange={(next) => {
+            setTimeout(() => setModel(next), 20);
+          }}
+          initialState={{ openPanel: "pivot" }}
+          filterModel={{ items: [TEAM_RULE] }}
+        />
+      );
+    }
+    render(<LateSales />);
+
+    await moveTeamToRows();
+
+    await waitFor(() => expect(noteTexts()).toEqual([ONE_IGNORED]));
+    expect(spoken()).toBe(TEAM_MOVED);
+    expect(spokenNote()).toBe(ONE_IGNORED);
+  });
+
+  it("stays if the text for an empty result comes after it", () => {
+    const { api } = renderSales({ pivotActive: true });
+
+    act(() =>
+      api().setFilterModel({
+        items: [TEAM_RULE],
+        quickFilterValues: ["purple"],
+      }),
+    );
+
+    expect(spoken()).toBe(ROWS_LABELS.noResults);
+    expect(spokenNote()).toBe(ONE_IGNORED);
+  });
+
+  it("leaves the row count of a search that comes with the rule", () => {
     const { api } = renderSales({ pivotActive: true });
     expect(spoken()).toBe("");
 
@@ -749,10 +922,11 @@ describe("the note after a text of the same moment", () => {
       api().setFilterModel({ items: [TEAM_RULE], quickFilterValues: ["red"] }),
     );
 
-    expect(spoken()).toBe("2 of 3 rows. The pivot ignores 1 filter");
+    expect(spoken()).toBe("2 of 3 rows");
+    expect(spokenNote()).toBe(ONE_IGNORED);
   });
 
-  it("follows the range of the page that the pivot opens", () => {
+  it("leaves the range of the page that the pivot opens", () => {
     const { api } = renderSales({
       // The rule leaves four rows on two pages. The pivot has the two teams on one page.
       rows: [
@@ -778,7 +952,8 @@ describe("the note after a text of the same moment", () => {
       count: 2,
       estimated: null,
     });
-    expect(spoken()).toBe(`${range}. ${ONE_IGNORED}`);
+    expect(spoken()).toBe(range);
+    expect(spokenNote()).toBe(ONE_IGNORED);
   });
 
   it("does not bring back a text of an earlier moment", async () => {
@@ -789,7 +964,8 @@ describe("the note after a text of the same moment", () => {
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
     act(() => api().setPivotActive(true));
 
-    expect(spoken()).toBe(ONE_IGNORED);
+    expect(spokenNote()).toBe(ONE_IGNORED);
+    expect(spoken()).toBe(SHELL_LABELS.sortedBy("Team", "asc"));
   });
 });
 
@@ -864,6 +1040,7 @@ describe("the note with localeText of the app", () => {
     expect(noteTexts()).toEqual([]);
     expect(summaryText()).toBe("Ignored: 1");
     expect(spoken()).toBe("");
+    expect(spokenNote()).toBe("");
   });
 });
 

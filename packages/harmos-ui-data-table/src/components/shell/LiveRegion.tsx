@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-import { useTable } from "../../core/table-context";
+import { useTable, useTableValue } from "../../core/table-context";
 import { type SortItem, type SortModel } from "../../features/sorting/types";
+import selectIgnoredRuleCount from "../toolbar/select-ignored-rule-count";
 import { useShell } from "./shell-context";
 import useCountAnnouncements from "./use-count-announcements";
 import useLabels from "./use-labels";
@@ -23,7 +24,28 @@ function getChange(
   return gone == null ? null : { field: gone.field, sort: null };
 }
 
-/** The element that a screen reader watches. It also says each new sort, selected count and page. */
+/**
+ * Says how many filters a pivot ignores after each change of the number. `announce` replaces its last
+ * text, so this one has an element of its own and stays beside the text of the action that caused it.
+ */
+function IgnoredFiltersRegion() {
+  const { ignoredFilters } = useLabels();
+  const count = useTableValue(selectIgnoredRuleCount);
+  // Empty until the first change, because a screen reader can miss a text that comes with its element.
+  const [startCount, setStartCount] = useState<number | null>(count);
+  if (startCount != null && startCount !== count) setStartCount(null);
+  const hasText = startCount == null && count > 0;
+  return (
+    <div aria-live="polite" className="sr-only">
+      {hasText ? ignoredFilters(count) : null}
+    </div>
+  );
+}
+
+/**
+ * The elements that a screen reader watches. The first one holds each text of `announce`, and also
+ * says each new sort, selected count and page.
+ */
 export default function LiveRegion() {
   const { api, events } = useTable();
   const { announce, liveRegionRef } = useShell();
@@ -41,5 +63,10 @@ export default function LiveRegion() {
     });
   }, [api, events, announce, sortedBy]);
 
-  return <div ref={liveRegionRef} aria-live="polite" className="sr-only" />;
+  return (
+    <>
+      <div ref={liveRegionRef} aria-live="polite" className="sr-only" />
+      <IgnoredFiltersRegion />
+    </>
+  );
 }

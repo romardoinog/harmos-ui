@@ -57,28 +57,16 @@ export default function ShellProvider({ children }: { children: ReactNode }) {
   if (!isSameObject(slots, nextSlots)) setSlots(nextSlots);
 
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
-  // The text of this moment. An addition never lands here, so a second one replaces the first.
-  const freshTextRef = useRef("");
   const shell = useMemo(
     () => ({
       slots,
       liveRegionRef,
-      announce(text: string, isAddition = false) {
+      announce(text: string) {
         const region = liveRegionRef.current;
         if (region == null) return;
-        let spoken = text;
-        if (!isAddition) {
-          freshTextRef.current = text;
-          // The timer runs after React has drawn the change and run its effects.
-          setTimeout(() => {
-            if (freshTextRef.current === text) freshTextRef.current = "";
-          });
-        } else if (freshTextRef.current !== "") {
-          spoken = `${freshTextRef.current}. ${text}`;
-        }
         // The same text again is no change, and a screen reader would stay silent.
-        const isRepeated = region.textContent === spoken;
-        region.textContent = isRepeated ? `${spoken}\u00a0` : spoken;
+        const isRepeated = region.textContent === text;
+        region.textContent = isRepeated ? `${text}\u00a0` : text;
       },
     }),
     [slots],
