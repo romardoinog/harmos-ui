@@ -9,6 +9,21 @@ import isSameObject from "./is-same-object";
 import { ShellContext } from "./shell-context";
 import useTableProps from "./use-table-props";
 
+/** Picks the props that a variant of the theme can match. An object or a function matches none. */
+function getPlainProps(props: object) {
+  const plainProps: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    ) {
+      plainProps[key] = value;
+    }
+  }
+  return plainProps;
+}
+
 /** Gives the parts of the table their classes and the way to speak to a screen reader. */
 export default function ShellProvider({ children }: { children: ReactNode }) {
   const { className, classes, loading = false, ...props } = useTableProps();
@@ -25,6 +40,8 @@ export default function ShellProvider({ children }: { children: ReactNode }) {
     DATA_TABLE_STYLES,
     { className, classes },
     {
+      // The values that the table computes win over the props.
+      ...getPlainProps(props),
       density,
       layout,
       loading,
