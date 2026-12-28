@@ -85,7 +85,8 @@ export interface DataTableColumn<Row extends object = object>
   ): unknown;
   /**
    * Turns the value into the shown text. The search uses it. It also runs for an empty cell, with
-   * null, and `row` is an empty object in a group, a total or a row of a pivot.
+   * null, and `row` is an empty object in a group, a total or a row of a pivot. If it throws there,
+   * the table shows the text that the value has without it.
    */
   valueFormatter?(
     value: unknown,
