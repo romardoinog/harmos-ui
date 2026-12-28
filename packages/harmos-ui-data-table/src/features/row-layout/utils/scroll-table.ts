@@ -4,6 +4,7 @@ import getScrollArea from "../../../core/utils/get-scroll-area";
 import getStickyHeight from "../../../core/utils/get-sticky-height";
 import showsCards from "../../../core/utils/shows-cards";
 import { type RowLayoutApi } from "../types";
+import { selectPanelHeights } from "./select-row-positions";
 
 type ScrollPosition = ReturnType<RowLayoutApi["getScrollPosition"]>;
 
@@ -72,14 +73,25 @@ function scrollsWithPage({ elements: { viewport }, store }: Table): boolean {
   return clientHeight > 0 && scrollHeight <= clientHeight;
 }
 
+/** Returns the place of a row of the page without its detail panel. Null if there is no such row. */
+function getRowPlace(table: Table, indexOnPage: number) {
+  const { tops, heights } = table.selectors.rowPositions();
+  const from = tops[indexOnPage];
+  const height = heights[indexOnPage];
+  const id = table.selectors.pageRowIds()[indexOnPage];
+  if (from === undefined || height === undefined || id === undefined) {
+    return null;
+  }
+  // With a panel higher than the view, a row that is in view already would jump to the top.
+  return { from, height: height - (selectPanelHeights(table).get(id) ?? 0) };
+}
+
 /** Scrolls what is around the table until a row is in view. Returns false if nothing moved. */
 function scrollPageToRow(table: Table, indexOnPage: number): boolean {
-  const { tops, heights } = table.selectors.rowPositions();
-  const from = tops[indexOnPage] ?? null;
-  const height = heights[indexOnPage] ?? null;
+  const place = getRowPlace(table, indexOnPage);
   const { rows, viewport } = table.elements;
-  if (from == null || height == null || rows == null) return false;
-  if (viewport == null) return false;
+  if (place == null || rows == null || viewport == null) return false;
+  const { from, height } = place;
   const area = getScrollArea(viewport);
   const position = area.top - rows.getBoundingClientRect().top;
   const next = getScrollInto(position, area.bottom - area.top, from, height);
@@ -149,14 +161,12 @@ function getHeightAboveCards(table: Table): number {
 
 /** Returns the distance that brings a row of the page into view. Null if there is no such row. */
 function getTopOfRow(table: Table, indexOnPage: number): number | null {
-  const { tops, heights } = table.selectors.rowPositions();
-  const from = tops[indexOnPage] ?? null;
-  const height = heights[indexOnPage] ?? null;
+  const place = getRowPlace(table, indexOnPage);
   const { scrollTop, viewportHeight } = table.store.getState();
-  if (from == null || height == null || viewportHeight === 0) return null;
+  if (place == null || viewportHeight === 0) return null;
   const windowSize = viewportHeight - getStickyHeight(table);
-  const top = getHeightAboveCards(table) + from;
-  return getScrollInto(scrollTop, windowSize, top, height);
+  const top = getHeightAboveCards(table) + place.from;
+  return getScrollInto(scrollTop, windowSize, top, place.height);
 }
 
 /** Returns the distance that brings a column into view. Null if it is always there, or unknown. */

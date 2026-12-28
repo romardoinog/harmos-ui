@@ -10,7 +10,7 @@ import selectRowSizes, { type RowSizes } from "./select-row-sizes";
 const NO_IDS: ReadonlySet<RowId> = new Set();
 
 /** Returns the height of each open detail panel. */
-const selectPanelHeights = createSelector(
+export const selectPanelHeights = createSelector(
   (table: Table) => {
     const { getDetailPanelContent, getDetailPanelHeight } =
       table.store.getProps();
