@@ -1,6 +1,6 @@
 # Harmos UI
 
-A React design system, styled with Tailwind CSS. They work in the browser of a phone and of a computer.
+A React design system, styled with Tailwind CSS. Its components work in the browser of a phone and of a computer.
 
 The package is `@romardoinog/harmos-ui`. It is private.
 
