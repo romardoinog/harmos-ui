@@ -55,8 +55,11 @@ export function createAnyOfOperator<Key extends string | number>(
   });
 }
 
+/** Whether a cell shows no value. A failed calculation or date (`NaN`) counts as empty too. */
 function isEmptyCell(cell: unknown) {
-  return cell == null || cell === "" || (Array.isArray(cell) && !cell.length);
+  if (cell == null || cell === "" || Number.isNaN(cell)) return true;
+  if (cell instanceof Date) return Number.isNaN(cell.getTime());
+  return Array.isArray(cell) && cell.length === 0;
 }
 
 /** The operators that need no value. */
