@@ -129,14 +129,14 @@ function RowCells({ id, node }: { id: RowId; node: RowNode }) {
     );
   }
 
-  const checkPlace =
-    listField == null
-      ? null
-      : places.find(({ field }) => field === CHECK_FIELD);
   let shownPlaces = isCards
     ? cardPlaces
     : getCellPlaces(table, id, places, spans);
-  if (listField != null) shownPlaces = checkPlace == null ? [] : [checkPlace];
+  if (listField != null) {
+    const checkPlace = places.find(({ field }) => field === CHECK_FIELD);
+    // The list view leaves out the handle before the checkbox, so the checkbox comes first.
+    shownPlaces = checkPlace == null ? [] : [{ ...checkPlace, index: 0 }];
+  }
   const hasColumns = !isCards && listField == null;
   return (
     <>
