@@ -30,7 +30,10 @@ export const Route = createRootRoute({
       },
       { name: "description", content: "The documentation of Harmos UI." },
     ],
-    links: [{ rel: "stylesheet", href: styles }],
+    links: [
+      { rel: "stylesheet", href: styles },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+    ],
     scripts: [{ children: MODE_SCRIPT }],
   }),
   shellComponent: RootDocument,
