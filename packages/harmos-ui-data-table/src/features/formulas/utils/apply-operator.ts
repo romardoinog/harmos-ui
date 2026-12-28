@@ -4,6 +4,7 @@ import {
   compareValues,
   createFormulaError,
   isFormulaError,
+  toFinite,
   toNumber,
   toText,
 } from "./formula-values";
@@ -107,7 +108,7 @@ export default function applyOperator(
       const a = toNumber(left);
       if (isFormulaError(a)) return a;
       const b = toNumber(right);
-      return isFormulaError(b) ? b : calculate(operator, a, b);
+      return isFormulaError(b) ? b : toFinite(calculate(operator, a, b));
     }
   }
 }

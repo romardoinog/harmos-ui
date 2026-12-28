@@ -21,6 +21,7 @@ import {
   isFormulaError,
   isFormulaRange,
   toBoolean,
+  toFinite,
   toNumber,
   toScalar,
   toText,
@@ -96,7 +97,7 @@ function applyFunction(
   context: FormulaContext,
 ): FormulaScalar | FormulaError {
   try {
-    return toScalar(definition.apply(args, context));
+    return toFinite(toScalar(definition.apply(args, context)));
   } catch (error) {
     if (error instanceof FormulaPause) throw error;
     const reason = error instanceof Error ? error.message : String(error);
@@ -173,12 +174,12 @@ function evaluateNode(node: FormulaNode, scope: FormulaScope): FormulaArgument {
   }
 }
 
-/** Computes a parsed formula. The result is never `NaN` or `Infinity`. */
+/** Computes a parsed formula. The result is never `NaN`, `Infinity` or `-0`. */
 export default function evaluateFormula(
   root: FormulaNode,
   scope: FormulaScope,
 ): FormulaScalar | FormulaError {
-  const value = evaluateScalar(root, scope);
-  if (typeof value !== "number" || Number.isFinite(value)) return value;
-  return createFormulaError("#VALUE!", "The result is not a number.");
+  const value = toFinite(evaluateScalar(root, scope));
+  // `=-a` of 0 is -0, which a number format shows with its sign.
+  return value === 0 ? 0 : value;
 }

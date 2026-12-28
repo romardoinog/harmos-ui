@@ -109,6 +109,14 @@ export function compareValues(a: FormulaScalar, b: FormulaScalar): number {
   return left.key < right.key ? -1 : 1;
 }
 
+/** Turns `NaN` and `Infinity` into an error, so no later step joins or compares them. */
+export function toFinite(
+  value: FormulaScalar | FormulaError,
+): FormulaScalar | FormulaError {
+  if (typeof value !== "number" || Number.isFinite(value)) return value;
+  return createFormulaError("#VALUE!", "The result is not a number.");
+}
+
 /** Turns the value of a cell of the app into one that a formula can use. */
 export function toScalar(value: unknown): FormulaScalar | FormulaError {
   if (value === null || value === undefined) return null;
