@@ -29,6 +29,10 @@ const PAGE_TYPES = [
   "DataTableEvents",
 ] as const;
 const OUTPUT = new URL("../src/generated/", import.meta.url);
+/** The components that `createTheme` knows by another name than the one of their export. */
+const THEME_NAMES: Readonly<Record<string, string>> = {
+  SnackbarProvider: "Snackbar",
+};
 
 /** An export of a package that a person can call or render. */
 interface Export {
@@ -102,6 +106,7 @@ function getComponent(
   themeNames: ReadonlySet<string>,
 ): ApiComponent {
   const [parameter] = signature.getParameters();
+  const themeName = THEME_NAMES[name] ?? name;
   const { own, elements, parts } = listProps(checker, parameter ?? null);
   const defaults = getDefaults(symbol);
   const props = own.map(
@@ -129,7 +134,7 @@ function getComponent(
     looks: own
       .map((prop) => getLook(checker, prop.symbol))
       .filter((look) => look != null),
-    isInTheme: themeNames.has(name),
+    themeName: themeNames.has(themeName) ? themeName : null,
   };
 }
 

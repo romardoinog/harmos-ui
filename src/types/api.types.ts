@@ -38,8 +38,8 @@ export interface ApiComponent {
   /** The keys of `classes`. */
   parts: ReadonlyArray<string>;
   looks: ReadonlyArray<ApiLook>;
-  /** Whether `createTheme` can change the component by its name. */
-  isInTheme: boolean;
+  /** The name that `createTheme` knows, or null if the theme cannot change the component. */
+  themeName: string | null;
 }
 
 /** A hook or a function of the packages. */

@@ -10,8 +10,8 @@ import CodeBlock from "../molecules/CodeBlock";
 import PropList from "../molecules/PropList";
 
 function ThemeNote({ component }: { component: ApiComponent }) {
-  const { name, parts, isInTheme } = component;
-  if (!isInTheme) {
+  const { themeName, parts } = component;
+  if (themeName == null) {
     return (
       <Typography variant="body2" color="muted">
         The theme has no entry for it, because it has no look of its own.
@@ -28,7 +28,7 @@ function ThemeNote({ component }: { component: ApiComponent }) {
       </div>
       <Typography variant="body2" color="muted">
         <InlineText
-          text={`Change every \`${name}\` from the theme. The classes here are only a sample.`}
+          text={`Change every \`${themeName}\` from the theme. The classes here are only a sample.`}
         />
       </Typography>
       <CodeBlock code={getThemeCode(component)} />

@@ -16,12 +16,12 @@ function getSampleLook({ looks, props }: ApiComponent): string | null {
 
 /** Writes the `createTheme` call that changes a component, with its own parts and looks. */
 export function getThemeCode(component: ApiComponent): string {
-  const { name, parts } = component;
+  const { name, themeName, parts } = component;
   const look = getSampleLook(component);
   const lines: Array<string> = [
     "const theme = createTheme({",
     "  components: {",
-    `    ${name}: {`,
+    `    ${themeName ?? name}: {`,
   ];
   if (look != null) lines.push(`      defaultProps: { ${look} },`);
   const [part = "root"] = parts;
