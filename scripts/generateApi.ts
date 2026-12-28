@@ -7,9 +7,10 @@ import {
   type ApiProp,
   type ApiType,
 } from "../src/types/api.types";
+import { type ComponentDoc, type DataTableDoc } from "../src/types/docs.types";
 import { getDefaults } from "./getDefaults";
 import { readExportedType } from "./readExportedType";
-import { findWrongNames, readPages } from "./readPages";
+import { findWrongExports, findWrongNames, readPages } from "./readPages";
 import { getJoinedType, getLook, listProps, readDocs } from "./readTypes";
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -28,11 +29,11 @@ const PAGE_TYPES = [
   "DataTableApi",
   "DataTableEvents",
 ] as const;
-const OUTPUT = new URL("../src/generated/", import.meta.url);
 /** The components that `createTheme` knows by another name than the one of their export. */
 const THEME_NAMES: Readonly<Record<string, string>> = {
   SnackbarProvider: "Snackbar",
 };
+const OUTPUT = new URL("../src/generated/", import.meta.url);
 
 /** An export of a package that a person can call or render. */
 interface Export {
@@ -105,8 +106,8 @@ function getComponent(
   { name, packageName, symbol, signature }: Export,
   themeNames: ReadonlySet<string>,
 ): ApiComponent {
-  const [parameter] = signature.getParameters();
   const themeName = THEME_NAMES[name] ?? name;
+  const [parameter] = signature.getParameters();
   const { own, elements, parts } = listProps(checker, parameter ?? null);
   const defaults = getDefaults(symbol);
   const props = own.map(
@@ -188,13 +189,31 @@ for (const { name, file } of entries) {
   }
 }
 
-const pages = await readPages();
+const [componentPages, dataTablePages] = await Promise.all([
+  readPages<ComponentDoc>("components"),
+  readPages<DataTableDoc>("data-table"),
+]);
 const types = getTypes([
   ...PAGE_TYPES,
-  ...pages.flatMap((page) => page.types ?? []),
+  ...dataTablePages.flatMap((page) => page.types ?? []),
 ]);
 const api: Api = { components, functions, types };
-const wrongNames = findWrongNames(pages, api);
+const knownThemeNames = new Set(
+  Object.values(components).map(({ themeName }) => themeName),
+);
+const wrongNames = [
+  ...PAGE_TYPES.filter((name) => types[name] == null).map(
+    (name) => `The data table has no exported type "${name}".`,
+  ),
+  ...[...themeNames]
+    .filter((name) => !knownThemeNames.has(name))
+    .map(
+      (name) =>
+        `No component has the theme name "${name}". Add it to THEME_NAMES in scripts/generateApi.ts.`,
+    ),
+  ...findWrongExports([...componentPages, ...dataTablePages], api),
+  ...findWrongNames(dataTablePages, api),
+];
 if (wrongNames.length > 0) {
   console.error(wrongNames.join("\n"));
   process.exit(1);
