@@ -1,5 +1,9 @@
 import { renderToString } from "react-dom/server";
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { DATA_TABLE_GROUPS, GROUPS } from "../constants/groups";
@@ -387,6 +391,54 @@ describe("the menu of the docs pages", () => {
       expect(holdsDataTableLinks).toBe(expanded === "true");
     },
   );
+
+  it("marks the menu entry of /data-table/sorting/ as current when the address ends with a slash", async () => {
+    // On a static host, a page opens in the browser with a slash at the end of its address.
+    // Preserving the slash keeps it in `location.pathname` during a server render too.
+    const router = createRouter({
+      ...getRouter().options,
+      history: createMemoryHistory({
+        initialEntries: ["/data-table/sorting/"],
+      }),
+      trailingSlash: "preserve",
+    });
+    await router.load();
+    expect(router.state.location.pathname).toBe("/data-table/sorting/");
+
+    const withSlash = getMenus(
+      renderToString(<RouterProvider router={router} />),
+    )[0];
+    const withoutSlash = getMenus(await renderPage("/data-table/sorting"))[0];
+
+    expect(withSlash).toBeDefined();
+    expect(withoutSlash).toBeDefined();
+    if (withSlash == null || withoutSlash == null) return;
+
+    const category = getButtons(withSlash).find(
+      ({ text }) => text === "Data table",
+    );
+    expect(category?.openTag).toContain('aria-expanded="true"');
+
+    const links = Array.from(
+      withSlash.matchAll(/<a\b[^>]*>/g),
+      (match) => match[0],
+    );
+    const currentLinks = links
+      .filter((tag) => tag.includes('aria-current="page"'))
+      .map((tag) => tag.match(/\bhref="([^"]*)"/)?.[1]);
+    expect(currentLinks).toEqual(["/data-table/sorting"]);
+
+    const sortingTag = links.find((tag) =>
+      tag.includes('href="/data-table/sorting"'),
+    );
+    const expectedTag = Array.from(
+      withoutSlash.matchAll(/<a\b[^>]*>/g),
+      (match) => match[0],
+    ).find((tag) => tag.includes('href="/data-table/sorting"'));
+
+    expect(sortingTag).toBeDefined();
+    expect(sortingTag).toBe(expectedTag);
+  });
 });
 
 /** Returns the HTML of `<main>`, or an empty string if missing. */
