@@ -43,9 +43,9 @@ const renderShortBlock = () => {
   );
 };
 
-const pressCopy = async () => {
+const pressCopy = async (name = "Copy the code") => {
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Copy the code" }));
+    fireEvent.click(screen.getByRole("button", { name }));
   });
 };
 
@@ -73,6 +73,31 @@ describe("the copy button of a block of code", () => {
     await pressCopy();
 
     expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1499);
+    });
+
+    expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    expect(screen.getByRole("button", { name: "Copy the code" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+  });
+
+  it("stays named Copied for 1500 ms after the last press", async () => {
+    stubClipboard(async () => {});
+    renderShortBlock();
+    vi.useFakeTimers();
+
+    await pressCopy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    await pressCopy("Copied");
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1499);

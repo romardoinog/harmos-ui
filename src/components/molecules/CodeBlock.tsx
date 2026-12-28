@@ -6,6 +6,7 @@ import {
   useSnackbar,
 } from "@romardoinog/harmos-ui";
 
+import useCopied from "../../hooks/useCopied";
 import { type CodeToken, getCodeLines } from "../../utils/getCodeLines";
 
 import { Check, Copy } from "lucide-react";
@@ -22,13 +23,12 @@ const TOKEN_CLASSES: Readonly<Record<string, string>> = {
 };
 
 function CopyButton({ code }: { code: string }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { isCopied, showCopied } = useCopied();
   const { enqueueSnackbar } = useSnackbar();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 1500);
+      showCopied();
     } catch {
       enqueueSnackbar({
         message:

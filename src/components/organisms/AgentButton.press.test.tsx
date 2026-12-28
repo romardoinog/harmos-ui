@@ -167,6 +167,42 @@ describe("the button that copies the prompt of a page", () => {
     expect(fetch).toHaveBeenCalledWith("/guides/installation.md");
   });
 
+  it("stays named Copied for 1500 ms after the last press", async () => {
+    stubFetch(async () => textResponse(200, MARKDOWN));
+    const written = stubWorkingClipboard();
+    await openPage("/components/badge");
+    vi.useFakeTimers();
+
+    await press(getButton("Copy as prompt"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    await press(getButton("Copied"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(written).toHaveLength(2);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1499);
+    });
+
+    expect(getButton("Copied")).toBeDefined();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    expect(getButton("Copy as prompt")).toBeDefined();
+    expect(
+      within(getGroup()).queryByRole("button", { name: "Copied" }),
+    ).toBeNull();
+  });
+
   it("tells to copy the text by hand if only the copy fails", async () => {
     stubFetch(async () => textResponse(200, MARKDOWN));
     stubClipboard(async () => {

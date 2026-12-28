@@ -8,6 +8,7 @@ import {
 } from "@romardoinog/harmos-ui";
 import { trimPathRight, useMatch } from "@tanstack/react-router";
 
+import useCopied from "../../hooks/useCopied";
 import { getPagePrompt } from "../../utils/getPagePrompt";
 
 import { Check, ChevronDown, Copy, ExternalLink, FileText } from "lucide-react";
@@ -75,7 +76,7 @@ function useMarkdownPath(): string {
 
 /** Copies the prompt of a page and tells the person about a failure. `copy` returns whether it worked. */
 function usePromptCopy(path: string, title: string) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { isCopied, showCopied } = useCopied();
   const { enqueueSnackbar } = useSnackbar();
   const copy = async (): Promise<boolean> => {
     const message = await copyPrompt(loadPrompt(path, title));
@@ -83,8 +84,7 @@ function usePromptCopy(path: string, title: string) {
       enqueueSnackbar({ message, severity: "error" });
       return false;
     }
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 1500);
+    showCopied();
     return true;
   };
   return { isCopied, copy };
