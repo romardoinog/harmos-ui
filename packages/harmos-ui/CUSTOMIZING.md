@@ -12,7 +12,7 @@ An app changes the look of Harmos UI from the outside. It never edits a componen
 | Add a colour, for example `brand` | a CSS class and a type | [4](#4-a-new-colour) |
 | Change one single use | `className` or `classes` | [5](#5-one-single-use) |
 | Give one page another theme | a second `ThemeProvider` | [6](#6-another-theme-for-one-part) |
-| Add your own component to the theme | `createStyles` | [7](#7-your-own-component) |
+| Give a part an entirely different look, or add a new part | your own component with `createStyles` | [7](#7-your-own-component) |
 
 If two places set the same thing, the stronger one wins. From weak to strong:
 

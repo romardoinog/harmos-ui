@@ -1,6 +1,8 @@
 # Harmos UI
 
-A React design system, styled with Tailwind CSS. Its components work in the browser of a phone and of a computer.
+A design system for React, built on Base UI and Tailwind CSS. Its components work in the browser of a phone and of a computer.
+
+The components and the theme hold the class names, so the screens of an app stay short. A small change of the look is an edit of a prop, a CSS variable or the theme. For an entirely different look, the app writes its own component with `createStyles`, and a screen uses it by its name.
 
 The package is `@romardoinog/harmos-ui`. It is private.
 

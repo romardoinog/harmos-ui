@@ -1,6 +1,6 @@
 # Harmos UI for AI agents
 
-Harmos UI is a design system that any AI agent can understand and use. It is a set of React components, styled with Tailwind CSS. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
+Harmos UI is a design system that any AI agent can understand and use. It is a set of React components, built on Base UI and Tailwind CSS. The components and the theme hold the class names, so a screen stays short and a new look is a small edit. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
 
 ## Set up the app once
 
@@ -41,7 +41,7 @@ Before you style anything, take the first step that works:
 2. **Use its props:** `variant`, `color` and `size`.
 3. **Change the theme** if every use must look different.
 4. **Add a variant** to the theme if the same look appears on more than one screen.
-5. **Write an own component** with `createStyles` if the app needs a part that Harmos UI lacks.
+5. **Write an own component** with `createStyles` if the app needs a part that Harmos UI lacks, or if a part must look entirely different. Don't replace the look of a component with a long `className`.
 6. **Use `className`** only for place and layout, never for the look.
 
 | Allowed in `className` | Belongs in the theme |
