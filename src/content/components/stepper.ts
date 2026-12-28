@@ -21,7 +21,7 @@ export default {
     {
       file: "States",
       title: "Optional and error",
-      text: "`optional` adds a second line below the title. `error` marks a step that a person must correct. A screen reader says “Done” or “Error” before the title of such a step. For another language, set `doneLabel` and `errorLabel`.",
+      text: "`optional` adds a second line below the title. `error` marks a step that a person must correct. A screen reader says “Error” before the title of such a step, and “Done” before the title of a finished one. For another language, set `doneLabel` and `errorLabel`.",
     },
     {
       file: "Colours",
