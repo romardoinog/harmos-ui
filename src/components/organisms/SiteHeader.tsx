@@ -77,8 +77,13 @@ const HEADER_LINKS: ReadonlyArray<HeaderLink> = [
   },
   {
     title: "Components",
-    paths: ["/components", "/data-table"],
+    paths: ["/components"],
     link: <Link to="/components" activeOptions={{ exact: true }} />,
+  },
+  {
+    title: "Data table",
+    paths: ["/data-table"],
+    link: <Link to="/data-table" activeOptions={{ exact: true }} />,
   },
 ];
 

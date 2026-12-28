@@ -382,7 +382,7 @@ function getAppBar(html: string): string | null {
 
 describe("the header section links", () => {
   it.each(["/", "/data-table/sorting"])(
-    "holds exactly Guides, then Components, in the main nav on %s",
+    "holds Guides, Components and Data table, in that order, in the main nav on %s",
     async (path) => {
       const nav = getMainNav(await renderPage(path));
 
@@ -392,35 +392,102 @@ describe("the header section links", () => {
       expect(getLinks(nav)).toEqual([
         { href: "/guides/installation", text: "Guides" },
         { href: "/components", text: "Components" },
+        { href: "/data-table", text: "Data table" },
       ]);
     },
   );
 
   it.each([
-    { path: "/components", current: ["/components"] },
-    { path: "/components/button", current: ["/components"] },
-    { path: "/data-table", current: ["/components"] },
-    { path: "/data-table/sorting", current: ["/components"] },
-    { path: "/guides/theme", current: ["/guides/installation"] },
-    { path: "/", current: [] },
-    { path: "/no-such-page", current: [] },
-  ])(
-    "marks $current as current in the main nav on $path",
-    async ({ path, current }) => {
-      const nav = getMainNav(await renderPage(path));
+    {
+      path: "/components",
+      label: "Components as page",
+      current: [{ href: "/components", value: "page" }],
+    },
+    {
+      path: "/components/button",
+      label: "Components as true",
+      current: [{ href: "/components", value: "true" }],
+    },
+    {
+      path: "/data-table",
+      label: "Data table as page",
+      current: [{ href: "/data-table", value: "page" }],
+    },
+    {
+      path: "/data-table/sorting",
+      label: "Data table as true",
+      current: [{ href: "/data-table", value: "true" }],
+    },
+    {
+      path: "/data-table/agent-guide",
+      label: "Data table as true",
+      current: [{ href: "/data-table", value: "true" }],
+    },
+    {
+      path: "/guides/installation",
+      label: "Guides as page",
+      current: [{ href: "/guides/installation", value: "page" }],
+    },
+    {
+      path: "/guides/theme",
+      label: "Guides as true",
+      current: [{ href: "/guides/installation", value: "true" }],
+    },
+    {
+      path: "/guides/agent-guide",
+      label: "Guides as true",
+      current: [{ href: "/guides/installation", value: "true" }],
+    },
+    { path: "/", label: "no link", current: [] },
+    { path: "/no-such-page", label: "no link", current: [] },
+    {
+      path: "/data-table/no-such-page",
+      label: "Data table as true",
+      current: [{ href: "/data-table", value: "true" }],
+    },
+    { path: "/data-table/no/such/page", label: "no link", current: [] },
+    {
+      path: "/components/no-such-page",
+      label: "Components as true",
+      current: [{ href: "/components", value: "true" }],
+    },
+    {
+      path: "/guides/no-such-page",
+      label: "Guides as true",
+      current: [{ href: "/guides/installation", value: "true" }],
+    },
+  ])("marks $label in the main nav on $path", async ({ path, current }) => {
+    const nav = getMainNav(await renderPage(path));
 
+    expect(nav).not.toBeNull();
+    if (nav == null) return;
+
+    const links = Array.from(nav.matchAll(/<a\b[^>]*>/g), (match) => match[0]);
+    expect(links.length).toBeGreaterThan(0);
+    const marked = links
+      .filter((tag) => tag.includes("aria-current"))
+      .map((tag) => ({
+        href: tag.match(/\bhref="([^"]*)"/)?.[1],
+        value: tag.match(/\baria-current="([^"]*)"/)?.[1],
+      }));
+    expect(marked).toEqual(current);
+  });
+
+  it.each(["/", "/components", "/data-table"])(
+    "renders no dropdown in the header on %s",
+    async (path) => {
+      const appBar = getAppBar(await renderPage(path));
+
+      expect(appBar).not.toBeNull();
+      if (appBar == null) return;
+
+      expect(appBar).not.toContain("aria-haspopup");
+      expect(appBar).not.toContain("<select");
+      expect(appBar).not.toContain("choose a package");
+      const nav = getMainNav(appBar);
       expect(nav).not.toBeNull();
       if (nav == null) return;
-
-      const links = Array.from(
-        nav.matchAll(/<a\b[^>]*>/g),
-        (match) => match[0],
-      );
-      expect(links.length).toBeGreaterThan(0);
-      const marked = links
-        .filter((tag) => tag.includes("aria-current"))
-        .map((tag) => tag.match(/\bhref="([^"]*)"/)?.[1]);
-      expect(marked).toEqual(current);
+      expect(getButtons(nav)).toEqual([]);
     },
   );
 
