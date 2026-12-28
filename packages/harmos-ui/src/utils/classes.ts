@@ -11,6 +11,13 @@ export const FOCUS_RING =
 export const INNER_FOCUS_RING = `${FOCUS_RING} focus-visible:-outline-offset-(--focus-width)`;
 
 /**
+ * An invisible box around a small control. It makes the target of a finger 44px, and it stays small
+ * for a mouse, so that it does not cover the control beside it.
+ */
+export const TOUCH_AREA =
+  "after:absolute after:-inset-1 pointer-coarse:after:-inset-3";
+
+/**
  * Spreads the button or link of a title over its whole card, with an invisible `after` box. The
  * other buttons of the card then stand beside it in the HTML and not inside it. The card needs
  * `relative isolate`, and its other buttons need `relative z-1`.

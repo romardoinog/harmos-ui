@@ -12,7 +12,8 @@ const styles = createStyles({
   slots: {
     root: "inline-flex max-w-full items-center border border-transparent font-(weight:--label-weight) whitespace-nowrap",
     label: `inline-flex min-w-0 items-center gap-1.5 self-stretch [&>svg]:shrink-0 ${FOCUS_RING}`,
-    delete: `grid size-5 shrink-0 place-items-center rounded-md hover:bg-ink/14 ${FOCUS_RING}`,
+    // Where a finger points, an invisible box makes the target larger than the 20px of the cross.
+    delete: `relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3 grid size-5 shrink-0 place-items-center rounded-md hover:bg-ink/14 ${FOCUS_RING}`,
   },
   variants: {
     variant: {
