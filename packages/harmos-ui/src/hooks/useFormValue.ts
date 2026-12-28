@@ -43,10 +43,11 @@ export default function useFormValue<Value>(
         setState(({ resets }) => ({ own, resets: resets + 1 }));
       });
     };
-    document.addEventListener("reset", handleReset);
+    // The capture phase also gets an event that a handler of the app stops.
+    document.addEventListener("reset", handleReset, true);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("reset", handleReset);
+      document.removeEventListener("reset", handleReset, true);
     };
   }, [elementRef, formId]);
 
