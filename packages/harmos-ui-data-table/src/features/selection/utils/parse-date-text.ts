@@ -12,7 +12,9 @@ function createDate(
   [year, month, day]: [number, number, number],
   [hour, minute, second]: [number, number, number],
 ) {
-  const date = new Date(year, month - 1, day, hour, minute, second);
+  const date = new Date(2000, 0, 1, hour, minute, second);
+  // Not in the constructor, which reads the year 26 as 1926. A date input sends `0026`.
+  date.setFullYear(year, month - 1, day);
   const isSameDay = date.getMonth() === month - 1 && date.getDate() === day;
   return isSameDay && hour < 24 && minute < 60 && second < 60 ? date : null;
 }
@@ -44,7 +46,7 @@ export default function parseDateText(text: string): Date | null {
   SHOWN_ORDER.forEach((type, index) => {
     parts[type] = numbers[index] ?? 0;
   });
-  // `new Date(26, 0)` would be in 1926.
+  // The text that the table shows can have a short year, for example `1/31/26`.
   if (parts.year < 100) parts.year += 2000;
   const [hour = 0, minute = 0, second = 0] = numbers.slice(3);
   return createDate(
