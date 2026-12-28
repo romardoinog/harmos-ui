@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import {
   type FilterItem,
@@ -19,6 +20,18 @@ function needsValue(operator: FilterOperator) {
 function isEmptyValue(value: unknown) {
   if (Array.isArray(value)) return value.length === 0;
   return value == null || value === "";
+}
+
+/**
+ * Returns the id for a new rule of a column. In the filter panel, a person can move the rule to
+ * another column. The rule keeps its id there, and a second rule with that id would replace it.
+ */
+function getFreeId({ api }: Table, field: string): string {
+  const { items } = api.getFilterModel();
+  // The filter panel counts its ids up, so a text never meets one of them.
+  let id = `header-${field}`;
+  while (items.some((item) => item.id === id)) id += "+";
+  return id;
 }
 
 /** The filter of one column in the row of filters. */
@@ -45,13 +58,13 @@ export default function useHeaderFilter(field: string): HeaderFilter {
     const { items } = table.api.getFilterModel();
     return items.find((item) => item.field === field) ?? null;
   });
+  const newId = useTableValue((table) => getFreeId(table, field));
   const operators = api.getFilterOperators(field);
   const chosen = rule?.operator ?? draftOperator;
   const operator =
     operators.find(({ value }) => value === chosen) ?? operators[0] ?? null;
   const item: FilterItem = rule ?? {
-    // The filter panel counts its ids up, so a text never meets one of them.
-    id: `header-${field}`,
+    id: newId,
     field,
     operator: operator?.value ?? "",
   };
@@ -66,11 +79,13 @@ export default function useHeaderFilter(field: string): HeaderFilter {
 
   function pickOperator(next: FilterOperator) {
     const { value, ...rest } = item;
-    // `isAnyOf` holds a list, and the other operators hold one value.
+    // An own input can hold a value of any shape. `isAnyOf` holds a list, and the other operators of
+    // the table hold one value.
     const keepsValue =
       operator != null &&
       needsValue(operator) &&
       needsValue(next) &&
+      operator.InputComponent === next.InputComponent &&
       (operator.value === "isAnyOf") === (next.value === "isAnyOf");
     const base = { ...rest, operator: next.value };
     apply(keepsValue ? { ...base, value } : base, next);
