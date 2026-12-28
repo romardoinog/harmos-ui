@@ -28,7 +28,11 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "description", content: "The documentation of Harmos UI." },
+      {
+        name: "description",
+        content:
+          "The documentation of Harmos UI, a design system for React, built on Base UI and Tailwind CSS.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: styles },

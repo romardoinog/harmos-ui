@@ -1,5 +1,44 @@
 A theme changes every component from one place. You never edit a component file.
 
+## How the parts work together
+
+Each layer has one job, so a change of the look stays in one layer.
+
+| Layer        | Its job                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| Base UI      | The behaviour of the interactive components, for example the keyboard and the focus      |
+| Tailwind CSS | The look of each component. The class names are inside the component, not on your screen |
+| The theme    | Your changes to that look, by the name of the component                                  |
+| Your screen  | The components, their props, and class names for place and size, for example `w-full`    |
+
+Without a theme, each screen repeats the class names of a look:
+
+```tsx
+<Button className="rounded-lg border-2 border-dashed border-accent text-accent">
+  Add
+</Button>;
+```
+
+With the look in the theme, the screen names it. [New variants and colours](/guides/variants) shows how to add this variant.
+
+```tsx
+<Button variant="dashed">Add</Button>;
+```
+
+## Pick the smallest change
+
+Take the first row that fits.
+
+| You want                                       | Change                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------ |
+| Another look that the component already has    | The props `variant`, `color` and `size`                                  |
+| Other colours, corners or font everywhere      | The CSS variables, see [Colours and dark mode](/guides/colours)          |
+| Another default or look for one component      | `defaultProps` or `classes` in the theme                                 |
+| A second look for one component                | A variant in the theme, see [New variants and colours](/guides/variants) |
+| An entirely different look, or a new component | A component of your app, see [Your own component](/guides/own-component) |
+
+In the last case, don't replace the look of a component with a long `className`. Write a component with `createStyles`. Its class names are in one file, and a screen uses it by its name.
+
 ## Create a theme
 
 `createTheme` contains the changes for each component. `ThemeProvider` gives them to every component inside it.

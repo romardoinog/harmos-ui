@@ -37,46 +37,49 @@ function Section({
   );
 }
 
+const Intro = () => (
+  <header className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
+    <Typography variant="h1" className="text-balance">
+      Change the theme, and every part follows
+    </Typography>
+    <div className="flex flex-col items-start gap-6">
+      <Typography color="muted">
+        Harmos UI is a design system for React, built on Base UI and Tailwind
+        CSS. The components and the theme hold the class names, so your screens
+        stay short and a new look is a small edit.
+      </Typography>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          variant="contained"
+          size="large"
+          render={<Link to="/guides/$slug" params={{ slug: "installation" }} />}
+        >
+          Install Harmos UI
+        </Button>
+        <Button
+          variant="outlined"
+          size="large"
+          render={<Link to="/components" />}
+        >
+          See the components
+        </Button>
+      </div>
+    </div>
+  </header>
+);
+
 /** The home page: what Harmos UI is, components in use, and the way into both packages. */
 export default function HomeView() {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-24 px-4 pt-14 pb-24 sm:px-8 sm:pt-20">
       <title>Harmos UI</title>
       <div className="flex flex-col gap-12">
-        <header className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <Typography variant="h1" className="text-balance">
-            Change the theme, and every part follows
-          </Typography>
-          <div className="flex flex-col items-start gap-6">
-            <Typography color="muted">
-              Harmos UI is a design system for React. Tailwind CSS styles the
-              components. They work on a phone and on a computer.
-            </Typography>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                variant="contained"
-                size="large"
-                render={
-                  <Link to="/guides/$slug" params={{ slug: "installation" }} />
-                }
-              >
-                Install Harmos UI
-              </Button>
-              <Button
-                variant="outlined"
-                size="large"
-                render={<Link to="/components" />}
-              >
-                See the components
-              </Button>
-            </div>
-          </div>
-        </header>
+        <Intro />
         <ComponentShowcase />
       </div>
       <Section
         title="One place for the look"
-        text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight."
+        text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
         action={
           <Button
             variant="outlined"
