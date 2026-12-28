@@ -30,6 +30,13 @@ export interface MenuProps {
   placement?: Placement;
   /** Keeps the menu closed, and dims its `trigger`. */
   disabled?: boolean;
+  /** The name of the menu for a screen reader. Without it, the menu has the name of its `trigger`. */
+  "aria-label"?: string;
+  /**
+   * The id of the element that names the menu for a screen reader, for example a heading. It wins
+   * over `aria-label`.
+   */
+  "aria-labelledby"?: string;
   children: ReactNode;
   className?: string;
   classes?: SlotClasses<"root">;
@@ -45,6 +52,8 @@ export default function Menu(inProps: MenuProps) {
     anchorEl,
     placement = "bottom-start",
     disabled,
+    "aria-label": label,
+    "aria-labelledby": labelId,
     children,
     className,
     classes,
@@ -81,7 +90,14 @@ export default function Menu(inProps: MenuProps) {
           sideOffset={6}
           className="z-50 outline-none"
         >
-          <BaseMenu.Popup className={slot.root}>{children}</BaseMenu.Popup>
+          <BaseMenu.Popup
+            aria-label={label}
+            // Base UI names the menu after the trigger. An `undefined` here would remove that name.
+            {...(labelId == null ? null : { "aria-labelledby": labelId })}
+            className={slot.root}
+          >
+            {children}
+          </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.Root>

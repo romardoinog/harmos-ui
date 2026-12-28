@@ -109,6 +109,14 @@ describe("Menubar", () => {
     expect(menuButton("File").hasAttribute("data-disabled")).toBe(true);
     expect(menuButton("View").hasAttribute("data-disabled")).toBe(true);
   });
+
+  it("names an open menu after the label of its button", async () => {
+    const user = renderBar();
+
+    await user.click(menuButton("File"));
+
+    expect(await screen.findByRole("menu", { name: "File" })).toBeDefined();
+  });
 });
 
 describe("Menu that is disabled", () => {

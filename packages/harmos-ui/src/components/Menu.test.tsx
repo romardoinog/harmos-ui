@@ -11,7 +11,12 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import Menu, { MenuCheckboxItem, MenuItem, SubMenu } from "./Menu";
+import Menu, {
+  MenuCheckboxItem,
+  MenuItem,
+  type MenuProps,
+  SubMenu,
+} from "./Menu";
 
 afterEach(cleanup);
 
@@ -321,6 +326,96 @@ describe("Menu with a trigger", () => {
 
     await expectClosed();
   });
+});
+
+// JSX accepts any hyphenated attribute. `Pick` makes the type-check require both props on `Menu`.
+type MenuNaming = Pick<MenuProps, "aria-label" | "aria-labelledby">;
+
+/** An app that names a menu that stands at an element, without `trigger`. */
+function NamedAnchorMenu(naming: MenuNaming) {
+  const [anchor, setAnchor] = useState<Element | null>(null);
+  return (
+    <>
+      <span id="column-name">Name</span>
+      <button type="button" ref={setAnchor}>
+        Anchor
+      </button>
+      <Menu {...naming} open anchorEl={anchor}>
+        <MenuItem>Rename</MenuItem>
+      </Menu>
+    </>
+  );
+}
+
+/** An app that names a menu with a trigger. */
+function NamedTriggerMenu(naming: MenuNaming) {
+  return (
+    <>
+      <span id="file-name">File</span>
+      <Menu {...naming} trigger={<button type="button">Open</button>}>
+        <MenuItem>Rename</MenuItem>
+      </Menu>
+    </>
+  );
+}
+
+describe("Name of a menu", () => {
+  it.each<{ prop: string; naming: MenuNaming; name: string }>([
+    {
+      prop: "aria-label",
+      naming: { "aria-label": "Column actions" },
+      name: "Column actions",
+    },
+    {
+      prop: "aria-labelledby",
+      naming: { "aria-labelledby": "column-name" },
+      name: "Name",
+    },
+  ])(
+    "names a menu without a trigger after its $prop",
+    async ({ naming, name }) => {
+      render(<NamedAnchorMenu {...naming} />);
+
+      expect(await screen.findByRole("menu", { name })).toBeDefined();
+    },
+  );
+
+  it.each<{ props: string; naming: MenuNaming; name: string }>([
+    {
+      props: "aria-label",
+      naming: { "aria-label": "File actions" },
+      name: "File actions",
+    },
+    {
+      props: "aria-labelledby",
+      naming: { "aria-labelledby": "file-name" },
+      name: "File",
+    },
+    { props: "no naming prop", naming: {}, name: "Open" },
+    {
+      props: "both naming props as undefined",
+      naming: { "aria-label": undefined, "aria-labelledby": undefined },
+      name: "Open",
+    },
+    {
+      props: "both naming props",
+      naming: {
+        "aria-label": "File actions",
+        "aria-labelledby": "file-name",
+      },
+      name: "File",
+    },
+  ])(
+    'names the menu of a trigger "$name" with $props',
+    async ({ naming, name }) => {
+      const user = userEvent.setup();
+      render(<NamedTriggerMenu {...naming} />);
+
+      await user.click(screen.getByText("Open"));
+
+      expect(await screen.findByRole("menu", { name })).toBeDefined();
+    },
+  );
 });
 
 /** An app that places the menu at a card around its trigger. */
