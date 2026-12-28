@@ -78,10 +78,12 @@ function getPropTable(
 }
 
 function getComponentText(component: ApiComponent): string {
-  const { name, description, props, elements } = component;
+  const { name, description, props, elements, parts } = component;
   const table = getPropTable(name, props, getPropNotes(elements));
   const elementNote = getElementNote(elements) ?? "";
-  return joinParts([`### ${name}`, description, table, elementNote]);
+  const partNames = parts.map((part) => `\`${part}\``).join(", ");
+  const partNote = partNames === "" ? "" : `Parts: ${partNames}.`;
+  return joinParts([`### ${name}`, description, table, elementNote, partNote]);
 }
 
 function getTableText(table: ApiTable): string {
