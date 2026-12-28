@@ -48,25 +48,37 @@ function findCode(component: ts.Symbol): ts.FunctionDeclaration | null {
   return null;
 }
 
+/** Returns the variable that holds the props: a plain name, or the `...rest` of a pattern. */
+function getPropsName(name: ts.BindingName): string | null {
+  if (ts.isIdentifier(name)) return name.text;
+  const rest = name.elements.find(
+    (element) => ts.isBindingElement(element) && element.dotDotDotToken != null,
+  );
+  return rest != null && ts.isBindingElement(rest) ? rest.name.getText() : null;
+}
+
 /** Returns the default of each prop, read from the code of the component. */
 export function getDefaults(component: ts.Symbol): ReadonlyMap<string, string> {
   const defaults = new Map<string, string>();
   const code = findCode(component);
   if (code == null) return defaults;
+  /** The variables that hold the props. A component can read a default from each of them. */
+  const propsNames = new Set<string>();
+  const readBinding = (name: ts.BindingName) => {
+    if (ts.isObjectBindingPattern(name)) readPattern(name, defaults);
+    const propsName = getPropsName(name);
+    if (propsName != null) propsNames.add(propsName);
+  };
   const [parameter] = code.parameters;
-  if (parameter != null && ts.isObjectBindingPattern(parameter.name)) {
-    readPattern(parameter.name, defaults);
-  }
+  if (parameter != null) readBinding(parameter.name);
   for (const statement of code.body?.statements ?? []) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const { name, initializer } of statement.declarationList
       .declarations) {
-      const isProps = /^(useThemeProps\(|props$)/.test(
-        initializer?.getText() ?? "",
-      );
-      if (isProps && ts.isObjectBindingPattern(name)) {
-        readPattern(name, defaults);
-      }
+      const source = initializer?.getText() ?? "";
+      const isProps =
+        source.startsWith("useThemeProps(") || propsNames.has(source);
+      if (isProps) readBinding(name);
     }
   }
   return defaults;
