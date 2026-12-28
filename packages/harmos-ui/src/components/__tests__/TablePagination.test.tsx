@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +20,28 @@ function renderTablePagination(direction: "ltr" | "rtl") {
     />
   );
   return render(direction === "rtl" ? <div dir="rtl">{ui}</div> : ui);
+}
+
+interface ThreePagesProps {
+  start: number;
+  onPageChange: (page: number) => void;
+}
+
+/** An app with 30 rows on three pages that shows the page that the person picks. */
+function ThreePages({ start, onPageChange }: ThreePagesProps) {
+  const [page, setPage] = useState(start);
+  return (
+    <TablePagination
+      count={30}
+      page={page}
+      rowsPerPage={10}
+      onPageChange={(next) => {
+        onPageChange(next);
+        setPage(next);
+      }}
+      onRowsPerPageChange={vi.fn()}
+    />
+  );
 }
 
 describe("TablePagination", () => {
@@ -70,22 +93,52 @@ describe("TablePagination", () => {
     { count: 0, page: 0, previousDisabled: true, nextDisabled: true },
   ])(
     "disables navigation buttons at boundaries for count=$count page=$page",
-    ({ count, page, previousDisabled, nextDisabled }) => {
+    async ({ count, page, previousDisabled, nextDisabled }) => {
+      const user = userEvent.setup();
+      const onPageChange = vi.fn();
       render(
         <TablePagination
           count={count}
           page={page}
           rowsPerPage={10}
-          onPageChange={vi.fn()}
+          onPageChange={onPageChange}
           onRowsPerPageChange={vi.fn()}
         />,
       );
 
-      const previous = screen.getByRole("button", { name: "Previous page" });
-      const next = screen.getByRole("button", { name: "Next page" });
+      const steps = [
+        { label: "Previous page", isDisabled: previousDisabled },
+        { label: "Next page", isDisabled: nextDisabled },
+      ];
+      for (const { label, isDisabled } of steps) {
+        const button = screen.getByRole("button", { name: label });
+        const isMarked = button.getAttribute("aria-disabled") === "true";
+        expect(isMarked).toBe(isDisabled);
+        expect(button.hasAttribute("disabled")).toBe(false);
+        if (isDisabled) await user.click(button);
+      }
+      expect(onPageChange).not.toHaveBeenCalled();
+    },
+  );
 
-      expect(previous.hasAttribute("disabled")).toBe(previousDisabled);
-      expect(next.hasAttribute("disabled")).toBe(nextDisabled);
+  it.each([
+    { label: "Next page", start: 0, calls: [[1], [2]] },
+    { label: "Previous page", start: 2, calls: [[1], [0]] },
+  ])(
+    "keeps the focus on $label when a press on it disables it",
+    async ({ label, start, calls }) => {
+      const user = userEvent.setup();
+      const onPageChange = vi.fn();
+      render(<ThreePages start={start} onPageChange={onPageChange} />);
+      const button = screen.getByRole("button", { name: label });
+
+      for (const _ of calls) await user.click(button);
+
+      expect(onPageChange.mock.calls).toEqual(calls);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      expect(document.activeElement).toBe(button);
+      // jsdom leaves the focus on a native disabled button, and a browser takes it away.
+      expect(button.hasAttribute("disabled")).toBe(false);
     },
   );
 

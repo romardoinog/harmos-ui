@@ -51,6 +51,19 @@ describe("Trace", () => {
     expect(screen.getByText("icon")).toBeDefined();
   });
 
+  it("is an explicit list", () => {
+    render(<Trace />);
+
+    expect(screen.getByRole("list").getAttribute("role")).toBe("list");
+  });
+
+  it("takes the role of the app", () => {
+    render(<Trace role="log" />);
+
+    expect(screen.getByRole("log").tagName).toBe("OL");
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
   it.each([
     { status: undefined, label: "Done" },
     { status: "done", label: "Done" },

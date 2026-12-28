@@ -148,3 +148,55 @@ describe("Autocomplete that gets disabled between the press and the opening", ()
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
+
+describe("Autocomplete with a typed text", () => {
+  const typeCebu = async (disableFilter: boolean) => {
+    render(
+      <Autocomplete
+        aria-label="City"
+        options={cities}
+        disableFilter={disableFilter}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "City" });
+    await userEvent.setup().type(input, "ceb");
+    await screen.findByRole("option", { name: "Cebu" });
+  };
+
+  it("hides an option whose label lacks the text", async () => {
+    await typeCebu(false);
+
+    expect(screen.queryByRole("option", { name: "Manila" })).toBeNull();
+  });
+
+  it("keeps an option whose label lacks the text with disableFilter", async () => {
+    await typeCebu(true);
+
+    expect(screen.getByRole("option", { name: "Manila" })).toBeDefined();
+  });
+});
+
+describe("Autocomplete with objects as values", () => {
+  it("gives each option and each chip its own React key", async () => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const places = [
+      { value: { id: 1 }, label: "Manila" },
+      { value: { id: 2 }, label: "Cebu" },
+    ];
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={places}
+        defaultValue={places}
+      />,
+    );
+
+    await openList();
+
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    const messages = logError.mock.calls.map((call) => call.join(" "));
+    logError.mockRestore();
+    expect(messages.filter((text) => text.includes("same key"))).toEqual([]);
+  });
+});

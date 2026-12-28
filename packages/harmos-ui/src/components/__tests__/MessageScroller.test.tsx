@@ -1034,4 +1034,94 @@ describe("MessageScroller", () => {
     expect(position).toBe(400);
     expect(jumpButton()).toBeNull();
   });
+
+  it.each([
+    { change: "a little", by: 10 },
+    { change: "by more than the room near the end", by: 60 },
+  ])(
+    "stays after a scroll up by 4px when the last message grows $change",
+    async ({ by }) => {
+      await open(TEN);
+      await personScrollsTo(END - 4);
+
+      grow("Message m10", by);
+      await settle();
+
+      expect(position).toBe(END - 4);
+    },
+  );
+
+  it("brings a person near the end along with a new message after a growth", async () => {
+    const view = await open(TEN);
+    await personScrollsTo(END - 4);
+    const grown = [...messages(9), { id: "m10", height: 110 }];
+    await view.show(grown);
+    expect(position).toBe(END - 4);
+
+    // The person is 14px from the end. With the new message, 1110px end at 710.
+    await view.show([...grown, { id: "m11", height: 100 }]);
+
+    expect(position).toBe(710);
+  });
+
+  it("keeps its place when a part with an own scroll area moves before a render", async () => {
+    const codeChat = () => (
+      <MessageScroller>
+        {messages(3).map(({ id, height }) => (
+          <MessageScrollerItem key={id} messageId={id}>
+            <p data-height={height}>Message {id}</p>
+          </MessageScrollerItem>
+        ))}
+        <MessageScrollerItem messageId="code">
+          <div
+            data-testid="code"
+            data-height={300}
+            style={{ overflow: "auto" }}
+          >
+            <p>Line 1</p>
+            <p>Line 2</p>
+          </div>
+        </MessageScrollerItem>
+        {messages(5, "after").map(({ id, height }) => (
+          <MessageScrollerItem key={id} messageId={id}>
+            <p data-height={height}>Message {id}</p>
+          </MessageScrollerItem>
+        ))}
+      </MessageScroller>
+    );
+    const view = render(codeChat());
+    await settle();
+    // Two lines of 300px in an area of 300px. The person scrolls the area by `innerTop`.
+    let innerTop = 0;
+    const area = screen.getByTestId("code");
+    Object.defineProperty(area, "scrollHeight", { value: 600 });
+    for (const [index, line] of Array.from(area.children).entries()) {
+      Object.defineProperty(line, "getBoundingClientRect", {
+        value: () => {
+          const areaTop = area.getBoundingClientRect().top;
+          const top = areaTop - innerTop + index * 300;
+          return { top, bottom: top + 300, height: 300 };
+        },
+      });
+    }
+    // The area starts at 300, so its first line is at the top edge of the view.
+    await personScrollsTo(400);
+    expect(position).toBe(400);
+
+    innerTop = 50;
+    fireEvent.scroll(area);
+    view.rerender(codeChat());
+    await settle();
+
+    expect(position).toBe(400);
+  });
+
+  it("tells a screen reader on the log that an answer is on its way", async () => {
+    await open(TEN, { "aria-busy": true, "aria-live": "off" });
+
+    const log = screen.getByRole("log", { name: "Messages" });
+
+    expect(log.getAttribute("aria-busy")).toBe("true");
+    expect(log.getAttribute("aria-live")).toBe("off");
+  });
 });

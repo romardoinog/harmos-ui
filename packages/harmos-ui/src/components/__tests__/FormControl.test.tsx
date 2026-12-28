@@ -1,11 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Checkbox from "../Checkbox";
-import FormControl, { FormControlLabel } from "../FormControl";
+import FormControl, {
+  FormControlLabel,
+  type FormControlProps,
+} from "../FormControl";
 import RadioGroup, { Radio } from "../RadioGroup";
 import Switch from "../Switch";
+import TextField from "../TextField";
 
 afterEach(cleanup);
 
@@ -120,4 +124,126 @@ describe("FormControlLabel outside a FormControl", () => {
     expect(checked("radio", "Year")).toBe("true");
     expect(checked("radio", "Month")).toBe("false");
   });
+});
+
+const isOff = (element: HTMLElement) =>
+  element.matches(":disabled") ||
+  element.getAttribute("aria-disabled") === "true";
+
+const isInvalid = (element: HTMLElement) =>
+  element.getAttribute("aria-invalid") === "true" ||
+  element.hasAttribute("data-invalid");
+
+const getForm = () =>
+  screen.getByRole<HTMLFormElement>("form", { name: "Flat" });
+
+/** Two checkboxes in one group, each with a name of its own. */
+const renderNamed = (props: FormControlProps = {}, defaultChecked = false) =>
+  render(
+    <form aria-label="Flat">
+      <FormControl label="Amenities" {...props}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              name="wifi"
+              value="has-wifi"
+              defaultChecked={defaultChecked}
+            />
+          }
+          label="Wifi"
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              name="water"
+              value="has-water"
+              defaultChecked={defaultChecked}
+            />
+          }
+          label="Water"
+        />
+      </FormControl>
+    </form>,
+  );
+
+describe("Checkboxes with an own name inside one FormControl", () => {
+  const BOTH_ENTRIES = [
+    ["wifi", "has-wifi"],
+    ["water", "has-water"],
+  ];
+
+  it("sends each box under its own name after a person checks both", async () => {
+    const user = userEvent.setup();
+    renderNamed();
+
+    await user.click(screen.getByRole("checkbox", { name: "Wifi" }));
+    await user.click(screen.getByRole("checkbox", { name: "Water" }));
+
+    expect([...new FormData(getForm()).entries()]).toEqual(BOTH_ENTRIES);
+  });
+
+  it("sends each box under its own name if both are checked from the start", () => {
+    renderNamed({}, true);
+
+    expect([...new FormData(getForm()).entries()]).toEqual(BOTH_ENTRIES);
+  });
+
+  it("sends the checked one under the name of the FormControl if that has one", async () => {
+    renderNamed({ name: "amenities" });
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("checkbox", { name: "Wifi" }));
+
+    expect([...new FormData(getForm()).entries()]).toEqual([
+      ["amenities", "has-wifi"],
+    ]);
+  });
+
+  it.each([
+    { error: true, state: "invalid" },
+    { error: false, state: "not invalid" },
+  ])("is $state with error={$error}", ({ error }) => {
+    renderNamed({ error });
+
+    const boxes = screen.getAllByRole("checkbox");
+
+    expect(boxes.map(isInvalid)).toEqual([error, error]);
+  });
+
+  it("runs validate of the FormControl on a change, and blocks the form", async () => {
+    const validate = vi.fn(() => "Pick another one.");
+    renderNamed({ validate, validationMode: "onChange" });
+    expect(getForm().checkValidity()).toBe(true);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("checkbox", { name: "Wifi" }));
+
+    await waitFor(() => expect(getForm().checkValidity()).toBe(false));
+    expect(validate).toHaveBeenCalledWith(true, expect.anything());
+  });
+});
+
+describe("FormControl with disabled", () => {
+  it.each([true, false])(
+    "sets the state of every control inside (disabled: %s)",
+    (disabled) => {
+      render(
+        <FormControl label="Amenities" disabled={disabled}>
+          <TextField label="Other" />
+          <FormControlLabel control={<Checkbox />} label="Wifi" />
+          <FormControlLabel control={<Checkbox name="water" />} label="Water" />
+        </FormControl>,
+      );
+
+      expect(isOff(screen.getByRole("textbox", { name: "Other" }))).toBe(
+        disabled,
+      );
+      expect(screen.getAllByRole("checkbox").map(isOff)).toEqual([
+        disabled,
+        disabled,
+      ]);
+    },
+  );
 });

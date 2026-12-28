@@ -456,6 +456,19 @@ describe("Sidebar on a phone", () => {
     expect(screen.queryByRole("link", { name: "Home" })).toBeNull();
     expect(isExpanded()).toBe("false");
   });
+
+  it("keeps the drawer closed after the screen got wide and narrow again", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(trigger());
+    await screen.findByRole("dialog", { name: "Sidebar" });
+
+    resizeScreen(COMPUTER);
+    resizeScreen(PHONE);
+
+    await waitFor(() => expect(isExpanded()).toBe("false"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
 
 describe("useSidebar", () => {

@@ -263,3 +263,21 @@ describe("Select with defaultOpen", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
   });
 });
+
+describe("Select with objects as values", () => {
+  it("gives each option its own React key", async () => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fruits = [
+      { value: { id: 1 }, label: "Apple" },
+      { value: { id: 2 }, label: "Pear" },
+    ];
+    render(<Select label="Fruit" options={fruits} />);
+
+    await userEvent.setup().click(getTrigger());
+
+    expect(await screen.findAllByRole("option")).toHaveLength(2);
+    const messages = logError.mock.calls.map((call) => call.join(" "));
+    logError.mockRestore();
+    expect(messages.filter((text) => text.includes("same key"))).toEqual([]);
+  });
+});

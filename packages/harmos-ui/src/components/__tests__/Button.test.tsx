@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -144,6 +144,82 @@ describe("Button", () => {
     expect(end).not.toBe(button);
     expect(end?.classList.contains("underline")).toBe(true);
     expect(end?.classList.contains("rounded-sm")).toBe(false);
+  });
+});
+
+interface SaveFormProps {
+  onSubmit: () => void;
+  onClick?: () => void;
+}
+
+/** A form that saves for as long as the test runs, so its button stays in `loading`. */
+function SaveForm({ onSubmit, onClick }: SaveFormProps) {
+  const [isSaving, setSaving] = useState(false);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+        setSaving(true);
+      }}
+    >
+      <input aria-label="Name" />
+      <Button type="submit" loading={isSaving} onClick={onClick}>
+        Save
+      </Button>
+    </form>
+  );
+}
+
+type User = ReturnType<typeof userEvent.setup>;
+
+describe("Button that starts to load", () => {
+  it("keeps the focus after the click that sets loading", async () => {
+    render(<SaveForm onSubmit={vi.fn()} />);
+    const button = screen.getByRole("button", { name: "Save" });
+
+    await userEvent.setup().click(button);
+
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(document.activeElement).toBe(button);
+    // jsdom leaves the focus on a native disabled button, and a browser takes it away.
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it.each([
+    {
+      input: "a click on it",
+      press: (user: User) => user.click(screen.getByRole("button")),
+    },
+    {
+      input: "Enter on it",
+      press: (user: User) => user.keyboard("{Enter}"),
+    },
+    {
+      input: "Enter in a field of the form",
+      press: (user: User) => user.type(screen.getByRole("textbox"), "{Enter}"),
+    },
+  ])("does not send the form again on $input", async ({ press }) => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onClick = vi.fn();
+    render(<SaveForm onSubmit={onSubmit} onClick={onClick} />);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await press(user);
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("has the native disabled attribute with disabled and without loading", () => {
+    render(<Button disabled>Save</Button>);
+
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.hasAttribute("disabled")).toBe(true);
   });
 });
 

@@ -31,6 +31,21 @@ describe("ImageList classes", () => {
   });
 });
 
+describe("ImageList role", () => {
+  it("is an explicit list", () => {
+    render(<ImageList />);
+
+    expect(screen.getByRole("list").getAttribute("role")).toBe("list");
+  });
+
+  it("takes the role of the app", () => {
+    render(<ImageList role="listbox" />);
+
+    expect(screen.getByRole("listbox").tagName).toBe("UL");
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+});
+
 describe("ImageListItem", () => {
   it("shows its action without a title", () => {
     render(
