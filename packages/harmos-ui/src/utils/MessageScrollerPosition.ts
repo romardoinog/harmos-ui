@@ -98,9 +98,16 @@ function findFirst(elements: ArrayLike<Element>, edge: number): Element | null {
   return elements[first] ?? null;
 }
 
+/** Whether the content of the element can move while the element stays. */
+function canScroll(element: Element) {
+  if (element.scrollHeight <= element.clientHeight) return false;
+  return getComputedStyle(element).overflowY !== "visible";
+}
+
 /**
  * Finds the first message in view and the parts of it at the top edge. With the parts, the text
- * stays in its place if a picture above it loads inside the same message.
+ * stays in its place if a picture above it loads inside the same message. A part that moves by
+ * itself is no anchor: what is inside an own scroll area, and what sticks to the edge.
  */
 function getAnchor(viewport: HTMLElement): ScrollState["anchor"] {
   const edge = viewport.getBoundingClientRect().top;
@@ -108,9 +115,10 @@ function getAnchor(viewport: HTMLElement): ScrollState["anchor"] {
   if (element == null) return null;
   const anchor = [{ element, offset: getOffset(viewport, element) }];
   // A part that starts below the edge is in view as a whole, so its own parts add nothing.
-  while (element.getBoundingClientRect().top < edge) {
+  while (element.getBoundingClientRect().top < edge && !canScroll(element)) {
     element = findFirst(element.children, edge);
-    if (element == null) break;
+    if (element == null || getComputedStyle(element).position === "sticky")
+      break;
     const { bottom, height } = element.getBoundingClientRect();
     if (height === 0 || bottom <= edge) break;
     anchor.push({ element, offset: getOffset(viewport, element) });
@@ -120,8 +128,11 @@ function getAnchor(viewport: HTMLElement): ScrollState["anchor"] {
 
 /** Moves the view with its anchor, for example after older messages came in above it. */
 function keepAnchor(viewport: HTMLElement, state: ScrollState) {
-  // A streamed answer can draw its inner parts again, and the part around them then takes over.
-  const part = state.anchor?.findLast(({ element }) => element.isConnected);
+  // A streamed answer can draw its inner parts again or hide them, and the part around them then
+  // takes over. An element that is gone or hidden has no height.
+  const part = state.anchor?.findLast(
+    ({ element }) => element.getBoundingClientRect().height > 0,
+  );
   if (part == null) {
     state.anchor = getAnchor(viewport);
     return;
@@ -240,10 +251,11 @@ export function settle(
   // Without a new end, a person who has scrolled up a little stays there.
   const hasNewEnd = endTop !== state.lastEndTop;
   state.lastEndTop = endTop;
-  const lastMessage = Array.from(viewport.querySelectorAll(MESSAGE)).at(-1);
+  const messages = viewport.querySelectorAll(MESSAGE);
+  const lastMessage = messages[messages.length - 1] ?? null;
   // A new message brings a person who is near the end along, also after a scroll up.
   if (lastMessage !== state.lastMessage) state.isLeaving = false;
-  state.lastMessage = lastMessage ?? null;
+  state.lastMessage = lastMessage;
   if (makePendingMove(viewport, state)) return;
   // A slow scroll up takes some steps to get away from the end. A streamed answer would pull the
   // person back after each step.
