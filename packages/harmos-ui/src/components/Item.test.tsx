@@ -186,6 +186,69 @@ describe("Item with actions and render", () => {
   });
 });
 
+/** Draws an item with an action and returns the box around everything. */
+const renderBox = (props: Omit<ItemProps, "title" | "actions">) => {
+  const box = render(
+    <Item
+      title="Room 12"
+      actions={<button type="button">Edit</button>}
+      {...props}
+    />,
+  ).container.firstElementChild;
+  if (box == null) throw new Error("no root element");
+  return box;
+};
+
+describe("Item with actions and attributes of the app", () => {
+  it.each([
+    { role: "link", element: <a href="/rooms/12" /> },
+    { role: "button", element: <button type="button" /> },
+  ])(
+    "gives aria-current and aria-describedby to the $role and not to the box",
+    ({ role, element }) => {
+      const box = renderBox({
+        render: element,
+        "aria-current": "page",
+        "aria-describedby": "room-hint",
+      });
+
+      const pressable = screen.getByRole(role, { name: "Room 12" });
+
+      expect(pressable.getAttribute("aria-current")).toBe("page");
+      expect(pressable.getAttribute("aria-describedby")).toBe("room-hint");
+      expect(box.contains(pressable)).toBe(true);
+      expect(box.hasAttribute("aria-current")).toBe(false);
+      expect(box.hasAttribute("aria-describedby")).toBe(false);
+    },
+  );
+
+  it("keeps aria-label on the box without render", () => {
+    const box = renderBox({ "aria-label": "Meeting room" });
+
+    expect(box.getAttribute("aria-label")).toBe("Meeting room");
+  });
+
+  it("keeps id and data-testid on the box around a link", () => {
+    render(
+      <Item
+        title="Room 12"
+        actions={<button type="button">Edit</button>}
+        render={<a href="/rooms/12" />}
+        id="room-12"
+        data-testid="room"
+      />,
+    );
+
+    const box = screen.getByTestId("room");
+    const link = screen.getByRole("link", { name: "Room 12" });
+
+    expect(box.id).toBe("room-12");
+    expect(box).not.toBe(link);
+    expect(box.contains(link)).toBe(true);
+    expect(link.hasAttribute("id")).toBe(false);
+  });
+});
+
 describe("Item picture", () => {
   it("shows image in place of icon", () => {
     render(

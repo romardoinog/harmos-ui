@@ -76,7 +76,9 @@ export interface ItemProps
   size?: Size;
   /**
    * Another element for the item, for example `<a href="…" />`. With `actions`, the link stands
-   * around the title, because a link can't hold a button. A click on the item still opens it.
+   * around the title, because a link can't hold a button. A click on the item still opens it, and
+   * the `aria-*` props go to the link. If the item has an `onClick`, use a
+   * `<button type="button" />`, so that the keyboard reaches it.
    */
   render?: useRender.RenderProp;
 }
@@ -88,15 +90,32 @@ function isPressable(render: ItemProps["render"]) {
   return render.type === "a" || render.type === "button";
 }
 
+/** Splits the `aria-*` props from the others. */
+function splitAriaProps(props: Record<string, unknown>) {
+  const ariaProps: Record<string, unknown> = {};
+  const boxProps: Record<string, unknown> = {};
+  for (const name in props) {
+    const target = name.startsWith("aria-") ? ariaProps : boxProps;
+    target[name] = props[name];
+  }
+  return { ariaProps, boxProps };
+}
+
+interface PressableTitleProps
+  extends Pick<ItemProps, "title" | "render" | "onClick"> {
+  ariaProps: Record<string, unknown>;
+}
+
 /** The link or the button of an item with actions. Its click area covers the whole item. */
 function PressableTitle({
   title,
   render,
   onClick,
-}: Pick<ItemProps, "title" | "render" | "onClick">) {
+  ariaProps,
+}: PressableTitleProps) {
   return useRender({
     render,
-    props: { onClick, className: PRESS_AREA, children: title },
+    props: { ...ariaProps, onClick, className: PRESS_AREA, children: title },
   });
 }
 
@@ -132,6 +151,9 @@ export default function Item(inProps: ItemProps) {
     { variant, size, isStretched },
   );
   const isInGroup = useContext(ItemGroupContext);
+  // `aria-current` and the like describe the link, and the box around it has no role.
+  const { ariaProps, boxProps } = splitAriaProps(props);
+  const pressable = { title, render, onClick, ariaProps };
   const children = (
     <>
       <Part className={slot.header}>{header}</Part>
@@ -139,11 +161,7 @@ export default function Item(inProps: ItemProps) {
         <Part className={slot.media}>{image ?? icon}</Part>
         <span className="min-w-0 flex-1 basis-32">
           <span className={slot.title}>
-            {isStretched ? (
-              <PressableTitle title={title} render={render} onClick={onClick} />
-            ) : (
-              title
-            )}
+            {isStretched ? <PressableTitle {...pressable} /> : title}
           </span>
           <Part className={slot.description}>{description}</Part>
         </span>
@@ -155,7 +173,7 @@ export default function Item(inProps: ItemProps) {
   const item = useRender({
     render: isStretched ? undefined : render,
     props: {
-      ...props,
+      ...(isStretched ? boxProps : props),
       onClick: isStretched ? undefined : onClick,
       className: slot.root,
       children,
