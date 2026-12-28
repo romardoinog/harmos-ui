@@ -2,6 +2,7 @@ import loadFormulaRuntime, {
   getFormulaRuntime,
 } from "../../features/formulas/utils/load-formula-runtime";
 import { scrollTo } from "../../features/row-layout/utils/scroll-table";
+import { ROOT_ROW_ID } from "../../features/rows/types";
 import { type DataTableInitialState } from "../../types/state";
 import { type Table } from "../table";
 import dropDamagedState from "./drop-damaged-state";
@@ -37,11 +38,37 @@ function restoreColumns(table: Table, saved: SavedPart<"columns">) {
   if (widths != null) restoreWidths(table, widths);
 }
 
-function restorePagination(table: Table, saved: SavedPart<"pagination">) {
+/**
+ * Whether a data source has loaded the number of rows that belongs to the state. The saved number is
+ * older, and without a new filter or new groups, no answer would correct it.
+ */
+function hasLoadedCount(table: Table, state: DataTableInitialState): boolean {
+  const { api, store } = table;
+  const { serverBranches, loadingBranches } = store.getState();
+  if (serverBranches?.has(ROOT_ROW_ID) !== true) return false;
+  if (loadingBranches.has(ROOT_ROW_ID)) return false;
+  const { filter, rowGrouping, pivoting } = state;
+  const pairs = [
+    [filter?.filterModel, api.getFilterModel()],
+    [rowGrouping?.model, api.getRowGroupingModel()],
+    [pivoting?.model, api.getPivotModel()],
+    [pivoting?.active, api.isPivotActive()],
+  ];
+  return pairs.every(
+    ([saved, current]) =>
+      saved == null || JSON.stringify(saved) === JSON.stringify(current),
+  );
+}
+
+function restorePagination(
+  table: Table,
+  saved: SavedPart<"pagination">,
+  hasCount: boolean,
+) {
   const { api } = table;
   const { rowCount, meta, paginationModel } = saved;
-  if (rowCount != null) api.setRowCount(rowCount);
-  if (meta != null) api.setPaginationMeta(meta);
+  if (!hasCount && rowCount != null) api.setRowCount(rowCount);
+  if (!hasCount && meta != null) api.setPaginationMeta(meta);
   if (paginationModel != null) {
     api.setPaginationModel({ ...api.getPaginationModel(), ...paginationModel });
   }
@@ -81,6 +108,8 @@ function restoreView(table: Table, state: DataTableInitialState) {
 function restore(table: Table, state: DataTableInitialState) {
   const { api } = table;
   const { columns, pinnedColumns, sorting, filter, pagination } = state;
+  // Before the filter and the groups of the state replace the current ones.
+  const hasCount = hasLoadedCount(table, state);
   const restoreParts = () => {
     restoreStructure(table, state);
     if (columns != null) restoreColumns(table, columns);
@@ -88,7 +117,7 @@ function restore(table: Table, state: DataTableInitialState) {
     if (sorting?.sortModel != null) api.setSortModel(sorting.sortModel);
     if (filter?.filterModel != null) api.setFilterModel(filter.filterModel);
     // The page comes after the filter, which can change the number of pages.
-    if (pagination != null) restorePagination(table, pagination);
+    if (pagination != null) restorePagination(table, pagination, hasCount);
     restoreView(table, state);
   };
   const hasPage = pagination?.paginationModel?.page != null;
