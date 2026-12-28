@@ -49,7 +49,8 @@ function prepareFolders(): void {
   }
 }
 
-prepareFolders();
+// The pages load first, so an error in one of them keeps the files of the last run.
 const pages = await loadPages();
+prepareFolders();
 for (const { path, text } of pages) writeFileSync(join(PUBLIC, path), text);
 console.log(`Wrote ${pages.length} pages as Markdown.`);
