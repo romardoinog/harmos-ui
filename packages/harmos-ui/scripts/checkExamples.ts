@@ -7,9 +7,8 @@ import { basename, join } from "node:path";
 
 /*
  * Type-checks the code of the guides, so that an app or an agent can copy it. The script takes
- * each `tsx` block of `EXAMPLES.md`, and each `tsx` block of `AGENTS.md` that imports from the
- * package. It compiles them against `src`. It writes no file: the compiler reads the blocks from
- * memory.
+ * each `tsx` block of `EXAMPLES.md`, and each `tsx` block of `AGENTS.md` with an import. It
+ * compiles them against `src`. It writes no file: the compiler reads the blocks from memory.
  */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -17,8 +16,8 @@ const PACKAGE = join(ROOT, "packages/harmos-ui");
 const GUIDES = ["EXAMPLES.md", "AGENTS.md"];
 
 /** A `tsx` block of a guide. The groups are the indentation of the block and its code. */
-const TSX_BLOCK = /^( *)```tsx\n(.*?)^\1```$/gms;
-const PACKAGE_IMPORT = /^\s*(?:import|\}) .*from "@romardoinog\/harmos-ui/m;
+const TSX_BLOCK = /^( *)```tsx\b[^\n]*\n(.*?)^\1```$/gms;
+const IMPORT = /^\s*import /m;
 
 /** What the examples use of the app around them. */
 const APP_FILE = "declare function App(): React.JSX.Element;\n";
@@ -44,15 +43,17 @@ function readExamples() {
   const examples = new Map<string, string>();
   for (const guide of GUIDES) {
     const text = readFileSync(join(PACKAGE, guide), "utf8");
+    const sizeBefore = examples.size;
     for (const { index, 2: code = "" } of text.matchAll(TSX_BLOCK)) {
       // A block of `AGENTS.md` without an import is a part of an example, and does not compile.
-      if (guide === "AGENTS.md" && !PACKAGE_IMPORT.test(code)) continue;
+      if (guide === "AGENTS.md" && !IMPORT.test(code)) continue;
       const line = text.slice(0, index).split("\n").length;
-      // Each block has its own folder, so that `./theme` finds the theme of the same guide.
+      // Each guide is a folder, so that `./theme` finds the theme of the same guide.
       const isTheme = code.includes("export const theme =");
       const file = isTheme ? "theme.ts" : `line-${line}.tsx`;
       examples.set(join(PACKAGE, guide, file), "\n".repeat(line) + code);
     }
+    if (examples.size === sizeBefore) throw new Error(`${guide}: no example.`);
   }
   return examples;
 }
@@ -66,7 +67,6 @@ const { options } = ts.convertCompilerOptionsFromJson(
   ROOT,
 );
 const examples = readExamples();
-if (examples.size === 0) throw new Error("The guides hold no example.");
 examples.set(join(PACKAGE, "app.d.ts"), APP_FILE);
 
 const host = ts.createCompilerHost(options);
