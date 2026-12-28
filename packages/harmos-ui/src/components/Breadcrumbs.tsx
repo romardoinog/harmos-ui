@@ -11,7 +11,8 @@ const styles = createStyles({
   slots: {
     root: "min-w-0 text-sm text-muted",
     list: "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1",
-    item: "min-w-0 truncate last:text-ink",
+    // The item cuts a long text, so the focus ring of its link stands inside the edge.
+    item: "min-w-0 truncate last:text-ink [&>a]:focus-visible:-outline-offset-(--focus-width)",
     separator: "shrink-0 opacity-60",
   },
 });

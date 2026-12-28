@@ -63,7 +63,7 @@ export default function BottomNavigation(inProps: BottomNavigationProps) {
 
 const actionStyles = createStyles({
   slots: {
-    root: "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-2 text-xs font-(weight:--label-weight) text-muted outline-none transition-colors focus-visible:bg-ink/8 aria-[current=page]:text-(--tone-text)",
+    root: "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-2 text-xs font-(weight:--label-weight) text-muted outline-none transition-colors focus-visible:bg-ink/8 data-disabled:pointer-events-none data-disabled:opacity-50 aria-[current=page]:text-(--tone-text)",
     // `flex` keeps the label at the same height with a `Badge` around the icon.
     icon: `flex text-2xl ${ICON_SIZE}`,
     label: "max-w-full truncate",

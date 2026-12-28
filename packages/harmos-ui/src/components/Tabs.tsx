@@ -69,9 +69,11 @@ export default function Tabs(inProps: TabsProps) {
   return (
     <BaseTabs.Root
       {...props}
-      onValueChange={(value, details) =>
-        onChange?.(details.event, String(value))
-      }
+      onValueChange={(value, details) => {
+        // Base UI also picks the first tab by itself, and null if there is no tab to pick.
+        if (value == null || details.reason === "initial") return;
+        onChange?.(details.event, String(value));
+      }}
       className={slot.root}
     >
       <BaseTabs.List aria-label={label} activateOnFocus className={slot.list}>
