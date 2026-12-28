@@ -16,25 +16,43 @@ export function canPersonResize({ store }: Table, column: ColumnState) {
 /** Follows the pointer from the edge of a column. The width changes at each move. */
 function startResize(table: Table, column: ColumnState, event: PointerEvent) {
   if (!event.isPrimary || event.button !== 0) return;
-  const { api, events } = table;
+  const { api, elements, events, store } = table;
   const { field, pinnedSide, computedWidth: startWidth } = column;
+  const hadOwnWidth = store.getState().columnWidths.has(field);
   const startX = event.clientX;
   const isRtl = getComputedStyle(event.currentTarget).direction === "rtl";
   // A column at the end grows towards the start, because its other edge cannot move.
   const direction = isRtl === (pinnedSide === "end") ? 1 : -1;
   let width: number | null = null;
-  trackPointer(event, {
+
+  function takeBack() {
+    api.setColumnWidth(field, startWidth);
+    if (hadOwnWidth) return;
+    // With a stored width, a column with `flex` would not grow with the table any more.
+    const columnWidths = new Map(store.getState().columnWidths);
+    columnWidths.delete(field);
+    store.setState({ columnWidths });
+  }
+
+  const stop = trackPointer(event, {
     onMove({ clientX }) {
+      // Without a root, the table went away during the drag, for example with its page.
+      if (elements.root == null) {
+        stop();
+        return;
+      }
       width = startWidth + (clientX - startX) * direction;
       events.publish("columnResize", { field, width });
     },
     onEnd(isCanceled) {
+      if (elements.root == null) return;
       // The edge can stop at `minWidth` while the pointer goes on over the title. A click there
       // would sort the column.
       ignoreNextClick();
       // A press without a move keeps the share of a column with `flex`.
       if (width == null) return;
-      api.setColumnWidth(field, isCanceled ? startWidth : width);
+      if (isCanceled) store.batch(takeBack);
+      else api.setColumnWidth(field, width);
     },
   });
 }

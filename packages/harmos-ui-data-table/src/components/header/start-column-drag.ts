@@ -59,7 +59,8 @@ export default function startColumnDrag(
     onEnd(isCanceled) {
       clearTimeout(holdTimer);
       if (!drag.isActive()) return;
-      drag.end(!isCanceled);
+      // Without a root, the table went away during the drag, and the app needs no new order.
+      drag.end(!isCanceled && table.elements.root != null);
       ignoreNextClick();
     },
   });
