@@ -11,11 +11,19 @@ import { Link, useMatches } from "@tanstack/react-router";
 import useColorMode from "../../hooks/useColorMode";
 import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import { getPageLink } from "../../utils/getPageLink";
+import { showActiveEntry } from "../../utils/showActiveEntry";
 import Logo from "../atoms/Logo";
 import NavMenu, { useNavGroups } from "./NavMenu";
 import SearchDialog from "./SearchDialog";
 
 import { Menu, Moon, Sun } from "lucide-react";
+
+/** Scrolls the drawer to the open page. React calls it when the menu mounts, which is each time the drawer opens. */
+function showEntryInDrawer(menu: HTMLDivElement | null) {
+  // The parent is the content box of the `Drawer`, which scrolls and takes no ref.
+  const content = menu?.parentElement ?? null;
+  if (content != null) showActiveEntry(content);
+}
 
 function PhoneMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +46,9 @@ function PhoneMenu() {
         // The content of a drawer has no padding, so the menu would touch its edges.
         classes={{ content: "px-1.5 py-3" }}
       >
-        <NavMenu {...navGroups} onNavigate={() => setIsOpen(false)} />
+        <div ref={showEntryInDrawer}>
+          <NavMenu {...navGroups} onNavigate={() => setIsOpen(false)} />
+        </div>
       </Drawer>
     </>
   );
