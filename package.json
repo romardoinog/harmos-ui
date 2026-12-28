@@ -9,7 +9,7 @@
     "pages": "vite build && bun run scripts/writeNotFoundPage.ts && bun run scripts/checkPages.ts",
     "preview": "vite preview --config static.config.ts --port 4350 --strictPort",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check",
+    "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "test": "vitest run",
     "check": "bun run api && bun run typecheck && bun run lint && bun run test && bun run pages"
