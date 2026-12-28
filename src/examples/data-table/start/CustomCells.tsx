@@ -33,9 +33,17 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Order>> = [
   {
     field: "status",
     headerName: "Status",
-    renderCell: ({ row }) => (
-      <Chip label={row.status} color={STATUS_COLORS[row.status]} size="small" />
-    ),
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <Chip
+          label={row.status}
+          color={STATUS_COLORS[row.status]}
+          size="small"
+        />
+      );
+    },
   },
 ];
 

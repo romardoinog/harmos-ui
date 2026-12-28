@@ -48,7 +48,11 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Restaurant>> = [
     align: "start",
     headerAlign: "start",
     filterOperators: STARS_OPERATORS,
-    renderCell: ({ row }) => <Rating readOnly size="small" value={row.stars} />,
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return <Rating readOnly size="small" value={row.stars} />;
+    },
   },
 ];
 

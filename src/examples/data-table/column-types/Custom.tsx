@@ -18,15 +18,19 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Paint>> = [
     type: "custom",
     sortable: false,
     filterable: false,
-    renderCell: ({ row }) => (
-      <span className="inline-flex items-center gap-2 align-middle">
-        <span
-          className="size-4 rounded-md border border-line"
-          style={{ backgroundColor: row.colour }}
-        />
-        {row.colour}
-      </span>
-    ),
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <span className="inline-flex items-center gap-2 align-middle">
+          <span
+            className="size-4 rounded-md border border-line"
+            style={{ backgroundColor: row.colour }}
+          />
+          {row.colour}
+        </span>
+      );
+    },
   },
   { field: "litres", headerName: "Litres", type: "number", width: 110 },
 ];

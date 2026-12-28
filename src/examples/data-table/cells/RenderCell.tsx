@@ -17,30 +17,43 @@ const STATUS = {
   blocked: { label: "Blocked", color: "error" },
 } as const satisfies Record<Member["status"], object>;
 
+const STATUS_OPTIONS = Object.entries(STATUS).map(([value, { label }]) => ({
+  value,
+  label,
+}));
+
 const COLUMNS: ReadonlyArray<DataTableColumn<Member>> = [
   {
     field: "name",
     headerName: "Member",
-    renderCell: ({ row }) => (
-      <span className="inline-flex items-center gap-2 align-middle">
-        <Avatar size="small">{row.name.charAt(0)}</Avatar>
-        {row.name}
-      </span>
-    ),
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <span className="inline-flex items-center gap-2 align-middle">
+          <Avatar size="small">{row.name.charAt(0)}</Avatar>
+          {row.name}
+        </span>
+      );
+    },
   },
   { field: "role", headerName: "Role" },
   {
     field: "status",
     headerName: "Status",
     width: 140,
-    valueFormatter: (_, row) => STATUS[row.status].label,
-    renderCell: ({ row, formattedValue }) => (
-      <Chip
-        label={formattedValue}
-        color={STATUS[row.status].color}
-        size="small"
-      />
-    ),
+    type: "singleSelect",
+    valueOptions: STATUS_OPTIONS,
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <Chip
+          label={formattedValue}
+          color={STATUS[row.status].color}
+          size="small"
+        />
+      );
+    },
   },
 ];
 

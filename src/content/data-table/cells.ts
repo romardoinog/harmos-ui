@@ -16,7 +16,7 @@ export default {
     {
       file: "RenderCell",
       title: "A component in a cell",
-      text: "`renderCell` gets the `row`, the `value` and the `formattedValue`, and returns any component. The search finds the text of `valueFormatter`, not the text that you draw.",
+      text: "`renderCell` gets the `row`, the `value` and the `formattedValue`, and returns any component. The search finds the formatted text, not the text that you draw. In a row of a group or a total, `row` is empty, so check `rowNode.type` first.",
     },
     {
       file: "FlexCell",

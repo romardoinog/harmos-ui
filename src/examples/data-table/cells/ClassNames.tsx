@@ -22,7 +22,8 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Account>> = [
     field: "balance",
     headerName: "Balance",
     type: "number",
-    cellClassName: ({ row }) => (row.balance < 0 ? "text-stop" : "text-pass"),
+    cellClassName: ({ value }) =>
+      Number(value) < 0 ? "text-stop" : "text-pass",
   },
 ];
 

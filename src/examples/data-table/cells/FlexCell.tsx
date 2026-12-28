@@ -21,15 +21,19 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Project>> = [
     type: "number",
     align: "start",
     display: "flex",
-    renderCell: ({ row }) => (
-      <div className="flex flex-auto items-center gap-3">
-        <LinearProgress
-          aria-label={`Progress of ${row.name}`}
-          value={row.progress}
-        />
-        <span className="w-12 shrink-0 text-end">{row.progress}%</span>
-      </div>
-    ),
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <div className="flex flex-auto items-center gap-3">
+          <LinearProgress
+            aria-label={`Progress of ${row.name}`}
+            value={row.progress}
+          />
+          <span className="w-12 shrink-0 text-end">{row.progress}%</span>
+        </div>
+      );
+    },
   },
 ];
 

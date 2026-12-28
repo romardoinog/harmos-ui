@@ -14,12 +14,16 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Person>> = [
   {
     field: "name",
     headerName: "Name",
-    renderCell: ({ row }) => (
-      <>
-        <span className="block font-medium">{row.name}</span>
-        <span className="block text-xs text-muted">{row.email}</span>
-      </>
-    ),
+    renderCell: ({ row, rowNode, formattedValue }) => {
+      // A group or a total has no row of its own, so `row` is empty there.
+      if (rowNode.type !== "leaf") return formattedValue;
+      return (
+        <>
+          <span className="block font-medium">{row.name}</span>
+          <span className="block text-xs text-muted">{row.email}</span>
+        </>
+      );
+    },
   },
   { field: "team", headerName: "Team" },
 ];
