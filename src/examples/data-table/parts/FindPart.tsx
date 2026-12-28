@@ -36,7 +36,7 @@ const PARTS: ReadonlyArray<{ value: DataTableSlot; label: string }> = [
   { value: "body", label: "body: the block of the rows" },
   { value: "row", label: "row: one row" },
   { value: "cell", label: "cell: one cell" },
-  { value: "empty", label: "empty: the text without rows" },
+  { value: "empty", label: "empty: the picture and the text without rows" },
   { value: "footer", label: "footer: the count and the pages" },
 ];
 

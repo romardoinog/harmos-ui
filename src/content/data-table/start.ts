@@ -51,7 +51,7 @@ export default {
     {
       file: "States",
       title: "Loading and empty",
-      text: "`loading` shows that the table waits for the rows. An empty table shows that it has no rows, and a screen reader also reads this. `localeText` changes this text and the other texts of the table.",
+      text: "`loading` shows that the table waits for the rows. An empty table shows a picture with a text below it, and a screen reader also reads the text. `localeText` changes this text and the other texts of the table.",
     },
   ],
 } satisfies DataTableDoc;
