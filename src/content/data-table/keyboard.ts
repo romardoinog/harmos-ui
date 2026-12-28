@@ -67,7 +67,7 @@ export default {
     {
       file: "LessChoice",
       title: "Take actions away",
-      text: "Each `disable` prop removes one action from the menus, the toolbar and the keys. A column option does the same for one column. This table keeps the search, the export and the list of columns. A person cannot hide the column Line or sort by the column Stop.",
+      text: "Each `disable` prop removes one action from the menus, the toolbar and the keys. A column option does the same for one column. This table keeps the search, the export, the Sort button and the list of columns. A person cannot hide the column Line or sort by the column Stop.",
     },
   ],
 } satisfies DataTableDoc;

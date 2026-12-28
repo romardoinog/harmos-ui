@@ -36,7 +36,7 @@ export default {
     {
       file: "Toolbar",
       title: "Toolbar and selection",
-      text: "`showToolbar` adds the search button and the buttons for columns, filters and export. `checkboxSelection` adds a checkbox to each row. The `Assign` button shows how many rows a person selected.",
+      text: "`showToolbar` adds the search button and the buttons for columns, filters, sorting and export. `checkboxSelection` adds a checkbox to each row. The `Assign` button shows how many rows a person selected.",
     },
     {
       file: "CustomCells",

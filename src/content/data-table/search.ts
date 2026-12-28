@@ -23,7 +23,7 @@ export default {
     {
       file: "Box",
       title: "The search box",
-      text: "`showToolbar` adds the search as an icon button. A click opens the search box at the end of the toolbar. A row must contain each word, but the words can be in different columns. To find one contact, search for `bright cebu`. A number must match in full. The search ignores dates and booleans.",
+      text: "`showToolbar` adds the search as an icon button. A click opens the search box in the toolbar. A row must contain each word, but the words can be in different columns. To find one contact, search for `bright cebu`. A number must match in full. The search ignores dates and booleans.",
     },
     {
       file: "OwnToolbar",
