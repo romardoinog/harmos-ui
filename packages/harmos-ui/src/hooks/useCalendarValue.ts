@@ -14,6 +14,19 @@ export function toDateRange(value: DateRange | Date | null): DateRange {
   return value;
 }
 
+/** The days after a click. In a range, it is a new start, or the second end if only a start is set. */
+export function getNextDates(
+  { start, end }: DateRange,
+  date: Date,
+  isRange: boolean,
+): DateRange {
+  if (!isRange || start == null || end != null) {
+    return { start: date, end: null };
+  }
+  if (date < start) return { start: date, end: start };
+  return { start, end: date };
+}
+
 /**
  * Holds the value of a `Calendar` or a `DatePicker`, controlled or not. Both work with the shape
  * of `toDateRange` inside. The app still receives the shape that `range` asks for.

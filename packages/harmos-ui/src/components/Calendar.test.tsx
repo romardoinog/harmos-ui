@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { de } from "react-day-picker/locale";
@@ -393,6 +393,98 @@ describe("Calendar", () => {
 });
 
 const grid = (month: RegExp) => screen.queryByRole("grid", { name: month });
+
+function markedDays() {
+  return Array.from(document.querySelectorAll("[data-today]"), (day) =>
+    day.getAttribute("data-day"),
+  );
+}
+
+/** Reports the page right after the first commit, before a later render can correct it. */
+function FirstFrame({ onFrame }: { onFrame: (frame: unknown) => void }) {
+  useLayoutEffect(() => {
+    onFrame({
+      isFebruary: grid(/February 2026/) != null,
+      marked: markedDays(),
+      isInvisible: document.querySelector("fieldset.invisible") != null,
+    });
+  }, [onFrame]);
+  return <Calendar />;
+}
+
+describe("Calendar without a value that mounts in the browser", () => {
+  it.each([
+    { time: "noon", now: new Date(2026, 1, 1, 12) },
+    { time: "midnight", now: new Date(2026, 1, 1) },
+  ])(
+    "shows the month of today and its mark in the first frame at $time",
+    ({ now }) => {
+      vi.setSystemTime(now);
+      const onFrame = vi.fn();
+
+      render(<FirstFrame onFrame={onFrame} />);
+
+      expect(onFrame.mock.calls).toEqual([
+        [{ isFebruary: true, marked: ["2026-02-01"], isInvisible: false }],
+      ]);
+    },
+  );
+
+  it("stays on its month when it renders again after midnight", () => {
+    vi.setSystemTime(new Date(2026, 0, 31, 23, 59));
+    const { rerender } = render(<Calendar />);
+    expect(grid(/January 2026/)).not.toBeNull();
+
+    vi.setSystemTime(new Date(2026, 1, 1));
+    rerender(<Calendar />);
+
+    expect(grid(/January 2026/)).not.toBeNull();
+  });
+
+  it("marks the new day when it renders again on the next day", () => {
+    vi.setSystemTime(new Date(2026, 2, 10, 12));
+    const { rerender } = render(<Calendar />);
+
+    vi.setSystemTime(new Date(2026, 2, 11, 12));
+    rerender(<Calendar />);
+
+    expect(markedDays()).toEqual(["2026-03-11"]);
+    expect(grid(/March 2026/)).not.toBeNull();
+  });
+
+  it.each([
+    {
+      limit: "no limit",
+      element: <Calendar showMonthSelect />,
+      first: "1926",
+      last: "2036",
+    },
+    {
+      limit: "a minDate",
+      element: <Calendar showMonthSelect minDate={new Date(2026, 4, 5)} />,
+      first: "2026",
+      last: "2036",
+    },
+    {
+      limit: "a maxDate",
+      element: <Calendar showMonthSelect maxDate={new Date(2027, 4, 5)} />,
+      first: "1926",
+      last: "2027",
+    },
+  ])(
+    "lists the years $first to $last with $limit",
+    ({ element, first, last }) => {
+      vi.setSystemTime(new Date(2026, 1, 1, 12));
+      render(element);
+      const year = screen.getAllByRole<HTMLSelectElement>("combobox")[1];
+      if (year == null) throw new Error("No list of years");
+
+      const years = Array.from(year.options, (option) => option.textContent);
+      expect(years[0]).toBe(first);
+      expect(years.at(-1)).toBe(last);
+    },
+  );
+});
 
 const APP_DATE = new Date(2026, 6, 4);
 

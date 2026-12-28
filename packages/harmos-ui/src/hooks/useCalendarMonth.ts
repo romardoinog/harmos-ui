@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 /** Whether `date` lies in one of the months that a calendar shows from `firstMonth` on. */
 function isInView(date: Date, firstMonth: Date, numberOfMonths: number) {
@@ -10,17 +10,39 @@ function isInView(date: Date, firstMonth: Date, numberOfMonths: number) {
 /** A new `Date` object of the same day gives the same text, so it counts as no change. */
 const getDay = (date: Date | null) => date?.toDateString() ?? null;
 
+const subscribe = () => () => {};
+/** The start of today as a number, so that two reads on one day are equal. */
+const getToday = () => new Date().setHours(0, 0, 0, 0);
+const getServerToday = () => null;
+
 /**
- * Holds the first month that a `Calendar` shows. If the app sets a `start` that is not in view,
- * the calendar moves to its month. A day that the person picks is in view already, so `keepMonth`
- * takes that day before the value changes, and the calendar stays where it is. `setMonth` is for a
- * move by the person, and it ends the effect of `keepMonth`.
+ * Today in the browser. It is null on the server and in the render that hydrates its HTML, because
+ * the page can be older than a day, and both must give the same HTML.
+ */
+function useToday() {
+  const time = useSyncExternalStore(subscribe, getToday, getServerToday);
+  return useMemo(() => (time == null ? null : new Date(time)), [time]);
+}
+
+/** The month that keeps the room of a calendar until the month of today is known. */
+const PLACEHOLDER_MONTH = new Date(2000, 0);
+
+/** A day that no calendar shows. Without a `today`, `react-day-picker` reads the clock itself. */
+const NO_TODAY = new Date(1000, 0);
+
+/**
+ * Holds the first month that a `Calendar` shows: the month of `start`, else the month of today. If
+ * the app sets a `start` that is not in view, the calendar moves to its month. A day that the
+ * person picks is in view already, so `keepMonth` takes that day before the value changes, and the
+ * calendar stays where it is. `setMonth` is for a move by the person, and it ends the effect of
+ * `keepMonth`. `isPlaceholder` is true while the calendar has no month of its own to show.
  */
 export default function useCalendarMonth(
   start: Date | null,
   numberOfMonths: number,
 ) {
-  const [month, setMonth] = useState(() => start ?? new Date());
+  const today = useToday();
+  const [month, setMonth] = useState(() => start ?? today);
   const [lastDay, setLastDay] = useState(() => getDay(start));
   const [pickedDay, setPickedDay] = useState<string | null>(null);
 
@@ -30,9 +52,13 @@ export default function useCalendarMonth(
     setLastDay(day);
     setPickedDay(null);
     const isPick = day === pickedDay;
-    if (start != null && !isPick && !isInView(start, month, numberOfMonths)) {
-      setMonth(start);
-    }
+    const isShown =
+      start == null ||
+      (month != null && isInView(start, month, numberOfMonths));
+    if (!isPick && !isShown) setMonth(start);
+  } else if (month == null && today != null) {
+    // The state keeps this month, so the calendar does not move by itself at the end of a month.
+    setMonth(today);
   }
 
   const keepMonth = (picked: Date | null) => setPickedDay(getDay(picked));
@@ -41,5 +67,13 @@ export default function useCalendarMonth(
     setPickedDay(null);
     setMonth(next);
   };
-  return { month, setMonth: moveTo, keepMonth };
+  const shownMonth = month ?? PLACEHOLDER_MONTH;
+  return {
+    today: today ?? NO_TODAY,
+    thisYear: (today ?? shownMonth).getFullYear(),
+    month: shownMonth,
+    isPlaceholder: month == null,
+    setMonth: moveTo,
+    keepMonth,
+  };
 }

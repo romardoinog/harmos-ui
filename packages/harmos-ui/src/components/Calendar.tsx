@@ -8,7 +8,7 @@ import {
 } from "react-day-picker";
 
 import useCalendarMonth from "../hooks/useCalendarMonth";
-import useCalendarValue from "../hooks/useCalendarValue";
+import useCalendarValue, { getNextDates } from "../hooks/useCalendarValue";
 import createStyles from "../theme/createStyles";
 import { type Color, type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -128,35 +128,44 @@ function Arrow({ orientation }: ChevronProps) {
 
 const COMPONENTS = { Chevron: Arrow } as const;
 
-/** The range after a click: a new start, or the second end of a range that has only a start. */
-function getNextRange({ start, end }: DateRange, date: Date): DateRange {
-  if (start == null || end != null) return { start: date, end: null };
-  if (date < start) return { start: date, end: start };
-  return { start, end: date };
+/** The chosen days and their look, in the form that `react-day-picker` takes. */
+function getSelection({ start, end }: DateRange, isRange: boolean) {
+  const marks = {
+    modifiers: { chosen: [start, end].filter((date) => date != null) },
+    modifiersClassNames: { chosen: CHOSEN_DAY },
+  };
+  const from = start ?? undefined;
+  if (!isRange) return { ...marks, mode: "single", selected: from } as const;
+  const selected = { from, to: end ?? undefined };
+  return { ...marks, mode: "range", selected } as const;
 }
 
 /** The days that a person cannot pick, and the months that the arrows can reach. */
-function getLimits({
-  minDate,
-  maxDate,
-  shouldDisableDate,
-  showMonthSelect = false,
-}: Pick<
-  CalendarProps,
-  "minDate" | "maxDate" | "shouldDisableDate" | "showMonthSelect"
->) {
+function getLimits(
+  {
+    minDate,
+    maxDate,
+    shouldDisableDate,
+    showMonthSelect = false,
+  }: Pick<
+    CalendarProps,
+    "minDate" | "maxDate" | "shouldDisableDate" | "showMonthSelect"
+  >,
+  thisYear: number,
+) {
   const disabled: Array<Matcher> = [];
   if (minDate != null) disabled.push({ before: minDate });
   if (maxDate != null) disabled.push({ after: maxDate });
   if (shouldDisableDate != null) disabled.push(shouldDisableDate);
+  let startMonth = minDate;
   let endMonth = maxDate;
-  if (endMonth == null && showMonthSelect) {
-    // The library ends its list of years with this year, which leaves no date in the future.
-    const thisYear = new Date().getFullYear();
+  if (showMonthSelect) {
     const firstYear = minDate?.getFullYear() ?? thisYear;
-    endMonth = new Date(Math.max(firstYear, thisYear) + 10, 11);
+    // The library starts its list 100 years ago too, but it ends the list with this year.
+    startMonth ??= new Date(thisYear - 100, 0);
+    endMonth ??= new Date(Math.max(firstYear, thisYear) + 10, 11);
   }
-  return { disabled, startMonth: minDate, endMonth };
+  return { disabled, startMonth, endMonth };
 }
 
 /** A month of days to pick one date or a range from. */
@@ -189,36 +198,35 @@ export default function Calendar<Range extends boolean = false>(
   const state = { range, value, defaultValue, onChange };
   const rootRef = useRef<HTMLFieldSetElement>(null);
   const { dates, setDates } = useCalendarValue(rootRef, state);
-  const { start, end } = dates;
-  const view = useCalendarMonth(start, numberOfMonths);
+  const view = useCalendarMonth(dates.start, numberOfMonths);
   const pick = (_: unknown, date: Date) => {
-    const next =
-      range === true ? getNextRange(dates, date) : { start: date, end: null };
+    const next = getNextDates(dates, date, range === true);
     view.keepMonth(next.start);
     setDates(next);
   };
-  const from = start ?? undefined;
-  const selection =
-    range === true
-      ? ({ mode: "range", selected: { from, to: end ?? undefined } } as const)
-      : ({ mode: "single", selected: from } as const);
+  const limits = { minDate, maxDate, shouldDisableDate, showMonthSelect };
   return (
-    <fieldset ref={rootRef} aria-label={label} className={slot.root}>
+    <fieldset
+      ref={rootRef}
+      aria-label={label}
+      className={view.isPlaceholder ? `invisible ${slot.root}` : slot.root}
+    >
       <DayPicker
+        // A new key lets `autoFocus` act on the month of today, and not on the invisible one.
+        key={view.isPlaceholder ? "placeholder" : "month"}
         {...props}
-        {...selection}
-        {...getLimits({ minDate, maxDate, shouldDisableDate, showMonthSelect })}
+        {...getSelection(dates, range === true)}
+        {...getLimits(limits, view.thisYear)}
         required
         onSelect={pick}
         dir={useDirection()}
         numberOfMonths={numberOfMonths}
+        today={view.today}
         month={view.month}
         onMonthChange={view.setMonth}
         captionLayout={showMonthSelect ? "dropdown" : "label"}
         showOutsideDays={!hideOutsideDays}
         components={COMPONENTS}
-        modifiers={{ chosen: [start, end].filter((date) => date != null) }}
-        modifiersClassNames={{ chosen: CHOSEN_DAY }}
         classNames={getClassNames(slot)}
       />
     </fieldset>
