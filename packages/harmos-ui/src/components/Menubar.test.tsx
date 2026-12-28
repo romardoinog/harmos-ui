@@ -9,6 +9,8 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
+import createTheme from "../theme/createTheme";
+import ThemeProvider from "../theme/ThemeProvider";
 import DirectionProvider from "./DirectionProvider";
 import Menu, { MenuItem } from "./Menu";
 import Menubar, { MenubarMenu } from "./Menubar";
@@ -271,27 +273,60 @@ const openFileMenuByKeyboard = async () => {
   return { user, rerender };
 };
 
-/** Opens the `File` menu of a bar and returns the side of the button that the menu stands at. */
-const openMenuSide = async (
-  orientation: "horizontal" | "vertical",
+type Orientation = "horizontal" | "vertical";
+
+/** Opens the `File` menu of a bar and returns the menu. */
+const openPlacedMenu = async (
+  orientation: Orientation,
   direction: "ltr" | "rtl" = "ltr",
+  theme = createTheme({}),
 ) => {
   const user = userEvent.setup();
   render(
-    <DirectionProvider direction={direction}>
-      <Menubar orientation={orientation}>
-        <MenubarMenu label="File">
-          <MenuItem>New</MenuItem>
-        </MenubarMenu>
-      </Menubar>
-    </DirectionProvider>,
+    <ThemeProvider theme={theme}>
+      <DirectionProvider direction={direction}>
+        <Menubar orientation={orientation}>
+          <MenubarMenu label="File">
+            <MenuItem>New</MenuItem>
+          </MenubarMenu>
+        </Menubar>
+      </DirectionProvider>
+    </ThemeProvider>,
   );
   await user.click(menuButton("File"));
   const menu = await screen.findByRole("menu");
   // Base UI computes the position after the menu is in the page.
   await nextFrame();
+  return menu;
+};
+
+/** Opens the `File` menu of a bar and returns the side of the button that the menu stands at. */
+const openMenuSide = async (
+  orientation: Orientation,
+  direction?: "ltr" | "rtl",
+) => {
+  const menu = await openPlacedMenu(orientation, direction);
   return menu.getAttribute("data-side");
 };
+
+describe("Menubar with a placement of Menu in the theme", () => {
+  const theme = createTheme({
+    components: { Menu: { defaultProps: { placement: "bottom-end" } } },
+  });
+
+  it("opens a menu of a horizontal bar at the placement of the theme", async () => {
+    const menu = await openPlacedMenu("horizontal", "ltr", theme);
+
+    expect(menu.getAttribute("data-side")).toBe("bottom");
+    expect(menu.getAttribute("data-align")).toBe("end");
+  });
+
+  it("still opens a menu of a vertical bar at the side of its button", async () => {
+    const menu = await openPlacedMenu("vertical", "ltr", theme);
+
+    expect(["inline-end", "right"]).toContain(menu.getAttribute("data-side"));
+  });
+});
 
 describe("Menubar placement of an open menu", () => {
   it("opens a menu at the side of its button in a vertical bar", async () => {

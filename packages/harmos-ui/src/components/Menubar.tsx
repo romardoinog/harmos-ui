@@ -88,7 +88,8 @@ export function MenubarMenu(inProps: MenubarMenuProps) {
   );
   const bar = useContext(BarContext);
   const isRtl = useDirection() === "rtl";
-  let placement: Placement = "bottom-start";
+  // Without a value, the theme and the default of `Menu` decide.
+  let placement: Placement | undefined;
   // Below its button, the menu would cover the next menus of a column.
   if (bar.isVertical) placement = isRtl ? "left-start" : "right-start";
   const slot = useSlotClasses(
