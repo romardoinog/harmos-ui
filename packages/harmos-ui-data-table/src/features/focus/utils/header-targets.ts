@@ -94,12 +94,13 @@ export function getHeaderNeighbour(
   if (from.kind !== "columnGroup") {
     return findTitle(table, from.kind, index + step, step);
   }
+  const ownField = getGroupTarget(table, from.level, from.field)?.field;
   for (index += step; index >= 0 && index < fields.length; index += step) {
     const field = fields[index];
     if (field === undefined) return null;
-    if (sharesGroup(table, from.level, from.field, field)) continue;
     const target = getGroupTarget(table, from.level, field);
-    if (target != null) return target;
+    // Not by the group, because a column between two parts of it gives each part its own title.
+    if (target != null && target.field !== ownField) return target;
   }
   return null;
 }
