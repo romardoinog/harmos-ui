@@ -56,6 +56,7 @@ export default function RadioGroup(inProps: RadioGroupProps) {
     groupRef,
     value,
     defaultValue ?? null,
+    props.form,
   );
   return (
     <BaseRadioGroup<string | null>

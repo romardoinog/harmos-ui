@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type RefObject, useCallback, useRef } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 
 import useFormValue from "../hooks/useFormValue";
@@ -66,21 +66,22 @@ export default function NumberField(inProps: NumberFieldProps) {
     classes,
     ...props
   } = useThemeProps("NumberField", inProps);
-  const slot = useSlotClasses(
-    "NumberField",
-    styles,
-    { className, classes },
-    { variant, color, size, fullWidth, error, disabled },
-  );
+  const overrides = { className, classes };
+  const state = { variant, color, size, fullWidth, error, disabled };
+  const slot = useSlotClasses("NumberField", styles, overrides, state);
+  const field = { label, helperText, error, disabled, required };
   const boxRef = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useFormValue(boxRef, value, defaultValue);
+  const hadFocus = useRef(false);
+  const [current, setCurrent, resets] = useFormValue(
+    boxRef,
+    value,
+    defaultValue,
+    props.form,
+  );
   return (
-    <FieldFrame
-      field={{ label, helperText, error, disabled, required }}
-      slot={slot}
-      name={props.name}
-    >
+    <FieldFrame field={field} slot={slot} name={props.name}>
       <BaseNumberField.Root
+        key={resets}
         {...props}
         value={current}
         required={required}
@@ -91,7 +92,8 @@ export default function NumberField(inProps: NumberFieldProps) {
       >
         <BaseNumberField.Group ref={boxRef} className={slot.box}>
           <Step part="Decrement" label={decrementLabel} className={slot.step} />
-          <BaseNumberField.Input
+          <NumberInput
+            hadFocus={hadFocus}
             aria-label={ariaLabel}
             aria-describedby={describedBy}
             placeholder={placeholder}
@@ -102,6 +104,26 @@ export default function NumberField(inProps: NumberFieldProps) {
       </BaseNumberField.Root>
     </FieldFrame>
   );
+}
+
+/**
+ * The input. Base UI keeps a typed text through a reset, so the `key` of the root replaces the
+ * whole field then. If the old input had the focus, the new one gets it.
+ */
+function NumberInput({
+  hadFocus,
+  ...props
+}: BaseNumberField.Input.Props & { hadFocus: RefObject<boolean> }) {
+  const keepFocus = useCallback(
+    (input: HTMLInputElement) => {
+      if (hadFocus.current) input.focus();
+      return () => {
+        hadFocus.current = input.matches(":focus");
+      };
+    },
+    [hadFocus],
+  );
+  return <BaseNumberField.Input {...props} ref={keepFocus} />;
 }
 
 /** The button that lowers the number, or the one that raises it. */

@@ -1,27 +1,46 @@
-import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 /**
- * Holds the value of a control, controlled or not. If the form around `elementRef` resets, an own
- * value goes back to its default, as in a native input. A controlled value stays.
+ * Holds the value of a control, controlled or not. If the form around `elementRef`, or the form
+ * with the id `formId`, resets, an own value goes back to its present default, as in a native
+ * input. A controlled value stays. The third entry counts the resets.
  */
 export default function useFormValue<Value>(
   elementRef: RefObject<Element | null>,
   value: Value | undefined,
   defaultValue: Value,
+  formId?: string,
 ) {
   // An object, so that a reset renders the control again also if its value stays the same. The
   // browser changes `checked` of the hidden input, and only a new render puts it back.
-  const [state, setState] = useState({ own: defaultValue });
-  const firstValue = useRef(defaultValue);
+  const [state, setState] = useState({ own: defaultValue, resets: 0 });
+  const latestDefault = useRef(defaultValue);
+
+  // A form action can save the form, and the app then passes the saved value as the new default.
+  useLayoutEffect(() => {
+    latestDefault.current = defaultValue;
+  });
 
   useEffect(() => {
     let timer: number | undefined;
     const handleReset = (event: Event) => {
       const form = event.target;
-      if (!(form instanceof Node) || !form.contains(elementRef.current)) return;
+      if (!(form instanceof Node)) return;
+      // A control with the `form` prop belongs to that form and not to the one around it.
+      if (formId != null) {
+        if (document.getElementById(formId) !== form) return;
+      } else if (!form.contains(elementRef.current)) return;
       // The browser resets the inputs after this event, so the new render has to wait for that.
       timer = window.setTimeout(() => {
-        if (!event.defaultPrevented) setState({ own: firstValue.current });
+        if (event.defaultPrevented) return;
+        const own = latestDefault.current;
+        setState(({ resets }) => ({ own, resets: resets + 1 }));
       });
     };
     document.addEventListener("reset", handleReset);
@@ -29,8 +48,10 @@ export default function useFormValue<Value>(
       window.clearTimeout(timer);
       document.removeEventListener("reset", handleReset);
     };
-  }, [elementRef]);
+  }, [elementRef, formId]);
 
-  const setValue = (next: Value) => setState({ own: next });
-  return [value === undefined ? state.own : value, setValue] as const;
+  const setValue = (next: Value) =>
+    setState(({ resets }) => ({ own: next, resets }));
+  const current = value === undefined ? state.own : value;
+  return [current, setValue, state.resets] as const;
 }

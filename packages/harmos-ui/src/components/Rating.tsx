@@ -53,7 +53,7 @@ function getStarsText(value: number, max: number) {
   return `${value} of ${max} stars`;
 }
 
-/** What a read-only `Rating` draws. */
+/** What a `Rating` draws. */
 interface ScoreData {
   value: number | null;
   stars: ReadonlyArray<number>;
@@ -124,7 +124,6 @@ export default function Rating(inProps: RatingProps) {
     readOnly = false,
     getLabelText = getStarsText,
     onChange,
-    onPointerLeave,
     className,
     classes,
     ref,
@@ -135,27 +134,54 @@ export default function Rating(inProps: RatingProps) {
   const slot = useSlotClasses("Rating", styles, overrides, state);
   const rootRef = useRef<HTMLDivElement>(null);
   const setRoot = useSharedRef(rootRef, ref);
-  const [chosen, setChosen] = useFormValue(rootRef, value, defaultValue);
-  const [hovered, setHovered] = useState<number | null>(null);
+  const [chosen, setChosen] = useFormValue(
+    rootRef,
+    value,
+    defaultValue,
+    props.form,
+  );
   const stars = Array.from({ length: max }, (_, index) => index + 1);
+  const label = getLabelText(chosen ?? 0, max);
+  const score = { value: chosen, stars, label, slot };
 
-  if (readOnly) {
-    const label = getLabelText(chosen ?? 0, max);
-    const score = { value: chosen, stars, label, slot };
-    return <Score {...props} ref={setRoot} score={score} />;
-  }
-  const filledTo = hovered ?? chosen ?? 0;
+  if (readOnly) return <Score {...props} ref={setRoot} score={score} />;
+  return (
+    <StarGroup
+      {...props}
+      ref={setRoot}
+      score={score}
+      getLabel={(star) => getLabelText(star, max)}
+      onValueChange={(next, details) => {
+        if (next == null) return;
+        setChosen(next);
+        onChange?.(details.event, next);
+      }}
+    />
+  );
+}
+
+/** The stars as a set of choices. They show the score below the pointer until it leaves. */
+function StarGroup({
+  score,
+  getLabel,
+  onValueChange,
+  onPointerLeave,
+  ...props
+}: Omit<RadioGroup.Props<number | null>, "value" | "className"> & {
+  score: ScoreData;
+  getLabel: (star: number) => string;
+}) {
+  const { value, stars, slot } = score;
+  const [hovered, setHovered] = useState<number | null>(null);
+  const filledTo = hovered ?? value ?? 0;
   return (
     <RadioGroup<number | null>
       {...props}
-      ref={setRoot}
-      value={chosen}
+      value={value}
       onValueChange={(next, details) => {
-        if (next == null) return;
         // A finger leaves no hover behind, so the stars show the new value from here on.
         setHovered(null);
-        setChosen(next);
-        onChange?.(details.event, next);
+        onValueChange?.(next, details);
       }}
       onPointerLeave={(event) => {
         setHovered(null);
@@ -167,7 +193,7 @@ export default function Rating(inProps: RatingProps) {
         <Star
           key={star}
           value={star}
-          label={getLabelText(star, max)}
+          label={getLabel(star)}
           isFilled={star <= filledTo}
           onHover={props.disabled === true ? undefined : setHovered}
           className={slot.icon}

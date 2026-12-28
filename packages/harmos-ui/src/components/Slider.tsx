@@ -161,20 +161,20 @@ export default function Slider<Value extends SliderValue = number>(
     ref,
     ...props
   } = useThemeProps("Slider", inProps);
-  const slot = useSlotClasses(
-    "Slider",
-    styles,
-    { className, classes },
-    { color, size },
-  );
+  const overrides = { className, classes };
+  const slot = useSlotClasses("Slider", styles, overrides, { color, size });
   const { min = 0, max = 100, "aria-label": ariaLabel } = props;
   // The input is inside the thumb, so the name of the slider goes there too.
   let getThumbLabel = getAriaLabel;
   if (ariaLabel != null) getThumbLabel ??= () => ariaLabel;
   const rootRef = useRef<HTMLDivElement>(null);
   const setRoot = useSharedRef(rootRef, ref);
-  const first: SliderValue = defaultValue ?? min;
-  const [shown, setShown] = useFormValue<SliderValue>(rootRef, value, first);
+  const [shown, setShown] = useFormValue<SliderValue>(
+    rootRef,
+    value,
+    defaultValue ?? min,
+    props.form,
+  );
   return (
     <BaseSlider.Root<SliderValue>
       {...props}

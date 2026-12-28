@@ -61,7 +61,12 @@ export default function Checkbox(inProps: CheckboxProps) {
   );
   const boxRef = useRef<HTMLElement>(null);
   const setBox = useSharedRef(boxRef, ref);
-  const [isChecked, setChecked] = useFormValue(boxRef, checked, defaultChecked);
+  const [isChecked, setChecked] = useFormValue(
+    boxRef,
+    checked,
+    defaultChecked,
+    props.form,
+  );
   return (
     <BaseCheckbox.Root
       {...props}

@@ -72,6 +72,7 @@ export default function Switch(inProps: SwitchProps) {
     trackRef,
     checked,
     defaultChecked,
+    props.form,
   );
   return (
     <BaseSwitch.Root
