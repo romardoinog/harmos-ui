@@ -32,18 +32,16 @@ interface TocListProps extends PageTocProps {
   onPress?: () => void;
 }
 
-/** The links to the headings, with the same look as the menu of the site. */
+/** The links to the headings. Only their text changes colour, so the list is quieter than the menu of the site. */
 const TocList = ({ items, currentId = null, onPress }: TocListProps) => (
   <List className="px-0 py-0">
     {items.map(({ id, title }) => (
       <ListItem key={id} disablePadding>
         <ListItemButton
           dense
-          selected={id === currentId}
           aria-current={id === currentId ? "location" : undefined}
           onClick={onPress}
-          // The colours of a selected entry, so a link looks the same under the pointer.
-          className="hover:bg-(--tone-text)/12 hover:text-(--tone-text)"
+          className={`hover:bg-transparent ${id === currentId ? "text-(--tone-text)" : "text-muted hover:text-ink"}`}
           render={<a href={`#${id}`} />}
         >
           {/* A heading can be longer than the column, and a cut heading does not tell where its link goes. */}
