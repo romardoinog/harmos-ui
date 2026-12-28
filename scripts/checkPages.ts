@@ -1,32 +1,23 @@
 import { GUIDE_DOCS } from "../src/content/guideDocs";
+import { type ComponentDoc, type DataTableDoc } from "../src/types/docs.types";
+import { findBrokenLinks } from "./findBrokenLinks";
+import { readPages } from "./readPages";
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /*
  * Checks the build: every page of the site has its own HTML file in `dist/client`, every page
- * with a button for AI agents has its Markdown file, and `404.html` holds the "not found" page, so
- * a static host can serve the site. Run it after `vite build` and `writeNotFoundPage.ts`.
+ * with a button for AI agents has its Markdown file, every redirect has its file, every link
+ * leads somewhere, and `404.html` holds the "not found" page, so a static host can serve the
+ * site. Run it after `vite build` and `writeNotFoundPage.ts`.
  */
 
-const CONTENT = new URL("../src/content/", import.meta.url);
 const OUTPUT = new URL("../dist/client/", import.meta.url);
 /** The heading of `NotFoundView`. A file with it holds no page. */
 const NOT_FOUND_TEXT = "This page does not exist";
-
-/** Loads the slugs of the pages in a content folder. The site uses `import.meta.glob`, which exists only in Vite. */
-async function readSlugs(folder: string): Promise<ReadonlyArray<string>> {
-  const base = new URL(`${folder}/`, CONTENT);
-  const files = readdirSync(base).filter((file) => file.endsWith(".ts"));
-  return Promise.all(
-    files.map(async (file) => {
-      const page: { default: { slug: string } } = await import(
-        new URL(file, base).href
-      );
-      return page.default.slug;
-    }),
-  );
-}
+/** Each redirect of the router, from the old address to the new one. No page links to an old address. */
+const REDIRECTS = [["/components/data-table", "/data-table"]] as const;
 
 /** Returns the message of a page without a good HTML file, or null. */
 function findProblem(path: string): string | null {
@@ -58,14 +49,25 @@ function findNotFoundProblem(): string | null {
   return null;
 }
 
+/** Returns the message of a missing or wrong redirect, or null. The build writes one as a file that sends the browser on. */
+function findRedirectProblem([from, to]: readonly [string, string]):
+  | string
+  | null {
+  const file = new URL(`.${from}/index.html`, OUTPUT);
+  if (existsSync(file) && readFileSync(file, "utf8").includes(`url=${to}"`)) {
+    return null;
+  }
+  return `${from}: the build wrote no redirect to ${to}.`;
+}
+
 const [components, dataTablePages] = await Promise.all([
-  readSlugs("components"),
-  readSlugs("data-table"),
+  readPages<ComponentDoc>("components"),
+  readPages<DataTableDoc>("data-table"),
 ]);
 const docPaths = [
   ...GUIDE_DOCS.map(({ slug }) => `/guides/${slug}`),
-  ...components.map((slug) => `/components/${slug}`),
-  ...dataTablePages.map((slug) => `/data-table/${slug}`),
+  ...components.map(({ slug }) => `/components/${slug}`),
+  ...dataTablePages.map(({ slug }) => `/data-table/${slug}`),
 ];
 const paths = ["/", "/components", "/data-table", ...docPaths];
 
@@ -76,7 +78,9 @@ if (!existsSync(OUTPUT)) {
 const problems = [
   ...paths.map(findProblem),
   ...docPaths.map(findMarkdownProblem),
+  ...REDIRECTS.map(findRedirectProblem),
   findNotFoundProblem(),
+  ...findBrokenLinks(fileURLToPath(OUTPUT)),
 ].filter((problem) => problem != null);
 for (const problem of problems) console.error(problem);
 if (problems.length > 0) process.exit(1);
