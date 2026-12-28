@@ -21,7 +21,7 @@ export default {
     {
       file: "PressOutside",
       title: "Close on an outside click",
-      text: "A popper does not close automatically, and it has no `onClose`. To close it on a click outside, put one element that holds the button and the popper in a `ClickAwayListener`. A second press on the button also closes it.",
+      text: "A popper does not close automatically, and it has no `onClose`. To close it on a click outside, put the button and the popper in a `ClickAwayListener`. A second press on the button also closes it.",
     },
   ],
 } satisfies ComponentDoc;
