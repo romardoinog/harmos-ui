@@ -62,7 +62,9 @@ export default function TextField(inProps: TextFieldProps) {
   let element: ReactElement;
   if (input.multiline === true) {
     const { multiline: _, ...area } = input;
-    element = <TextareaAutosize {...area} />;
+    // With `content-box`, the padding adds to the height of the rows by itself. The height is then
+    // right in the HTML of the server, before the area can measure its padding.
+    element = <TextareaAutosize {...area} className="box-content" />;
   } else {
     const { multiline: _, minRows: _min, maxRows: _max, ...line } = input;
     element = <input {...line} />;
