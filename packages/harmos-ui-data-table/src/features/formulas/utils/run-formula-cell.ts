@@ -9,6 +9,7 @@ import {
 } from "../types";
 import evaluateFormula from "./evaluate-formula";
 import {
+  addAreaReader,
   addReader,
   addRowReader,
   clearReads,
@@ -61,7 +62,7 @@ export function readFormulaSource(
 
 /**
  * Reads a cell for a formula. A cell that must run first goes to `missing`. The reader is null for
- * a range, which runs again after every change of the rows.
+ * a range, which runs again if one of its columns changes in any row.
  */
 function readCell(
   run: FormulaRun,
@@ -109,6 +110,22 @@ function readColumn(run: FormulaRun, area: FormulaArea): FormulaRange {
   return range;
 }
 
+/** Says if a range or a whole column holds a cell. It compares places, because an area can be long. */
+function isInArea(
+  { id, field }: FormulaCellPlace,
+  { ids, fields }: FormulaArea,
+  view: FormulaView | null,
+) {
+  if (view == null || !fields.includes(field)) return false;
+  if (ids === view.sortedIds) return view.getSortedPosition(id) != null;
+  const [firstId] = ids;
+  const lastId = ids.at(-1);
+  if (firstId == null || lastId == null || view.pinnedIds.has(id)) return false;
+  const position = view.getRowPosition(id) ?? 0;
+  const first = view.getRowPosition(firstId) ?? 0;
+  return position >= first && position <= (view.getRowPosition(lastId) ?? 0);
+}
+
 /** Reads what a reference names. It throws a `FormulaPause` if something must run first. */
 function readReference(
   run: FormulaRun,
@@ -120,6 +137,9 @@ function readReference(
   if (reference.kind === "range" || reference.kind === "column") {
     const area = resolveArea(reference, run.view, reader);
     if (isFormulaError(area)) return area;
+    for (const field of area.fields) addAreaReader(run.graph, field, reader);
+    // Found here, a circle costs no read of the whole range for each of its cells.
+    if (isInArea(reader, area, run.view)) throw new FormulaPause([reader]);
     const isColumn = reference.kind === "column";
     return isColumn ? readColumn(run, area) : readArea(run, area);
   }
@@ -128,6 +148,11 @@ function readReference(
       ? { id: reader.id, field: reference.field }
       : resolveCell(reference, run.view);
   if (isFormulaError(place)) return place;
+  // The row of a plain cell is known here, but a `valueGetter` can read other rows too.
+  const isPlain = run.definitions.plainFields.has(place.field);
+  if (usesPosition(reference) && !isPlain) {
+    addAreaReader(run.graph, place.field, reader);
+  }
   const missing: Array<FormulaCell> = [];
   const value = readCell(run, reader, place, missing);
   if (missing.length > 0) throw new FormulaPause(missing);

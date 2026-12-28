@@ -28,6 +28,8 @@ export interface FormulaDefinitions {
   fields: ReadonlySet<string>;
   /** The columns whose cells can hold a formula. */
   cellFields: ReadonlySet<string>;
+  /** The columns whose cells hold the value of the row, so the rows alone show a change. */
+  plainFields: ReadonlySet<string>;
   computed: ReadonlyMap<string, ComputedFormula>;
   /** Parses each text once. */
   parse: (source: string) => ParsedFormula | FormulaError;
@@ -99,6 +101,7 @@ const selectFormulaDefinitions = createSelector(
       formulaFunctions: props.formulaFunctions,
       hasCellFormulas: props.disableFormulas !== true,
       isA1Notation: props.formulaA1Notation === true,
+      isTree: props.treeData === true,
     };
   },
   (input): FormulaDefinitions => {
@@ -107,8 +110,14 @@ const selectFormulaDefinitions = createSelector(
     const definitions = listComputedColumns(input.model, input.appColumns);
     const fields = new Set(definitions.keys());
     const cellFields = new Set<string>();
-    for (const { field, allowFormulas } of input.columns) {
+    const plainFields = new Set<string>();
+    for (const { field, allowFormulas, valueGetter } of input.columns) {
       fields.add(field);
+      const isOwnValue = allowFormulas !== true && valueGetter == null;
+      // In a tree, the cell of a parent can hold a total of the rows below it.
+      if (isOwnValue && !input.isTree && !definitions.has(field)) {
+        plainFields.add(field);
+      }
       if (!input.hasCellFormulas || allowFormulas !== true) continue;
       if (!definitions.has(field)) cellFields.add(field);
     }
@@ -118,7 +127,15 @@ const selectFormulaDefinitions = createSelector(
       functions,
       parse,
     });
-    return { functions, isA1, fields, cellFields, computed, parse };
+    return {
+      functions,
+      isA1,
+      fields,
+      cellFields,
+      plainFields,
+      computed,
+      parse,
+    };
   },
 );
 

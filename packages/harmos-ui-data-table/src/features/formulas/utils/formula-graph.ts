@@ -21,6 +21,8 @@ export interface FormulaGraph {
   rowReaders: Map<RowId, Set<FormulaCell>>;
   /** The formulas that read a position or a range, so the shown order counts. */
   viewReaders: Set<FormulaCell>;
+  /** Per column, the formulas that read a range or a position in it, so no row names them. */
+  areaReaders: Map<string, Set<FormulaCell>>;
 }
 
 /** Returns the cell of the graph, and adds it if a formula asks for it for the first time. */
@@ -55,18 +57,35 @@ export function addReader(readers: Set<FormulaCell>, cell: FormulaCell): void {
   cell.memberships.add(readers);
 }
 
+function addKeyedReader<Key>(
+  readersByKey: Map<Key, Set<FormulaCell>>,
+  key: Key,
+  cell: FormulaCell,
+) {
+  let readers = readersByKey.get(key);
+  if (readers == null) {
+    readers = new Set();
+    readersByKey.set(key, readers);
+  }
+  addReader(readers, cell);
+}
+
 /** Remembers that a cell reads something of a row. */
 export function addRowReader(
   { rowReaders }: FormulaGraph,
   id: RowId,
   cell: FormulaCell,
 ): void {
-  let readers = rowReaders.get(id);
-  if (readers == null) {
-    readers = new Set();
-    rowReaders.set(id, readers);
-  }
-  addReader(readers, cell);
+  addKeyedReader(rowReaders, id, cell);
+}
+
+/** Remembers that a cell reads a column in other rows than the ones it names. */
+export function addAreaReader(
+  { areaReaders }: FormulaGraph,
+  field: string,
+  cell: FormulaCell,
+): void {
+  addKeyedReader(areaReaders, field, cell);
 }
 
 /** Forgets what a cell read, before it runs again. */

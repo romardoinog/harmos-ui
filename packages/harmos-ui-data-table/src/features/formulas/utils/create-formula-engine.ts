@@ -17,7 +17,11 @@ import runFormulaCell, {
 } from "./run-formula-cell";
 import selectFormulaDefinitions from "./select-formula-definitions";
 import selectFormulaRows, { type FormulaRows } from "./select-formula-rows";
-import { getUnsortedView, selectFormulaView } from "./select-formula-view";
+import {
+  getUnsortedView,
+  isSameView,
+  selectFormulaView,
+} from "./select-formula-view";
 
 /** Computes the formulas of one table and keeps the results until an input changes. */
 export interface FormulaEngine {
@@ -40,6 +44,7 @@ function createState(table: Table): EngineState {
     cells: new Map(),
     rowReaders: new Map(),
     viewReaders: new Set(),
+    areaReaders: new Map(),
   };
   return {
     table,
@@ -89,10 +94,45 @@ function addNewFormulas(state: EngineState, last: FormulaRows) {
   }
 }
 
+/**
+ * Lists the formulas whose range or position got another value. A range can hold thousands of
+ * cells, so a change of a column that no range reads must run none of them.
+ */
+function listAreaReaders(state: EngineState, last: FormulaRows) {
+  const { definitions, graph, rows } = state;
+  const readers = new Set<FormulaCell>();
+  const addReaders = (cells: ReadonlySet<FormulaCell>) => {
+    for (const cell of cells) readers.add(cell);
+  };
+  const unchanged = new Map<string, ReadonlySet<FormulaCell>>();
+  for (const [field, cells] of graph.areaReaders) {
+    if (cells.size === 0) graph.areaReaders.delete(field);
+    else if (definitions.plainFields.has(field)) unchanged.set(field, cells);
+    // A formula or a `valueGetter` can give another value for any change of the rows.
+    else addReaders(cells);
+  }
+  const hasReaders = graph.viewReaders.size > 0;
+  if (!hasReaders || rows.byId.size !== last.byId.size)
+    return graph.viewReaders;
+  for (const [id, row] of rows.byId) {
+    const lastRow = last.byId.get(id);
+    if (lastRow === row) continue;
+    // With as many rows as before, one new row means that another one is gone.
+    if (lastRow == null) return graph.viewReaders;
+    for (const [field, cells] of unchanged) {
+      const value: unknown = Reflect.get(row, field);
+      if (Object.is(value, Reflect.get(lastRow, field))) continue;
+      addReaders(cells);
+      unchanged.delete(field);
+    }
+  }
+  return readers;
+}
+
 function takeRows(state: EngineState, rows: FormulaRows) {
   const last = state.rows;
   state.rows = rows;
-  const readers = new Set(state.graph.viewReaders);
+  const readers = new Set(listAreaReaders(state, last));
   for (const [id, rowReaders] of state.graph.rowReaders) {
     if (last.get(id) === rows.get(id)) continue;
     for (const reader of rowReaders) readers.add(reader);
@@ -116,7 +156,8 @@ function readView(state: EngineState) {
   } finally {
     state.isReadingView = false;
   }
-  if (state.view !== last) expireCells(state, graph.viewReaders);
+  if (state.view === last || isSameView(state.view, last)) return;
+  expireCells(state, graph.viewReaders);
 }
 
 /** Compares the inputs with the ones of the last run, and marks what depends on a new one. */

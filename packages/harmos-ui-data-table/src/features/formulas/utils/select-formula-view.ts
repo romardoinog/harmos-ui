@@ -16,6 +16,26 @@ export interface FormulaView {
   getRowPosition: (id: RowId) => number | null;
   /** Counts from 1. Null for a column that does not show. */
   getColumnPosition: (field: string) => number | null;
+  /** The place in `sortedIds`, from 1. Null for a pinned row and for one the filter hides. */
+  getSortedPosition: (id: RowId) => number | null;
+}
+
+function isSameList<Item>(a: ReadonlyArray<Item>, b: ReadonlyArray<Item>) {
+  if (a.length !== b.length) return false;
+  for (let i = 0, len = a.length; i < len; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+/** Says if each position names the same cell in both. New rows make a new view of the same order. */
+export function isSameView(a: FormulaView, b: FormulaView): boolean {
+  return (
+    isSameList(a.rowIds, b.rowIds) &&
+    isSameList(a.sortedIds, b.sortedIds) &&
+    isSameList(a.fields, b.fields) &&
+    isSameList([...a.pinnedIds], [...b.pinnedIds])
+  );
 }
 
 /** Finds the position of a value. It builds the index at the first question. */
@@ -48,6 +68,7 @@ function createView(
     fields,
     getRowPosition: createPositionFinder(rowIds),
     getColumnPosition: createPositionFinder(fields),
+    getSortedPosition: createPositionFinder(sortedIds),
   };
 }
 
