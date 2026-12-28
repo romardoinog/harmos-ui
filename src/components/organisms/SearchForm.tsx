@@ -17,8 +17,9 @@ import {
 } from "@romardoinog/harmos-ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 
+import { type SearchResult } from "../../types/page.types";
 import { getPageLink } from "../../utils/getPageLink";
-import { type SearchResult, searchPages } from "../../utils/searchPages";
+import { searchPages } from "../../utils/searchPages";
 
 import { Search } from "lucide-react";
 

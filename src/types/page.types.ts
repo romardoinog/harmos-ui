@@ -1,0 +1,80 @@
+import {
+  type ApiComponent,
+  type ApiFunction,
+  type ApiProp,
+  type ApiTable,
+  type PageLink,
+} from "./api.types";
+import { type PageDoc } from "./docs.types";
+
+/*
+ * What the browser loads for a page with examples. `scripts/writePageData.ts` writes it into
+ * `src/generated`, so a page brings its own texts and its own API and not the ones of every page.
+ */
+
+/** One prop, option, method or member with the texts that the page shows. */
+export interface ApiRow extends ApiProp {
+  /** The name, with a `?` after an optional member of a type. */
+  label: string;
+}
+
+/** The page that explains each name. */
+export type PageLinks = Readonly<Record<string, PageLink>>;
+
+/** One component in the API of a page. */
+export interface PageComponent extends ApiComponent {
+  props: ReadonlyArray<ApiRow>;
+}
+
+/** One table in the API of a data table page. */
+export interface PageTable
+  extends Pick<ApiTable, "id" | "title" | "description" | "code"> {
+  members: ReadonlyArray<ApiRow>;
+  /** Null on a page that explains the names itself. */
+  pages: PageLinks | null;
+}
+
+/** The API of one page. */
+export interface PageApi {
+  /** The import of the first exports. Null if the page has no export. */
+  importCode: string | null;
+  /** `DataTable` with every prop. Only the page with all names has it. */
+  main: PageComponent | null;
+  /** The page that explains each prop of `main`. */
+  propPages: PageLinks | null;
+  /** Empty on a component page. */
+  tables: ReadonlyArray<PageTable>;
+  components: ReadonlyArray<PageComponent>;
+  functions: ReadonlyArray<ApiFunction>;
+}
+
+/** The data of one page: the hand-written part and the API. */
+export interface PageData {
+  doc: PageDoc<string>;
+  api: PageApi;
+}
+
+/** One page in the menu and in the lists of pages. */
+export interface ListedPage<Group extends string> {
+  slug: string;
+  title: string;
+  group: Group;
+  hasExamples: boolean;
+}
+
+/** One page that the search found, or one prop, column option or method on it. */
+export interface SearchResult {
+  /** An `overview` is the first page of a package. Its slug is `components` or `data-table`. */
+  kind: "overview" | "guide" | "component" | "dataTable";
+  slug: string;
+  /** The id of the place on the page. Null for the page itself. */
+  hash: string | null;
+  title: string;
+  summary: string;
+}
+
+/** A result with the words that a search looks through, in lowercase. */
+export interface SearchEntry {
+  result: SearchResult;
+  words: string;
+}

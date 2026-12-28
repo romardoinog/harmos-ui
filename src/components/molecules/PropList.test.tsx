@@ -9,7 +9,8 @@ import {
 } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
-import { type ApiProp, type PageLink } from "../../types/api.types";
+import { type PageLink } from "../../types/api.types";
+import { type ApiRow } from "../../types/page.types";
 import PropList from "./PropList";
 
 /** The links need a router, so the list renders as the only page of one. */
@@ -35,9 +36,10 @@ function getText(html: string): string {
   return html.replace(/<[^>]+>/g, "");
 }
 
-function getProp(name: string, values: Partial<ApiProp> = {}): ApiProp {
+function getProp(name: string, values: Partial<ApiRow> = {}): ApiRow {
   return {
     name,
+    label: name,
     type: "string",
     isRequired: false,
     defaultValue: null,
@@ -51,7 +53,6 @@ describe("a list of props", () => {
     const html = await render(
       <PropList
         id="api-Modal"
-        owner="Modal"
         props={[getProp("open", { isRequired: true })]}
       />,
     );
@@ -62,9 +63,7 @@ describe("a list of props", () => {
 
   it("does not mark an optional prop, and shows no default or page without one", async () => {
     const text = getText(
-      await render(
-        <PropList id="api-Button" owner="Button" props={[getProp("size")]} />,
-      ),
+      await render(<PropList id="api-Button" props={[getProp("size")]} />),
     );
 
     expect(text).not.toContain("Required");
@@ -80,7 +79,7 @@ describe("a list of props", () => {
     });
 
     const html = await render(
-      <PropList id="api-Button" owner="Button" props={[prop]}>
+      <PropList id="api-Button" props={[prop]}>
         <p>After the rows</p>
       </PropList>,
     );
@@ -92,7 +91,7 @@ describe("a list of props", () => {
 
   it("lets a long name break only between its words", async () => {
     const html = await render(
-      <PropList id="x" owner="Button" props={[getProp("onRowClick")]} />,
+      <PropList id="x" props={[getProp("onRowClick")]} />,
     );
 
     expect(html).toContain("on<wbr/>Row<wbr/>Click");
@@ -103,7 +102,6 @@ describe("a list of props", () => {
       await render(
         <PropList
           id="x"
-          owner="TextField"
           props={[getProp("minRows"), getProp("label")]}
           notes={new Map([["minRows", "Only with `multiline`."]])}
         />,
@@ -131,22 +129,45 @@ describe("a list of props", () => {
       "Control",
     ],
   ])("links a name to %s", async (_, name, href, title) => {
-    const pages = new Map<string, PageLink>([
-      ["filterModel", { slug: "filtering", title: "Filtering" }],
-      ["history", { slug: "undo-redo", title: "Undo and redo" }],
-      ["history.add", { slug: "control", title: "Control" }],
-    ]);
+    const pages: Record<string, PageLink> = {
+      filterModel: { slug: "filtering", title: "Filtering" },
+      history: { slug: "undo-redo", title: "Undo and redo" },
+      "history.add": { slug: "control", title: "Control" },
+    };
 
     const html = await render(
-      <PropList
-        id="x"
-        owner="DataTableApi"
-        props={[getProp(name)]}
-        pages={pages}
-      />,
+      <PropList id="x" props={[getProp(name)]} pages={pages} />,
     );
 
     expect(html).toContain(`href="${href}"`);
     expect(getText(html)).toContain(`Page: ${title}`);
+  });
+
+  it("shows the label of a row, and keeps its name in the id and in the page lookup", async () => {
+    const html = await render(
+      <PropList
+        id="api-SortItem"
+        props={[getProp("sort", { label: "sort?" })]}
+        pages={{ sort: { slug: "sorting", title: "Sorting" } }}
+      />,
+    );
+
+    expect(getText(html)).toContain("sort?");
+    expect(html).toContain('id="api-SortItem-sort"');
+    expect(getText(html)).toContain("Page: Sorting");
+  });
+
+  it("shows no page for a name that the pages do not hold", async () => {
+    const text = getText(
+      await render(
+        <PropList
+          id="x"
+          props={[getProp("history.undo")]}
+          pages={{ filterModel: { slug: "filtering", title: "Filtering" } }}
+        />,
+      ),
+    );
+
+    expect(text).not.toContain("Page:");
   });
 });

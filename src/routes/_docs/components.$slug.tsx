@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import ComponentView from "../../components/templates/ComponentView";
+import { loadPage } from "../../utils/loadPage";
 
 /** The page of one component. */
 export const Route = createFileRoute("/_docs/components/$slug")({
@@ -8,5 +9,6 @@ export const Route = createFileRoute("/_docs/components/$slug")({
   beforeLoad: ({ params }) => {
     if (params.slug === "data-table") throw redirect({ to: "/data-table" });
   },
+  loader: ({ params }) => loadPage("components", params.slug),
   component: ComponentView,
 });

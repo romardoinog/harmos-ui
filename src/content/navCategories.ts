@@ -1,7 +1,9 @@
 import { type PageKind } from "../utils/getPageLink";
-import { DOCS_BY_GROUP } from "./componentDocs";
-import { DATA_TABLE_DOCS_BY_SECTION } from "./dataTableDocs";
 import { GUIDE_DOCS } from "./guideDocs";
+import {
+  COMPONENT_PAGES_BY_GROUP,
+  DATA_TABLE_PAGES_BY_SECTION,
+} from "./pageGroups";
 
 /** One link of the menu at the side. */
 export interface NavPage {
@@ -42,7 +44,7 @@ function getOverview(slug: string): NavPage {
 }
 
 /** The sections of the data table. A section with one group shows its pages without a second title. */
-const DATA_TABLE_NAV: ReadonlyArray<NavGroup> = DATA_TABLE_DOCS_BY_SECTION.map(
+const DATA_TABLE_NAV: ReadonlyArray<NavGroup> = DATA_TABLE_PAGES_BY_SECTION.map(
   ({ title, groups }) => {
     const key = `data-table:${title}`;
     const navGroups = groups.map(({ group, docs }) => ({
@@ -71,7 +73,7 @@ export const NAV_CATEGORIES: ReadonlyArray<NavGroup> = [
     key: "components",
     title: "Components",
     pages: [getOverview("components")],
-    groups: DOCS_BY_GROUP.map(({ group, docs }) => ({
+    groups: COMPONENT_PAGES_BY_GROUP.map(({ group, docs }) => ({
       key: `components:${group}`,
       title: group,
       pages: toPages("component", "components", docs),

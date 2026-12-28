@@ -15,11 +15,9 @@ import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
 import overlaysDoc from "../content/data-table/overlays";
 import toolbarDoc from "../content/data-table/toolbar";
-import {
-  DATA_TABLE_DOCS,
-  DATA_TABLE_DOCS_BY_SECTION,
-} from "../content/dataTableDocs";
+import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
 import { NAV_CATEGORIES, type NavGroup } from "../content/navCategories";
+import { DATA_TABLE_PAGES_BY_SECTION } from "../content/pageGroups";
 import { API } from "../generated/api";
 import { getRouter } from "../router";
 import { type DataTableDoc } from "../types/docs.types";
@@ -919,10 +917,11 @@ describe("the data table sections", () => {
     expect(allDocs.length).toBeGreaterThan(0);
 
     for (const doc of allDocs) {
-      const matchingSections = DATA_TABLE_DOCS_BY_SECTION.filter(({ groups }) =>
-        groups.some(({ docs }) => docs.some(({ slug }) => slug === doc.slug)),
+      const matchingSections = DATA_TABLE_PAGES_BY_SECTION.filter(
+        ({ groups }) =>
+          groups.some(({ docs }) => docs.some(({ slug }) => slug === doc.slug)),
       );
-      const totalOccurrences = DATA_TABLE_DOCS_BY_SECTION.flatMap(
+      const totalOccurrences = DATA_TABLE_PAGES_BY_SECTION.flatMap(
         ({ groups }) => groups.flatMap(({ docs }) => docs),
       ).filter(({ slug }) => slug === doc.slug).length;
 
@@ -932,7 +931,7 @@ describe("the data table sections", () => {
 
     expect(DATA_TABLE_DOCS).toHaveLength(allDocs.length);
 
-    const componentsSection = DATA_TABLE_DOCS_BY_SECTION.find(
+    const componentsSection = DATA_TABLE_PAGES_BY_SECTION.find(
       ({ title }) => title === "Components",
     );
     const componentSlugs =
@@ -941,7 +940,7 @@ describe("the data table sections", () => {
       ) ?? [];
     expect(componentSlugs).toEqual(["parts", "toolbar", "replace-parts"]);
 
-    const customizationSection = DATA_TABLE_DOCS_BY_SECTION.find(
+    const customizationSection = DATA_TABLE_PAGES_BY_SECTION.find(
       ({ title }) => title === "Customization",
     );
     const customizationSlugs =

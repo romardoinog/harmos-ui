@@ -1,16 +1,14 @@
 import { Typography } from "@romardoinog/harmos-ui";
 
-import { type DataTablePageApi } from "../../types/api.types";
 import { type PageDoc } from "../../types/docs.types";
-import { getExports, type PageExports } from "../../utils/getExports";
-import { getImportCode } from "../../utils/getImportCode";
+import { type PageApi, type PageData } from "../../types/page.types";
 import InlineText from "../atoms/InlineText";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
-import ExampleCard from "./ExampleCard";
+import ExampleCard, { type ExampleKind } from "./ExampleCard";
 import FunctionSection from "./FunctionSection";
 import PageTitle from "./PageTitle";
 
@@ -35,24 +33,17 @@ function ArticleHeader({
   );
 }
 
-function ArticleApi({
-  main,
-  components,
-  functions,
-  dataTableApi,
-}: PageExports & { dataTableApi: DataTablePageApi | null }) {
+function ArticleApi({ api }: { api: PageApi }) {
+  const { main, propPages, tables, components, functions } = api;
   return (
     <>
       <Typography variant="h4" render={<h2 id="api" />}>
         API
       </Typography>
       {main == null ? null : (
-        <ApiSection
-          component={main}
-          propPages={dataTableApi?.propPages ?? null}
-        />
+        <ApiSection component={main} propPages={propPages} />
       )}
-      {dataTableApi?.tables.map((table) => (
+      {tables.map((table) => (
         <ApiTableSection key={table.id} table={table} />
       ))}
       {components.map((component) => (
@@ -70,24 +61,21 @@ const toTocItem = ({ name }: { name: string }) => ({
   title: `${name} API`,
 });
 
-/** The body of a page: what it is about, the examples, then the API. */
-export default function DocArticle({
-  doc,
-  folder,
-  dataTableApi = null,
-}: {
-  doc: PageDoc<string>;
+interface DocArticleProps {
+  page: PageData;
   /** The folder of the examples inside `src/examples`. */
   folder: string;
-  /** The names that a page of the data table explains. */
-  dataTableApi?: DataTablePageApi | null;
-}) {
-  const isDataTable = dataTableApi != null;
-  const pageExports = getExports(doc.api, dataTableApi);
-  const { main, components, functions } = pageExports;
+  kind: ExampleKind;
+}
+
+/** The body of a page: what it is about, the examples, then the API. */
+export default function DocArticle({ page, folder, kind }: DocArticleProps) {
+  const { doc, api } = page;
+  const isDataTable = kind === "dataTable";
+  const { main, tables, components, functions } = api;
   const apiToc = [
     ...(main == null ? [] : [toTocItem(main)]),
-    ...(dataTableApi?.tables ?? []).map(({ id, title }) => ({ id, title })),
+    ...tables.map(({ id, title }) => ({ id, title })),
     ...[...components, ...functions].map(toTocItem),
   ];
   const exampleToc = doc.examples.map(({ file, title }) => ({
@@ -108,21 +96,16 @@ export default function DocArticle({
         className={`mx-auto flex min-w-0 flex-1 flex-col gap-10 ${isDataTable ? "max-w-4xl" : "max-w-3xl"}`}
       >
         <PageTocPicker items={toc} />
-        <ArticleHeader
-          doc={doc}
-          importCode={getImportCode(doc.api, isDataTable)}
-        />
+        <ArticleHeader doc={doc} importCode={api.importCode} />
         {doc.examples.map((example) => (
           <ExampleCard
             key={example.file}
             folder={folder}
             example={example}
-            kind={isDataTable ? "dataTable" : "component"}
+            kind={kind}
           />
         ))}
-        {apiToc.length === 0 ? null : (
-          <ArticleApi {...pageExports} dataTableApi={dataTableApi} />
-        )}
+        {apiToc.length === 0 ? null : <ArticleApi api={api} />}
       </article>
       <PageToc items={toc} />
     </div>

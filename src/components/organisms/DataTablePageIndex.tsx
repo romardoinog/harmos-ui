@@ -1,7 +1,7 @@
 import { Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import { DATA_TABLE_DOCS_BY_SECTION } from "../../content/dataTableDocs";
+import { DATA_TABLE_PAGES_BY_SECTION } from "../../content/pageGroups";
 import { getPageLink } from "../../utils/getPageLink";
 import PageIndex from "../molecules/PageIndex";
 import PageLinks from "../molecules/PageLinks";
@@ -18,7 +18,7 @@ interface DataTablePageIndexProps {
 /** The links to every data table page, by section. */
 export default function DataTablePageIndex(props: DataTablePageIndexProps) {
   const { heading: Heading } = props;
-  return DATA_TABLE_DOCS_BY_SECTION.map(({ title, groups }) => (
+  return DATA_TABLE_PAGES_BY_SECTION.map(({ title, groups }) => (
     <section key={title} className="flex flex-col gap-4">
       <Typography variant="subtitle1" render={<Heading />}>
         {title}

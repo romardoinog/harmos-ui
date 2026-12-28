@@ -1,7 +1,6 @@
 import { Typography } from "@romardoinog/harmos-ui";
 
-import { COMPONENT_DOCS } from "../../content/componentDocs";
-import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
+import { COMPONENT_PAGES, DATA_TABLE_PAGES } from "../../generated/pageList";
 import PageHead from "../atoms/PageHead";
 import SiteIndex from "../organisms/SiteIndex";
 
@@ -18,8 +17,8 @@ export default function ComponentsIndexView() {
           Components
         </Typography>
         <Typography className="max-w-2xl" color="muted">
-          {COMPONENT_DOCS.length} pages of the package @romardoinog/harmos-ui,
-          and {DATA_TABLE_DOCS.length} pages of the package
+          {COMPONENT_PAGES.length} pages of the package @romardoinog/harmos-ui,
+          and {DATA_TABLE_PAGES.length} pages of the package
           @romardoinog/harmos-ui-data-table. Most pages show live examples,
           their code and the API.
         </Typography>

@@ -1,6 +1,7 @@
 import { Typography } from "@romardoinog/harmos-ui";
 
-import { type ApiComponent, type PageLink } from "../../types/api.types";
+import { type ApiComponent } from "../../types/api.types";
+import { type PageComponent, type PageLinks } from "../../types/page.types";
 import { getElementNote } from "../../utils/getElementNote";
 import { getPropNotes } from "../../utils/getPropNotes";
 import { getThemeCode } from "../../utils/getThemeCode";
@@ -41,9 +42,9 @@ export default function ApiSection({
   component,
   propPages = null,
 }: {
-  component: ApiComponent;
+  component: PageComponent;
   /** The page that explains each prop, if the rows link to it. */
-  propPages?: ReadonlyMap<string, PageLink> | null;
+  propPages?: PageLinks | null;
 }) {
   const { name, description, props, elements } = component;
   const elementNote = getElementNote(elements);
@@ -59,7 +60,6 @@ export default function ApiSection({
       {props.length === 0 && elementNote == null ? null : (
         <PropList
           id={id}
-          owner={name}
           props={props}
           pages={propPages}
           notes={getPropNotes(elements)}

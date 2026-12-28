@@ -24,7 +24,7 @@ const BOX_CLASSES = {
 } as const;
 
 /** The kind of example. A data table needs more room than a component. */
-type ExampleKind = keyof typeof BOX_CLASSES;
+export type ExampleKind = keyof typeof BOX_CLASSES;
 
 type LoadingExample = ReturnType<typeof loadExample>;
 

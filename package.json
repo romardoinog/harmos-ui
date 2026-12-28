@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "api": "bun run scripts/generateApi.ts && bun run scripts/copyAgentGuides.ts && bun run scripts/writeMarkdownPages.ts",
+    "api": "bun run scripts/generateApi.ts && bun run scripts/copyAgentGuides.ts && bun run scripts/writePageData.ts && bun run scripts/writeMarkdownPages.ts",
     "dev": "bun run api && vite dev --port 4350 --strictPort",
     "build": "bun run api && bun run pages",
     "pages": "vite build && bun run scripts/writeNotFoundPage.ts && bun run scripts/checkPages.ts",

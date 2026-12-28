@@ -1,7 +1,4 @@
-import {
-  DATA_TABLE_SECTIONS,
-  type DataTableGroupName,
-} from "../constants/groups";
+import { DATA_TABLE_GROUPS } from "../constants/groups";
 import { type NameKind } from "../constants/nameTables";
 import { type DataTableDoc } from "../types/docs.types";
 
@@ -12,36 +9,13 @@ const files = import.meta.glob<DataTableDoc>(
 
 const docs = Object.values(files).sort((a, b) => a.order - b.order);
 
-const docsBySlug = new Map(docs.map((doc) => [doc.slug, doc]));
-
-/** Returns a page of the data table, or null if the address is wrong. */
-export function getDataTableDoc(slug: string): DataTableDoc | null {
-  return docsBySlug.get(slug) ?? null;
-}
-
-/** One section of the data table pages, with its groups and their pages. */
-interface DataTableSection {
-  title: string;
-  groups: ReadonlyArray<{
-    group: DataTableGroupName;
-    docs: ReadonlyArray<DataTableDoc>;
-  }>;
-}
-
-/** The data table pages by section and group, for the menu and the overviews. */
-export const DATA_TABLE_DOCS_BY_SECTION: ReadonlyArray<DataTableSection> =
-  DATA_TABLE_SECTIONS.map(({ title, groups }) => ({
-    title,
-    groups: groups.map((group) => ({
-      group,
-      docs: docs.filter((doc) => doc.group === group),
-    })),
-  }));
-
-/** Every data table page, in the order of the menu. */
+/**
+ * Every data table page with its texts, in the order of the menu. Only a script and a test import
+ * it, because it holds the text of every page. A component reads `pageGroups.ts` or calls `loadPage`.
+ */
 export const DATA_TABLE_DOCS: ReadonlyArray<DataTableDoc> =
-  DATA_TABLE_DOCS_BY_SECTION.flatMap(({ groups }) =>
-    groups.flatMap((group) => group.docs),
+  DATA_TABLE_GROUPS.flatMap((group) =>
+    docs.filter((doc) => doc.group === group),
   );
 
 /** Says how well a page explains a name. `index` is the place of the name in the page's list. */

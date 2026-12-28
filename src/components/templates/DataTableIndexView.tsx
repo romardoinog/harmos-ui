@@ -1,7 +1,7 @@
 import { Button, Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import { DATA_TABLE_DOCS } from "../../content/dataTableDocs";
+import { DATA_TABLE_PAGES } from "../../generated/pageList";
 import { getPageLink } from "../../utils/getPageLink";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
@@ -11,8 +11,8 @@ import DataTablePreview from "../organisms/DataTablePreview";
 const STYLES_CODE = `@import "@romardoinog/harmos-ui/styles.css";
 @import "@romardoinog/harmos-ui-data-table/styles.css";`;
 
-const PAGES_WITH_EXAMPLES = DATA_TABLE_DOCS.filter(
-  ({ examples }) => examples.length > 0,
+const PAGES_WITH_EXAMPLES = DATA_TABLE_PAGES.filter(
+  ({ hasExamples }) => hasExamples,
 ).length;
 
 function renderPageLink(slug: string) {

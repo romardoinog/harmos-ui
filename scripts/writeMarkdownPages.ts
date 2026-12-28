@@ -1,4 +1,4 @@
-import { createServer } from "vite";
+import { ROOT, runWithVite } from "./runWithVite";
 
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,33 +9,12 @@ import { join } from "node:path";
  * files hold the API data and the agent guides.
  */
 
-const ROOT = join(import.meta.dirname, "..");
 const PUBLIC = join(ROOT, "public");
 /** The folders that hold the files. `components` also holds a page that git tracks. */
 const FOLDERS = ["components", "data-table", "guides"] as const;
 
 // Bun would run the file of a normal type import, and `import.meta.glob` fails outside of Vite.
-type MarkdownPage = import("../src/utils/getMarkdownPages").MarkdownPage;
-
-/** Loads the pages through Vite, because the content uses `import.meta.glob`. */
-async function loadPages(): Promise<ReadonlyArray<MarkdownPage>> {
-  const server = await createServer({
-    root: ROOT,
-    // The content needs no plugin, and the one of TanStack Start would write the route tree.
-    configFile: false,
-    appType: "custom",
-    logLevel: "error",
-    optimizeDeps: { noDiscovery: true },
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
-  try {
-    const file = "/src/utils/getMarkdownPages.ts";
-    const { getMarkdownPages } = await server.ssrLoadModule(file);
-    return await getMarkdownPages();
-  } finally {
-    await server.close();
-  }
-}
+type MarkdownModule = typeof import("../src/utils/getMarkdownPages");
 
 /** Makes the folders and removes the files of the last run, because a page can have a new address. */
 function prepareFolders(): void {
@@ -50,7 +29,10 @@ function prepareFolders(): void {
 }
 
 // The pages load first, so an error in one of them keeps the files of the last run.
-const pages = await loadPages();
+const pages = await runWithVite(
+  "/src/utils/getMarkdownPages.ts",
+  (module: MarkdownModule) => module.getMarkdownPages(),
+);
 prepareFolders();
 for (const { path, text } of pages) writeFileSync(join(PUBLIC, path), text);
 console.log(`Wrote ${pages.length} pages as Markdown.`);

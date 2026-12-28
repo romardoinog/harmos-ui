@@ -2,18 +2,15 @@ import { Fragment, type ReactNode } from "react";
 import { Chip, Link, Paper } from "@romardoinog/harmos-ui";
 import { Link as RouterLink } from "@tanstack/react-router";
 
-import { type ApiProp, type PageLink } from "../../types/api.types";
-import { getPropInfo } from "../../utils/getPropInfo";
+import { type PageLink } from "../../types/api.types";
+import { type ApiRow, type PageLinks } from "../../types/page.types";
 import InlineText from "../atoms/InlineText";
 
 /** Returns the page of a name. The page of `history` also explains `history.undo`. */
-function getPage(
-  pages: ReadonlyMap<string, PageLink> | null,
-  name: string,
-): PageLink | null {
+function getPage(pages: PageLinks | null, name: string): PageLink | null {
   if (pages == null) return null;
   const [group = name] = name.split(".");
-  return pages.get(name) ?? pages.get(group) ?? null;
+  return pages[name] ?? pages[group] ?? null;
 }
 
 /** The start of each new word in a name, for example before the `C` of `onChange`. */
@@ -42,19 +39,16 @@ function DataTablePageLink({ page: { slug, title } }: { page: PageLink }) {
 
 function PropRow({
   id,
-  owner,
   prop,
   page,
   note,
 }: {
   id: string;
-  owner: string;
-  prop: ApiProp;
+  prop: ApiRow;
   page: PageLink | null;
   note: string | null;
 }) {
-  const { type, defaultValue } = prop;
-  const { label, isRequired, description } = getPropInfo(owner, prop);
+  const { label, type, isRequired, defaultValue, description } = prop;
   return (
     <div
       id={id}
@@ -100,7 +94,6 @@ function PropRow({
 /** A box with one row per prop, option, method or member: its type, its default and its text. */
 export default function PropList({
   id,
-  owner,
   props,
   pages = null,
   notes = null,
@@ -108,11 +101,9 @@ export default function PropList({
 }: {
   /** The id of the section. The id of a row is `<id>-<name>`. */
   id: string;
-  /** The component or the type that has the names. */
-  owner: string;
-  props: ReadonlyArray<ApiProp>;
+  props: ReadonlyArray<ApiRow>;
   /** The page of each name, if each row links to it. */
-  pages?: ReadonlyMap<string, PageLink> | null;
+  pages?: PageLinks | null;
   /** The condition of each name that works only with another prop, for example `minRows`. */
   notes?: ReadonlyMap<string, string> | null;
   /** Shown under the last row. */
@@ -125,7 +116,6 @@ export default function PropList({
           <PropRow
             key={prop.name}
             id={`${id}-${prop.name}`}
-            owner={owner}
             prop={prop}
             page={getPage(pages, prop.name)}
             note={notes?.get(prop.name) ?? null}

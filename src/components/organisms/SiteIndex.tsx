@@ -1,7 +1,7 @@
 import { Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import { DOCS_BY_GROUP } from "../../content/componentDocs";
+import { COMPONENT_PAGES_BY_GROUP } from "../../content/pageGroups";
 import { getPageLink } from "../../utils/getPageLink";
 import PageIndex from "../molecules/PageIndex";
 import DataTablePageIndex from "./DataTablePageIndex";
@@ -11,7 +11,7 @@ export default function SiteIndex() {
   return (
     <div className="flex flex-col gap-10">
       <PageIndex
-        groups={DOCS_BY_GROUP}
+        groups={COMPONENT_PAGES_BY_GROUP}
         renderLink={(slug) => <Link {...getPageLink("component", slug)} />}
       />
       <div className="flex flex-col gap-6">
