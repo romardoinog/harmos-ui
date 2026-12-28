@@ -5,6 +5,7 @@ import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
+import isBlank from "../utils/isBlank";
 
 const styles = createStyles({
   slots: {
@@ -74,7 +75,7 @@ export default function Bubble(inProps: BubbleProps) {
   return (
     <div {...props} className={slot.root}>
       <div className={slot.content}>{children}</div>
-      {reactions == null ? null : (
+      {isBlank(reactions) ? null : (
         <div className={slot.reactions}>{reactions}</div>
       )}
     </div>

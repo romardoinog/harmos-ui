@@ -87,3 +87,40 @@ describe("ImageListItem", () => {
     expect(item.contains(screen.getByRole("img", { name: "Sea" }))).toBe(true);
   });
 });
+
+describe("ImageListItem with parts that draw nothing", () => {
+  it.each([
+    { name: "false", empty: false },
+    { name: "an empty text", empty: "" },
+  ])(
+    "holds only the picture if title, subtitle and action are $name",
+    ({ empty }) => {
+      render(
+        <ImageList>
+          <ImageListItem title={empty} subtitle={empty} action={empty}>
+            <img alt="Sea" src="x" />
+          </ImageListItem>
+        </ImageList>,
+      );
+
+      expect([...screen.getByRole("listitem").children]).toEqual([
+        screen.getByRole("img", { name: "Sea" }),
+      ]);
+    },
+  );
+
+  it("shows the title and no empty element for a subtitle that is false", () => {
+    render(
+      <ImageList>
+        <ImageListItem title="Beach" subtitle={false}>
+          <img alt="Sea" src="x" />
+        </ImageListItem>
+      </ImageList>,
+    );
+
+    const item = screen.getByRole("listitem");
+
+    expect(item.textContent).toBe("Beach");
+    expect(item.querySelectorAll(":empty:not(img)")).toHaveLength(0);
+  });
+});

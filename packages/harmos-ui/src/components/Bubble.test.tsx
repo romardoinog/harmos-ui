@@ -33,6 +33,24 @@ describe("Bubble", () => {
   });
 });
 
+describe("Bubble with reactions that draw nothing", () => {
+  it.each([
+    { name: "false", reactions: false },
+    { name: "an empty text", reactions: "" },
+  ])("shows only its text if reactions is $name", ({ reactions }) => {
+    render(
+      <Bubble role="article" reactions={reactions}>
+        On my way
+      </Bubble>,
+    );
+
+    const bubble = screen.getByRole("article");
+
+    expect(bubble.textContent).toBe("On my way");
+    expect(bubble.childElementCount).toBe(1);
+  });
+});
+
 describe("BubbleGroup", () => {
   it("holds the bubbles in their order, with the role and the name of the app", () => {
     render(

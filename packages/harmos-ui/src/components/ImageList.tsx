@@ -5,6 +5,7 @@ import { type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import getResponsiveVars, { type Responsive } from "../utils/getResponsiveVars";
+import isBlank from "../utils/isBlank";
 import toSpacing from "../utils/toSpacing";
 
 const styles = createStyles({
@@ -105,7 +106,7 @@ export function ImageListItem(inProps: ImageListItemProps) {
     { className, classes },
     {},
   );
-  const hasBar = title != null || subtitle != null || action != null;
+  const hasBar = !isBlank(title) || !isBlank(subtitle) || !isBlank(action);
   return (
     <li
       {...props}
@@ -120,8 +121,8 @@ export function ImageListItem(inProps: ImageListItemProps) {
       {hasBar ? (
         <div className={slot.bar}>
           <div className="min-w-0 flex-1">
-            {title == null ? null : <div className={slot.title}>{title}</div>}
-            {subtitle == null ? null : (
+            {isBlank(title) ? null : <div className={slot.title}>{title}</div>}
+            {isBlank(subtitle) ? null : (
               <div className={slot.subtitle}>{subtitle}</div>
             )}
           </div>

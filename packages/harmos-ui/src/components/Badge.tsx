@@ -4,6 +4,7 @@ import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
+import isBlank from "../utils/isBlank";
 
 const styles = createStyles({
   slots: {
@@ -64,7 +65,7 @@ export default function Badge(inProps: BadgeProps) {
     { className, classes },
     { variant, color, ...anchorOrigin },
   );
-  const isEmpty = badgeContent == null || (badgeContent === 0 && !showZero);
+  const isEmpty = isBlank(badgeContent) || (badgeContent === 0 && !showZero);
   const isHidden = invisible || (variant === "standard" && isEmpty);
   const isOverMax = typeof badgeContent === "number" && badgeContent > max;
   let shown: ReactNode = badgeContent;

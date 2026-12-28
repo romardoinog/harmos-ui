@@ -80,3 +80,24 @@ describe("Badge as a dot", () => {
     expect(root.childElementCount).toBe(1);
   });
 });
+
+describe("Badge with content that draws nothing", () => {
+  it.each([
+    { name: "false", props: { badgeContent: false } },
+    { name: "true", props: { badgeContent: true } },
+    { name: "an empty text", props: { badgeContent: "" } },
+    {
+      name: "false, with showZero",
+      props: { badgeContent: false, showZero: true },
+    },
+    {
+      name: "an empty text, with showZero",
+      props: { badgeContent: "", showZero: true },
+    },
+  ])("shows only its child with the content $name", ({ props }) => {
+    const root = renderBadge({ ...props, variant: "standard" });
+
+    expect(root.textContent).toBe("Inbox");
+    expect(root.childElementCount).toBe(0);
+  });
+});

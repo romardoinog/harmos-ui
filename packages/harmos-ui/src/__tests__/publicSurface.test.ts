@@ -475,6 +475,7 @@ const SOURCE_FILES = [
   "utils/getResponsiveVars.ts",
   "utils/icons.tsx",
   "utils/ignoreClosingClick.ts",
+  "utils/isBlank.ts",
   "utils/joinClasses.ts",
   "utils/sidebarStyles.ts",
   "utils/toSpacing.ts",
