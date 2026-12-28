@@ -7,7 +7,7 @@ Read `AGENTS.md` first. Keep `columns`, `rows`, `dataSource` and `slots` stable,
 ## Guides
 
 - [Agent guide](./AGENTS.md): the setup, the rules, the choice of features, and the names to use
-- [Examples](./EXAMPLES.md): a list with actions, rows from a server, editing, and groups with totals
+- [Examples](./EXAMPLES.md): a list with actions, rows from a server, editing, groups with totals, and a cell with its own text
 
 ## API
 

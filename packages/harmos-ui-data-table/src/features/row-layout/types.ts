@@ -119,6 +119,8 @@ export interface RowLayoutProps<Row extends object = object> {
   /**
    * Rows that stay in view at the top and at the bottom. They always take `rowHeight`. The sort, the
    * filter, the row selection and the editing leave them out. As cards, they scroll with the others.
+   * Each one needs an id that no other row has, also not one in `rows`, because the table finds a
+   * row by its id.
    */
   pinnedRows?: PinnedRows<Row>;
   /** Returns the content under a row, or null for none. It does not run for a pinned row. */

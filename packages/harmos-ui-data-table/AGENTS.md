@@ -62,7 +62,7 @@ export default function OrderTable({
 
 ## Rules that prevent most mistakes
 
-1. **Keep `columns`, `rows`, `dataSource` and `slots` stable.** Create them outside of the component, or with `useMemo`. A new `columns` array resets the order and the widths that a person chose. A new `dataSource` loads everything again. A new component in `slots` starts again on each render.
+1. **Keep `columns`, `rows`, `dataSource` and `slots` stable.** Create them outside of the component, or with `useMemo`. A new `columns` array resets the order and the widths that a person chose. A new `dataSource` loads everything again from the first page. A new component in `slots` starts again on each render. In a table with groups or totals, also keep `aggregationFunctions`, `isGroupExpandedByDefault` and the functions inside `groupingColDef` stable, because a new one computes the groups or the totals again.
 2. **Give each row an `id`.** If the id has another name, set `getRowId={(row) => row.orderNumber}`.
 3. **Set the `type` of each column** that is not a short text. It decides the sort, the filter and the editor.
 4. **Give a `date` or `dateTime` column `Date` objects.** Turn a text into one with `valueGetter: (value) => (value == null ? null : new Date(String(value)))`.
@@ -71,7 +71,7 @@ export default function OrderTable({
 7. **Pass a `…Model` prop only together with its callback.** Without the prop, the table keeps that state itself. To set only the start, use `initialState`.
 8. **Set a `height` if the table must scroll inside itself.** Without it, the table is as high as its rows.
 9. **Turn off the selection if nothing uses it:** `rowSelection={false}`. By default, a click on a row selects it.
-10. **Check the kind of a row in a table with groups, totals or a pivot.** The table makes rows there, and `row` is an empty object in them. In `renderCell`, read `rowNode.type` first.
+10. **Check the kind of a row in a table with groups, totals or a pivot.** The table makes rows there, and `row` is an empty object in them. In `renderCell`, read `rowNode.type` first. If a `valueFormatter` throws for such a row, the table shows the plain value.
 11. **Mark the text of a `renderCell` that can be cut off.** The table shows a tooltip with the whole text only for a text it draws itself. In a `renderCell`, put `data-cell-text` on the element that holds the text. That element must hold text only, with no element inside, and must be a block element that cuts the text itself with `min-w-0 truncate`. The tooltip then shows on hover and on keyboard focus of the cell, if the text is cut.
 
    ```tsx
@@ -117,13 +117,14 @@ export default function OrderTable({
 | Rows from a server | `dataSource` |
 | Rows from a server that load during the scroll | `dataSource` and `lazyLoading` |
 | One long list without pages | `pagination={false}` and a `height` |
-| Groups of rows | `initialState.rowGrouping.model`, for example `["category"]`. The table adds a column for the groups and keeps the grouped one, so hide that with `initialState.columns.columnVisibilityModel`, for example `{ category: false }` |
+| Groups of rows | `initialState.rowGrouping.model`, for example `["category"]`. The table adds a column for the groups and keeps the grouped one, so hide that with `initialState.columns.columnVisibilityModel`, for example `{ category: false }`. A `date` column makes one group per day, and a `dateTime` column one per time. The search also finds the name of a group |
 | A total | `initialState.aggregation.model`, for example `{ total: "sum" }` |
 | A tree | `treeData` and `getTreeDataPath` |
 | A pivot table | `initialState.pivoting` with a `model` and `active: true` |
 | Columns that stay in view | `initialState.pinnedColumns`, for example `{ end: ["actions"] }`. The column of the groups has the exported name `GROUPING_FIELD` |
-| Rows that stay in view | `pinnedRows` |
-| A person moves the rows | `rowReordering` and `onRowOrderChange` |
+| Rows that stay in view | `pinnedRows`. Each one needs an `id` that no row in `rows` has |
+| A person moves the rows | `rowReordering` and `onRowOrderChange`. A move to another group changes the grouped field. If that column has a `groupingValueGetter` or a `valueGetter`, or its value is an array, give it a `groupingValueSetter`, because the table refuses the move without one |
+| Check a pasted value | `preProcessEditCellProps` of the column. A paste and a fill leave out each cell with an `error` |
 | A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Each one returns a promise, because its code loads at the first use |
 | Keep the settings of a person | `exportState` of `apiRef`, and `initialState` at the next visit |
 | Loading | `loading`. A `dataSource` shows it itself |
@@ -132,7 +133,7 @@ export default function OrderTable({
 | The same picture outside of a table | `TableMessage`, for example in place of a list that did not load. `hidePicture` leaves the picture out |
 | Another language | `localeText` with a default import: `import filipino from "@romardoinog/harmos-ui-data-table/locales/filipino"`. The others are `arabic`, `french`, `german`, `japanese` and `spanish`. For every table, set it in the theme: `DataTable: { defaultProps: { localeText: filipino } }` |
 
-[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, and groups with totals. Read the one that is closest to your screen first.
+[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, groups with totals, and a cell with its own text. Read the one that is closest to your screen first.
 
 ## The state at the start
 
@@ -150,7 +151,7 @@ const START: DataTableInitialState = {
 };
 ```
 
-The page size must be one of `pageSizeOptions`, which is 10, 25, 50 and 100 by default. A table starts with 25. If there is more than one filter rule, give each one an `id`.
+The page size must be one of `pageSizeOptions`, which is 10, 25, 50 and 100 by default. A table starts with 25, or with the first option if 25 is not one of them. If there is more than one filter rule, give each one an `id`.
 
 ## Methods
 
@@ -168,12 +169,15 @@ const removeSelected = () => {
 
 Inside of a part in `slots`, call `useDataTable()` for the methods and `useDataTableValue(selector)` for a value that must stay current. The selector must return the same object while nothing changes, so let it return a part of the state or a single value, such as a count. `updateRows` changes only the table. If the app keeps the rows in its own state, change them there.
 
+An undo also changes a row that a filter or another page hides, and it waits for the edits that still save. Don't wait for `history.undo()` inside `processRowUpdate`, because each one then waits for the other.
+
 ## Rows from a server
 
 - `getRows` gets `sortModel`, `filterModel`, `start` and `end`. The words of the search box are in `filterModel.quickFilterValues`.
 - A rule without a `value` is not complete yet. Ignore it, except for `isEmpty` and `isNotEmpty`. With `isAnyOf`, the value is an array.
 - Save an edit with `updateRow` of the `dataSource`. If it throws, the cell stays open, and `onDataSourceError` gets `{ type: "updateRow", cause }`. `processRowUpdate` and `onProcessRowUpdateError` then do not run.
 - After any other change on the server, call `apiRef.current?.dataSource.clearCache()` and then `apiRef.current?.dataSource.fetchRows()`. With groups or a tree, call `fetchRows(undefined, { keepChildrenExpanded: false })`. It closes the open groups and drops their old rows.
+- `updateRows` of `apiRef` changes and deletes loaded rows. An added row shows only after `dataSource.fetchRows()`, because the server decides its place.
 - Set `disableRowGrouping` and `disablePivoting`, unless the server handles `groupFields`, `groupKeys` and `pivotModel`.
 - `getSelectedRows` knows only the loaded rows. The checkbox in the title gives the model `{ type: "exclude", ids }`, which means every row that matches the search and the filter, except these. For an action on them, send the model together with `getFilterModel()`. Otherwise the server also changes rows that the filter hides. To let the checkbox take only the page, set `checkboxSelectionVisibleOnly`.
 - With `isRowSelectable` or `disableRowSelectionExcludeModel`, the model is `{ type: "include", ids }` and holds only loaded rows.
@@ -212,7 +216,7 @@ Take the first step that works:
 
 1. The style settings of Harmos UI. The table follows its colours, corners, borders, `--cell-padding` and focus ring.
 2. `density`, which is `compact`, `standard` or `comfortable`, `stripedRows` for a faint fill on every second row, and `showCellVerticalBorder` and `showColumnVerticalBorder`. `density` without `onDensityChange` is fixed, so add `disableDensitySelector`. To set only the start, use `initialState={{ density: "compact" }}`.
-3. `DataTable` in the theme, with `defaultProps`, `classes` and `variants`. Every table follows.
+3. `DataTable` in the theme, with `defaultProps`, `classes` and `variants`. Every table follows. A variant can match each prop that is a text, a number or a boolean. `layout` matches `table` or `cards`, which is the layout that shows.
 4. `getRowClassName={({ row }) => …}` on the table, and `cellClassName: ({ row, value }) => …` on a column, if the look depends on the data. To colour a row, set `--row-bg` to a solid colour, for example `[--row-bg:color-mix(in_srgb,var(--color-stop)_12%,var(--color-card))]`.
 5. `classes` on one table. Its parts are `root`, `toolbar`, `frame`, `table`, `head`, `headRow`, `headCell`, `body`, `row`, `cell`, `cellLabel`, `detailPanel`, `empty` and `footer`.
 
