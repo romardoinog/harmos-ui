@@ -107,6 +107,8 @@ export default async function saveMovedRows(
     const oldRow = table.selectors.latestRow(id);
     if (oldRow == null) continue;
     const kept = keptRows.get(id);
+    // The row left while the move waited, so the row that is there now is another one.
+    if (kept?.versions.length === 0) continue;
     saves.push(saveRow(table, id, oldRow, { changeRow, kept }));
   }
   const rows: Array<MovedRow> = [];
