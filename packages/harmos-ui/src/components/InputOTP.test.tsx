@@ -60,6 +60,19 @@ describe("InputOTP", () => {
     expect(screen.getByText("Look at your phone.")).toBeDefined();
   });
 
+  it("keeps gap-1.5 on root and no px-1 on label or helperText", () => {
+    render(<InputOTP label="SMS code" helperText="Look at your phone." />);
+    const label = screen.getByText("SMS code");
+    const helper = screen.getByText("Look at your phone.");
+    const root = label.parentElement;
+    if (root == null) throw new Error("The label has no root");
+
+    expect([...root.classList]).toContain("gap-1.5");
+    expect([...root.classList]).not.toContain("gap-0.5");
+    expect([...label.classList]).not.toContain("px-1");
+    expect([...helper.classList]).not.toContain("px-1");
+  });
+
   it("fills the boxes one after the other and completes once", async () => {
     const onChange = vi.fn();
     const onComplete = vi.fn();

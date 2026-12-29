@@ -143,3 +143,77 @@ describe("TextField", () => {
     expect(area.style.maxHeight).toBe("");
   });
 });
+
+const BOX_SIZES = [
+  { size: "small", pad: "px-2.5", oldPad: "px-3", height: "min-h-8" },
+  { size: "medium", pad: "px-3.5", oldPad: "px-4", height: "min-h-10" },
+  { size: "large", pad: "px-4.5", oldPad: "px-5", height: "min-h-12" },
+] as const;
+
+describe("TextField spacing", () => {
+  it.each(["outlined", "filled"] as const)(
+    "uses tight vertical spacing and label/helper insets for %s",
+    (variant) => {
+      render(<TextField label="Name" helperText="Help" variant={variant} />);
+      const input = screen.getByRole("textbox");
+      const box = input.parentElement;
+      const root = box?.parentElement;
+      const label = screen.getByText("Name");
+      const helper = screen.getByText("Help");
+      if (root == null) throw new Error("The field has no root");
+
+      expect([...root.classList]).toContain("gap-0.5");
+      expect([...root.classList]).not.toContain("gap-1.5");
+      expect([...label.classList]).toContain("px-1");
+      expect([...helper.classList]).toContain("px-1");
+    },
+  );
+
+  it.each(
+    (["outlined", "filled"] as const).flatMap((variant) =>
+      BOX_SIZES.map((entry) => ({ variant, ...entry })),
+    ),
+  )(
+    "uses $pad and keeps $height on the $variant $size box",
+    ({ variant, size, pad, oldPad, height }) => {
+      render(<TextField label="Name" variant={variant} size={size} />);
+      const box = screen.getByRole("textbox").parentElement;
+      if (box == null) throw new Error("The input has no box");
+      const tokens = [...box.classList];
+
+      expect(tokens).toContain(pad);
+      expect(tokens).not.toContain(oldPad);
+      expect(tokens).toContain(height);
+    },
+  );
+
+  it("keeps px-1 on helperText when error is true", () => {
+    render(<TextField label="Name" helperText="Required" error />);
+    const helper = screen.getByText("Required");
+
+    expect([...helper.classList]).toContain("px-1");
+  });
+
+  it("omits label and description elements when not provided", () => {
+    const { container } = render(<TextField aria-label="Name" />);
+    const input = screen.getByRole("textbox");
+
+    expect(container.querySelector("label")).toBeNull();
+    expect(container.querySelector("p")).toBeNull();
+    expect(input.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("uses px-0 on box, label, and helperText for standard variant", () => {
+    render(<TextField label="Name" helperText="Help" variant="standard" />);
+    const box = screen.getByRole("textbox").parentElement;
+    const label = screen.getByText("Name");
+    const helper = screen.getByText("Help");
+    if (box == null) throw new Error("The input has no box");
+
+    expect([...box.classList]).toContain("px-0");
+    expect([...label.classList]).toContain("px-0");
+    expect([...label.classList]).not.toContain("px-1");
+    expect([...helper.classList]).toContain("px-0");
+    expect([...helper.classList]).not.toContain("px-1");
+  });
+});

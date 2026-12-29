@@ -281,3 +281,21 @@ describe("Select with objects as values", () => {
     expect(messages.filter((text) => text.includes("same key"))).toEqual([]);
   });
 });
+
+describe("Select spacing", () => {
+  it.each([
+    { size: "small", pad: "px-2.5", oldPad: "px-3", height: "min-h-8" },
+    { size: "medium", pad: "px-3.5", oldPad: "px-4", height: "min-h-10" },
+    { size: "large", pad: "px-4.5", oldPad: "px-5", height: "min-h-12" },
+  ] as const)(
+    "uses $pad and keeps $height on the $size box",
+    ({ size, pad, oldPad, height }) => {
+      render(<Select label="Fruit" options={OPTIONS} size={size} />);
+      const tokens = [...getTrigger().classList];
+
+      expect(tokens).toContain(pad);
+      expect(tokens).not.toContain(oldPad);
+      expect(tokens).toContain(height);
+    },
+  );
+});

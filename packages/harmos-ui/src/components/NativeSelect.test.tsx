@@ -141,4 +141,22 @@ describe("NativeSelect", () => {
     const form = screen.getByRole<HTMLFormElement>("form");
     expect(new FormData(form).get("country")).toBe("jp");
   });
+
+  it("uses ps-3.5, pe-10, icon end-3.5, and box px-0 for medium size", () => {
+    render(<NativeSelect label="Country" options={OPTIONS} size="medium" />);
+    const control = select();
+    const box = control.parentElement;
+    const icon = box?.querySelector("span");
+    if (box == null || icon == null) {
+      throw new Error("The select has no box or icon");
+    }
+
+    expect([...control.classList]).toContain("ps-3.5");
+    expect([...control.classList]).toContain("pe-10");
+    expect([...control.classList]).not.toContain("ps-4");
+    expect([...control.classList]).not.toContain("pe-10.5");
+    expect([...icon.classList]).toContain("end-3.5");
+    expect([...icon.classList]).not.toContain("end-4");
+    expect([...box.classList]).toContain("px-0");
+  });
 });
