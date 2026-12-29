@@ -47,21 +47,12 @@ const styles = createStyles({
       when: { size: "large" },
       classes: { action: "last:-me-0.5 pointer-coarse:last:-me-2" },
     },
-    // A chip has its own side padding, so the box needs less at the start. The first chip stands as
-    // far from the start edge as from the top and the bottom edge: the values equal the vertical
-    // padding of a multiple field of each size, further down. The end padding stays, so the arrow
-    // does not move when the first chip arrives.
+    // A chip has its own side padding, so the box needs less at the start: the first chip stands
+    // as far from the start edge as from the top and the bottom edge. `--tag-pad` is that room,
+    // set per size further down. The end padding stays, so the arrow does not move.
     {
-      when: { multiple: true, hasTags: true, size: "small" },
-      classes: { box: "ps-[calc(0.25rem-var(--default-border-width))]" },
-    },
-    {
-      when: { multiple: true, hasTags: true, size: "medium" },
-      classes: { box: "ps-[calc(0.375rem-var(--default-border-width))]" },
-    },
-    {
-      when: { multiple: true, hasTags: true, size: "large" },
-      classes: { box: "ps-[calc(0.625rem-var(--default-border-width))]" },
+      when: { multiple: true, hasTags: true },
+      classes: { box: "ps-(--tag-pad)" },
     },
     ...FIELD_STYLES.compoundVariants,
     {
@@ -69,21 +60,34 @@ const styles = createStyles({
       classes: { action: "last:me-0 pointer-coarse:last:me-0" },
     },
     // With one row of chips, the field is as high as every other field of its size. A thicker
-    // border takes its room from the padding.
+    // border takes its room from the padding. With a mouse, a chip is 20, 24 and 28px high and has
+    // 6, 8 and 10px of room above and below. Where a finger points, the buttons at the end make
+    // the box higher, so a chip and its cross keep 24, 28 and 28px there.
     {
       when: { multiple: true, size: "small" },
       classes: {
-        box: "py-[calc(0.25rem-var(--default-border-width))]",
-        chip: "h-6",
+        box: "[--tag-pad:calc(0.375rem_-_var(--default-border-width))] py-(--tag-pad) pointer-coarse:py-[calc(0.25rem-var(--default-border-width))]",
+        // The cross of a 20px chip is 16px. The 24px buttons at the end are higher than the 20px
+        // row, and the negative margin keeps them from making the box higher.
+        chip: "h-5 [&>button]:size-4 pointer-coarse:h-6 pointer-coarse:[&>button]:size-5",
+        action: "-my-0.5 pointer-coarse:my-0",
+        input: "py-0 pointer-coarse:py-0.5",
       },
     },
     {
       when: { multiple: true, size: "medium" },
-      classes: { box: "py-[calc(0.375rem-var(--default-border-width))]" },
+      classes: {
+        box: "[--tag-pad:calc(0.5rem_-_var(--default-border-width))] py-(--tag-pad) pointer-coarse:py-[calc(0.375rem-var(--default-border-width))]",
+        chip: "h-6 pointer-coarse:h-7",
+        input: "py-0.5",
+      },
     },
     {
       when: { multiple: true, size: "large" },
-      classes: { box: "py-[calc(0.625rem-var(--default-border-width))]" },
+      classes: {
+        box: "[--tag-pad:calc(0.625rem_-_var(--default-border-width))] py-(--tag-pad)",
+        input: "py-0.5",
+      },
     },
   ],
 });

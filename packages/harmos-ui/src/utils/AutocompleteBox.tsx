@@ -49,7 +49,7 @@ function Chips({
   removeLabel: string;
 }) {
   return (
-    <Combobox.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 [&>input]:min-w-24 [&>input]:py-0.5">
+    <Combobox.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 [&>input]:min-w-24">
       <Combobox.Value>
         {(chosen: ReadonlyArray<SelectOption<unknown>>) =>
           chosen.map((option) => (
