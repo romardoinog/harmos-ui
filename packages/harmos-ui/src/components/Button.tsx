@@ -40,17 +40,24 @@ const styles = createStyles({
       },
     },
     // The vertical padding is for a label of two lines. From `sm` up, it leaves room for a `Kbd` of
-    // 24px. An `xs` button is itself 24px high, so a `Kbd` makes it taller.
+    // 24px. An `xs` button is itself 24px high, so a `Kbd` makes it taller. `--icon-pad` is as wide
+    // as the gap of the size.
     size: {
       xs: {
-        root: `min-h-6 gap-1 rounded-lg px-2 text-xs/4 [--control-icon:0.875rem] pointer-coarse:min-h-11 ${CONTROL_ICON} py-[calc(0.125rem-var(--default-border-width))]`,
+        root: `min-h-6 gap-1 rounded-lg px-2 text-xs/4 [--control-icon:0.875rem] [--icon-pad:--spacing(1)] pointer-coarse:min-h-11 ${CONTROL_ICON} py-[calc(0.125rem-var(--default-border-width))]`,
       },
       sm: {
-        root: `${CONTROL_SIZES.small} py-[calc(0.25rem-var(--default-border-width))]`,
+        root: `${CONTROL_SIZES.small} [--icon-pad:--spacing(1.5)] py-[calc(0.25rem-var(--default-border-width))]`,
       },
-      md: { root: `${CONTROL_SIZES.medium} py-1.5` },
-      lg: { root: `${CONTROL_SIZES.large} gap-2.5 py-2.5` },
+      md: { root: `${CONTROL_SIZES.medium} [--icon-pad:--spacing(2)] py-1.5` },
+      lg: {
+        root: `${CONTROL_SIZES.large} gap-2.5 [--icon-pad:--spacing(2.5)] py-2.5`,
+      },
     },
+    // The side of an icon gets the gap as its padding, so the icon stands as far from the edge as
+    // from the label. The side without an icon keeps the wider padding of the size.
+    hasStartIcon: { true: { root: "ps-(--icon-pad)" } },
+    hasEndIcon: { true: { root: "pe-(--icon-pad)" } },
     fullWidth: { true: { root: "w-full" } },
   },
 });
@@ -106,16 +113,22 @@ function LoadingContent({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Fills `variant`, `color` and `size` from the `ButtonGroup` around the button. The group fills
+ * the props before the theme does, so a default of the theme can't split a group.
+ */
+function useGroupedProps(props: ButtonProps): ButtonProps {
+  const group = useContext(ButtonGroupContext);
+  return {
+    ...props,
+    variant: props.variant ?? group?.variant,
+    color: props.color ?? group?.color,
+    size: props.size ?? group?.size,
+  };
+}
+
 /** A button for an action. Use `contained` for the main action of a block. */
 export default function Button(inProps: ButtonProps) {
-  const group = useContext(ButtonGroupContext);
-  // The group fills the props before the theme does, so a default of the theme can't split a group.
-  const groupedProps: ButtonProps = {
-    ...inProps,
-    variant: inProps.variant ?? group?.variant,
-    color: inProps.color ?? group?.color,
-    size: inProps.size ?? group?.size,
-  };
   const {
     variant = "text",
     color = "primary",
@@ -131,7 +144,7 @@ export default function Button(inProps: ButtonProps) {
     className,
     classes,
     ...props
-  } = useThemeProps("Button", groupedProps);
+  } = useThemeProps("Button", useGroupedProps(inProps));
   const slot = useSlotClasses(
     "Button",
     styles,
@@ -140,6 +153,8 @@ export default function Button(inProps: ButtonProps) {
       variant,
       color,
       size: toShortSize(size),
+      hasStartIcon: startIcon != null,
+      hasEndIcon: endIcon != null,
       fullWidth,
       loading,
       disabled,
