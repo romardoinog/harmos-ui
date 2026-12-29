@@ -99,8 +99,8 @@ Keep the design of the app in two files. No screen changes when the design chang
   --radius-sm: calc(0.125rem * var(--corner-scale, 1)); /* Link, text Skeleton. */
   --radius-md: calc(0.1875rem * var(--corner-scale, 1)); /* Checkbox, small Switch, xs Chip, Kbd. */
   --radius-lg: calc(0.25rem * var(--corner-scale, 1)); /* Switch, xs Button and IconButton, sm Chip, Badge, Tooltip, days of a Calendar. */
-  --radius-xl: calc(0.3125rem * var(--corner-scale, 1)); /* Small fields, sm Button, md Chip. */
-  --radius-2xl: calc(0.375rem * var(--corner-scale, 1)); /* Fields, menus, md and lg Button, lg Chip, Alert. */
+  --radius-xl: calc(0.3125rem * var(--corner-scale, 1)); /* Small fields, sm Button and IconButton, md Chip. */
+  --radius-2xl: calc(0.375rem * var(--corner-scale, 1)); /* Fields, menus, md and lg Button and IconButton, lg Chip, Alert. */
   --radius-3xl: calc(0.5rem * var(--corner-scale, 1)); /* Card, Dialog, Drawer, TableContainer. */
 }
 

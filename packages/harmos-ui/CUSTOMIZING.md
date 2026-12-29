@@ -91,8 +91,8 @@ To change the corners of the whole app, set every step. With only some of them, 
 | `--radius-sm` | `0.25rem` | `Link`, the text `Skeleton` |
 | `--radius-md` | `0.375rem` | Small and medium `Checkbox`, small `Switch`, `xs` `Chip`, `Kbd` |
 | `--radius-lg` | `0.5rem` | Large `Checkbox`, `Switch`, `xs` `Button` and `IconButton`, `sm` `Chip`, `Badge`, `Tooltip`, the days of a `Calendar`, the small buttons inside a field |
-| `--radius-xl` | `0.75rem` | Fields, toggles and page numbers with the size `small`, `sm` `Button`, `md` `Chip`, the buttons of a `Menubar` and a `NavigationMenu` |
-| `--radius-2xl` | `1rem` | Medium and large fields, toggles and page numbers, `md` and `lg` `Button`, `lg` `Chip`, menus, popovers, `Command`, `Alert`, `Snackbar`, `Attachment`, `Item` |
+| `--radius-xl` | `0.75rem` | Fields, toggles and page numbers with the size `small`, `sm` `Button` and `IconButton`, `md` `Chip`, the buttons of a `Menubar` and a `NavigationMenu` |
+| `--radius-2xl` | `1rem` | Medium and large fields, toggles and page numbers, `md` and `lg` `Button` and `IconButton`, `lg` `Chip`, menus, popovers, `Command`, `Alert`, `Snackbar`, `Attachment`, `Item` |
 | `--radius-3xl` | `1.5rem` | `Card`, `Paper`, `Accordion`, `Dialog`, `Drawer`, `TableContainer`, a floating `Sidebar` |
 
 `baseline.css` draws each corner as a squircle if the browser supports it. A squircle looks sharper than a round corner of the same radius, so `baseline.css` sets `--corner-scale` to 1.75 there. Other browsers use the factor 1 and draw a round corner. Keep the factor in each value, because the corner of an inner part subtracts a scaled value from it.
