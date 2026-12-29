@@ -40,6 +40,7 @@ export default function Revalidate() {
     <DataTable
       label="Next buses"
       dataSource={BUS_SOURCE}
+      loadingRowCount={3}
       dataSourceRevalidateMs={3000}
       columns={COLUMNS}
       disableColumnSorting

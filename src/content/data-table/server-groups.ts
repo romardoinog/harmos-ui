@@ -10,6 +10,7 @@ export default {
   api: ["DataTable"],
   props: [
     "dataSource",
+    "loadingRowCount",
     "treeData",
     "rowGroupingModel",
     "onRowGroupingModelChange",

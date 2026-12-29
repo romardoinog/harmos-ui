@@ -82,6 +82,8 @@ export default function Pivot() {
     <DataTable
       label="Sales by region and quarter"
       dataSource={PIVOT_SOURCE}
+      // Two rows, the row of the sums, and the titles of the quarters, which come with the answer.
+      loadingRowCount={4}
       getRowId={getRowId}
       pivotingColDef={getPivotColumn}
       aggregationFunctions={SERVER_FUNCTIONS}

@@ -74,6 +74,8 @@ export default function Totals() {
     <DataTable
       label="Sales by region"
       dataSource={SALE_SOURCE}
+      // Two rows, and the row of the sums.
+      loadingRowCount={3}
       aggregationFunctions={SERVER_FUNCTIONS}
       columns={COLUMNS}
       initialState={SUM_BY_REGION}

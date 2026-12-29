@@ -16,6 +16,7 @@ export default {
     "loading",
     "loadingVariant",
     "loadingVariantWithoutRows",
+    "loadingRowCount",
   ],
   methods: [
     "updateRows",
@@ -53,7 +54,7 @@ export default {
     {
       file: "Loading",
       title: "While rows load",
-      text: "Set `loading` during a request. `loadingVariant` sets what a person sees on top of the old rows. A table without rows uses `loadingVariantWithoutRows`, which shows grey rows by default.",
+      text: "Set `loading` during a request. `loadingVariant` sets what a person sees on top of the old rows. A table without rows uses `loadingVariantWithoutRows`, which shows 10 grey rows by default. In a table without a `height`, set `loadingRowCount` to the number of rows that usually arrive, so the page does not move.",
     },
   ],
 } satisfies DataTableDoc;

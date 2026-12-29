@@ -61,6 +61,7 @@ export default function RefusedSave() {
       <DataTable
         label="Bookings"
         dataSource={dataSource}
+        loadingRowCount={3}
         onDataSourceError={showError}
         columns={COLUMNS}
         disableColumnSorting

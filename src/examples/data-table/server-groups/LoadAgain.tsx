@@ -69,6 +69,7 @@ export default function LoadAgain() {
       label="Queues"
       treeData
       dataSource={QUEUE_SOURCE}
+      loadingRowCount={2}
       groupingColDef={NAME_COLUMN}
       defaultGroupingExpansionDepth={1}
       columns={COLUMNS}

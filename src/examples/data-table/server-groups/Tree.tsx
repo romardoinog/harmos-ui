@@ -74,6 +74,7 @@ export default function Tree() {
       label="Files"
       treeData
       dataSource={FILE_SOURCE}
+      loadingRowCount={3}
       groupingColDef={NAME_COLUMN}
       columns={COLUMNS}
       disableColumnSorting

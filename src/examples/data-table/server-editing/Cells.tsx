@@ -46,6 +46,7 @@ export default function Cells() {
     <DataTable
       label="Products"
       dataSource={PRODUCT_SOURCE}
+      loadingRowCount={4}
       columns={COLUMNS}
       disableColumnSorting
       disableColumnFilter

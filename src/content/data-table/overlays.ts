@@ -14,6 +14,7 @@ export default {
     "loading",
     "loadingVariant",
     "loadingVariantWithoutRows",
+    "loadingRowCount",
     "onDataSourceError",
     "height",
   ],

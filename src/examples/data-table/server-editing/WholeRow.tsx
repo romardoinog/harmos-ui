@@ -58,6 +58,7 @@ export default function WholeRow() {
       <DataTable
         label="Members"
         dataSource={dataSource}
+        loadingRowCount={3}
         editMode="row"
         columns={COLUMNS}
         disableColumnSorting

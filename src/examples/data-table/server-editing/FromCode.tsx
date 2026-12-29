@@ -83,6 +83,7 @@ export default function FromCode() {
     <DataTable
       label="Parcels"
       dataSource={PARCEL_SOURCE}
+      loadingRowCount={3}
       columns={COLUMNS}
       disableColumnSorting
       disableColumnFilter

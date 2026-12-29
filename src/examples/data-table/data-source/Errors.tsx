@@ -49,6 +49,7 @@ export default function Errors() {
       <DataTable
         label="Printers"
         dataSource={PRINTER_SOURCE}
+        loadingRowCount={3}
         onDataSourceError={showError}
         columns={COLUMNS}
         disableColumnSorting

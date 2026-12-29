@@ -57,6 +57,7 @@ export default function OwnCache() {
           label="Countries"
           dataSource={COUNTRY_SOURCE}
           dataSourceCache={LASTING_CACHE}
+          loadingRowCount={4}
           columns={COLUMNS}
           disableColumnSorting
           disableColumnFilter

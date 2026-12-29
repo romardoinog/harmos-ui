@@ -65,6 +65,7 @@ export default function Loading() {
         loading
         loadingVariant={variant}
         loadingVariantWithoutRows={variant}
+        loadingRowCount={4}
         hideFooter
       />
     </>

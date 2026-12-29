@@ -14,6 +14,7 @@ export default {
     "dataSourceKeepPreviousData",
     "dataSourceCache",
     "dataSourceRevalidateMs",
+    "loadingRowCount",
     "rowCount",
     "apiRef",
   ],

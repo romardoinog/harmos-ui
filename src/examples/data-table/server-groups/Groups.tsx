@@ -86,6 +86,7 @@ export default function Groups() {
     <DataTable
       label="Shops"
       dataSource={SHOP_SOURCE}
+      loadingRowCount={2}
       columns={COLUMNS}
       initialState={BY_COUNTRY_AND_CITY}
       disableColumnSorting
