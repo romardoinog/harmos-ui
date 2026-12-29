@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "code-block",
-  title: "Code block",
+  title: "CodeBlock",
+  aliases: ["Code block"],
   group: "Data display",
   summary:
     "A code block shows code with a copy button, and can also show a title and line numbers. It keeps the line breaks and spaces of the code. For one key of the keyboard, use `Kbd`.",

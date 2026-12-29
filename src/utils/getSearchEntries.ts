@@ -66,11 +66,22 @@ export function getSearchEntries(): ReadonlyArray<SearchEntry> {
       result: { kind: "guide", slug, hash: null, title, summary } as const,
       words: `${title} ${summary}`.toLowerCase(),
     })),
-    ...COMPONENT_DOCS.map(({ slug, title, summary, api, group }) => ({
-      result: { kind: "component", slug, hash: null, title, summary } as const,
-      // "ListItemButton" finds the page of `List`.
-      words: `${title} ${api.join(" ")} ${group} ${summary}`.toLowerCase(),
-    })),
+    ...COMPONENT_DOCS.map(
+      ({ slug, title, aliases = [], summary, api, group }) => ({
+        result: {
+          kind: "component",
+          slug,
+          hash: null,
+          title,
+          summary,
+        } as const,
+        // "ListItemButton" finds the page of `List`.
+        words: [title, ...aliases, ...api, group, summary]
+          .join(" ")
+          .toLowerCase(),
+        aliases: aliases.map((alias) => alias.toLowerCase()),
+      }),
+    ),
     ...DATA_TABLE_DOCS.map((doc) => ({
       result: {
         kind: "dataTable",

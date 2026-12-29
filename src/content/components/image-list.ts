@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "image-list",
-  title: "Image list",
+  title: "ImageList",
+  aliases: ["Image list"],
   group: "Layout",
   summary:
     "An image list is a grid of pictures with rows of the same height. Use it for a gallery. For pictures that keep their own height, use `Masonry`.",

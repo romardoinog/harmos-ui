@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "native-select",
-  title: "Native select",
+  title: "NativeSelect",
+  aliases: ["Native select"],
   group: "Inputs",
   summary:
     "A native select is a field with the select list of the browser. Use it for a form that a person completes on a phone, because the phone shows its own picker. To choose several options, or for a list with the look of the app, use `Select`.",

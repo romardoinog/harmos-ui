@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "context-menu",
-  title: "Context menu",
+  title: "ContextMenu",
+  aliases: ["Context menu"],
   group: "Navigation",
   summary:
     "A context menu opens at the pointer after a right click, or after a long touch on a phone. Many people never find it, so also put each action in another place. For a menu at a button, use `Menu`.",

@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "hover-card",
-  title: "Hover card",
+  title: "HoverCard",
+  aliases: ["Hover card"],
   group: "Utilities",
   summary:
     "A hover card shows a preview of the page that a link opens, on hover and on keyboard focus. A touch screen has no hover, so show only content that the linked page also has. `Popover` is for content at a button, and `Tooltip` is for one short text.",

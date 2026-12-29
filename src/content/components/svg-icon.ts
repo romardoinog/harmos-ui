@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "svg-icon",
-  title: "SVG icon",
+  title: "SvgIcon",
+  aliases: ["SVG icon"],
   group: "Data display",
   summary:
     "`SvgIcon` uses the path of your own icon to make a component with a size and a colour. Harmos UI has no icon set. For common icons, use a library, for example `lucide-react`.",

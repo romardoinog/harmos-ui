@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "message-scroller",
-  title: "Message scroller",
+  title: "MessageScroller",
+  aliases: ["Message scroller"],
   group: "Chat",
   summary:
     "The scroll area of a chat starts at the latest message and follows new ones, until the person scrolls up. Give the area a height. Put each message into a `MessageScrollerItem`. For a list that starts at the top, use `ScrollArea`.",

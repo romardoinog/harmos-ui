@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "app-bar",
-  title: "App bar",
+  title: "AppBar",
+  aliases: ["App bar"],
   group: "Surfaces",
   summary:
     "The app bar is the bar at the top of an app. It contains the title, the menu button and the main actions. For the main screens on a phone, add a `BottomNavigation`.",

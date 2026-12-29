@@ -22,7 +22,10 @@ export interface PageDoc<Group extends string> {
 }
 
 /** The page of one component. */
-export type ComponentDoc = PageDoc<GroupName>;
+export interface ComponentDoc extends PageDoc<GroupName> {
+  /** The names that a person may still type in the search. Only the search reads them. */
+  aliases?: ReadonlyArray<string>;
+}
 
 /** The page of one feature of the data table. */
 export interface DataTableDoc extends PageDoc<DataTableGroupName> {

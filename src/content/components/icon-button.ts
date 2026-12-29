@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "icon-button",
-  title: "Icon button",
+  title: "IconButton",
+  aliases: ["Icon button"],
   group: "Inputs",
   summary:
     "An icon button shows only an icon. If people know the icon well and the space is small, use this button, for example in a toolbar. If the action needs a text, use `Button`.",

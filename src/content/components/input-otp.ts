@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "input-otp",
-  title: "Input OTP",
+  title: "InputOTP",
+  aliases: ["Input OTP"],
   group: "Inputs",
   summary:
     "`InputOTP` is a field for a one-time code, with one box per character. A person can type the code or paste it. For a password or other text, use `TextField`.",

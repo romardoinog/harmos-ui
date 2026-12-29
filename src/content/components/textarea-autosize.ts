@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "textarea-autosize",
-  title: "Textarea autosize",
+  title: "TextareaAutosize",
+  aliases: ["Textarea autosize"],
   group: "Inputs",
   summary:
     "`TextareaAutosize` is a text area that grows with its text. It has no look of its own. Use it to build your own field. For a field with a label and an error state, use `TextField` with `multiline`.",

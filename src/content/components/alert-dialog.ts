@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "alert-dialog",
-  title: "Alert dialog",
+  title: "AlertDialog",
+  aliases: ["Alert dialog"],
   group: "Feedback",
   summary:
     "An alert dialog asks for a decision before the app continues, for example before a delete. A click outside it does not close it, but the Escape key does. For a form or a text to read, use `Dialog`.",

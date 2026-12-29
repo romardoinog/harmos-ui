@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "toggle-button",
-  title: "Toggle button",
+  title: "ToggleButton",
+  aliases: ["Toggle button"],
   group: "Inputs",
   summary:
     "A toggle button stays on or off after a click. Use it alone or in a group, for example for the views of a list. For buttons that each start an action, use `ButtonGroup`. For the parts of a page, use `Tabs`.",

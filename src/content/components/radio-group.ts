@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "radio-group",
-  title: "Radio group",
+  title: "RadioGroup",
+  aliases: ["Radio group"],
   group: "Inputs",
   summary:
     "A radio group shows all its options, and a person chooses one of them. For more than about five options, use `Select`. To choose several options, use `Checkbox`.",

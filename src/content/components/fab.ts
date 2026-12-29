@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "fab",
-  title: "Floating action button",
+  title: "Fab",
+  aliases: ["Floating action button"],
   group: "Inputs",
   summary:
     "A floating action button is a round button above the page that starts the main action of a screen. Use one per screen. For several actions in one floating button, use `SpeedDial`.",

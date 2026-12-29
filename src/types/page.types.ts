@@ -89,4 +89,6 @@ export interface SearchResult {
 export interface SearchEntry {
   result: SearchResult;
   words: string;
+  /** Other names of the page, in lowercase. The search ranks each one like the title. */
+  aliases?: ReadonlyArray<string>;
 }

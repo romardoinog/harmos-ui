@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "form-control",
-  title: "Form control",
+  title: "FormControl",
+  aliases: ["Form control"],
   group: "Inputs",
   summary:
     "A form control gives a group of checkboxes, radio buttons or switches one label, one help text and one error state. `TextField`, `Select`, `Autocomplete` and `NumberField` already have these parts.",

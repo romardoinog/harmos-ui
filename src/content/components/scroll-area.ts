@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "scroll-area",
-  title: "Scroll area",
+  title: "ScrollArea",
+  aliases: ["Scroll area"],
   group: "Layout",
   summary:
     "A scroll area is a box that scrolls its content. Its thin scrollbar shows on hover and while the content moves. Use it for a long list in a small space. Give it a height. For the messages of a chat, use `MessageScroller`.",

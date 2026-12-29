@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "speed-dial",
-  title: "Speed dial",
+  title: "SpeedDial",
+  aliases: ["Speed dial"],
   group: "Navigation",
   summary:
     "A speed dial is a floating button that opens a few actions above it. Use it for three to five actions that a person needs often. For one action, use `Fab`.",

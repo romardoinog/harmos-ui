@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "navigation-menu",
-  title: "Navigation menu",
+  title: "NavigationMenu",
+  aliases: ["Navigation menu"],
   group: "Navigation",
   summary:
     "A navigation menu is the main menu of a website. It has links, and buttons that open a panel of links. For a list of actions, use `Menu`. For the pages of an app, use `Sidebar`.",

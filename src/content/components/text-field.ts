@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "text-field",
-  title: "Text field",
+  title: "TextField",
+  aliases: ["Text field"],
   group: "Inputs",
   summary:
     "A text field is a field for text, with its label, help text and error state. For a number with steps, use `NumberField`. To choose from a list, use `Select` or `Autocomplete`.",

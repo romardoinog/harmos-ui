@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "date-picker",
-  title: "Date picker",
+  title: "DatePicker",
+  aliases: ["Date picker"],
   group: "Inputs",
   summary:
     "A date picker is a field that opens a calendar, where a person selects a date or a range. Use it in a form. For a calendar that stays on the page, use `Calendar`.",

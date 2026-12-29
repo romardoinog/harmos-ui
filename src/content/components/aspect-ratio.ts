@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "aspect-ratio",
-  title: "Aspect ratio",
+  title: "AspectRatio",
+  aliases: ["Aspect ratio"],
   group: "Layout",
   summary:
     "A box that keeps the same ratio of width and height at every width. Use it for a picture, a video or a map, so that the page does not move while the file loads. For a gallery, use `ImageList`.",

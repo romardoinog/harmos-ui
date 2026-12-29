@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "click-away-listener",
-  title: "Click-away listener",
+  title: "ClickAwayListener",
+  aliases: ["Click-away listener"],
   group: "Utilities",
   summary:
     "A click-away listener runs a function when a person clicks outside its children. Use it for your own panel. `Menu`, `Popover` and `Dialog` close after such a click without it.",

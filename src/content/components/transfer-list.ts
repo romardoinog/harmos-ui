@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "transfer-list",
-  title: "Transfer list",
+  title: "TransferList",
+  aliases: ["Transfer list"],
   group: "Inputs",
   summary:
     "A transfer list shows two lists. A person chooses items and moves them from one list to the other. If the person must see the chosen items and the other items, use it. If the space is small, use `Autocomplete` with `multiple`.",

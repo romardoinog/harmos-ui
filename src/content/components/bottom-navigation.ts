@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "bottom-navigation",
-  title: "Bottom navigation",
+  title: "BottomNavigation",
+  aliases: ["Bottom navigation"],
   group: "Navigation",
   summary:
     "A bar at the bottom of a phone with the three to five main screens of an app. On a wide screen, use a `Sidebar`.",

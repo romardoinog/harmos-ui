@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "table-pagination",
-  title: "Table pagination",
+  title: "TablePagination",
+  aliases: ["Table pagination"],
   group: "Data display",
   summary:
     "`TablePagination` is the footer of a `Table` with many rows. It shows the page size, the shown rows and the page buttons. For the pages of a search result or a blog, use `Pagination`. `DataTable` has its own footer.",

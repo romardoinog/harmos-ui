@@ -2,7 +2,8 @@ import { type ComponentDoc } from "../../types/docs.types";
 
 export default {
   slug: "button-group",
-  title: "Button group",
+  title: "ButtonGroup",
+  aliases: ["Button group"],
   group: "Inputs",
   summary:
     "A button group joins related buttons in one block. Each button starts its own action. If a button must stay selected, use `ToggleButtonGroup`.",
