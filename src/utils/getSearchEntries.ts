@@ -4,6 +4,7 @@ import { DATA_TABLE_DOCS, PAGES_BY_NAME } from "../content/dataTableDocs";
 import { GUIDE_DOCS } from "../content/guideDocs";
 import { type DataTableDoc } from "../types/docs.types";
 import { type SearchEntry } from "../types/page.types";
+import { toTitleCase } from "./toTitleCase";
 
 /** Joins the words that find a data table page. `FilterModel` finds the page about filters. */
 const getDataTableWords = (doc: DataTableDoc): string => {
@@ -28,7 +29,7 @@ const OVERVIEWS: ReadonlyArray<SearchEntry> = [
       kind: "overview",
       slug: "data-table",
       hash: null,
-      title: "Data table",
+      title: toTitleCase("Data table"),
       summary: "A running table, every feature and the install.",
     },
     words: "data table data grid @romardoinog/harmos-ui-data-table",
@@ -63,7 +64,13 @@ export function getSearchEntries(): ReadonlyArray<SearchEntry> {
   return [
     ...OVERVIEWS,
     ...GUIDE_DOCS.map(({ slug, title, summary }) => ({
-      result: { kind: "guide", slug, hash: null, title, summary } as const,
+      result: {
+        kind: "guide",
+        slug,
+        hash: null,
+        title: toTitleCase(title),
+        summary,
+      } as const,
       words: `${title} ${summary}`.toLowerCase(),
     })),
     ...COMPONENT_DOCS.map(
@@ -72,7 +79,7 @@ export function getSearchEntries(): ReadonlyArray<SearchEntry> {
           kind: "component",
           slug,
           hash: null,
-          title,
+          title: toTitleCase(title),
           summary,
         } as const,
         // "ListItemButton" finds the page of `List`.
@@ -87,7 +94,7 @@ export function getSearchEntries(): ReadonlyArray<SearchEntry> {
         kind: "dataTable",
         slug: doc.slug,
         hash: null,
-        title: doc.title,
+        title: toTitleCase(doc.title),
         summary: doc.summary,
       } as const,
       words: getDataTableWords(doc).toLowerCase(),

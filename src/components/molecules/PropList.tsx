@@ -4,6 +4,7 @@ import { Link as RouterLink } from "@tanstack/react-router";
 
 import { type PageLink } from "../../types/api.types";
 import { type ApiRow, type PageLinks } from "../../types/page.types";
+import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 
 /** Returns the page of a name. The page of `history` also explains `history.undo`. */
@@ -32,7 +33,7 @@ function DataTablePageLink({ page: { slug, title } }: { page: PageLink }) {
       underline="always"
       render={<RouterLink to="/data-table/$slug" params={{ slug }} />}
     >
-      {title}
+      {toTitleCase(title)}
     </Link>
   );
 }
