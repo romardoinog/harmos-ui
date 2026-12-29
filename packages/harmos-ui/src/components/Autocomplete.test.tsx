@@ -224,7 +224,7 @@ describe("Autocomplete box size classes", () => {
 });
 
 describe("Autocomplete box padding with tags", () => {
-  const hasStartPadding = (classes: string[]) =>
+  const hasStartPadding = (classes: ReadonlyArray<string>) =>
     classes.includes("ps-(--tag-pad)");
 
   it("uses px-3.5 when multiple has no value", () => {
