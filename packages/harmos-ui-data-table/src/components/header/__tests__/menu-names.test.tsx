@@ -160,19 +160,35 @@ describe("the name of the column menu in a table with titles", () => {
     expect(await findMenu("Size column menu")).toBeDefined();
   });
 
-  it("is the name of the button in the title while a pivot is active", async () => {
-    const { user } = renderSales({ pivotActive: true, pivotModel: PIVOT });
-    // The pivot makes one column of cups per pair of size and temperature.
-    const pivotButton = screen
-      .getAllByRole("button", { name: /Cups column menu$/ })
-      .at(-1);
-    if (pivotButton === undefined) throw new Error("no button in the title");
-    const name = pivotButton.getAttribute("aria-label");
-    if (name == null) throw new Error("the button has no name");
+  it("holds the groups of a pivot column before its title", async () => {
+    const { user, api } = renderSales({ pivotActive: true, pivotModel: PIVOT });
+    const pivotFields = api()
+      .getVisibleColumns()
+      .filter(({ headerName }) => headerName === "Cups")
+      .map(({ field }) => field);
+    expect(pivotFields).toHaveLength(2);
+    const [firstField = "", secondField = ""] = pivotFields;
+    // The groups stand above the title, so the button in it names the title alone.
+    const pivotButton = (field: string) => {
+      const title = api().getColumnHeaderElement(field);
+      if (title == null) throw new Error(`no title for ${field}`);
+      return within(title).getByRole("button", { name: "Cups column menu" });
+    };
 
-    await user.click(pivotButton);
+    // The pivot sorts its groups in ascending order, so Large comes before Small.
+    await user.click(pivotButton(firstField));
+    expect(await findMenu("Large · Iced · Cups column menu")).toBeDefined();
+    await user.keyboard("{Escape}");
+    await menuClosed();
 
-    expect(await findMenu(name)).toBeDefined();
+    await user.click(pivotButton(secondField));
+    expect(await findMenu("Small · Hot · Cups column menu")).toBeDefined();
+    await user.keyboard("{Escape}");
+    await menuClosed();
+
+    // The column of the row groups stands under no group of the pivot.
+    await user.click(button("Team column menu"));
+    expect(await findMenu("Team column menu")).toBeDefined();
   });
 
   it("is French with the French texts", async () => {

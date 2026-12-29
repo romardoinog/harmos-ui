@@ -6,7 +6,7 @@ import { type Table } from "../../core/table";
 import { useTable, useTableValue } from "../../core/table-context";
 import { type ColumnState } from "../../types/column";
 import { ROW_TOUCH_SIZE } from "../cells/CellButton";
-import getColumnTitle from "../grid/get-column-title";
+import getColumnTitle, { getFieldTitle } from "../grid/get-column-title";
 import useLabels from "../shell/use-labels";
 import ColumnMenuItems from "./ColumnMenuItems";
 import { TITLE_BUTTON_EVENTS } from "./title-button-events";
@@ -92,6 +92,8 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
   const labels = useLabels();
   const { field } = column;
   const title = useTableValue((table) => getColumnTitle(table, column));
+  // The open menu stands apart from the column groups, so its name holds the ones of a pivot column.
+  const menuTitle = useTableValue((table) => getFieldTitle(table, field));
   const [button, setButton] = useState<HTMLElement | null>(null);
   const isOpen = useTableValue(
     ({ store }) => store.getState().openColumnMenu === field,
@@ -125,7 +127,7 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
       ) : null}
       <ColumnMenuPopup
         field={field}
-        title={title}
+        title={menuTitle}
         isOpen={isOpen}
         anchorEl={button ?? titleElement}
       />
