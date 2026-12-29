@@ -44,17 +44,21 @@ export function canPersonOpenMenu({ api, store }: Table, field: string) {
 /** The menu of a column without its button: the actions of the table, or the menu of the app. */
 export function ColumnMenuPopup({
   field,
+  title,
   isOpen,
   anchorEl,
   heading = null,
 }: {
   field: string;
+  /** Names the menu for a screen reader. Null if the table no longer has the column. */
+  title: string | null;
   isOpen: boolean;
   anchorEl: HTMLElement | null;
   /** Stands above the items, also above the ones of the app. */
   heading?: ReactNode;
 }) {
   const { api } = useTable();
+  const { columnMenu } = useLabels();
   const OwnItems = useTableValue(
     ({ store }) => store.getProps().slots?.columnMenu ?? null,
   );
@@ -64,6 +68,7 @@ export function ColumnMenuPopup({
       open={isOpen}
       onClose={() => api.hideColumnMenu()}
       anchorEl={anchorEl}
+      aria-label={title == null ? undefined : columnMenu(title)}
     >
       {heading}
       <Items field={field} />
@@ -120,6 +125,7 @@ export default function ColumnMenu({ column, titleElement }: ColumnMenuProps) {
       ) : null}
       <ColumnMenuPopup
         field={field}
+        title={title}
         isOpen={isOpen}
         anchorEl={button ?? titleElement}
       />

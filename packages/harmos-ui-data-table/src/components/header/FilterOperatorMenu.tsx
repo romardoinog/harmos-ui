@@ -30,6 +30,7 @@ export default function FilterOperatorMenu({
 }: FilterOperatorMenuProps) {
   const labels = useLabels();
   const [button, setButton] = useState<HTMLElement | null>(null);
+  const name = labels.headerFilterOperator(title);
   const isDefault = chosen === operators[0];
   // The first operator is the usual one, so an icon says enough and leaves room for the value.
   const shortName =
@@ -38,7 +39,7 @@ export default function FilterOperatorMenu({
     <>
       <IconButton
         ref={setButton}
-        aria-label={labels.headerFilterOperator(title)}
+        aria-label={name}
         aria-description={getOperatorLabel(chosen, labels)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
@@ -54,7 +55,12 @@ export default function FilterOperatorMenu({
           <span className="truncate text-[0.8125rem]/5">{shortName}</span>
         )}
       </IconButton>
-      <Menu open={isOpen} onClose={() => onOpenChange(false)} anchorEl={button}>
+      <Menu
+        open={isOpen}
+        onClose={() => onOpenChange(false)}
+        anchorEl={button}
+        aria-label={name}
+      >
         {operators.map((operator) => (
           <MenuChoice
             key={operator.value}

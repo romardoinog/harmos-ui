@@ -40,13 +40,12 @@ function takeAnchor(table: Table): HTMLElement | null {
 }
 
 /** The title of the column above the items, because in cards no title stands beside the menu. */
-function MenuHeading({ field }: { field: string }) {
+function MenuHeading({ title }: { title: string }) {
   const { columnMenu } = useLabels();
-  const title = useTableValue((table) => getFieldTitle(table, field));
-  if (title == null) return null;
   return (
     <p
-      // `Menu` has no prop for its name, so the heading sets the name on the element of the menu.
+      // Before version 0.3.2 of `@romardoinog/harmos-ui`, `Menu` ignores its `aria-label`. The
+      // heading then sets the same name on the element of the menu.
       ref={(heading) => {
         const menu = heading?.closest('[role="menu"]') ?? null;
         menu?.setAttribute("aria-label", columnMenu(title));
@@ -68,6 +67,9 @@ export default function CardColumnMenu() {
   // The menu keeps its items while it fades out.
   const [lastField, setLastField] = useState(openField);
   if (openField != null && openField !== lastField) setLastField(openField);
+  const title = useTableValue((source) =>
+    lastField == null ? null : getFieldTitle(source, lastField),
+  );
 
   const isRequested = openField != null;
   // A panel that closes in the same step gives its focus back in the cleanup of an effect. React runs
@@ -83,9 +85,10 @@ export default function CardColumnMenu() {
   return (
     <ColumnMenuPopup
       field={lastField}
+      title={title}
       isOpen={isRequested && isPlaced}
       anchorEl={anchor}
-      heading={<MenuHeading field={lastField} />}
+      heading={title == null ? null : <MenuHeading title={title} />}
     />
   );
 }

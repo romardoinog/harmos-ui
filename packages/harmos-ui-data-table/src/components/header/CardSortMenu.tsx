@@ -118,12 +118,14 @@ export default function CardSortMenu({
     selectors.columns(),
   );
   const items = useTableValue(({ api }) => api.getSortModel());
+  const { sortRows } = useLabels();
   const hasHeading = items.length > 1;
   return (
     <Menu
       open={isOpen}
       onClose={onClose}
       anchorEl={anchorEl}
+      aria-label={sortRows}
       className={ITEM_HEIGHT}
     >
       <MenuSection>
