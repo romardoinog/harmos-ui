@@ -553,16 +553,17 @@ describe("Autocomplete chip room", () => {
       "[--tag-pad:calc(0.5rem_-_var(--default-border-width))]",
       "pointer-coarse:py-[calc(0.375rem-var(--default-border-width))]",
     ],
-    [
-      "large",
-      "[--tag-pad:calc(0.625rem_-_var(--default-border-width))]",
-      null,
-    ],
+    ["large", "[--tag-pad:calc(0.625rem_-_var(--default-border-width))]", null],
   ] as const)(
     "sets %s tag padding and vertical padding on an empty multiple box",
     (size, expectedTagPad, expectedCoarsePy) => {
       render(
-        <Autocomplete multiple aria-label="City" options={cities} size={size} />,
+        <Autocomplete
+          multiple
+          aria-label="City"
+          options={cities}
+          size={size}
+        />,
       );
 
       const classes = classesOf(getBox());
@@ -608,8 +609,7 @@ describe("Autocomplete chip room", () => {
       const chip = screen.getByRole("button", {
         name: "Clear Manila",
       }).parentElement;
-      expect(chip).not.toBeNull();
-      const classes = classesOf(chip!);
+      const classes = [...(chip?.classList ?? [])];
       for (const name of expected) {
         expect(classes).toContain(name);
       }
@@ -681,7 +681,12 @@ describe("Autocomplete chip room", () => {
     "sets %s input vertical padding for multiple",
     (size, expected) => {
       render(
-        <Autocomplete multiple aria-label="City" options={cities} size={size} />,
+        <Autocomplete
+          multiple
+          aria-label="City"
+          options={cities}
+          size={size}
+        />,
       );
 
       const classes = classesOf(screen.getByRole("combobox", { name: "City" }));
@@ -695,7 +700,9 @@ describe("Autocomplete chip room", () => {
     render(<Autocomplete aria-label="City" options={cities} size="medium" />);
 
     const classes = classesOf(screen.getByRole("combobox", { name: "City" }));
-    expect(classes).toContain("py-[calc(0.5625rem-var(--default-border-width))]");
+    expect(classes).toContain(
+      "py-[calc(0.5625rem-var(--default-border-width))]",
+    );
     expect(classes).not.toContain("py-0.5");
   });
 });
