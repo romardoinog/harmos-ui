@@ -698,4 +698,124 @@ describe("Button icon padding without a label", () => {
     expect(classes).not.toContain("ps-(--icon-pad)");
     expect(classes).not.toContain("pe-(--icon-pad)");
   });
+
+  const emptyChildArrays: ReadonlyArray<{
+    label: string;
+    children: ReadonlyArray<ReactNode>;
+  }> = [
+    { label: "[false, false]", children: [false, false] },
+    { label: "[null, undefined]", children: [null, undefined] },
+    { label: '[false, ""]', children: [false, ""] },
+    { label: "[]", children: [] },
+  ];
+
+  it.each(emptyChildArrays)(
+    "omits icon padding when children is $label",
+    ({ children }) => {
+      render(
+        <Button
+          aria-label="Add"
+          startIcon={<span aria-hidden="true" />}
+          endIcon={<span aria-hidden="true" />}
+        >
+          {children}
+        </Button>,
+      );
+
+      const classes = classesOf("Add");
+      expect(classes).not.toContain("ps-(--icon-pad)");
+      expect(classes).not.toContain("pe-(--icon-pad)");
+      expect(classes).toContain("px-4");
+    },
+  );
+
+  it('adds ps-(--icon-pad) when children is [false, "Save"] with startIcon', () => {
+    render(
+      <Button startIcon={<span aria-hidden="true" />}>
+        {[false, "Save"]}
+      </Button>,
+    );
+
+    expect(classesOf("Save")).toContain("ps-(--icon-pad)");
+  });
+
+  it("adds pe-(--icon-pad) when children is [0] with endIcon", () => {
+    render(<Button endIcon={<span aria-hidden="true" />}>{[0]}</Button>);
+
+    expect(classesOf("0")).toContain("pe-(--icon-pad)");
+  });
+});
+
+describe("Button icon padding with fullWidth", () => {
+  it("omits ps-(--icon-pad) and keeps w-full and px-4 with fullWidth and startIcon", () => {
+    render(
+      <Button fullWidth startIcon={<span aria-hidden="true" />}>
+        Save
+      </Button>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("w-full");
+    expect(classes).toContain("px-4");
+    expect(classes).not.toContain("ps-(--icon-pad)");
+  });
+
+  it("omits pe-(--icon-pad) and keeps w-full and px-4 with fullWidth and endIcon", () => {
+    render(
+      <Button fullWidth endIcon={<span aria-hidden="true" />}>
+        Save
+      </Button>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("w-full");
+    expect(classes).toContain("px-4");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+  });
+
+  it("omits both icon padding classes with fullWidth and both icons", () => {
+    render(
+      <Button
+        fullWidth
+        startIcon={<span aria-hidden="true" />}
+        endIcon={<span aria-hidden="true" />}
+      >
+        Save
+      </Button>,
+    );
+
+    const classes = classesOf();
+    expect(classes).not.toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+  });
+
+  it.each([
+    ["xs", "px-2"],
+    ["sm", "px-3"],
+    ["md", "px-4"],
+    ["lg", "px-5"],
+  ] as const)(
+    "keeps %s side padding %s and omits ps-(--icon-pad) with fullWidth and startIcon",
+    (size, padding) => {
+      render(
+        <Button fullWidth size={size} startIcon={<span aria-hidden="true" />}>
+          Save
+        </Button>,
+      );
+
+      const classes = classesOf();
+      expect(classes).toContain(padding);
+      expect(classes).not.toContain("ps-(--icon-pad)");
+    },
+  );
+
+  it("adds ps-(--icon-pad) with fullWidth={false} and startIcon", () => {
+    render(
+      <Button fullWidth={false} startIcon={<span aria-hidden="true" />}>
+        Save
+      </Button>,
+    );
+
+    expect(classesOf()).toContain("ps-(--icon-pad)");
+  });
 });
