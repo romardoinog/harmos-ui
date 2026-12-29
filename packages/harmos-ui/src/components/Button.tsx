@@ -1,4 +1,4 @@
-import { type ReactNode, useContext } from "react";
+import { Children, type ReactNode, useContext } from "react";
 import { type Button as BaseButton } from "@base-ui/react/button";
 
 import createStyles from "../theme/createStyles";
@@ -54,10 +54,9 @@ const styles = createStyles({
         root: `${CONTROL_SIZES.large} gap-2.5 [--icon-pad:--spacing(2.5)] py-2.5`,
       },
     },
-    // While the button has a label, the side of an icon gets the gap as its padding, so the icon
-    // stands as far from the edge as from the label. The side without an icon keeps the wider
-    // padding of the size. A button without a label keeps both paddings, so its icon stands in
-    // the middle.
+    // The side of an icon gets the gap as its padding, so the icon stands as far from the edge as
+    // from the label. A button without a label keeps both paddings of its size, because its icon
+    // stands in the middle.
     hasStartIcon: { true: { root: "ps-(--icon-pad)" } },
     hasEndIcon: { true: { root: "pe-(--icon-pad)" } },
     fullWidth: { true: { root: "w-full" } },
@@ -88,9 +87,8 @@ export interface ButtonProps
   size?: ControlSize;
   fullWidth?: boolean;
   /**
-   * An icon before the label. While the button has a label, the side of the icon gets a smaller
-   * padding. If a class hides the label, set `px-*` in `className`, so the icon stands in the
-   * middle.
+   * An icon before the label. Its side gets a smaller padding, so if a class hides the label, set
+   * `px-*` in `className` to keep the icon in the middle.
    */
   startIcon?: ReactNode;
   /** An icon after the label. It follows the padding rule of `startIcon`. */
@@ -153,9 +151,9 @@ export default function Button(inProps: ButtonProps) {
     classes,
     ...props
   } = useThemeProps("Button", useGroupedProps(inProps));
-  // React draws nothing for these values, so the button has no label.
-  const hasLabel =
-    children != null && typeof children !== "boolean" && children !== "";
+  // `toArray` drops `null`, `undefined` and booleans, also inside an array. React draws nothing
+  // for them and for an empty text, so such a button has no label.
+  const hasLabel = Children.toArray(children).some((child) => child !== "");
   const slot = useSlotClasses(
     "Button",
     styles,
