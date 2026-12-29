@@ -288,7 +288,7 @@
     "wide": 163
   },
   "button/Sizes": {
-    "phone": 147,
+    "phone": 207,
     "wide": 171
   },
   "button/Variants": {
@@ -400,8 +400,8 @@
     "wide": 163
   },
   "chip/Sizes": {
-    "phone": 131,
-    "wide": 155
+    "phone": 187,
+    "wide": 163
   },
   "chip/Variants": {
     "phone": 179,
