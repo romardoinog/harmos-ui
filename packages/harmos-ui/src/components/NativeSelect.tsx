@@ -29,18 +29,18 @@ const styles = createStyles({
     size: {
       small: {
         box: `${FIELD_STYLES.variants.size.small.box} px-0`,
-        input: `${FIELD_STYLES.variants.size.small.input} ps-3 pe-8.5`,
-        icon: "end-3",
+        input: `${FIELD_STYLES.variants.size.small.input} ps-2.5 pe-8`,
+        icon: "end-2.5",
       },
       medium: {
         box: `${FIELD_STYLES.variants.size.medium.box} px-0`,
-        input: `${FIELD_STYLES.variants.size.medium.input} ps-4 pe-10.5`,
-        icon: "end-4",
+        input: `${FIELD_STYLES.variants.size.medium.input} ps-3.5 pe-10`,
+        icon: "end-3.5",
       },
       large: {
         box: `${FIELD_STYLES.variants.size.large.box} px-0`,
-        input: `${FIELD_STYLES.variants.size.large.input} ps-5 pe-12`,
-        icon: "end-5",
+        input: `${FIELD_STYLES.variants.size.large.input} ps-4.5 pe-11.5`,
+        icon: "end-4.5",
       },
     },
   },

@@ -35,13 +35,13 @@ export const FIELD_ICON = "shrink-0 text-(length:--control-icon) text-muted";
 /** The style options that the fields share. The error state comes from the field root. */
 export const FIELD_STYLES = {
   slots: {
-    root: "group/field flex min-w-0 flex-col gap-1.5 data-disabled:opacity-60",
-    label: "w-fit text-sm font-(weight:--label-weight)",
+    root: "group/field flex min-w-0 flex-col gap-0.5 data-disabled:opacity-60",
+    label: "w-fit px-1 text-sm font-(weight:--label-weight)",
     box: "relative flex w-full min-w-0 items-center text-ink transition-colors outline-(--focus-color,var(--tone-text)) focus-within:border-(--tone-text) group-data-invalid/field:border-stop group-data-invalid/field:outline-stop group-data-invalid/field:focus-within:border-stop [&>svg]:shrink-0",
     // 16px text where a finger points: iOS zooms into a field with smaller text.
     input:
       "w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted pointer-coarse:text-base",
-    helperText: "text-xs text-muted data-invalid:text-stop",
+    helperText: "px-1 text-xs text-muted data-invalid:text-stop",
   },
   variants: {
     variant: {
@@ -53,24 +53,29 @@ export const FIELD_STYLES = {
       },
       standard: { box: "border-b border-field focus-within:border-b-2" },
     },
-    // The padding is 4px and 8px at the default border. A thicker border takes its room from the
-    // padding, so a field stays as high as a button of its size.
+    // The side padding of the box replaces the wider one of `CONTROL_SIZES`, because it comes later.
+    // The vertical padding of the input is 4px and 8px at the default border. A thicker border takes
+    // its room from that padding, so a field stays as high as a button of its size.
     size: {
       small: {
-        box: CONTROL_SIZES.small,
+        box: `${CONTROL_SIZES.small} px-2.5`,
         input: "py-[calc(0.3125rem-var(--default-border-width))]",
       },
       medium: {
-        box: CONTROL_SIZES.medium,
+        box: `${CONTROL_SIZES.medium} px-3.5`,
         input: "py-[calc(0.5625rem-var(--default-border-width))]",
       },
-      large: { box: CONTROL_SIZES.large, input: "py-2.5" },
+      large: { box: `${CONTROL_SIZES.large} px-4.5`, input: "py-2.5" },
     },
     fullWidth: { true: { root: "w-full" }, false: { root: "w-60 max-w-full" } },
   },
-  // It has only a line below, and a corner would bend the ends of that line.
+  // It has only a line below, and a corner would bend the ends of that line. The label, the text
+  // and the help text all start where the line starts.
   compoundVariants: [
-    { when: { variant: "standard" }, classes: { box: "rounded-none px-0" } },
+    {
+      when: { variant: "standard" },
+      classes: { box: "rounded-none px-0", label: "px-0", helperText: "px-0" },
+    },
   ],
 } as const;
 

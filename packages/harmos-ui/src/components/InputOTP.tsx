@@ -8,17 +8,19 @@ import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import { CONTROL_SIZES } from "../utils/classes";
-import { FIELD_STYLES, FieldFrame, type FieldProps } from "../utils/field";
+import { FieldFrame, type FieldProps } from "../utils/field";
 
 const styles = createStyles({
   slots: {
-    root: `${FIELD_STYLES.slots.root} w-full`,
-    label: FIELD_STYLES.slots.label,
+    // No frame surrounds the row of code boxes, so the label and the help text start at its edge,
+    // without the inset of the other fields. The 6px above and below equal the gap between boxes.
+    root: "group/field flex min-w-0 flex-col gap-1.5 data-disabled:opacity-60 w-full",
+    label: "w-fit text-sm font-(weight:--label-weight)",
     group: "flex w-full min-w-0 items-center gap-1.5 rtl:justify-end",
     // The boxes shrink together, so a long code stays inside a narrow phone.
     box: "w-full min-w-0 flex-1 border border-field bg-field-fill text-center font-(weight:--label-weight) text-ink tabular-nums transition-colors outline-(--focus-color,var(--tone-text)) focus:border-(--tone-text) focus:outline-(length:--field-focus-width) group-data-invalid/field:border-stop group-data-invalid/field:outline-stop group-data-invalid/field:focus:border-stop motion-reduce:transition-none pointer-coarse:text-base",
     separator: "h-px w-2.5 shrink-0 bg-field",
-    helperText: FIELD_STYLES.slots.helperText,
+    helperText: "text-xs text-muted data-invalid:text-stop",
   },
   variants: {
     // A fixed height keeps a box square, because the dot of a password is taller than a digit.
