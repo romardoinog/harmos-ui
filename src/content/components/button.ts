@@ -21,7 +21,7 @@ export default {
     {
       file: "Sizes",
       title: "Sizes",
-      text: "There are three sizes. `medium` is the default. A button and a text field of the same size have the same height, so they align in a row.",
+      text: "There are four sizes: `xs`, `sm`, `md` and `lg`. `md` is the default. The names `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. A button of the size `sm`, `md` or `lg` is as high as a text field of the size `small`, `medium` or `large`, so they align in a row. No field is as low as an `xs` button.",
     },
     {
       file: "Icons",

@@ -17,7 +17,7 @@ export default {
     {
       file: "Sizes",
       title: "Sizes",
-      text: "There are three sizes. The size of the icon changes with the size of the button. For another size, give the icon a class such as `size-5`.",
+      text: "There are four sizes: `xs`, `sm`, `md` and `lg`. `md` is the default. The size of the icon changes with the size of the button. For another size, give the icon a class such as `size-5`.",
     },
     {
       file: "WithTooltip",

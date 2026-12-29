@@ -21,7 +21,7 @@ export default {
     {
       file: "Sizes",
       title: "Sizes",
-      text: "There are two sizes. Use `small` in a table or next to a title.",
+      text: "There are four sizes: `xs`, `sm`, `md` and `lg`. `md` is the default. Use `sm` in a table or next to a title.",
     },
     {
       file: "Icons",

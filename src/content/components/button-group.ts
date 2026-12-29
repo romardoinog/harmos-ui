@@ -17,7 +17,7 @@ export default {
     {
       file: "ColoursAndSizes",
       title: "Colours and sizes",
-      text: "`color` and `size` also apply to each button. A button with its own `color` keeps it.",
+      text: "`color` and `size` also apply to each button. The group passes each of the four sizes `xs`, `sm`, `md` and `lg` to its buttons. A button with its own `color` or `size` keeps it.",
     },
     {
       file: "Vertical",

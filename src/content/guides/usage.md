@@ -11,10 +11,12 @@ Three props set the look of most components.
 | `size`    | `small`, `medium` and `large`                                                                                  |
 
 ```tsx
-<Button variant="outlined" color="error" size="small">
+<Button variant="outlined" color="error" size="sm">
   Delete
 </Button>;
 ```
+
+[Button](/components/button), [ButtonGroup](/components/button-group), [IconButton](/components/icon-button) and [Chip](/components/chip) take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. Every other component takes `small`, `medium` and `large`, and some take only two of them.
 
 The API section of each component page lists the values that the component accepts and their defaults.
 
