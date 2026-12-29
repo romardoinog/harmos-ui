@@ -63,6 +63,7 @@ export default function ServerSort() {
       sortModel={sortModel}
       onSortModelChange={setSortModel}
       loading={answer?.sortModel !== sortModel}
+      loadingRowCount={4}
       hideFooter
     />
   );

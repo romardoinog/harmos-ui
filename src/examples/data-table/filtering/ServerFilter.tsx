@@ -80,6 +80,7 @@ export default function ServerFilter() {
       filterModel={filterModel}
       onFilterModelChange={setFilterModel}
       loading={answer?.filterModel !== filterModel}
+      loadingRowCount={5}
       disableMultipleColumnsFiltering
       headerFilters
       hideFooter

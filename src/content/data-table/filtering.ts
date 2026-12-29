@@ -13,6 +13,7 @@ export default {
     "onFilterModelChange",
     "initialState",
     "filterMode",
+    "loadingRowCount",
     "disableColumnFilter",
     "disableMultipleColumnsFiltering",
     "filterDebounceMs",

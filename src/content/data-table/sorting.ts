@@ -13,6 +13,7 @@ export default {
     "onSortModelChange",
     "initialState",
     "sortingMode",
+    "loadingRowCount",
     "sortingOrder",
     "multipleColumnsSortingMode",
     "disableMultipleColumnsSorting",
