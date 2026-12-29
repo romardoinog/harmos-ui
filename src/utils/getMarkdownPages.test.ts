@@ -324,4 +324,11 @@ describe("getMarkdownPages", () => {
 
     expect(matches).toEqual([]);
   });
+
+  it("starts the generated Markdown of /components/fab with # Fab", () => {
+    const text = pagesByPath.get("/components/fab.md")?.text;
+
+    expect(text).toBeDefined();
+    expect(text?.split("\n")[0]).toBe("# Fab");
+  });
 });

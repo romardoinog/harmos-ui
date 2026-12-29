@@ -111,3 +111,42 @@ describe("searchPages", () => {
     }
   });
 });
+
+describe("searchPages with the export names and aliases", () => {
+  it.each([
+    ["alert dialog", "AlertDialog"],
+    ["alertdialog", "AlertDialog"],
+    ["floating action button", "Fab"],
+    ["fab", "Fab"],
+    ["toggle button", "ToggleButton"],
+    ["text field", "TextField"],
+    ["input otp", "InputOTP"],
+    ["Alert Dialog", "AlertDialog"],
+  ])("ranks %j first as %j", (query, title) => {
+    expect(searchPages(query)[0]?.title).toBe(title);
+  });
+
+  it("ranks Alert before AlertDialog for 'alert'", () => {
+    const results = searchPages("alert");
+    const titles = results.map((result) => result.title);
+
+    expect(titles).toContain("Alert");
+    expect(titles).toContain("AlertDialog");
+    expect(results[0]?.title).toBe("Alert");
+    expect(titles.indexOf("Alert")).toBeLessThan(titles.indexOf("AlertDialog"));
+  });
+
+  it("includes all button components for 'button'", () => {
+    const titles = searchPages("button").map((result) => result.title);
+
+    expect(titles).toEqual(
+      expect.arrayContaining([
+        "Button",
+        "ButtonGroup",
+        "IconButton",
+        "ToggleButton",
+        "Fab",
+      ]),
+    );
+  });
+});

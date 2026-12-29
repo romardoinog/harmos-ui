@@ -127,4 +127,17 @@ describe("the head of each page", () => {
       "Pagination | Data table | Harmos UI",
     ]);
   });
+
+  it("gives /components/fab the heading Fab and a title starting with Fab", () => {
+    const html = pages.get("/components/fab") ?? "";
+    expect(html.length).toBeGreaterThan(0);
+
+    const heading = html
+      .match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
+      ?.replace(/<[^>]+>/g, "")
+      .trim();
+
+    expect(heading).toBe("Fab");
+    expect(getTitles(html)).toEqual(["Fab | Harmos UI"]);
+  });
 });
