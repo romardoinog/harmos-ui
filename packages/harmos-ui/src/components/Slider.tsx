@@ -13,19 +13,25 @@ const styles = createStyles({
     root: "flex w-full flex-col gap-1 data-disabled:opacity-50",
     label: "text-sm font-(weight:--label-weight)",
     value: "text-sm text-muted tabular-nums",
-    // The touch area is 44px high, and the visible track is thin.
-    control: "relative flex h-11 w-full touch-none items-center select-none",
+    // The area that reacts to a press is 32px high with a mouse and 44px where a finger points.
+    // The visible track is thin and stands in its middle.
+    control:
+      "relative flex h-8 w-full touch-none items-center select-none pointer-coarse:h-11",
     track: "w-full rounded-xs bg-ink/12",
     indicator: "rounded-xs bg-(--tone)",
     thumb:
       "circle size-(--thumb) bg-(--tone) ring-3 ring-card shadow-sm has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-color,var(--tone-text))",
-    mark: "absolute top-8 -translate-x-1/2 rtl:translate-x-1/2 text-xs whitespace-nowrap text-muted",
+    // A mark starts 10px below the middle of the control, so it follows the track at both heights.
+    mark: "absolute top-[calc(50%+0.625rem)] -translate-x-1/2 rtl:translate-x-1/2 text-xs whitespace-nowrap text-muted",
   },
   variants: {
     size: {
       small: { root: "[--thumb:--spacing(3.5)]", track: "h-1" },
       medium: { root: "[--thumb:--spacing(5)]", track: "h-1.5" },
     },
+    // The marks are absolute, so they take no room. They reach 10px below the control of 32px and
+    // 4px below the one of 44px. The margin of 6px gives both heights the same room below the marks.
+    hasMarks: { true: { control: "mb-1.5 pointer-coarse:mb-0" } },
   },
 });
 
@@ -161,8 +167,8 @@ export default function Slider<Value extends SliderValue = number>(
     ref,
     ...props
   } = useThemeProps("Slider", inProps);
-  const overrides = { className, classes };
-  const slot = useSlotClasses("Slider", styles, overrides, { color, size });
+  const state = { color, size, hasMarks: marks.length > 0 };
+  const slot = useSlotClasses("Slider", styles, { className, classes }, state);
   const { min = 0, max = 100, "aria-label": ariaLabel } = props;
   // The input is inside the thumb, so the name of the slider goes there too.
   let getThumbLabel = getAriaLabel;
