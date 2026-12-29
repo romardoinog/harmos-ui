@@ -377,4 +377,37 @@ describe("Autocomplete box padding with tags", () => {
     expect(clear).toHaveProperty("disabled", false);
     expect(open).toHaveProperty("disabled", false);
   });
+
+  it("sets pointer-coarse:last:-me-1.5 on the arrow button when multiple has tags", () => {
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities}
+      />,
+    );
+
+    const classes = classesOf(screen.getByRole("button", { name: "Open" }));
+    expect(classes).toContain("pointer-coarse:last:-me-1.5");
+    expect(classes).not.toContain("pointer-coarse:last:-me-2.25");
+  });
+
+  it("sets pointer-coarse:last:-me-2.25 on the arrow button when multiple has no value", () => {
+    render(<Autocomplete multiple aria-label="City" options={cities} />);
+
+    const classes = classesOf(screen.getByRole("button", { name: "Open" }));
+    expect(classes).toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
+  });
+
+  it("sets pointer-coarse:last:-me-2.25 on the arrow button for a single Autocomplete with a value", () => {
+    render(
+      <Autocomplete aria-label="City" options={cities} value={cities[0]} />,
+    );
+
+    const classes = classesOf(screen.getByRole("button", { name: "Open" }));
+    expect(classes).toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
+  });
 });
