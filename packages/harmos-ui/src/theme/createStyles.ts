@@ -1,4 +1,5 @@
 import joinClasses from "../utils/joinClasses";
+import toShortSize from "../utils/toShortSize";
 import { type SlotClasses } from "./types";
 
 /** The props that pick the classes of a component, for example `{ variant: "outlined", size: "small" }`. */
@@ -25,10 +26,21 @@ export type Styles<Slot extends string> = (
   state: StyleState,
 ) => Record<Slot, string>;
 
-/** Says whether each of the given props is equal in the state. */
+const normalizeSize = (value: StyleState[string]) => {
+  const isLong = value === "small" || value === "medium" || value === "large";
+  return isLong ? toShortSize(value) : value;
+};
+
+/**
+ * Says whether each of the given props is equal in the state. For the prop `size`, the long and
+ * the short name of a size are equal: `small` and `sm`, `medium` and `md`, `large` and `lg`.
+ */
 export function isMatch(props: object, state: StyleState) {
   for (const [key, value] of Object.entries(props)) {
-    if (state[key] !== value) return false;
+    if (state[key] === value) continue;
+    if (key !== "size") return false;
+    // An app can write `size: "small"` in a theme variant while the state of the component holds `sm`.
+    if (normalizeSize(state.size) !== normalizeSize(value)) return false;
   }
   return true;
 }

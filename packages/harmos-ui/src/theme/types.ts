@@ -27,6 +27,12 @@ export type Color =
 export type Size = "small" | "medium" | "large";
 
 /**
+ * The value of the `size` prop of `Button`, `ButtonGroup`, `IconButton` and `Chip`. `small`,
+ * `medium` and `large` equal `sm`, `md` and `lg`.
+ */
+export type ControlSize = Size | "xs" | "sm" | "md" | "lg";
+
+/**
  * The props of a component of this package: the props of its element, plus `className` for the
  * root and `classes` for the inner parts.
  */

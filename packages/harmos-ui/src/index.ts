@@ -423,6 +423,7 @@ export { default as ThemeProvider } from "./theme/ThemeProvider";
 export type {
   Color,
   ColorOverrides,
+  ControlSize,
   Size,
   SlotClasses,
   Styled,
