@@ -1,10 +1,11 @@
 import { type ComponentProps, useMemo } from "react";
 
 import createStyles from "../theme/createStyles";
-import { type Color, type Size, type Styled } from "../theme/types";
+import { type Color, type ControlSize, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import ButtonGroupContext from "../utils/ButtonGroupContext";
+import toShortSize from "../utils/toShortSize";
 import { type ButtonVariant } from "./Button";
 
 const styles = createStyles({
@@ -54,8 +55,11 @@ export interface ButtonGroupProps
   variant?: ButtonVariant;
   /** The colour of every button in the group. */
   color?: Color;
-  /** The size of every button in the group. */
-  size?: Size;
+  /**
+   * The size of every button in the group: `xs`, `sm`, `md` or `lg`. The long names `small`,
+   * `medium` and `large` equal the last three.
+   */
+  size?: ControlSize;
   orientation?: "horizontal" | "vertical";
   fullWidth?: boolean;
 }
@@ -76,7 +80,7 @@ export default function ButtonGroup(inProps: ButtonGroupProps) {
     "ButtonGroup",
     styles,
     { className, classes },
-    { variant, color, size, orientation, fullWidth },
+    { variant, color, size: toShortSize(size), orientation, fullWidth },
   );
   const group = useMemo(
     () => ({ variant, color, size }),

@@ -2,7 +2,7 @@ import { type ReactNode, useContext } from "react";
 import { type Button as BaseButton } from "@base-ui/react/button";
 
 import createStyles from "../theme/createStyles";
-import { type Color, type Size, type Styled } from "../theme/types";
+import { type Color, type ControlSize, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import ButtonBase from "../utils/ButtonBase";
@@ -13,6 +13,7 @@ import {
   FOCUS_RING,
   ICON_SIZE,
 } from "../utils/classes";
+import toShortSize from "../utils/toShortSize";
 import CircularProgress from "./CircularProgress";
 
 /**
@@ -38,13 +39,17 @@ const styles = createStyles({
         root: `border-(color:--color-control-edge,transparent) bg-(--tone) text-(--on-tone) hover:bg-(--tone-hover) shadow-(--control-shadow) ${PRESSED}`,
       },
     },
-    // The vertical padding is for a label of two lines. It leaves room for a `Kbd` of 24px.
+    // The vertical padding is for a label of two lines. From `sm` up, it leaves room for a `Kbd` of
+    // 24px. An `xs` button is itself 24px high, so a `Kbd` makes it taller.
     size: {
-      small: {
+      xs: {
+        root: `min-h-6 gap-1 rounded-lg px-2 text-xs/4 [--control-icon:0.875rem] pointer-coarse:min-h-11 ${CONTROL_ICON} py-[calc(0.125rem-var(--default-border-width))]`,
+      },
+      sm: {
         root: `${CONTROL_SIZES.small} py-[calc(0.25rem-var(--default-border-width))]`,
       },
-      medium: { root: `${CONTROL_SIZES.medium} py-1.5` },
-      large: { root: `${CONTROL_SIZES.large} py-2.5` },
+      md: { root: `${CONTROL_SIZES.medium} py-1.5` },
+      lg: { root: `${CONTROL_SIZES.large} gap-2.5 py-2.5` },
     },
     fullWidth: { true: { root: "w-full" } },
   },
@@ -70,7 +75,8 @@ export interface ButtonProps
   extends Styled<BaseButton.Props, "root" | "startIcon" | "endIcon"> {
   variant?: ButtonVariant;
   color?: Color;
-  size?: Size;
+  /** `xs`, `sm`, `md` or `lg`. The long names `small`, `medium` and `large` equal the last three. */
+  size?: ControlSize;
   fullWidth?: boolean;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
@@ -130,7 +136,14 @@ export default function Button(inProps: ButtonProps) {
     "Button",
     styles,
     { className, classes },
-    { variant, color, size, fullWidth, loading, disabled },
+    {
+      variant,
+      color,
+      size: toShortSize(size),
+      fullWidth,
+      loading,
+      disabled,
+    },
   );
   const content = (
     <>

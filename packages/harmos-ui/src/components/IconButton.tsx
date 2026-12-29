@@ -1,11 +1,12 @@
 import { type Button as BaseButton } from "@base-ui/react/button";
 
 import createStyles from "../theme/createStyles";
-import { type Color, type Size, type Styled } from "../theme/types";
+import { type Color, type ControlSize, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
 import ButtonBase from "../utils/ButtonBase";
 import { FOCUS_RING, ICON_SIZE } from "../utils/classes";
+import toShortSize from "../utils/toShortSize";
 
 const styles = createStyles({
   slots: {
@@ -14,21 +15,29 @@ const styles = createStyles({
   },
   variants: {
     size: {
-      small: { root: "size-8 rounded-xl text-base" },
-      medium: { root: "size-10 text-xl" },
-      large: { root: "size-12 text-2xl" },
+      xs: { root: "size-6 rounded-lg text-sm" },
+      sm: { root: "size-8 rounded-xl text-base" },
+      md: { root: "size-10 text-xl" },
+      lg: { root: "size-12 text-2xl" },
     },
     edge: {
       start: { root: "-ms-2" },
       end: { root: "-me-2" },
     },
   },
+  // The icon of an `xs` button has only 5px around it, so an offset of 8px would move it past the
+  // edge.
+  compoundVariants: [
+    { when: { size: "xs", edge: "start" }, classes: { root: "-ms-1.25" } },
+    { when: { size: "xs", edge: "end" }, classes: { root: "-me-1.25" } },
+  ],
 });
 
 /** The props of `IconButton`. */
 export interface IconButtonProps extends Styled<BaseButton.Props, "root"> {
   color?: Color;
-  size?: Size;
+  /** `xs`, `sm`, `md` or `lg`. The long names `small`, `medium` and `large` equal the last three. */
+  size?: ControlSize;
   /** Pulls the button to an edge, so that its icon lines up with the text of the block. */
   edge?: "start" | "end" | null;
 }
@@ -47,7 +56,7 @@ export default function IconButton(inProps: IconButtonProps) {
     "IconButton",
     styles,
     { className, classes },
-    { color, size, edge },
+    { color, size: toShortSize(size), edge },
   );
   return <ButtonBase {...props} className={slot.root} />;
 }
