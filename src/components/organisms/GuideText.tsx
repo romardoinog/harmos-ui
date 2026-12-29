@@ -14,6 +14,7 @@ import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { getSlug } from "../../utils/getSlug";
+import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 
@@ -34,24 +35,30 @@ function getLanguage(node: ReactNode): string {
 
 /** Shows each part of a guide with the components of HARMOS UI. */
 const COMPONENTS: Components = {
-  h2: ({ children }) => (
-    <Typography
-      variant="h5"
-      render={<h2 id={getSlug(getText(children))} />}
-      className="pt-6"
-    >
-      {children}
-    </Typography>
-  ),
-  h3: ({ children }) => (
-    <Typography
-      variant="h6"
-      render={<h3 id={getSlug(getText(children))} />}
-      className="pt-3"
-    >
-      {children}
-    </Typography>
-  ),
+  h2: ({ children }) => {
+    const text = getText(children);
+    return (
+      <Typography
+        variant="h5"
+        render={<h2 id={getSlug(text)} />}
+        className="pt-6"
+      >
+        {toTitleCase(text)}
+      </Typography>
+    );
+  },
+  h3: ({ children }) => {
+    const text = getText(children);
+    return (
+      <Typography
+        variant="h6"
+        render={<h3 id={getSlug(text)} />}
+        className="pt-3"
+      >
+        {toTitleCase(text)}
+      </Typography>
+    );
+  },
   p: ({ children }) => <Typography>{children}</Typography>,
   ul: ({ children }) => (
     <ul className="flex list-disc flex-col gap-2 ps-6">{children}</ul>
