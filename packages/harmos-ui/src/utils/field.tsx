@@ -36,12 +36,14 @@ export const FIELD_ICON = "shrink-0 text-(length:--control-icon) text-muted";
 export const FIELD_STYLES = {
   slots: {
     root: "group/field flex min-w-0 flex-col gap-0.5 data-disabled:opacity-60",
-    label: "w-fit px-1 text-sm font-(weight:--label-weight)",
+    // The corner of the box is a curve. The 6px of the label and of the help text put their first
+    // letter above the middle of that curve, so the text does not hang over the cut corner.
+    label: "w-fit px-1.5 text-sm font-(weight:--label-weight)",
     box: "relative flex w-full min-w-0 items-center text-ink transition-colors outline-(--focus-color,var(--tone-text)) focus-within:border-(--tone-text) group-data-invalid/field:border-stop group-data-invalid/field:outline-stop group-data-invalid/field:focus-within:border-stop [&>svg]:shrink-0",
     // 16px text where a finger points: iOS zooms into a field with smaller text.
     input:
       "w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted pointer-coarse:text-base",
-    helperText: "px-1 text-xs text-muted data-invalid:text-stop",
+    helperText: "px-1.5 text-xs text-muted data-invalid:text-stop",
   },
   variants: {
     variant: {
