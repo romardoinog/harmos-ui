@@ -499,3 +499,82 @@ describe("Button sizes", () => {
     expect(typeof invalid).toBe("function");
   });
 });
+
+describe("Button icon padding", () => {
+  it.each([
+    ["xs", "[--icon-pad:--spacing(1)]"],
+    ["sm", "[--icon-pad:--spacing(1.5)]"],
+    ["md", "[--icon-pad:--spacing(2)]"],
+    ["lg", "[--icon-pad:--spacing(2.5)]"],
+  ] as const)("sets %s icon padding variable on the root", (size, expected) => {
+    render(<Button size={size}>Save</Button>);
+
+    expect(classesOf()).toContain(expected);
+  });
+
+  it("adds ps-(--icon-pad) and not pe-(--icon-pad) with startIcon only", () => {
+    render(<Button startIcon={<span aria-hidden="true" />}>Save</Button>);
+
+    const classes = classesOf();
+    expect(classes).toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+  });
+
+  it("adds pe-(--icon-pad) and not ps-(--icon-pad) with endIcon only", () => {
+    render(<Button endIcon={<span aria-hidden="true" />}>Save</Button>);
+
+    const classes = classesOf();
+    expect(classes).toContain("pe-(--icon-pad)");
+    expect(classes).not.toContain("ps-(--icon-pad)");
+  });
+
+  it("adds both ps-(--icon-pad) and pe-(--icon-pad) with both icons", () => {
+    render(
+      <Button
+        startIcon={<span aria-hidden="true" />}
+        endIcon={<span aria-hidden="true" />}
+      >
+        Save
+      </Button>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("ps-(--icon-pad)");
+    expect(classes).toContain("pe-(--icon-pad)");
+  });
+
+  it("adds neither ps-(--icon-pad) nor pe-(--icon-pad) with neither icon", () => {
+    render(<Button>Save</Button>);
+
+    const classes = classesOf();
+    expect(classes).not.toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+  });
+
+  it("keeps px-4 with startIcon at size md", () => {
+    render(
+      <Button size="md" startIcon={<span aria-hidden="true" />}>
+        Save
+      </Button>,
+    );
+
+    expect(classesOf()).toContain("px-4");
+  });
+
+  it("replaces ps-(--icon-pad) and px-4 when classes.root sets px-6", () => {
+    render(
+      <Button
+        size="md"
+        startIcon={<span aria-hidden="true" />}
+        classes={{ root: "px-6" }}
+      >
+        Save
+      </Button>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("px-6");
+    expect(classes).not.toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("px-4");
+  });
+});

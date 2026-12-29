@@ -153,4 +153,16 @@ describe("ButtonGroup props", () => {
     expect(classesOf("Large")).toContain("min-h-12");
     expect(classesOf("Large")).not.toContain("min-h-6");
   });
+
+  it("gives ps-(--icon-pad) and sm icon padding variable to a Button with startIcon", () => {
+    render(
+      <ButtonGroup size="sm">
+        <Button startIcon={<span aria-hidden="true" />}>Grouped</Button>
+      </ButtonGroup>,
+    );
+
+    const classes = classesOf("Grouped");
+    expect(classes).toContain("ps-(--icon-pad)");
+    expect(classes).toContain("[--icon-pad:--spacing(1.5)]");
+  });
 });
