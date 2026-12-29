@@ -53,6 +53,20 @@ const styles = createStyles({
       when: { multiple: true, hasTags: true },
       classes: { box: "px-1.5", action: "pointer-coarse:last:-me-1.5" },
     },
+    // The first chip stands as far from the start edge as from the top and the bottom edge. The
+    // values equal the vertical padding of a multiple field of each size, further down.
+    {
+      when: { multiple: true, hasTags: true, size: "small" },
+      classes: { box: "ps-[calc(0.25rem-var(--default-border-width))]" },
+    },
+    {
+      when: { multiple: true, hasTags: true, size: "medium" },
+      classes: { box: "ps-[calc(0.375rem-var(--default-border-width))]" },
+    },
+    {
+      when: { multiple: true, hasTags: true, size: "large" },
+      classes: { box: "ps-[calc(0.625rem-var(--default-border-width))]" },
+    },
     ...FIELD_STYLES.compoundVariants,
     {
       when: { variant: "standard" },
