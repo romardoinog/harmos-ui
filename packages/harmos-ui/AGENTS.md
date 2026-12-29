@@ -97,10 +97,10 @@ Keep the design of the app in two files. No screen changes when the design chang
   /* Each corner keeps the factor `var(--corner-scale, 1)`. */
   --radius-xs: calc(0.0625rem * var(--corner-scale, 1)); /* Thin bars, for example LinearProgress. */
   --radius-sm: calc(0.125rem * var(--corner-scale, 1)); /* Link, text Skeleton. */
-  --radius-md: calc(0.1875rem * var(--corner-scale, 1)); /* Checkbox, small Switch, Kbd. */
-  --radius-lg: calc(0.25rem * var(--corner-scale, 1)); /* Switch, small Chip, Badge, Tooltip, days of a Calendar. */
-  --radius-xl: calc(0.3125rem * var(--corner-scale, 1)); /* Small Button and fields, medium Chip. */
-  --radius-2xl: calc(0.375rem * var(--corner-scale, 1)); /* Button, fields, menus, Alert. */
+  --radius-md: calc(0.1875rem * var(--corner-scale, 1)); /* Checkbox, small Switch, xs Chip, Kbd. */
+  --radius-lg: calc(0.25rem * var(--corner-scale, 1)); /* Switch, xs Button and IconButton, sm Chip, Badge, Tooltip, days of a Calendar. */
+  --radius-xl: calc(0.3125rem * var(--corner-scale, 1)); /* Small fields, sm Button, md Chip. */
+  --radius-2xl: calc(0.375rem * var(--corner-scale, 1)); /* Fields, menus, md and lg Button, lg Chip, Alert. */
   --radius-3xl: calc(0.5rem * var(--corner-scale, 1)); /* Card, Dialog, Drawer, TableContainer. */
 }
 
@@ -177,7 +177,7 @@ declare module "@romardoinog/harmos-ui/Button" {
 export const theme = createTheme({
   components: {
     Button: {
-      defaultProps: { size: "small" },
+      defaultProps: { size: "sm" },
       variants: [
         {
           props: { variant: "dashed" },
@@ -266,7 +266,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 | One row or one column | `Stack` | `Grid` |
 | Rows and columns | `Grid` | |
 
-This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from another library. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`. The one exception is `SidebarGroup`, which is in `./dist/components/SidebarItem.d.ts`.
+This table is not the full list. `./dist/index.d.ts` names every export and its file. Read the `.d.ts` file of a component for its props before you use it, and don't guess a prop from another library. By default, `size` is `medium` (`large` for `Fab`), a `Button` is `text` and a field is `outlined`. `Button`, `ButtonGroup`, `Chip` and `IconButton` take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. A part is in the file of its parent: `DialogTitle` is in `./dist/components/Dialog.d.ts`. The one exception is `SidebarGroup`, which is in `./dist/components/SidebarItem.d.ts`.
 
 [EXAMPLES.md](./EXAMPLES.md) has complete code for a form with errors, a list with details, a confirmation before a delete, and a row of settings. Read the one that is closest to your screen first.
 

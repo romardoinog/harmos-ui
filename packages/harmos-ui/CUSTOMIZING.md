@@ -89,10 +89,10 @@ To change the corners of the whole app, set every step. With only some of them, 
 |---|---|---|
 | `--radius-xs` | `0.125rem` | Thin bars: `LinearProgress`, the track of a `Slider`, the thumb of a `ScrollArea` |
 | `--radius-sm` | `0.25rem` | `Link`, the text `Skeleton` |
-| `--radius-md` | `0.375rem` | Small and medium `Checkbox`, small `Switch`, `Kbd` |
-| `--radius-lg` | `0.5rem` | Large `Checkbox`, `Switch`, small `Chip`, `Badge`, `Tooltip`, the days of a `Calendar`, the small buttons inside a field |
-| `--radius-xl` | `0.75rem` | Buttons, fields, toggles and page numbers with the size `small`, medium `Chip`, the buttons of a `Menubar` and a `NavigationMenu` |
-| `--radius-2xl` | `1rem` | Medium and large buttons, fields, toggles and page numbers, menus, popovers, `Command`, `Alert`, `Snackbar`, `Attachment`, `Item` |
+| `--radius-md` | `0.375rem` | Small and medium `Checkbox`, small `Switch`, `xs` `Chip`, `Kbd` |
+| `--radius-lg` | `0.5rem` | Large `Checkbox`, `Switch`, `xs` `Button` and `IconButton`, `sm` `Chip`, `Badge`, `Tooltip`, the days of a `Calendar`, the small buttons inside a field |
+| `--radius-xl` | `0.75rem` | Fields, toggles and page numbers with the size `small`, `sm` `Button`, `md` `Chip`, the buttons of a `Menubar` and a `NavigationMenu` |
+| `--radius-2xl` | `1rem` | Medium and large fields, toggles and page numbers, `md` and `lg` `Button`, `lg` `Chip`, menus, popovers, `Command`, `Alert`, `Snackbar`, `Attachment`, `Item` |
 | `--radius-3xl` | `1.5rem` | `Card`, `Paper`, `Accordion`, `Dialog`, `Drawer`, `TableContainer`, a floating `Sidebar` |
 
 `baseline.css` draws each corner as a squircle if the browser supports it. A squircle looks sharper than a round corner of the same radius, so `baseline.css` sets `--corner-scale` to 1.75 there. Other browsers use the factor 1 and draw a round corner. Keep the factor in each value, because the corner of an inner part subtracts a scaled value from it.
@@ -139,7 +139,7 @@ const theme = createTheme({
   components: {
     Button: {
       // Props that a button takes if the app does not pass them.
-      defaultProps: { variant: "contained", size: "small" },
+      defaultProps: { variant: "contained", size: "sm" },
       // Classes for every button.
       classes: { root: "rounded-lg", startIcon: "text-base" },
       // Classes for red outlined buttons only.
@@ -158,6 +158,8 @@ const theme = createTheme({
   <App />
 </ThemeProvider>;
 ```
+
+`Button`, `ButtonGroup`, `Chip` and `IconButton` take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`.
 
 Create the theme outside the component, so it stays the same object on each render.
 
