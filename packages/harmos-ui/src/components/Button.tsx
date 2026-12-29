@@ -55,8 +55,8 @@ const styles = createStyles({
       },
     },
     // The side of an icon gets the gap as its padding, so the icon stands as far from the edge as
-    // from the label. A button without a label keeps both paddings of its size, because its icon
-    // stands in the middle.
+    // from the label. A button without a label or with the full width keeps both paddings of its
+    // size, because its content stands in the middle.
     hasStartIcon: { true: { root: "ps-(--icon-pad)" } },
     hasEndIcon: { true: { root: "pe-(--icon-pad)" } },
     fullWidth: { true: { root: "w-full" } },
@@ -87,8 +87,8 @@ export interface ButtonProps
   size?: ControlSize;
   fullWidth?: boolean;
   /**
-   * An icon before the label. Its side gets a smaller padding, so if a class hides the label, set
-   * `px-*` in `className` to keep the icon in the middle.
+   * An icon before the label. Its side gets a smaller padding, except in a button with the full
+   * width. If a class hides the label, set `px-*` in `className` to keep the icon in the middle.
    */
   startIcon?: ReactNode;
   /** An icon after the label. It follows the padding rule of `startIcon`. */
@@ -154,6 +154,7 @@ export default function Button(inProps: ButtonProps) {
   // `toArray` drops `null`, `undefined` and booleans, also inside an array. React draws nothing
   // for them and for an empty text, so such a button has no label.
   const hasLabel = Children.toArray(children).some((child) => child !== "");
+  const hasIconPadding = hasLabel && !fullWidth;
   const slot = useSlotClasses(
     "Button",
     styles,
@@ -162,8 +163,8 @@ export default function Button(inProps: ButtonProps) {
       variant,
       color,
       size: toShortSize(size),
-      hasStartIcon: hasLabel && startIcon != null,
-      hasEndIcon: hasLabel && endIcon != null,
+      hasStartIcon: hasIconPadding && startIcon != null,
+      hasEndIcon: hasIconPadding && endIcon != null,
       fullWidth,
       loading,
       disabled,
