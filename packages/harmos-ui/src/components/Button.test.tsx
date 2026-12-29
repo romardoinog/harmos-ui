@@ -578,3 +578,124 @@ describe("Button icon padding", () => {
     expect(classes).not.toContain("px-4");
   });
 });
+
+describe("Button icon padding without a label", () => {
+  const emptyChildren: ReadonlyArray<{ label: string; children?: ReactNode }> =
+    [
+      { label: "not passed" },
+      { label: "null", children: null },
+      { label: "false", children: false },
+      { label: "true", children: true },
+      { label: '""', children: "" },
+    ];
+
+  it.each(emptyChildren)(
+    "omits icon padding with startIcon when children is $label",
+    ({ children }) => {
+      render(
+        <Button
+          aria-label="Add"
+          startIcon={<span aria-hidden="true" data-testid="icon" />}
+        >
+          {children}
+        </Button>,
+      );
+
+      const button = screen.getByRole("button", { name: "Add" });
+      const classes = [...button.classList];
+      expect(classes).not.toContain("ps-(--icon-pad)");
+      expect(classes).not.toContain("pe-(--icon-pad)");
+      expect(classes).toContain("px-4");
+      expect(button.contains(screen.getByTestId("icon"))).toBe(true);
+    },
+  );
+
+  it.each(emptyChildren)(
+    "omits icon padding with endIcon when children is $label",
+    ({ children }) => {
+      render(
+        <Button
+          aria-label="Add"
+          endIcon={<span aria-hidden="true" data-testid="icon" />}
+        >
+          {children}
+        </Button>,
+      );
+
+      const button = screen.getByRole("button", { name: "Add" });
+      const classes = [...button.classList];
+      expect(classes).not.toContain("ps-(--icon-pad)");
+      expect(classes).not.toContain("pe-(--icon-pad)");
+      expect(classes).toContain("px-4");
+      expect(button.contains(screen.getByTestId("icon"))).toBe(true);
+    },
+  );
+
+  it("omits icon padding and keeps px-4 with both icons and no children", () => {
+    render(
+      <Button
+        aria-label="Add"
+        startIcon={<span aria-hidden="true" />}
+        endIcon={<span aria-hidden="true" />}
+      />,
+    );
+
+    const classes = classesOf("Add");
+    expect(classes).not.toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+    expect(classes).toContain("px-4");
+  });
+
+  it.each([
+    ["xs", "px-2", "[--icon-pad:--spacing(1)]"],
+    ["sm", "px-3", "[--icon-pad:--spacing(1.5)]"],
+    ["md", "px-4", "[--icon-pad:--spacing(2)]"],
+    ["lg", "px-5", "[--icon-pad:--spacing(2.5)]"],
+  ] as const)(
+    "keeps %s side padding %s and icon pad variable with startIcon and no children",
+    (size, padding, iconPad) => {
+      render(
+        <Button
+          aria-label="Add"
+          size={size}
+          startIcon={<span aria-hidden="true" />}
+        />,
+      );
+
+      const classes = classesOf("Add");
+      expect(classes).toContain(padding);
+      expect(classes).toContain(iconPad);
+      expect(classes).not.toContain("ps-(--icon-pad)");
+    },
+  );
+
+  it("adds ps-(--icon-pad) when children is 0 with startIcon", () => {
+    render(<Button startIcon={<span aria-hidden="true" />}>{0}</Button>);
+
+    expect(classesOf("0")).toContain("ps-(--icon-pad)");
+  });
+
+  it("adds pe-(--icon-pad) when children is an element with endIcon", () => {
+    render(
+      <Button endIcon={<span aria-hidden="true" />}>
+        <span>Add</span>
+      </Button>,
+    );
+
+    expect(classesOf("Add")).toContain("pe-(--icon-pad)");
+  });
+
+  it("omits icon padding when loading with startIcon and no children", () => {
+    render(
+      <Button
+        aria-label="Add"
+        loading
+        startIcon={<span aria-hidden="true" />}
+      />,
+    );
+
+    const classes = classesOf("Add");
+    expect(classes).not.toContain("ps-(--icon-pad)");
+    expect(classes).not.toContain("pe-(--icon-pad)");
+  });
+});
