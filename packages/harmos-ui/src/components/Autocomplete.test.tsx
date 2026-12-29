@@ -224,30 +224,38 @@ describe("Autocomplete box size classes", () => {
 });
 
 describe("Autocomplete box padding with tags", () => {
+  const startPadding = (classes: string[]) =>
+    classes.filter((name) => name.startsWith("ps-[calc("));
+
   it("uses px-3.5 when multiple has no value", () => {
     render(<Autocomplete multiple aria-label="City" options={cities} />);
 
     const classes = classesOf(getBox());
     expect(classes).toContain("px-3.5");
-    expect(classes).not.toContain("px-1.5");
+    expect(startPadding(classes)).toEqual([]);
   });
 
-  it("uses px-1.5 after choosing one option and returns to px-3.5 after removing it", async () => {
+  it("adds medium start padding and keeps px-3.5 after choosing one option, and drops start padding after removing it", async () => {
     render(<Autocomplete multiple aria-label="City" options={cities} />);
     const user = await openList();
 
     await user.click(screen.getByRole("option", { name: "Manila" }));
 
-    expect(classesOf(getBox())).toContain("px-1.5");
-    expect(classesOf(getBox())).not.toContain("px-3.5");
+    const taggedClasses = classesOf(getBox());
+    expect(taggedClasses).toContain(
+      "ps-[calc(0.375rem-var(--default-border-width))]",
+    );
+    expect(taggedClasses).toContain("px-3.5");
+    expect(taggedClasses).not.toContain("px-1.5");
 
     await user.click(screen.getByRole("button", { name: "Clear Manila" }));
 
-    expect(classesOf(getBox())).toContain("px-3.5");
-    expect(classesOf(getBox())).not.toContain("px-1.5");
+    const emptyClasses = classesOf(getBox());
+    expect(emptyClasses).toContain("px-3.5");
+    expect(startPadding(emptyClasses)).toEqual([]);
   });
 
-  it("uses px-1.5 on first render with defaultValue of two options", () => {
+  it("adds medium start padding and keeps px-3.5 on first render with defaultValue of two options", () => {
     render(
       <Autocomplete
         multiple
@@ -258,11 +266,14 @@ describe("Autocomplete box padding with tags", () => {
     );
 
     const classes = classesOf(getBox());
-    expect(classes).toContain("px-1.5");
-    expect(classes).not.toContain("px-3.5");
+    expect(classes).toContain(
+      "ps-[calc(0.375rem-var(--default-border-width))]",
+    );
+    expect(classes).toContain("px-3.5");
+    expect(classes).not.toContain("px-1.5");
   });
 
-  it("switches to px-3.5 when controlled value goes from one option to empty", () => {
+  it("drops start padding and keeps px-3.5 when controlled value goes from one option to empty", () => {
     const { rerender } = render(
       <Autocomplete
         multiple
@@ -272,17 +283,23 @@ describe("Autocomplete box padding with tags", () => {
       />,
     );
 
-    expect(classesOf(getBox())).toContain("px-1.5");
+    const taggedClasses = classesOf(getBox());
+    expect(taggedClasses).toContain(
+      "ps-[calc(0.375rem-var(--default-border-width))]",
+    );
+    expect(taggedClasses).toContain("px-3.5");
+    expect(taggedClasses).not.toContain("px-1.5");
 
     rerender(
       <Autocomplete multiple aria-label="City" options={cities} value={[]} />,
     );
 
-    expect(classesOf(getBox())).toContain("px-3.5");
-    expect(classesOf(getBox())).not.toContain("px-1.5");
+    const emptyClasses = classesOf(getBox());
+    expect(emptyClasses).toContain("px-3.5");
+    expect(startPadding(emptyClasses)).toEqual([]);
   });
 
-  it("returns to px-3.5 after a form reset to an empty defaultValue", async () => {
+  it("drops start padding and keeps px-3.5 after a form reset to an empty defaultValue", async () => {
     render(
       <form>
         <Autocomplete
@@ -299,14 +316,20 @@ describe("Autocomplete box padding with tags", () => {
 
     await user.click(screen.getByRole("option", { name: "Manila" }));
 
-    expect(classesOf(getBox())).toContain("px-1.5");
+    const taggedClasses = classesOf(getBox());
+    expect(taggedClasses).toContain(
+      "ps-[calc(0.375rem-var(--default-border-width))]",
+    );
+    expect(taggedClasses).toContain("px-3.5");
+    expect(taggedClasses).not.toContain("px-1.5");
 
     await user.keyboard("{Escape}");
     await listClosed();
     await user.click(screen.getByRole("button", { name: "Reset" }));
 
-    expect(classesOf(getBox())).toContain("px-3.5");
-    expect(classesOf(getBox())).not.toContain("px-1.5");
+    const emptyClasses = classesOf(getBox());
+    expect(emptyClasses).toContain("px-3.5");
+    expect(startPadding(emptyClasses)).toEqual([]);
   });
 
   it("keeps px-3.5 when text is typed with no option chosen", async () => {
@@ -317,10 +340,10 @@ describe("Autocomplete box padding with tags", () => {
 
     const classes = classesOf(getBox());
     expect(classes).toContain("px-3.5");
-    expect(classes).not.toContain("px-1.5");
+    expect(startPadding(classes)).toEqual([]);
   });
 
-  it("uses classes.box override px-6 instead of px-1.5 with one tag", () => {
+  it("uses classes.box override px-6 instead of px-3.5 and start padding with one tag", () => {
     render(
       <Autocomplete
         multiple
@@ -333,7 +356,8 @@ describe("Autocomplete box padding with tags", () => {
 
     const classes = classesOf(getBox());
     expect(classes).toContain("px-6");
-    expect(classes).not.toContain("px-1.5");
+    expect(classes).not.toContain("px-3.5");
+    expect(startPadding(classes)).toEqual([]);
   });
 
   it("keeps px-0 for standard variant with one tag", () => {
@@ -349,7 +373,7 @@ describe("Autocomplete box padding with tags", () => {
 
     const classes = classesOf(getBox());
     expect(classes).toContain("px-0");
-    expect(classes).not.toContain("px-1.5");
+    expect(startPadding(classes)).toEqual([]);
   });
 
   it("uses px-3.5 for a single Autocomplete with a value", () => {
@@ -359,7 +383,7 @@ describe("Autocomplete box padding with tags", () => {
 
     const classes = classesOf(getBox());
     expect(classes).toContain("px-3.5");
-    expect(classes).not.toContain("px-1.5");
+    expect(startPadding(classes)).toEqual([]);
   });
 
   it("renders enabled Clear and Open buttons with one tag", () => {
@@ -378,7 +402,7 @@ describe("Autocomplete box padding with tags", () => {
     expect(open).toHaveProperty("disabled", false);
   });
 
-  it("sets pointer-coarse:last:-me-1.5 on the arrow button when multiple has tags", () => {
+  it("keeps the arrow margin of an empty field when multiple has tags", () => {
     render(
       <Autocomplete
         multiple
@@ -389,8 +413,9 @@ describe("Autocomplete box padding with tags", () => {
     );
 
     const classes = classesOf(screen.getByRole("button", { name: "Open" }));
-    expect(classes).toContain("pointer-coarse:last:-me-1.5");
-    expect(classes).not.toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).toContain("last:-me-0.75");
+    expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
   });
 
   it("sets pointer-coarse:last:-me-2.25 on the arrow button when multiple has no value", () => {
@@ -412,12 +437,12 @@ describe("Autocomplete box padding with tags", () => {
   });
 
   it.each([
-    ["small", "ps-[calc(0.25rem-var(--default-border-width))]"],
-    ["medium", "ps-[calc(0.375rem-var(--default-border-width))]"],
-    ["large", "ps-[calc(0.625rem-var(--default-border-width))]"],
+    ["small", "ps-[calc(0.25rem-var(--default-border-width))]", "px-2.5"],
+    ["medium", "ps-[calc(0.375rem-var(--default-border-width))]", "px-3.5"],
+    ["large", "ps-[calc(0.625rem-var(--default-border-width))]", "px-4.5"],
   ] as const)(
-    "uses %s start padding and px-1.5 when multiple has tags",
-    (size, expectedPs) => {
+    "uses %s start padding and keeps its side padding when multiple has tags",
+    (size, expectedPs, expectedPx) => {
       render(
         <Autocomplete
           multiple
@@ -430,9 +455,46 @@ describe("Autocomplete box padding with tags", () => {
 
       const classes = classesOf(getBox());
       expect(classes).toContain(expectedPs);
-      expect(classes).toContain("px-1.5");
+      expect(classes).toContain(expectedPx);
+      expect(classes).not.toContain("px-1.5");
     },
   );
+
+  it("keeps the arrow margin of small and large sizes when multiple has tags", () => {
+    const { unmount } = render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities}
+        size="small"
+      />,
+    );
+
+    const smallClasses = classesOf(
+      screen.getByRole("button", { name: "Open" }),
+    );
+    expect(smallClasses).toContain("last:-me-1");
+    expect(smallClasses).toContain("pointer-coarse:last:-me-2.5");
+
+    unmount();
+
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities}
+        size="large"
+      />,
+    );
+
+    const largeClasses = classesOf(
+      screen.getByRole("button", { name: "Open" }),
+    );
+    expect(largeClasses).toContain("last:-me-0.5");
+    expect(largeClasses).toContain("pointer-coarse:last:-me-2");
+  });
 
   it("adds no ps-[calc( class when multiple has no value at size medium", () => {
     render(
