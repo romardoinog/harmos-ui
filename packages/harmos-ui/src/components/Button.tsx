@@ -54,8 +54,10 @@ const styles = createStyles({
         root: `${CONTROL_SIZES.large} gap-2.5 [--icon-pad:--spacing(2.5)] py-2.5`,
       },
     },
-    // The side of an icon gets the gap as its padding, so the icon stands as far from the edge as
-    // from the label. The side without an icon keeps the wider padding of the size.
+    // While the button has a label, the side of an icon gets the gap as its padding, so the icon
+    // stands as far from the edge as from the label. The side without an icon keeps the wider
+    // padding of the size. A button without a label keeps both paddings, so its icon stands in
+    // the middle.
     hasStartIcon: { true: { root: "ps-(--icon-pad)" } },
     hasEndIcon: { true: { root: "pe-(--icon-pad)" } },
     fullWidth: { true: { root: "w-full" } },
@@ -85,7 +87,13 @@ export interface ButtonProps
   /** `xs`, `sm`, `md` or `lg`. The long names `small`, `medium` and `large` equal the last three. */
   size?: ControlSize;
   fullWidth?: boolean;
+  /**
+   * An icon before the label. While the button has a label, the side of the icon gets a smaller
+   * padding. If a class hides the label, set `px-*` in `className`, so the icon stands in the
+   * middle.
+   */
   startIcon?: ReactNode;
+  /** An icon after the label. It follows the padding rule of `startIcon`. */
   endIcon?: ReactNode;
   /** Shows a spinner over the text and blocks the button. */
   loading?: boolean;
@@ -145,6 +153,9 @@ export default function Button(inProps: ButtonProps) {
     classes,
     ...props
   } = useThemeProps("Button", useGroupedProps(inProps));
+  // React draws nothing for these values, so the button has no label.
+  const hasLabel =
+    children != null && typeof children !== "boolean" && children !== "";
   const slot = useSlotClasses(
     "Button",
     styles,
@@ -153,8 +164,8 @@ export default function Button(inProps: ButtonProps) {
       variant,
       color,
       size: toShortSize(size),
-      hasStartIcon: startIcon != null,
-      hasEndIcon: endIcon != null,
+      hasStartIcon: hasLabel && startIcon != null,
+      hasEndIcon: hasLabel && endIcon != null,
       fullWidth,
       loading,
       disabled,
