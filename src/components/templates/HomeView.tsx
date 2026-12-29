@@ -84,7 +84,7 @@ export default function HomeView() {
         <ComponentShowcase />
       </div>
       <Section
-        title="One place for the look"
+        title={toTitleCase("One place for the look")}
         text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
         action={
           <Button
@@ -112,7 +112,7 @@ export default function HomeView() {
         <DataTablePreview />
       </Section>
       <Section
-        title="Ready for AI agents"
+        title={toTitleCase("Ready for AI agents")}
         text="One skill teaches Claude Code, Codex and Antigravity what HARMOS UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
         action={
           <Button
@@ -126,7 +126,7 @@ export default function HomeView() {
         <CodeBlock code={SKILL_COMMAND} language="bash" />
       </Section>
       <Section
-        title="Every component"
+        title={toTitleCase("Every component")}
         text="Most pages of both packages show live examples, their code and the API."
         action={null}
       >
