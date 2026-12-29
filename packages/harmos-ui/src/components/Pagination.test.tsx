@@ -232,3 +232,114 @@ describe("Pagination", () => {
     expect(onChange.mock.calls).toEqual([[4], [6]]);
   });
 });
+
+describe("Pagination size classes", () => {
+  const controlIcon = "[&>svg:not([class*='size-'])]:size-(--control-icon)";
+  const sizeTokens = [
+    {
+      size: "small",
+      item: [
+        "min-h-8",
+        "min-w-8",
+        "gap-1.5",
+        "rounded-xl",
+        "px-1",
+        "text-[0.8125rem]/5",
+        "[--control-icon:1rem]",
+        "pointer-coarse:min-h-11",
+        "pointer-coarse:min-w-11",
+        controlIcon,
+      ],
+      gap: [
+        "min-h-8",
+        "min-w-8",
+        "gap-1.5",
+        "rounded-xl",
+        "px-1",
+        "text-[0.8125rem]/5",
+        "[--control-icon:1rem]",
+        "pointer-coarse:min-h-11",
+        controlIcon,
+      ],
+      removedPadding: "px-3",
+    },
+    {
+      size: "medium",
+      item: [
+        "min-h-10",
+        "min-w-10",
+        "gap-2",
+        "rounded-2xl",
+        "px-1",
+        "text-sm",
+        "[--control-icon:1.125rem]",
+        "pointer-coarse:min-h-11",
+        "pointer-coarse:min-w-11",
+        controlIcon,
+      ],
+      gap: [
+        "min-h-10",
+        "min-w-10",
+        "gap-2",
+        "rounded-2xl",
+        "px-1",
+        "text-sm",
+        "[--control-icon:1.125rem]",
+        "pointer-coarse:min-h-11",
+        controlIcon,
+      ],
+      removedPadding: "px-4",
+    },
+    {
+      size: "large",
+      item: [
+        "min-h-12",
+        "min-w-12",
+        "gap-2",
+        "rounded-2xl",
+        "px-1",
+        "text-base",
+        "[--control-icon:1.25rem]",
+        "pointer-coarse:min-h-12",
+        controlIcon,
+      ],
+      gap: [
+        "min-h-12",
+        "min-w-12",
+        "gap-2",
+        "rounded-2xl",
+        "px-1",
+        "text-base",
+        "[--control-icon:1.25rem]",
+        "pointer-coarse:min-h-12",
+        controlIcon,
+      ],
+      removedPadding: "px-5",
+    },
+  ] as const;
+
+  it.each(sizeTokens)(
+    "keeps origin/main item and gap classes for size $size",
+    ({ size, item, gap, removedPadding }) => {
+      render(<Pagination page={5} count={10} size={size} onChange={vi.fn()} />);
+
+      const itemClasses = [
+        ...screen.getByRole("button", { name: "Page 5" }).classList,
+      ];
+      for (const token of item) {
+        expect(itemClasses).toContain(token);
+      }
+      expect(itemClasses).not.toContain(removedPadding);
+
+      const nav = screen.getByRole("navigation", { name: "Pagination" });
+      const gapEl = nav.querySelector('li[aria-hidden="true"]');
+      expect(gapEl).not.toBeNull();
+      if (!gapEl) return;
+      const gapClasses = [...gapEl.classList];
+      for (const token of gap) {
+        expect(gapClasses).toContain(token);
+      }
+      expect(gapClasses).not.toContain(removedPadding);
+    },
+  );
+});

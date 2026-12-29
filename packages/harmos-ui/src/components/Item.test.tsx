@@ -293,3 +293,74 @@ describe("Item picture", () => {
     expect(screen.queryByText("icon")).toBeNull();
   });
 });
+
+describe("Item size classes", () => {
+  it.each([
+    {
+      size: "small",
+      root: ["min-h-11", "justify-center", "gap-2", "px-3", "py-2"],
+      media: ["text-lg"],
+      title: ["text-sm"],
+      description: ["text-xs"],
+      notDescription: ["text-sm"],
+    },
+    {
+      size: "medium",
+      root: ["gap-3", "px-4", "py-3.5"],
+      media: ["text-xl"],
+      title: ["text-sm"],
+      description: ["text-sm"],
+      notDescription: [],
+    },
+    {
+      size: "large",
+      root: ["gap-4", "px-5", "py-5"],
+      media: ["text-2xl"],
+      title: ["text-base"],
+      description: ["text-sm"],
+      notDescription: [],
+    },
+  ] as const)(
+    "keeps origin/main classes for size $size",
+    ({ size, root, media, title, description, notDescription }) => {
+      const { container } = render(
+        <Item
+          size={size}
+          title="Room 12"
+          description="Second floor"
+          icon={<span>icon</span>}
+        />,
+      );
+      const rootEl = container.firstElementChild;
+      expect(rootEl).not.toBeNull();
+      if (!rootEl) return;
+      const rootClasses = [...rootEl.classList];
+      for (const token of root) {
+        expect(rootClasses).toContain(token);
+      }
+
+      const mediaEl = screen.getByText("icon").parentElement;
+      expect(mediaEl).not.toBeNull();
+      if (!mediaEl) return;
+      const mediaClasses = [...mediaEl.classList];
+      for (const token of media) {
+        expect(mediaClasses).toContain(token);
+      }
+
+      const titleClasses = [...screen.getByText("Room 12").classList];
+      for (const token of title) {
+        expect(titleClasses).toContain(token);
+      }
+
+      const descriptionClasses = [
+        ...screen.getByText("Second floor").classList,
+      ];
+      for (const token of description) {
+        expect(descriptionClasses).toContain(token);
+      }
+      for (const token of notDescription) {
+        expect(descriptionClasses).not.toContain(token);
+      }
+    },
+  );
+});

@@ -103,3 +103,24 @@ describe("Avatar without a picture and children", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 });
+
+describe("Avatar size classes", () => {
+  it.each([
+    { size: "small", expected: ["size-8", "text-xs"] },
+    { size: "medium", expected: ["size-10", "text-sm"] },
+    { size: "large", expected: ["size-14", "text-lg"] },
+  ] as const)(
+    "keeps origin/main classes for size $size",
+    ({ size, expected }) => {
+      const { container } = render(<Avatar size={size}>AL</Avatar>);
+      const root = container.firstElementChild;
+      expect(root).not.toBeNull();
+      if (!root) return;
+      const classes = [...root.classList];
+
+      for (const token of expected) {
+        expect(classes).toContain(token);
+      }
+    },
+  );
+});

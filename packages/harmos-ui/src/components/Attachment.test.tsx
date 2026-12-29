@@ -201,3 +201,105 @@ describe("Attachment", () => {
     },
   );
 });
+
+describe("Attachment size classes", () => {
+  const smallMediaCorner =
+    "rounded-[calc(var(--radius-2xl)-(0.5rem+var(--default-border-width))*var(--corner-scale,1))]";
+
+  it.each([
+    {
+      size: "small",
+      root: ["gap-2.5", "p-2"],
+      media: [smallMediaCorner, "text-lg", "size-9"],
+      excludedMedia: ["rounded-xl"],
+    },
+    {
+      size: "medium",
+      root: ["gap-3", "p-3"],
+      media: ["rounded-xl", "text-xl", "size-11"],
+      excludedMedia: [],
+    },
+    {
+      size: "large",
+      root: ["gap-4", "p-4"],
+      media: ["rounded-xl", "text-2xl", "size-14"],
+      excludedMedia: [],
+    },
+  ] as const)(
+    "keeps origin/main horizontal classes for size $size",
+    ({ size, root, media, excludedMedia }) => {
+      const { container } = render(
+        <Attachment title="report.pdf" size={size} icon={<span>icon</span>} />,
+      );
+      const rootEl = container.firstElementChild;
+      expect(rootEl).not.toBeNull();
+      if (!rootEl) return;
+      const rootClasses = [...rootEl.classList];
+      for (const token of root) {
+        expect(rootClasses).toContain(token);
+      }
+
+      const mediaEl = screen.getByText("icon").parentElement;
+      expect(mediaEl).not.toBeNull();
+      if (!mediaEl) return;
+      const mediaClasses = [...mediaEl.classList];
+      for (const token of media) {
+        expect(mediaClasses).toContain(token);
+      }
+      for (const token of excludedMedia) {
+        expect(mediaClasses).not.toContain(token);
+      }
+    },
+  );
+
+  it.each([
+    {
+      size: "small",
+      root: ["w-44", "flex-col", "gap-2.5", "p-2"],
+      media: ["aspect-video", "w-full", smallMediaCorner, "text-lg"],
+      excludedMedia: ["size-9", "rounded-xl"],
+    },
+    {
+      size: "medium",
+      root: ["w-44", "flex-col", "gap-3", "p-3"],
+      media: ["aspect-video", "w-full", "rounded-xl", "text-xl"],
+      excludedMedia: ["size-11"],
+    },
+    {
+      size: "large",
+      root: ["w-44", "flex-col", "gap-4", "p-4"],
+      media: ["aspect-video", "w-full", "rounded-xl", "text-2xl"],
+      excludedMedia: ["size-14"],
+    },
+  ] as const)(
+    "keeps origin/main vertical classes for size $size",
+    ({ size, root, media, excludedMedia }) => {
+      const { container } = render(
+        <Attachment
+          title="report.pdf"
+          size={size}
+          orientation="vertical"
+          icon={<span>icon</span>}
+        />,
+      );
+      const rootEl = container.firstElementChild;
+      expect(rootEl).not.toBeNull();
+      if (!rootEl) return;
+      const rootClasses = [...rootEl.classList];
+      for (const token of root) {
+        expect(rootClasses).toContain(token);
+      }
+
+      const mediaEl = screen.getByText("icon").parentElement;
+      expect(mediaEl).not.toBeNull();
+      if (!mediaEl) return;
+      const mediaClasses = [...mediaEl.classList];
+      for (const token of media) {
+        expect(mediaClasses).toContain(token);
+      }
+      for (const token of excludedMedia) {
+        expect(mediaClasses).not.toContain(token);
+      }
+    },
+  );
+});

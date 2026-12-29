@@ -119,6 +119,63 @@ describe("ToggleButton with text", () => {
   });
 });
 
+describe("ToggleButton size classes", () => {
+  const controlIcon = "[&>svg:not([class*='size-'])]:size-(--control-icon)";
+  const sizeTokens = [
+    {
+      size: "small",
+      expected: [
+        "min-h-8",
+        "gap-1.5",
+        "rounded-xl",
+        "px-3",
+        "text-[0.8125rem]/5",
+        "[--control-icon:1rem]",
+        "pointer-coarse:min-h-11",
+        controlIcon,
+      ],
+    },
+    {
+      size: "medium",
+      expected: [
+        "min-h-10",
+        "gap-2",
+        "rounded-2xl",
+        "px-4",
+        "text-sm",
+        "[--control-icon:1.125rem]",
+        "pointer-coarse:min-h-11",
+        controlIcon,
+      ],
+    },
+    {
+      size: "large",
+      expected: [
+        "min-h-12",
+        "gap-2",
+        "rounded-2xl",
+        "px-5",
+        "text-base",
+        "[--control-icon:1.25rem]",
+        "pointer-coarse:min-h-12",
+        controlIcon,
+      ],
+    },
+  ] as const;
+
+  it.each(sizeTokens)(
+    "keeps origin/main CONTROL_SIZES classes for size $size",
+    ({ size, expected }) => {
+      render(<ToggleButton size={size}>Monthly</ToggleButton>);
+      const classes = classesOf("Monthly");
+
+      for (const token of expected) {
+        expect(classes).toContain(token);
+      }
+    },
+  );
+});
+
 describe("ToggleButton overrides", () => {
   const overrides = "min-w-20 px-6";
 

@@ -221,6 +221,25 @@ describe("TablePagination page size", () => {
 
     expect(optionTexts()).toEqual(["10", "20"]);
   });
+
+  it("renders the page size Select box with px-2.5 and not px-3", () => {
+    render(
+      <TablePagination
+        count={50}
+        page={1}
+        rowsPerPage={10}
+        onPageChange={vi.fn()}
+        onRowsPerPageChange={vi.fn()}
+      />,
+    );
+
+    const classes = [
+      ...screen.getByRole("combobox", { name: "Rows per page" }).classList,
+    ];
+
+    expect(classes).toContain("px-2.5");
+    expect(classes).not.toContain("px-3");
+  });
 });
 
 describe("TablePagination range", () => {
