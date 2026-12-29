@@ -27,9 +27,8 @@ const styles = createStyles({
     // The cross stands inside a larger button, so its 4px of room count for the gap and the end.
     chip: "inline-flex h-7 max-w-full min-w-0 items-center gap-0.5 rounded-lg bg-ink/8 ps-2 pe-1 text-xs font-(weight:--label-weight) outline-none data-highlighted:bg-(--tone) data-highlighted:text-(--on-tone) focus-within:bg-ink/14",
     // With a mouse, a button is its icon plus 2px on each side, and the cross stands 2px before
-    // the arrow button. The negative end margin counts the 2px of the arrow button as padding of
-    // the box, so the arrow stands as far from the edge as the text at the start. Where a finger
-    // points, a button is 36px, and the margin is the room between that button and its icon.
+    // the arrow button. The negative end margin counts the room between the arrow button and its
+    // icon as padding of the box, so the arrow stands as far from the edge as the text at the start.
     action: `${FIELD_ACTION} size-[calc(var(--control-icon)+0.25rem)] [button+&]:-ms-1.5 last:-me-0.5 pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]`,
     popup: POPUP,
     list: POPUP_LIST,
@@ -42,9 +41,9 @@ const styles = createStyles({
       when: { size: "small" },
       classes: { action: "[button+&]:-ms-1" },
     },
-    // A chip has its own side padding, so the box needs less at the start: the first chip stands
-    // as far from the start edge as from the top and the bottom edge. `--tag-pad` is that room,
-    // set per size further down. The end padding stays, so the arrow does not move.
+    // A chip has its own side padding, so `--tag-pad`, set per size further down, puts the first
+    // chip as far from the start edge as from the top and the bottom edge. The end padding stays,
+    // so the arrow does not move.
     {
       when: { multiple: true, hasTags: true },
       classes: { box: "ps-(--tag-pad)" },
@@ -54,10 +53,9 @@ const styles = createStyles({
       when: { variant: "standard" },
       classes: { action: "last:me-0 pointer-coarse:last:me-0" },
     },
-    // With one row of chips, the field is as high as every other field of its size. A thicker
-    // border takes its room from the padding. With a mouse, a chip is 20, 24 and 28px high and has
-    // 6, 8 and 10px of room above and below. Where a finger points, the buttons at the end make
-    // the box higher, so a chip and its cross keep 24, 28 and 28px there.
+    // With one row of chips, the field is as high as every other field of its size, and a thicker
+    // border takes its room from the padding. Where a finger points, the buttons at the end make
+    // the box higher, so a chip and its cross keep their larger size there.
     {
       when: { multiple: true, size: "small" },
       classes: {
