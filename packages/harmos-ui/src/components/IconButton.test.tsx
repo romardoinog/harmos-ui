@@ -1,0 +1,51 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import IconButton from "./IconButton";
+
+afterEach(cleanup);
+
+const classesOf = () => [
+  ...screen.getByRole("button", { name: "Menu" }).classList,
+];
+
+describe("IconButton sizes", () => {
+  it.each([
+    ["xs", "size-6"],
+    ["sm", "size-8"],
+    ["md", "size-10"],
+    ["lg", "size-12"],
+  ] as const)("sets %s to %s", (size, sizeClass) => {
+    render(
+      <IconButton aria-label="Menu" size={size}>
+        <span />
+      </IconButton>,
+    );
+
+    expect(classesOf()).toContain(sizeClass);
+  });
+
+  it("uses -ms-1.25 and not -ms-2 for xs with edge start", () => {
+    render(
+      <IconButton aria-label="Menu" size="xs" edge="start">
+        <span />
+      </IconButton>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("-ms-1.25");
+    expect(classes).not.toContain("-ms-2");
+  });
+
+  it("uses -ms-2 for sm with edge start", () => {
+    render(
+      <IconButton aria-label="Menu" size="sm" edge="start">
+        <span />
+      </IconButton>,
+    );
+
+    const classes = classesOf();
+    expect(classes).toContain("-ms-2");
+    expect(classes).not.toContain("-ms-1.25");
+  });
+});

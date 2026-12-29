@@ -138,4 +138,19 @@ describe("ButtonGroup props", () => {
 
     expect(classesOf("Grouped")).toEqual(classesOf("Alone"));
   });
+
+  it("gives size xs to buttons in the group and lets an own size lg win", () => {
+    render(
+      <ButtonGroup size="xs">
+        <Button>First</Button>
+        <Button>Second</Button>
+        <Button size="lg">Large</Button>
+      </ButtonGroup>,
+    );
+
+    expect(classesOf("First")).toContain("min-h-6");
+    expect(classesOf("Second")).toContain("min-h-6");
+    expect(classesOf("Large")).toContain("min-h-12");
+    expect(classesOf("Large")).not.toContain("min-h-6");
+  });
 });

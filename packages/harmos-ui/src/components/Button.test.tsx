@@ -357,4 +357,145 @@ describe("Button theme", () => {
 
     expect(classesOf()).toContain("border-dashed");
   });
+
+  it("matches a small size variant against sm and small, and not md", () => {
+    renderThemed(
+      {
+        variants: [{ props: { size: "small" }, classes: { root: "x-small" } }],
+      },
+      <>
+        <Button size="sm">Short</Button>
+        <Button size="small">Long</Button>
+        <Button size="md">Medium</Button>
+      </>,
+    );
+
+    expect(classesOf("Short")).toContain("x-small");
+    expect(classesOf("Long")).toContain("x-small");
+    expect(classesOf("Medium")).not.toContain("x-small");
+  });
+
+  it("applies size defaultProps from the theme", () => {
+    renderThemed({ defaultProps: { size: "small" } }, <Button>Save</Button>);
+
+    expect(classesOf()).toContain("min-h-8");
+  });
+});
+
+describe("Button sizes", () => {
+  it.each([
+    {
+      label: "xs",
+      props: { size: "xs" },
+      present: [
+        "min-h-6",
+        "px-2",
+        "gap-1",
+        "rounded-lg",
+        "pointer-coarse:min-h-11",
+      ],
+      absent: [],
+    },
+    {
+      label: "sm",
+      props: { size: "sm" },
+      present: ["min-h-8", "px-3", "gap-1.5"],
+      absent: [],
+    },
+    {
+      label: "md",
+      props: { size: "md" },
+      present: ["min-h-10", "px-4", "gap-2"],
+      absent: [],
+    },
+    {
+      label: "default (no size)",
+      props: {},
+      present: ["min-h-10", "px-4", "gap-2"],
+      absent: [],
+    },
+    {
+      label: "medium",
+      props: { size: "medium" },
+      present: ["min-h-10", "px-4", "gap-2"],
+      absent: [],
+    },
+    {
+      label: "lg",
+      props: { size: "lg" },
+      present: ["min-h-12", "px-5", "gap-2.5"],
+      absent: ["gap-2"],
+    },
+  ] as ReadonlyArray<{
+    label: string;
+    props: Pick<ComponentProps<typeof Button>, "size">;
+    present: ReadonlyArray<string>;
+    absent: ReadonlyArray<string>;
+  }>)("sets the classes for $label", ({ props, present, absent }) => {
+    render(<Button {...props}>Save</Button>);
+
+    const classes = classesOf();
+    for (const name of present) expect(classes).toContain(name);
+    for (const name of absent) expect(classes).not.toContain(name);
+  });
+
+  it.each([
+    ["small", "sm"],
+    ["medium", "md"],
+    ["large", "lg"],
+  ] as const)(
+    "gives the same className for %s and %s",
+    (longSize, shortSize) => {
+      render(
+        <>
+          <Button size={longSize}>Long</Button>
+          <Button size={shortSize}>Short</Button>
+        </>,
+      );
+
+      expect(screen.getByRole("button", { name: "Long" }).className).toBe(
+        screen.getByRole("button", { name: "Short" }).className,
+      );
+    },
+  );
+
+  it("renders one root with gap-2.5 for startIcon and endIcon at lg", () => {
+    render(
+      <Button
+        size="lg"
+        startIcon={<span>[start]</span>}
+        endIcon={<span>[end]</span>}
+      >
+        Save
+      </Button>,
+    );
+
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    const classes = [...screen.getByRole("button").classList];
+    expect(classes).toContain("gap-2.5");
+    expect(classes).not.toContain("gap-2");
+  });
+
+  it("gives the hidden loading content gap-[inherit] at xs", () => {
+    render(
+      <Button loading size="xs">
+        Save
+      </Button>,
+    );
+
+    const content = screen.getByText("Save");
+    expect([...content.classList]).toContain("gap-[inherit]");
+    expect([...content.classList]).toContain("opacity-0");
+  });
+
+  it("accepts xs and rejects huge as a size", () => {
+    render(<Button size="xs">Tiny</Button>);
+    expect(classesOf("Tiny")).toContain("min-h-6");
+
+    const invalid = () => (
+      // @ts-expect-error huge is not a valid ControlSize
+      <Button size="huge">Huge</Button>
+    );
+    expect(typeof invalid).toBe("function");
+  });
 });
