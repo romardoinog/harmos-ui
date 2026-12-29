@@ -3,7 +3,7 @@ import { Combobox } from "@base-ui/react/combobox";
 
 import useFormValue from "../hooks/useFormValue";
 import useKeptFocus from "../hooks/useKeptFocus";
-import createStyles from "../theme/createStyles";
+import createStyles, { type StyleState } from "../theme/createStyles";
 import { type SlotClasses } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
@@ -46,6 +46,12 @@ const styles = createStyles({
     {
       when: { size: "large" },
       classes: { action: "last:-me-0.5 pointer-coarse:last:-me-2" },
+    },
+    // A chip has its own side padding, so the box needs less. The larger arrow button for a finger
+    // then ends at the edge of the box and not past it.
+    {
+      when: { multiple: true, hasTags: true },
+      classes: { box: "px-1.5", action: "pointer-coarse:last:-me-1.5" },
     },
     ...FIELD_STYLES.compoundVariants,
     {
@@ -139,18 +145,12 @@ export default function Autocomplete<Value, Multiple extends boolean = false>(
     classes,
     ...props
   } = useThemeProps("Autocomplete", inProps);
-  const { multiple } = props;
-  const slot = useSlotClasses(
-    "Autocomplete",
-    styles,
-    { className, classes },
-    { variant, color, size, fullWidth, error, disabled, multiple },
-  );
   return (
     <FilterField
       {...props}
       field={{ label, helperText, error, disabled, required }}
-      slot={slot}
+      overrides={{ className, classes }}
+      styleState={{ variant, color, size, fullWidth, error, disabled }}
     />
   );
 }
@@ -180,11 +180,13 @@ function FilterField<Value, Multiple extends boolean>({
   onChange,
   onInputChange,
   field,
-  slot,
+  overrides,
+  styleState,
   ...props
 }: Omit<AutocompleteProps<Value, Multiple>, keyof FieldProps> &
   Pick<ComponentProps<typeof FieldFrame>, "field"> & {
-    slot: ReturnType<typeof styles>;
+    overrides: Pick<AutocompleteProps<Value>, "className" | "classes">;
+    styleState: StyleState;
   }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const keepFocus = useKeptFocus();
@@ -195,6 +197,10 @@ function FilterField<Value, Multiple extends boolean>({
     undefined,
     (event, next) => onInputChange?.(event, getText(next)),
   );
+  const hasTags =
+    multiple === true && Array.isArray(chosen) && chosen.length > 0;
+  const state = { ...styleState, multiple, hasTags };
+  const slot = useSlotClasses("Autocomplete", styles, overrides, state);
   return (
     // The key is on the whole field, because the frame holds the validation error.
     <FieldFrame key={resets} field={field} slot={slot} name={props.name}>
