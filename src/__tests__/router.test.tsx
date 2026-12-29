@@ -21,6 +21,7 @@ import { DATA_TABLE_PAGES_BY_SECTION } from "../content/pageGroups";
 import { API } from "../generated/api";
 import { getRouter } from "../router";
 import { type DataTableDoc } from "../types/docs.types";
+import { toTitleCase } from "../utils/toTitleCase";
 
 /** Renders one address to an HTML string without a browser, as the build does. */
 async function renderPage(path: string): Promise<string> {
@@ -257,17 +258,17 @@ describe("the pages of the site", () => {
   it.each([
     ["/", "<title>HARMOS UI</title>"],
     ["/components", "<title>Components | HARMOS UI</title>"],
-    ["/data-table", "<title>Data table | HARMOS UI</title>"],
+    ["/data-table", "<title>Data Table | HARMOS UI</title>"],
     ["/components/button", "<title>Button | HARMOS UI</title>"],
     ["/guides/theme", "<title>Theme | HARMOS UI</title>"],
-    ["/guides/agent-guide", "<title>Agent guide | HARMOS UI</title>"],
+    ["/guides/agent-guide", "<title>Agent Guide | HARMOS UI</title>"],
     [
       "/data-table/formulas",
-      "<title>Formulas | Data table | HARMOS UI</title>",
+      "<title>Formulas | Data Table | HARMOS UI</title>",
     ],
     [
       "/data-table/overlays",
-      "<title>Overlays | Data table | HARMOS UI</title>",
+      "<title>Overlays | Data Table | HARMOS UI</title>",
     ],
   ])("each kind of page has its title: %s", async (path, title) => {
     const html = await renderPage(path);
@@ -276,15 +277,22 @@ describe("the pages of the site", () => {
   });
 });
 
-/** Returns the HTML of every `<nav aria-label="On this page">`. */
+const ON_THIS_PAGE = toTitleCase("On this page");
+
+/** Returns the HTML of every `<nav aria-label="On This Page">`. */
 function getTocNavs(html: string): Array<string> {
   return Array.from(
-    html.matchAll(/<nav\b[^>]*aria-label="On this page"[^>]*>[\s\S]*?<\/nav>/g),
+    html.matchAll(
+      new RegExp(
+        `<nav\\b[^>]*aria-label="${ON_THIS_PAGE}"[^>]*>[\\s\\S]*?<\\/nav>`,
+        "g",
+      ),
+    ),
     (match) => match[0],
   );
 }
 
-/** Returns every `<button>` inside a `<nav aria-label="On this page">`. */
+/** Returns every `<button>` inside a page navigation nav. */
 function getSectionPickerButtons(html: string): Array<string> {
   return getTocNavs(html).flatMap((nav) =>
     Array.from(
@@ -305,16 +313,16 @@ describe("the section picker", () => {
     const trigger = getSectionPickerButtons(html).find(
       (button) =>
         /^<button\b[^>]*aria-expanded="false"[^>]*>/.test(button) &&
-        button.includes("On this page"),
+        button.includes(ON_THIS_PAGE),
     );
 
     expect(trigger).toBeDefined();
   });
 
-  it("renders the On this page list with its links and no aria-current on /data-table/toolbar", async () => {
+  it("renders the On This Page list with its links and no aria-current on /data-table/toolbar", async () => {
     const html = await renderPage("/data-table/toolbar");
     const tocList = getTocNavs(html).find((nav) =>
-      /<p\b[^>]*>On this page<\/p>/.test(nav),
+      new RegExp(`<p\\b[^>]*>${ON_THIS_PAGE}<\\/p>`).test(nav),
     );
 
     expect(tocList).toBeDefined();
@@ -323,7 +331,7 @@ describe("the section picker", () => {
     const links = getLinks(tocList);
     const expectedExampleLinks = toolbarDoc.examples.map(({ file, title }) => ({
       href: `#${file}`,
-      text: title,
+      text: toTitleCase(title),
     }));
 
     expect(links.length).toBeGreaterThan(expectedExampleLinks.length);
@@ -364,7 +372,7 @@ describe("deferred example cards", () => {
       if (section == null) continue;
 
       const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
-      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(toTitleCase(title));
 
       const plainText = section.replace(/<[^>]+>/g, "");
       expect(plainText).toContain(text.replaceAll("`", ""));
@@ -395,7 +403,7 @@ describe("the header section links", () => {
       expect(getLinks(nav)).toEqual([
         { href: "/guides/installation", text: "Guides" },
         { href: "/components", text: "Components" },
-        { href: "/data-table", text: "Data table" },
+        { href: "/data-table", text: toTitleCase("Data table") },
       ]);
     },
   );
@@ -571,11 +579,17 @@ describe("the menu of the docs pages", () => {
     expect(labels).toEqual([
       { tag: "button", text: "Guides" },
       { tag: "button", text: "Components" },
-      ...GROUPS.map((text) => ({ tag: "button" as const, text })),
-      { tag: "button", text: "Data table" },
+      ...GROUPS.map((text) => ({
+        tag: "button" as const,
+        text: toTitleCase(text),
+      })),
+      { tag: "button", text: toTitleCase("Data table") },
       { tag: "button", text: "Start" },
       { tag: "button", text: "Features" },
-      ...featureGroups.map((text) => ({ tag: "button" as const, text })),
+      ...featureGroups.map((text) => ({
+        tag: "button" as const,
+        text: toTitleCase(text),
+      })),
       { tag: "button", text: "Components" },
       { tag: "button", text: "Customization" },
     ]);
@@ -592,9 +606,9 @@ describe("the menu of the docs pages", () => {
       openTitles: [
         "Guides",
         "Components",
-        "Data table",
+        toTitleCase("Data table"),
         "Features",
-        "Sort, filter and page",
+        toTitleCase("Sort, filter and page"),
       ],
       openKeys: [
         "guides",
@@ -606,7 +620,12 @@ describe("the menu of the docs pages", () => {
     },
     {
       path: "/data-table/look",
-      openTitles: ["Guides", "Components", "Data table", "Customization"],
+      openTitles: [
+        "Guides",
+        "Components",
+        toTitleCase("Data table"),
+        "Customization",
+      ],
       openKeys: [
         "guides",
         "components",
@@ -616,7 +635,7 @@ describe("the menu of the docs pages", () => {
     },
     {
       path: "/data-table",
-      openTitles: ["Guides", "Components", "Data table"],
+      openTitles: ["Guides", "Components", toTitleCase("Data table")],
       openKeys: ["guides", "components", "data-table"],
     },
   ])(
@@ -668,7 +687,7 @@ describe("the menu of the docs pages", () => {
       if (menu == null) return;
 
       const category = getButtons(menu).find(
-        ({ text }) => text === "Data table",
+        ({ text }) => text === toTitleCase("Data table"),
       );
       expect(category).toBeDefined();
       expect(category?.openTag).toContain(`aria-expanded="${expanded}"`);
@@ -702,7 +721,7 @@ describe("the menu of the docs pages", () => {
     if (withSlash == null || withoutSlash == null) return;
 
     const category = getButtons(withSlash).find(
-      ({ text }) => text === "Data table",
+      ({ text }) => text === toTitleCase("Data table"),
     );
     expect(category?.openTag).toContain('aria-expanded="true"');
 
@@ -786,9 +805,15 @@ describe("the list of every page", () => {
 
     const dataTableHeadings = DATA_TABLE_SECTIONS.flatMap(
       ({ title, groups }) =>
-        groups.length === 1 ? [title] : [title, ...groups],
+        groups.length === 1
+          ? [toTitleCase(title)]
+          : [toTitleCase(title), ...groups.map((group) => toTitleCase(group))],
     );
-    const headings = [...GROUPS, "Data table", ...dataTableHeadings];
+    const headings = [
+      ...GROUPS.map((group) => toTitleCase(group)),
+      toTitleCase("Data table"),
+      ...dataTableHeadings,
+    ];
     expect(getSubheadings(homeList)).toEqual(headings);
     expect(getSubheadings(indexList)).toEqual(headings);
   });
@@ -879,11 +904,11 @@ describe("the data table overview", () => {
       [];
 
     expect(getHeadings(main)).toEqual([
-      { level: 1, text: "Data table" },
+      { level: 1, text: toTitleCase("Data table") },
       { level: 2, text: "Every page" },
       { level: 3, text: "Start" },
       { level: 3, text: "Features" },
-      ...featureGroups.map((text) => ({ level: 4, text })),
+      ...featureGroups.map((text) => ({ level: 4, text: toTitleCase(text) })),
       { level: 3, text: "Components" },
       { level: 3, text: "Customization" },
       { level: 2, text: "Install" },
@@ -1009,7 +1034,7 @@ describe("the data table overlays page", () => {
       if (section == null) continue;
 
       const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
-      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(title);
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(toTitleCase(title));
     }
 
     const apiSection = getSectionById(html, "api-TableMessage");

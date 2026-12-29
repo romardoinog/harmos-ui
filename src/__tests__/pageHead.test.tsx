@@ -109,7 +109,7 @@ describe("the head of each page", () => {
       .filter(([address]) => /^\/data-table\/(?!agent-guide$)/.test(address))
       .filter(
         ([, html]) =>
-          !getTitles(html)[0]?.endsWith(" | Data table | HARMOS UI"),
+          !getTitles(html)[0]?.endsWith(" | Data Table | HARMOS UI"),
       )
       .map(([address]) => address);
 
@@ -124,7 +124,7 @@ describe("the head of each page", () => {
 
     expect(getTitles(component)).toEqual(["Pagination | HARMOS UI"]);
     expect(getTitles(dataTable)).toEqual([
-      "Pagination | Data table | HARMOS UI",
+      "Pagination | Data Table | HARMOS UI",
     ]);
   });
 
