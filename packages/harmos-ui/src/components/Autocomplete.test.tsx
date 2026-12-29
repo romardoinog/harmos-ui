@@ -200,3 +200,181 @@ describe("Autocomplete with objects as values", () => {
     expect(messages.filter((text) => text.includes("same key"))).toEqual([]);
   });
 });
+
+const getBox = () => screen.getByRole("group");
+
+const classesOf = (element: Element) => [...element.classList];
+
+describe("Autocomplete box size classes", () => {
+  it.each([
+    ["small", "px-2.5", "px-3", "min-h-8"],
+    ["medium", "px-3.5", "px-4", "min-h-10"],
+    ["large", "px-4.5", "px-5", "min-h-12"],
+  ] as const)(
+    "uses %s padding and height on the box",
+    (size, expectedPx, oldPx, expectedMinH) => {
+      render(<Autocomplete aria-label="City" options={cities} size={size} />);
+
+      const classes = classesOf(getBox());
+      expect(classes).toContain(expectedPx);
+      expect(classes).not.toContain(oldPx);
+      expect(classes).toContain(expectedMinH);
+    },
+  );
+});
+
+describe("Autocomplete box padding with tags", () => {
+  it("uses px-3.5 when multiple has no value", () => {
+    render(<Autocomplete multiple aria-label="City" options={cities} />);
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-3.5");
+    expect(classes).not.toContain("px-1.5");
+  });
+
+  it("uses px-1.5 after choosing one option and returns to px-3.5 after removing it", async () => {
+    render(<Autocomplete multiple aria-label="City" options={cities} />);
+    const user = await openList();
+
+    await user.click(screen.getByRole("option", { name: "Manila" }));
+
+    expect(classesOf(getBox())).toContain("px-1.5");
+    expect(classesOf(getBox())).not.toContain("px-3.5");
+
+    await user.click(screen.getByRole("button", { name: "Clear Manila" }));
+
+    expect(classesOf(getBox())).toContain("px-3.5");
+    expect(classesOf(getBox())).not.toContain("px-1.5");
+  });
+
+  it("uses px-1.5 on first render with defaultValue of two options", () => {
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities}
+      />,
+    );
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-1.5");
+    expect(classes).not.toContain("px-3.5");
+  });
+
+  it("switches to px-3.5 when controlled value goes from one option to empty", () => {
+    const { rerender } = render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        value={cities.slice(0, 1)}
+      />,
+    );
+
+    expect(classesOf(getBox())).toContain("px-1.5");
+
+    rerender(
+      <Autocomplete multiple aria-label="City" options={cities} value={[]} />,
+    );
+
+    expect(classesOf(getBox())).toContain("px-3.5");
+    expect(classesOf(getBox())).not.toContain("px-1.5");
+  });
+
+  it("returns to px-3.5 after a form reset to an empty defaultValue", async () => {
+    render(
+      <form>
+        <Autocomplete
+          multiple
+          name="city"
+          aria-label="City"
+          options={cities}
+          defaultValue={[]}
+        />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const user = await openList();
+
+    await user.click(screen.getByRole("option", { name: "Manila" }));
+
+    expect(classesOf(getBox())).toContain("px-1.5");
+
+    await user.keyboard("{Escape}");
+    await listClosed();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+
+    expect(classesOf(getBox())).toContain("px-3.5");
+    expect(classesOf(getBox())).not.toContain("px-1.5");
+  });
+
+  it("keeps px-3.5 when text is typed with no option chosen", async () => {
+    render(<Autocomplete multiple aria-label="City" options={cities} />);
+    const input = screen.getByRole("combobox", { name: "City" });
+
+    await userEvent.setup().type(input, "ceb");
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-3.5");
+    expect(classes).not.toContain("px-1.5");
+  });
+
+  it("uses classes.box override px-6 instead of px-1.5 with one tag", () => {
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities.slice(0, 1)}
+        classes={{ box: "px-6" }}
+      />,
+    );
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-6");
+    expect(classes).not.toContain("px-1.5");
+  });
+
+  it("keeps px-0 for standard variant with one tag", () => {
+    render(
+      <Autocomplete
+        multiple
+        variant="standard"
+        aria-label="City"
+        options={cities}
+        defaultValue={cities.slice(0, 1)}
+      />,
+    );
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-0");
+    expect(classes).not.toContain("px-1.5");
+  });
+
+  it("uses px-3.5 for a single Autocomplete with a value", () => {
+    render(
+      <Autocomplete aria-label="City" options={cities} value={cities[0]} />,
+    );
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-3.5");
+    expect(classes).not.toContain("px-1.5");
+  });
+
+  it("renders enabled Clear and Open buttons with one tag", () => {
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        defaultValue={cities.slice(0, 1)}
+      />,
+    );
+
+    const clear = screen.getByRole("button", { name: "Clear" });
+    const open = screen.getByRole("button", { name: "Open" });
+    expect(clear).toHaveProperty("disabled", false);
+    expect(open).toHaveProperty("disabled", false);
+  });
+});
