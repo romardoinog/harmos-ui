@@ -6,8 +6,8 @@
       "name": "harmos-ui-docs",
       "dependencies": {
         "@fontsource-variable/mona-sans": "^5.3.1",
-        "@romardoinog/harmos-ui": "0.3.1",
-        "@romardoinog/harmos-ui-data-table": "0.7.1",
+        "@romardoinog/harmos-ui": "0.3.2",
+        "@romardoinog/harmos-ui-data-table": "0.8.0",
         "@tanstack/react-router": "1.172.1",
         "@tanstack/react-start": "1.170.3",
         "lucide-react": "^1.96.0",
@@ -164,9 +164,9 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.2", "", {}, "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA=="],
 
-    "@romardoinog/harmos-ui": ["@romardoinog/harmos-ui@0.3.1", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui/0.3.1/8a1a1af5893440191320a6130c4665c4f43c4d6d", { "dependencies": { "@base-ui/react": "^1.10.0", "react-day-picker": "^10.0.3", "react-resizable-panels": "^4.28.1", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "tailwindcss": "^4.1.0" } }, "sha512-UXPUwvqL3xDUT3us3c/qxYAmT4zJfQEYrQgwcrpO79pskBEUKc/dgbo1d7ArKeEBryiZLuiy3lpJgnxsXqzCaw=="],
+    "@romardoinog/harmos-ui": ["@romardoinog/harmos-ui@0.3.2", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui/0.3.2/6aea89e3686805793ae621b8a10c5dbb06d7b1d6", { "dependencies": { "@base-ui/react": "^1.10.0", "react-day-picker": "^10.0.3", "react-resizable-panels": "^4.28.1", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "tailwindcss": "^4.1.0" } }, "sha512-4EyFGPr2XBNzEZOEKpxkEL9KIzPB3Zu71V7noNy7bVDhlgJ3L4qFjpihnLhUoULVHYNW3Ffx4P9R4BOa9CvfmA=="],
 
-    "@romardoinog/harmos-ui-data-table": ["@romardoinog/harmos-ui-data-table@0.7.1", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui-data-table/0.7.1/a043d8fdc925c36fa7d993c7500313aeceda5d1f", { "peerDependencies": { "@romardoinog/harmos-ui": "^0.2.4 || ^0.3.0", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-knTWVRokfNINgACrNImIEcjbEsk9ASeyOwu+kuwnxAGVjDCb3266UMSepKidDGPUFT9a1uD9API+rz2NeUgYLg=="],
+    "@romardoinog/harmos-ui-data-table": ["@romardoinog/harmos-ui-data-table@0.8.0", "https://npm.pkg.github.com/download/@romardoinog/harmos-ui-data-table/0.8.0/26f8dc583f1c1fb613b82882ef485c9b1030b44b", { "peerDependencies": { "@romardoinog/harmos-ui": "^0.2.4 || ^0.3.0", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-Rwn4yVzyPpCKACyYkMVyemWGUXicrj4pkExhDkJKdABPB91Bta47/jKgVzhqdnFpiNUnhMzWD2narHvixG9sKQ=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
