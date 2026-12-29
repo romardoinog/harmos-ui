@@ -410,4 +410,68 @@ describe("Autocomplete box padding with tags", () => {
     expect(classes).toContain("pointer-coarse:last:-me-2.25");
     expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
   });
+
+  it.each([
+    ["small", "ps-[calc(0.25rem-var(--default-border-width))]"],
+    ["medium", "ps-[calc(0.375rem-var(--default-border-width))]"],
+    ["large", "ps-[calc(0.625rem-var(--default-border-width))]"],
+  ] as const)(
+    "uses %s start padding and px-1.5 when multiple has tags",
+    (size, expectedPs) => {
+      render(
+        <Autocomplete
+          multiple
+          aria-label="City"
+          options={cities}
+          defaultValue={cities}
+          size={size}
+        />,
+      );
+
+      const classes = classesOf(getBox());
+      expect(classes).toContain(expectedPs);
+      expect(classes).toContain("px-1.5");
+    },
+  );
+
+  it("adds no ps-[calc( class when multiple has no value at size medium", () => {
+    render(
+      <Autocomplete
+        multiple
+        aria-label="City"
+        options={cities}
+        size="medium"
+      />,
+    );
+
+    expect(
+      classesOf(getBox()).filter((name) => name.startsWith("ps-[calc(")),
+    ).toEqual([]);
+  });
+
+  it("keeps px-0 and adds no ps-[calc( class for standard variant with tags", () => {
+    render(
+      <Autocomplete
+        multiple
+        variant="standard"
+        aria-label="City"
+        options={cities}
+        defaultValue={cities}
+      />,
+    );
+
+    const classes = classesOf(getBox());
+    expect(classes).toContain("px-0");
+    expect(classes.filter((name) => name.startsWith("ps-[calc("))).toEqual([]);
+  });
+
+  it("adds no ps-[calc( class for a single Autocomplete with a chosen value", () => {
+    render(
+      <Autocomplete aria-label="City" options={cities} value={cities[0]} />,
+    );
+
+    expect(
+      classesOf(getBox()).filter((name) => name.startsWith("ps-[calc(")),
+    ).toEqual([]);
+  });
 });
