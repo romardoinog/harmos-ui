@@ -98,8 +98,10 @@ describe("Slider", () => {
     const controlWithMarks = container.querySelector(".app-control");
     expect(controlWithMarks).not.toBeNull();
     const withMarksClasses = [...(controlWithMarks?.classList ?? [])];
-    expect(withMarksClasses).toContain("mb-1.5");
-    expect(withMarksClasses).toContain("pointer-coarse:mb-0");
+    expect(withMarksClasses).toContain("mb-2.5");
+    expect(withMarksClasses).toContain("pointer-coarse:mb-1");
+    expect(withMarksClasses).not.toContain("mb-1.5");
+    expect(withMarksClasses).not.toContain("pointer-coarse:mb-0");
 
     rerender(
       <Slider
@@ -112,6 +114,8 @@ describe("Slider", () => {
     const controlWithoutMarks = container.querySelector(".app-control");
     expect(controlWithoutMarks).not.toBeNull();
     const withoutMarksClasses = [...(controlWithoutMarks?.classList ?? [])];
+    expect(withoutMarksClasses).not.toContain("mb-2.5");
+    expect(withoutMarksClasses).not.toContain("pointer-coarse:mb-1");
     expect(withoutMarksClasses).not.toContain("mb-1.5");
     expect(withoutMarksClasses).not.toContain("pointer-coarse:mb-0");
   });

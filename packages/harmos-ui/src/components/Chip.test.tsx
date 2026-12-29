@@ -172,6 +172,10 @@ describe("Chip", () => {
     expect(xsClasses.remove).toContain("pointer-coarse:after:-inset-y-3.5");
     expect(xsClasses.remove).not.toContain("pointer-coarse:after:-inset-y-3");
     expect(smClasses.remove).toContain("pointer-coarse:after:-inset-y-3");
+    expect(xsClasses.remove).toContain("pointer-coarse:after:-inset-x-2.5");
+    expect(xsClasses.remove).not.toContain("pointer-coarse:after:-inset-x-2");
+    expect(smClasses.remove).toContain("pointer-coarse:after:-inset-x-2");
+    expect(smClasses.remove).not.toContain("pointer-coarse:after:-inset-x-2.5");
   });
 
   it("dims a disabled lg chip", () => {
