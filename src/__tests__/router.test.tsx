@@ -21,7 +21,54 @@ import { DATA_TABLE_PAGES_BY_SECTION } from "../content/pageGroups";
 import { API } from "../generated/api";
 import { getRouter } from "../router";
 import { type DataTableDoc } from "../types/docs.types";
-import { toTitleCase } from "../utils/toTitleCase";
+
+/** Expected titles for the labels on the rendered pages. */
+const EXPECTED_TITLES: Readonly<Record<string, string>> = {
+  Inputs: "Inputs",
+  "Data display": "Data Display",
+  Feedback: "Feedback",
+  Surfaces: "Surfaces",
+  Navigation: "Navigation",
+  Layout: "Layout",
+  Chat: "Chat",
+  Utilities: "Utilities",
+  Start: "Start",
+  Features: "Features",
+  Columns: "Columns",
+  Rows: "Rows",
+  "Sort, filter and page": "Sort, Filter and Page",
+  Selection: "Selection",
+  Editing: "Editing",
+  "Grouping and analysis": "Grouping and Analysis",
+  "Server data": "Server Data",
+  Export: "Export",
+  Components: "Components",
+  Customization: "Customization",
+  Variants: "Variants",
+  Colours: "Colours",
+  Sizes: "Sizes",
+  Icons: "Icons",
+  Loading: "Loading",
+  Links: "Links",
+  "Your own variant": "Your Own Variant",
+  "Add a button": "Add a Button",
+  "Choose the parts": "Choose the Parts",
+  "Your own button": "Your Own Button",
+  "Change a part": "Change a Part",
+  "Another toolbar for selected rows": "Another Toolbar for Selected Rows",
+  "Every state": "Every State",
+  "Rows that did not load": "Rows That Did Not Load",
+  "Your own text and button": "Your Own Text and Button",
+  "Outside of a table": "Outside of a Table",
+};
+
+function expectedTitle(title: string): string {
+  const expected = EXPECTED_TITLES[title];
+  if (expected === undefined) {
+    throw new Error(`No expected title is defined for "${title}".`);
+  }
+  return expected;
+}
 
 /** Renders one address to an HTML string without a browser, as the build does. */
 async function renderPage(path: string): Promise<string> {
@@ -277,7 +324,7 @@ describe("the pages of the site", () => {
   });
 });
 
-const ON_THIS_PAGE = toTitleCase("On this page");
+const ON_THIS_PAGE = "On This Page";
 
 /** Returns the HTML of every `<nav aria-label="On This Page">`. */
 function getTocNavs(html: string): Array<string> {
@@ -331,7 +378,7 @@ describe("the section picker", () => {
     const links = getLinks(tocList);
     const expectedExampleLinks = toolbarDoc.examples.map(({ file, title }) => ({
       href: `#${file}`,
-      text: toTitleCase(title),
+      text: expectedTitle(title),
     }));
 
     expect(links.length).toBeGreaterThan(expectedExampleLinks.length);
@@ -372,7 +419,7 @@ describe("deferred example cards", () => {
       if (section == null) continue;
 
       const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
-      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(toTitleCase(title));
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(expectedTitle(title));
 
       const plainText = section.replace(/<[^>]+>/g, "");
       expect(plainText).toContain(text.replaceAll("`", ""));
@@ -403,7 +450,7 @@ describe("the header section links", () => {
       expect(getLinks(nav)).toEqual([
         { href: "/guides/installation", text: "Guides" },
         { href: "/components", text: "Components" },
-        { href: "/data-table", text: toTitleCase("Data table") },
+        { href: "/data-table", text: "Data Table" },
       ]);
     },
   );
@@ -581,14 +628,14 @@ describe("the menu of the docs pages", () => {
       { tag: "button", text: "Components" },
       ...GROUPS.map((text) => ({
         tag: "button" as const,
-        text: toTitleCase(text),
+        text: expectedTitle(text),
       })),
-      { tag: "button", text: toTitleCase("Data table") },
+      { tag: "button", text: "Data Table" },
       { tag: "button", text: "Start" },
       { tag: "button", text: "Features" },
       ...featureGroups.map((text) => ({
         tag: "button" as const,
-        text: toTitleCase(text),
+        text: expectedTitle(text),
       })),
       { tag: "button", text: "Components" },
       { tag: "button", text: "Customization" },
@@ -606,9 +653,9 @@ describe("the menu of the docs pages", () => {
       openTitles: [
         "Guides",
         "Components",
-        toTitleCase("Data table"),
+        "Data Table",
         "Features",
-        toTitleCase("Sort, filter and page"),
+        "Sort, Filter and Page",
       ],
       openKeys: [
         "guides",
@@ -620,12 +667,7 @@ describe("the menu of the docs pages", () => {
     },
     {
       path: "/data-table/look",
-      openTitles: [
-        "Guides",
-        "Components",
-        toTitleCase("Data table"),
-        "Customization",
-      ],
+      openTitles: ["Guides", "Components", "Data Table", "Customization"],
       openKeys: [
         "guides",
         "components",
@@ -635,7 +677,7 @@ describe("the menu of the docs pages", () => {
     },
     {
       path: "/data-table",
-      openTitles: ["Guides", "Components", toTitleCase("Data table")],
+      openTitles: ["Guides", "Components", "Data Table"],
       openKeys: ["guides", "components", "data-table"],
     },
   ])(
@@ -687,7 +729,7 @@ describe("the menu of the docs pages", () => {
       if (menu == null) return;
 
       const category = getButtons(menu).find(
-        ({ text }) => text === toTitleCase("Data table"),
+        ({ text }) => text === "Data Table",
       );
       expect(category).toBeDefined();
       expect(category?.openTag).toContain(`aria-expanded="${expanded}"`);
@@ -721,7 +763,7 @@ describe("the menu of the docs pages", () => {
     if (withSlash == null || withoutSlash == null) return;
 
     const category = getButtons(withSlash).find(
-      ({ text }) => text === toTitleCase("Data table"),
+      ({ text }) => text === "Data Table",
     );
     expect(category?.openTag).toContain('aria-expanded="true"');
 
@@ -806,12 +848,15 @@ describe("the list of every page", () => {
     const dataTableHeadings = DATA_TABLE_SECTIONS.flatMap(
       ({ title, groups }) =>
         groups.length === 1
-          ? [toTitleCase(title)]
-          : [toTitleCase(title), ...groups.map((group) => toTitleCase(group))],
+          ? [expectedTitle(title)]
+          : [
+              expectedTitle(title),
+              ...groups.map((group) => expectedTitle(group)),
+            ],
     );
     const headings = [
-      ...GROUPS.map((group) => toTitleCase(group)),
-      toTitleCase("Data table"),
+      ...GROUPS.map((group) => expectedTitle(group)),
+      "Data Table",
       ...dataTableHeadings,
     ];
     expect(getSubheadings(homeList)).toEqual(headings);
@@ -904,11 +949,11 @@ describe("the data table overview", () => {
       [];
 
     expect(getHeadings(main)).toEqual([
-      { level: 1, text: toTitleCase("Data table") },
+      { level: 1, text: "Data Table" },
       { level: 2, text: "Every page" },
       { level: 3, text: "Start" },
       { level: 3, text: "Features" },
-      ...featureGroups.map((text) => ({ level: 4, text: toTitleCase(text) })),
+      ...featureGroups.map((text) => ({ level: 4, text: expectedTitle(text) })),
       { level: 3, text: "Components" },
       { level: 3, text: "Customization" },
       { level: 2, text: "Install" },
@@ -1034,7 +1079,7 @@ describe("the data table overlays page", () => {
       if (section == null) continue;
 
       const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
-      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(toTitleCase(title));
+      expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(expectedTitle(title));
     }
 
     const apiSection = getSectionById(html, "api-TableMessage");

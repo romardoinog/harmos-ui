@@ -25,4 +25,37 @@ describe("the table of contents of a guide", () => {
   it("is empty for a text without such a heading", () => {
     expect(getToc("# Title\n\nText.")).toEqual([]);
   });
+
+  it("formats minor words, component names and acronyms in headings and keeps ids from the original headings", () => {
+    const text = [
+      "## The guide in each package",
+      "## use TextField And IconButton",
+      "## work with API options for",
+      "## with a label",
+    ].join("\n");
+
+    expect(getToc(text)).toEqual([
+      { id: "the-guide-in-each-package", title: "The Guide in Each Package" },
+      {
+        id: "use-textfield-and-iconbutton",
+        title: "Use TextField and IconButton",
+      },
+      { id: "work-with-api-options-for", title: "Work with API Options For" },
+      { id: "with-a-label", title: "With a Label" },
+    ]);
+  });
+
+  it("formats hyphenated words and non-ASCII letters in headings and preserves inline code", () => {
+    const text = [
+      "## use the read-only field",
+      "## Use `disabled` prop",
+      "## café and école",
+    ].join("\n");
+
+    expect(getToc(text)).toEqual([
+      { id: "use-the-read-only-field", title: "Use the Read-Only Field" },
+      { id: "use-disabled-prop", title: "Use `disabled` Prop" },
+      { id: "caf-and-cole", title: "Café and École" },
+    ]);
+  });
 });
