@@ -692,7 +692,7 @@
     "wide": 285
   },
   "data-table/column-types/Custom": {
-    "phone": 682,
+    "phone": 684,
     "wide": 329
   },
   "data-table/column-types/LongText": {
@@ -960,7 +960,7 @@
     "wide": 329
   },
   "data-table/formula-references/WholeColumn": {
-    "phone": 981,
+    "phone": 983,
     "wide": 417
   },
   "data-table/formulas/Bar": {
@@ -984,7 +984,7 @@
     "wide": 285
   },
   "data-table/header-filters/Basic": {
-    "phone": 1171,
+    "phone": 1163,
     "wide": 417
   },
   "data-table/header-filters/HeaderOnly": {
@@ -1084,7 +1084,7 @@
     "wide": 373
   },
   "data-table/look/StripedRows": {
-    "phone": 940,
+    "phone": 943,
     "wide": 417
   },
   "data-table/look/ThemeLook": {
@@ -1388,7 +1388,7 @@
     "wide": 329
   },
   "data-table/sorting/Comparator": {
-    "phone": 808,
+    "phone": 810,
     "wide": 373
   },
   "data-table/sorting/EmptyLast": {
@@ -1396,7 +1396,7 @@
     "wide": 373
   },
   "data-table/sorting/MultipleColumns": {
-    "phone": 940,
+    "phone": 943,
     "wide": 417
   },
   "data-table/sorting/ServerSort": {
@@ -1508,7 +1508,7 @@
     "wide": 373
   },
   "data-table/tree-data/SearchTree": {
-    "phone": 1056,
+    "phone": 1054,
     "wide": 518
   },
   "data-table/tree-data/Team": {
