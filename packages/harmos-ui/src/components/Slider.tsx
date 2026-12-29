@@ -30,8 +30,9 @@ const styles = createStyles({
       medium: { root: "[--thumb:--spacing(5)]", track: "h-1.5" },
     },
     // The marks are absolute, so they take no room. They reach 10px below the control of 32px and
-    // 4px below the one of 44px. The margin of 6px gives both heights the same room below the marks.
-    hasMarks: { true: { control: "mb-1.5 pointer-coarse:mb-0" } },
+    // 4px below the one of 44px. The margin is as high as that reach, so the slider ends where its
+    // marks end, and the next element starts below them.
+    hasMarks: { true: { control: "mb-2.5 pointer-coarse:mb-1" } },
   },
 });
 
