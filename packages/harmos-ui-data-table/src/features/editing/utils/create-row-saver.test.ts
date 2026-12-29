@@ -36,6 +36,11 @@ function setup(props: Partial<DataTableProps> = {}) {
   };
 }
 
+/** An instance of a class. The table cannot tell whether two of them are equal. */
+class Cost {
+  readonly amount = 5;
+}
+
 const names = (api: DataTableApi) =>
   api.getAllRowIds().map((id) => api.getCellValue(id, "name"));
 
@@ -203,5 +208,276 @@ describe("a save through a data source", () => {
     expect(first.updateRow).toHaveBeenCalledOnce();
     expect(second.updateRow).not.toHaveBeenCalled();
     expect(api.getRow(1)).toEqual({ id: 1, name: "Other", city: "Iloilo" });
+  });
+});
+
+describe("the edited fields of rowUpdateSaved", () => {
+  /** Saves values of row 1 and returns what the one event of the save tells. */
+  async function saveRow(
+    values: Readonly<Record<string, unknown>>,
+    props?: Partial<DataTableProps>,
+  ) {
+    const { api } = setup(props);
+    // The rows of a data source come later.
+    await vi.waitFor(() => expect(names(api)).toEqual(["Ana", "Ben"]));
+    const events: Array<{
+      editedFields: ReadonlyArray<string>;
+      newRow: object;
+    }> = [];
+    api.subscribeEvent("rowUpdateSaved", ({ editedFields, newRow }) => {
+      events.push({ editedFields, newRow });
+    });
+    await api.saveCellValues(1, values);
+    const [event] = events;
+    if (event == null || events.length > 1) {
+      throw new Error(`The save sent ${events.length} events.`);
+    }
+    return { ...event, api };
+  }
+
+  it.each<{
+    name: string;
+    values: Readonly<Record<string, unknown>>;
+    props?: Partial<DataTableProps>;
+    fields: ReadonlyArray<string>;
+    newRow: object;
+  }>([
+    {
+      name: "hold the one field that changes",
+      values: { name: "Ann" },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Cebu" },
+    },
+    {
+      name: "hold both fields that change",
+      values: { name: "Ann", city: "Manila" },
+      fields: ["name", "city"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "leave out a field that gets an equal value",
+      values: { name: "Ana", city: "Manila" },
+      fields: ["city"],
+      newRow: { id: 1, name: "Ana", city: "Manila" },
+    },
+    {
+      name: "leave out a field that only the answer changes",
+      values: { name: "Ann" },
+      props: { processRowUpdate: (row) => ({ ...row, city: "Manila" }) },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "hold a field that the answer sets back to its old value",
+      values: { name: "Ann" },
+      props: { processRowUpdate: (row) => ({ ...row, name: "Ana" }) },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ana", city: "Cebu" },
+    },
+    {
+      name: "hold a second field that a `valueSetter` writes",
+      values: { name: "Ann" },
+      props: {
+        columns: [
+          {
+            field: "name",
+            editable: true,
+            valueSetter: (value, row) => ({
+              ...row,
+              name: value,
+              city: "Manila",
+            }),
+          },
+          { field: "city", editable: true },
+        ],
+      },
+      fields: ["name", "city"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "leave out a field that only the answer of the server changes",
+      values: { name: "Ann" },
+      props: {
+        dataSource: {
+          getRows: async () => ({ rows: ROWS, rowCount: ROWS.length }),
+          updateRow: async ({ updatedRow }) => ({
+            ...updatedRow,
+            city: "Manila",
+          }),
+        },
+      },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "leave out a field that `processRowUpdate` writes into the row that it got",
+      values: { name: "Ann" },
+      props: {
+        processRowUpdate: (row) => Object.assign(row, { city: "Manila" }),
+      },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "hold a field that `processRowUpdate` sets back in the row that it got",
+      values: { name: "Ann" },
+      props: { processRowUpdate: (row) => Object.assign(row, { name: "Ana" }) },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ana", city: "Cebu" },
+    },
+    {
+      name: "leave out a field that `updateRow` writes into the row that it got",
+      values: { name: "Ann" },
+      props: {
+        dataSource: {
+          getRows: async () => ({ rows: ROWS, rowCount: ROWS.length }),
+          updateRow: async ({ updatedRow }) =>
+            Object.assign(updatedRow, { city: "Manila" }),
+        },
+      },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Manila" },
+    },
+    {
+      name: "leave out a column whose `valueGetter` returns a new instance on each call",
+      values: { name: "Ann" },
+      props: {
+        columns: [
+          { field: "name", editable: true },
+          {
+            field: "cost",
+            editable: true,
+            valueSetter: (value, row) => ({ ...row, amount: value }),
+            valueGetter: () => new Cost(),
+          },
+        ],
+      },
+      fields: ["name"],
+      newRow: { id: 1, name: "Ann", city: "Cebu" },
+    },
+    {
+      name: "leave out a column with its own place that gets the value it has",
+      values: { title: "Ana", city: "Manila" },
+      props: {
+        columns: [
+          { field: "name" },
+          { field: "city", editable: true },
+          {
+            field: "title",
+            editable: true,
+            valueSetter: (value, row) => ({ ...row, name: value }),
+            valueGetter: (_value, row) => Reflect.get(row, "name"),
+          },
+        ],
+      },
+      fields: ["city"],
+      newRow: { id: 1, name: "Ana", city: "Manila" },
+    },
+    {
+      name: "hold a column and the key that it reads if one save writes both, as an undo does",
+      values: { name: "Ann", title: "Ann" },
+      props: {
+        columns: [
+          { field: "name", editable: true },
+          {
+            field: "title",
+            editable: true,
+            valueSetter: (value, row) => ({ ...row, name: value }),
+            valueGetter: (_value, row) => Reflect.get(row, "name"),
+          },
+        ],
+      },
+      fields: ["name", "title"],
+      newRow: { id: 1, name: "Ann", city: "Cebu" },
+    },
+    {
+      name: "leave out a column whose `valueSetter` turns the new value down",
+      values: { title: "Ann" },
+      props: {
+        columns: [
+          { field: "name" },
+          {
+            field: "title",
+            editable: true,
+            valueSetter: (_value, row) => ({ ...row }),
+            valueGetter: (_value, row) => Reflect.get(row, "name"),
+          },
+        ],
+      },
+      fields: [],
+      newRow: { id: 1, name: "Ana", city: "Cebu" },
+    },
+  ])("$name", async ({ values, props, fields, newRow }) => {
+    const event = await saveRow(values, props);
+
+    expect(event.newRow).toEqual(newRow);
+    expect(event.editedFields).toHaveLength(fields.length);
+    // The order has no meaning.
+    expect(new Set(event.editedFields)).toEqual(new Set(fields));
+  });
+
+  it("hold a column whose `valueSetter` and `valueGetter` use another key", async () => {
+    const event = await saveRow(
+      { title: "Ann" },
+      {
+        columns: [
+          { field: "name" },
+          {
+            field: "title",
+            editable: true,
+            valueSetter: (value, row) => ({ ...row, name: value }),
+            valueGetter: (_value, row) => Reflect.get(row, "name"),
+          },
+        ],
+      },
+    );
+
+    expect(event.newRow).toEqual({ id: 1, name: "Ann", city: "Cebu" });
+    expect(event.editedFields).toContain("title");
+    expect(event.editedFields).not.toContain("city");
+  });
+
+  it("hold a column whose `valueGetter` cannot read the sent row, and the save goes through", async () => {
+    const onProcessRowUpdateError = vi.fn();
+    const event = await saveRow(
+      { customer: 2 },
+      {
+        rows: ROWS.map((row) => ({
+          ...row,
+          customerId: 1,
+          customerData: { name: "Acme" },
+        })),
+        columns: [
+          { field: "name" },
+          {
+            field: "customer",
+            editable: true,
+            valueSetter: (value, row) => ({
+              ...row,
+              customerId: value,
+              customerData: undefined,
+            }),
+            // It throws for the sent row, which has no `customerData`.
+            valueGetter: (_value, row) => Reflect.get(row, "customerData").name,
+          },
+        ],
+        processRowUpdate: (row) => ({
+          ...row,
+          customerData: { name: "Globex" },
+        }),
+        onProcessRowUpdateError,
+      },
+    );
+
+    expect(onProcessRowUpdateError).not.toHaveBeenCalled();
+    expect(event.api.getRow(1)).toEqual({
+      id: 1,
+      name: "Ana",
+      city: "Cebu",
+      customerId: 2,
+      customerData: { name: "Globex" },
+    });
+    expect(event.editedFields).toContain("customer");
+    expect(event.editedFields).toContain("customerId");
   });
 });

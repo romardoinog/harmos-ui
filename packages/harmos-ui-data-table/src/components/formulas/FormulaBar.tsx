@@ -110,11 +110,15 @@ function BarFrame({ cell, message = null, previewText, children }: BarProps) {
   );
 }
 
+interface ViewBarProps {
+  cell: CellCoordinates | null;
+  bar: ReturnType<typeof useBarDraft>;
+}
+
 /** The bar for a cell in view mode. It saves with Enter, with Tab and when it loses the focus. */
-function ViewBar({ cell }: { cell: CellCoordinates | null }) {
+function ViewBar({ cell, bar }: ViewBarProps) {
   const { formulaBar, formulaBarHint } = useLabels();
   const messageId = useId();
-  const bar = useBarDraft(cell);
   const isEditable = useTableValue(
     ({ api }) => cell != null && api.isCellEditable(cell.id, cell.field),
   );
@@ -190,8 +194,10 @@ export default function FormulaBar() {
     cell == null ? null : getDraft(table, cell.id, cell.field),
   );
   const { api } = useTable();
-  if (cell == null || draft == null) return <ViewBar cell={cell} />;
+  // An edit replaces `ViewBar`, and a refused text must outlast it.
+  const bar = useBarDraft(cell, draft != null);
+  if (cell == null || draft == null) return <ViewBar cell={cell} bar={bar} />;
   const params = api.getCellParams(cell.id, cell.field);
-  if (params == null) return <ViewBar cell={cell} />;
+  if (params == null) return <ViewBar cell={cell} bar={bar} />;
   return <EditBar params={params} value={draft.value} />;
 }

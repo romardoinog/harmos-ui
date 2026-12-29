@@ -244,6 +244,16 @@ export interface EditingEvents<Row extends object = object> {
   rowEditStart: { id: RowId; row: Row; reason: EditStartReason };
   /** A row is about to end its edit. A handler can prevent it. */
   rowEditStop: { id: RowId; row: Row; reason: EditStopReason };
-  /** An edit is saved. The undo history listens to it. */
-  rowUpdateSaved: { id: RowId; oldRow: Row; newRow: Row };
+  /** An edit is saved. The undo history and the formula bar listen to it. */
+  rowUpdateSaved: {
+    id: RowId;
+    oldRow: Row;
+    newRow: Row;
+    /**
+     * The fields whose value the edit changed, also through a `valueSetter`. A field that only the
+     * answer of `processRowUpdate` or of the server changed is not in the list. Neither is a column
+     * that reads the changed value with its `valueGetter`, unless the edit wrote to that column.
+     */
+    editedFields: ReadonlyArray<string>;
+  };
 }

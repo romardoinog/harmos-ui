@@ -1,5 +1,6 @@
 import { type Table } from "../../../core/table";
 import { type DataSource } from "../../data-source/types";
+import { hasOwnPlace, readField } from "../../history/utils/get-row-change";
 import { type RowId, type RowReplacement } from "../../rows/types";
 import applyValues from "./apply-values";
 import isSameValue from "./is-same-value";
@@ -68,18 +69,38 @@ interface RowEdit extends SavedRow {
   /** The data source at the start of the edit. Undefined for a table with its own rows. */
   dataSource: DataSource | undefined;
   kept: KeptRow;
-  /** The fields that the edit changes. */
+  /** The fields that the edit writes to, also with an equal value. */
   fields: ReadonlyArray<string>;
+  /** The fields whose value the edit changes. */
+  editedFields: ReadonlyArray<string>;
 }
 
-/** Returns the fields that an edit changes. A `valueSetter` can write to other fields than its own. */
-function getEditedFields(
-  values: Readonly<Record<string, unknown>>,
+/**
+ * Applies the values of an edit. A `valueSetter` can write to other fields than its own, so a field
+ * counts as edited if the row changed there. A column that also reads its value from another place
+ * counts if its new value differs from the old one. Its `valueGetter` runs on the old row only,
+ * because it can fail on a new row that the app has not completed yet.
+ */
+function applyEdit(
+  table: Table,
   oldRow: object,
-  newRow: object,
-): ReadonlyArray<string> {
+  values: Readonly<Record<string, unknown>>,
+): Pick<RowEdit, "newRow" | "fields" | "editedFields"> {
+  const newRow = applyValues(table, oldRow, values);
   const changedFields = getChangedFields(oldRow, newRow);
-  return [...new Set([...Object.keys(values), ...changedFields])];
+  const writtenFields = Object.keys(values);
+  const editedColumns = writtenFields.filter(
+    (field) =>
+      // A `valueSetter` can turn a value down and return an equal row.
+      changedFields.length > 0 &&
+      hasOwnPlace(table.api.getColumn(field)) &&
+      !isSameValue(readField(table, oldRow, field), values[field]),
+  );
+  return {
+    newRow,
+    fields: [...new Set([...writtenFields, ...changedFields])],
+    editedFields: [...new Set([...editedColumns, ...changedFields])],
+  };
 }
 
 /**
@@ -112,7 +133,7 @@ function getDropped(table: Table, { id, oldRow }: RowEdit): SavedRow {
 /** Saves through the data source, which also stores the row. */
 async function saveOnServer(
   table: Table,
-  { id, dataSource, kept, oldRow, newRow }: RowEdit,
+  { id, dataSource, kept, editedFields, oldRow, newRow }: RowEdit,
 ): Promise<SavedRow> {
   const result = await table.api.dataSource.editRow({
     rowId: id,
@@ -126,8 +147,9 @@ async function saveOnServer(
   if (storedRow == null) return unchanged;
   setVersions(kept, [storedRow]);
   const shownRow = getShownRow(result, oldRow);
-  table.events.publish("rowUpdateSaved", { id, oldRow, newRow: shownRow });
-  return { oldRow, newRow: shownRow };
+  const saved = { oldRow, newRow: shownRow };
+  table.events.publish("rowUpdateSaved", { id, ...saved, editedFields });
+  return saved;
 }
 
 /** A row that the app has accepted. */
@@ -149,7 +171,7 @@ function storeRows(table: Table, rows: ReadonlyArray<WaitingRow>) {
   const { api, events, selectors } = table;
   const announced: Array<WaitingRow> = [];
   for (const row of rows) {
-    const { id, oldRow, newRow, result } = row;
+    const { id, oldRow, newRow, result, editedFields } = row;
     if (isLost(table, row)) {
       row.resolve(getDropped(table, row));
       continue;
@@ -160,7 +182,7 @@ function storeRows(table: Table, rows: ReadonlyArray<WaitingRow>) {
       // The event comes first: `rowsSet` makes the history check its newest step, which must
       // already be this change.
       if (!isRemoval(result)) {
-        events.publish("rowUpdateSaved", { id, oldRow, newRow });
+        events.publish("rowUpdateSaved", { id, oldRow, newRow, editedFields });
       }
       announced.push(row);
     } catch (error) {
@@ -297,13 +319,13 @@ function createRowSaver(table: Table): SaveRow {
     // Before `applyValues`, so no `valueSetter` runs on a row that replaced the edited one.
     if (!isKept(kept, oldRow, Object.keys(values))) return unchanged;
     if (!hasChange(table, oldRow, values)) return unchanged;
-    const newRow = await reportFailure(table, () =>
-      applyValues(table, oldRow, values),
+    // Before the app gets the new row, because it can write its answer into the same object.
+    const applied = await reportFailure(table, () =>
+      applyEdit(table, oldRow, values),
     );
-    const fields = getEditedFields(values, oldRow, newRow);
-    const edit = { id, dataSource, kept, fields, oldRow, newRow };
+    const edit = { id, dataSource, kept, oldRow, ...applied };
     if (isLost(table, edit)) return getDropped(table, edit);
-    setVersions(kept, [oldRow, newRow]);
+    setVersions(kept, [oldRow, edit.newRow]);
     return dataSource?.updateRow == null
       ? saveInTable(table, store, edit)
       : saveOnServer(table, edit);

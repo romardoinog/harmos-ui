@@ -42,9 +42,10 @@ function listenToRows(api: DataTableApi<Person>) {
   api.subscribeEvent("rowEditStop", ({ row }) => {
     expectTypeOf(row).toEqualTypeOf<Person>();
   });
-  api.subscribeEvent("rowUpdateSaved", ({ oldRow, newRow }) => {
+  api.subscribeEvent("rowUpdateSaved", ({ oldRow, newRow, editedFields }) => {
     expectTypeOf(oldRow).toEqualTypeOf<Person>();
     expectTypeOf(newRow).toEqualTypeOf<Person>();
+    expectTypeOf(editedFields).toEqualTypeOf<ReadonlyArray<string>>();
   });
   api.subscribeEvent("clipboardPasteEnd", ({ oldRows, createdRows }) => {
     expectTypeOf(oldRows.get(1)).toEqualTypeOf<Person | undefined>();

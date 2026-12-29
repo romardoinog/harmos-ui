@@ -1,15 +1,18 @@
 import { type Table } from "../../core/table";
+import getRowSaver from "../../features/editing/utils/create-row-saver";
 import {
   getValueToSave,
   isUnfitNumber,
   parseEnteredValue,
 } from "../../features/editing/utils/entered-values";
+import { getRowSaves } from "../../features/editing/utils/row-saves";
 import { type RowId } from "../../features/rows/types";
 import { type CellCoordinates } from "../../features/selection/types";
 import { getCellCopyText } from "../../features/selection/utils/get-copy-text";
 import parsePastedValue from "../../features/selection/utils/parse-pasted-value";
 import { type ColumnState, type ColumnType } from "../../types/column";
 import { hasCellFormulas } from "../editors/get-editor-kind";
+import { type SaveTry } from "./save-tries";
 
 /** The types whose value is the text itself or a number. The others show their formatted text. */
 const PLAIN_TYPES: ReadonlySet<ColumnType> = new Set([
@@ -92,18 +95,32 @@ interface BarSave {
   error: string | null;
 }
 
-/** Saves the text of the bar in its cell, after the check of the column. */
+/** Saves the text of the bar in its cell, after the check of the column, if nothing stopped it. */
 export async function saveBarText(
   table: Table,
-  cell: CellCoordinates,
+  saveTry: SaveTry,
   text: string,
   unfitValue: string,
 ): Promise<BarSave> {
-  const { value, error } = await checkBarText(table, cell, text, unfitValue);
+  const { id, field } = saveTry.cell;
+  const checked = await checkBarText(table, saveTry.cell, text, unfitValue);
+  const { value, error } = checked;
   if (error != null) return { isSaved: false, error };
+
+  const values = { [field]: value };
+  const before = getRowSaves(table).running.get(id) ?? null;
+  let isStarted = false;
+  /** An edit of the cell from the time of the check can still save, and it is newer than the text. */
+  async function getWantedValues() {
+    if (before != null) await Promise.allSettled([before]);
+    isStarted = !saveTry.isStopped;
+    return isStarted ? values : {};
+  }
+
   try {
-    await table.api.saveCellValues(cell.id, { [cell.field]: value });
-    return { isSaved: true, error: null };
+    // The save enters the queue of the row now, so an edit that comes later also saves later.
+    await getRowSaver(table)(id, values, getWantedValues());
+    return { isSaved: isStarted, error: null };
   } catch {
     // The table has given the error to `onProcessRowUpdateError`. The bar only keeps the text.
     return { isSaved: false, error: null };

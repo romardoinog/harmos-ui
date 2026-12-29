@@ -11,7 +11,7 @@ export interface RowChange {
 }
 
 /** Whether a column writes its value somewhere else, and also reads it from there. */
-function hasOwnPlace(column: ColumnState | null) {
+export function hasOwnPlace(column: ColumnState | null): boolean {
   return column?.valueSetter != null && column.valueGetter != null;
 }
 
