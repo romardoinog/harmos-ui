@@ -1,5 +1,27 @@
-/** Small words that stay lowercase unless they start the title. */
-const SMALL_WORDS = new Set(["and", "or", "of", "to", "with"]);
+/** Small words that stay lowercase unless they are the first or last word. */
+const SMALL_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "but",
+  "or",
+  "nor",
+  "for",
+  "so",
+  "yet",
+  "as",
+  "at",
+  "by",
+  "in",
+  "of",
+  "on",
+  "per",
+  "to",
+  "via",
+  "vs",
+  "with",
+]);
 
 /**
  * True when the word is already a code name (TextField, useMediaQuery, API) and
@@ -20,13 +42,14 @@ function capitaliseWord(word: string): string {
 
 /**
  * Formats a navigation label in Title Case: each major word capitalised, small
- * words (`and`, `or`, `of`, `to`, `with`) lowercase unless first, and code names
- * such as `TextField` or `useMediaQuery` left as they are.
+ * words lowercase unless first or last, and code names such as `TextField` or
+ * `useMediaQuery` left as they are.
  */
 export function toTitleCase(text: string): string {
   const words = text.trim().split(/\s+/);
   if (words.length === 1 && words[0] === "") return text;
 
+  const last = words.length - 1;
   return words
     .map((raw, index) => {
       const match = /^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/.exec(raw);
@@ -34,7 +57,8 @@ export function toTitleCase(text: string): string {
       const [, lead = "", core = "", trail = ""] = match;
       if (core.length === 0) return raw;
       if (isCodeWord(core)) return `${lead}${core}${trail}`;
-      if (index > 0 && SMALL_WORDS.has(core.toLowerCase())) {
+      const isEdge = index === 0 || index === last;
+      if (!isEdge && SMALL_WORDS.has(core.toLowerCase())) {
         return `${lead}${core.toLowerCase()}${trail}`;
       }
       return `${lead}${capitaliseWord(core)}${trail}`;
