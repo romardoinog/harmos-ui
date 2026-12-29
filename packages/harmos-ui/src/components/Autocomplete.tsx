@@ -47,14 +47,10 @@ const styles = createStyles({
       when: { size: "large" },
       classes: { action: "last:-me-0.5 pointer-coarse:last:-me-2" },
     },
-    // A chip has its own side padding, so the box needs less. The larger arrow button for a finger
-    // then ends at the edge of the box and not past it.
-    {
-      when: { multiple: true, hasTags: true },
-      classes: { box: "px-1.5", action: "pointer-coarse:last:-me-1.5" },
-    },
-    // The first chip stands as far from the start edge as from the top and the bottom edge. The
-    // values equal the vertical padding of a multiple field of each size, further down.
+    // A chip has its own side padding, so the box needs less at the start. The first chip stands as
+    // far from the start edge as from the top and the bottom edge: the values equal the vertical
+    // padding of a multiple field of each size, further down. The end padding stays, so the arrow
+    // does not move when the first chip arrives.
     {
       when: { multiple: true, hasTags: true, size: "small" },
       classes: { box: "ps-[calc(0.25rem-var(--default-border-width))]" },
