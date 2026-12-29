@@ -164,8 +164,10 @@ describe("TextField spacing", () => {
 
       expect([...root.classList]).toContain("gap-0.5");
       expect([...root.classList]).not.toContain("gap-1.5");
-      expect([...label.classList]).toContain("px-1");
-      expect([...helper.classList]).toContain("px-1");
+      expect([...label.classList]).toContain("px-1.5");
+      expect([...label.classList]).not.toContain("px-1");
+      expect([...helper.classList]).toContain("px-1.5");
+      expect([...helper.classList]).not.toContain("px-1");
     },
   );
 
@@ -187,11 +189,12 @@ describe("TextField spacing", () => {
     },
   );
 
-  it("keeps px-1 on helperText when error is true", () => {
+  it("keeps px-1.5 on helperText when error is true", () => {
     render(<TextField label="Name" helperText="Required" error />);
     const helper = screen.getByText("Required");
 
-    expect([...helper.classList]).toContain("px-1");
+    expect([...helper.classList]).toContain("px-1.5");
+    expect([...helper.classList]).not.toContain("px-1");
   });
 
   it("omits label and description elements when not provided", () => {
@@ -213,7 +216,9 @@ describe("TextField spacing", () => {
     expect([...box.classList]).toContain("px-0");
     expect([...label.classList]).toContain("px-0");
     expect([...label.classList]).not.toContain("px-1");
+    expect([...label.classList]).not.toContain("px-1.5");
     expect([...helper.classList]).toContain("px-0");
     expect([...helper.classList]).not.toContain("px-1");
+    expect([...helper.classList]).not.toContain("px-1.5");
   });
 });

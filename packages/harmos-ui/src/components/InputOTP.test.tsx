@@ -60,7 +60,7 @@ describe("InputOTP", () => {
     expect(screen.getByText("Look at your phone.")).toBeDefined();
   });
 
-  it("keeps gap-1.5 on root and no px-1 on label or helperText", () => {
+  it("keeps gap-1.5 on root and uses px-1.5 on label and helperText", () => {
     render(<InputOTP label="SMS code" helperText="Look at your phone." />);
     const label = screen.getByText("SMS code");
     const helper = screen.getByText("Look at your phone.");
@@ -69,7 +69,9 @@ describe("InputOTP", () => {
 
     expect([...root.classList]).toContain("gap-1.5");
     expect([...root.classList]).not.toContain("gap-0.5");
+    expect([...label.classList]).toContain("px-1.5");
     expect([...label.classList]).not.toContain("px-1");
+    expect([...helper.classList]).toContain("px-1.5");
     expect([...helper.classList]).not.toContain("px-1");
   });
 
