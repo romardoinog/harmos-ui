@@ -478,6 +478,7 @@ const SOURCE_FILES = [
   "utils/isBlank.ts",
   "utils/joinClasses.ts",
   "utils/sidebarStyles.ts",
+  "utils/toShortSize.ts",
   "utils/toSpacing.ts",
   "utils/useCloseWhenDisabled.ts",
 ];
