@@ -36,9 +36,10 @@ const styles = createStyles({
       xs: {
         root: "h-5 rounded-md text-[0.6875rem]/4",
         label: "rounded-md px-1.5 [&>svg:not([class*='size-'])]:size-3",
-        // The button is 4px lower than at the other sizes, so its touch box reaches 2px further
-        // up and down. The box stays 44px high.
-        delete: "size-4 me-1 text-xs pointer-coarse:after:-inset-y-3.5",
+        // The button is 4px smaller than at the other sizes, so its touch box reaches 2px further
+        // on each side. The box stays 36px wide and 44px high.
+        delete:
+          "size-4 me-1 text-xs pointer-coarse:after:-inset-x-2.5 pointer-coarse:after:-inset-y-3.5",
       },
       sm: {
         root: "h-6 rounded-lg text-xs",
