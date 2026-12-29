@@ -405,26 +405,34 @@ describe("Autocomplete box padding with tags", () => {
     );
 
     const classes = classesOf(screen.getByRole("button", { name: "Open" }));
-    expect(classes).toContain("pointer-coarse:last:-me-2.25");
-    expect(classes).toContain("last:-me-0.75");
+    expect(classes).toContain("last:-me-0.5");
+    expect(classes).toContain(
+      "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+    );
     expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
   });
 
-  it("sets pointer-coarse:last:-me-2.25 on the arrow button when multiple has no value", () => {
+  it("keeps the end margin of the arrow button when multiple has no value", () => {
     render(<Autocomplete multiple aria-label="City" options={cities} />);
 
     const classes = classesOf(screen.getByRole("button", { name: "Open" }));
-    expect(classes).toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).toContain("last:-me-0.5");
+    expect(classes).toContain(
+      "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+    );
     expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
   });
 
-  it("sets pointer-coarse:last:-me-2.25 on the arrow button for a single Autocomplete with a value", () => {
+  it("keeps the end margin of the arrow button for a single Autocomplete with a value", () => {
     render(
       <Autocomplete aria-label="City" options={cities} value={cities[0]} />,
     );
 
     const classes = classesOf(screen.getByRole("button", { name: "Open" }));
-    expect(classes).toContain("pointer-coarse:last:-me-2.25");
+    expect(classes).toContain("last:-me-0.5");
+    expect(classes).toContain(
+      "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+    );
     expect(classes).not.toContain("pointer-coarse:last:-me-1.5");
   });
 
@@ -481,8 +489,13 @@ describe("Autocomplete box padding with tags", () => {
     const smallClasses = classesOf(
       screen.getByRole("button", { name: "Open" }),
     );
-    expect(smallClasses).toContain("last:-me-1");
-    expect(smallClasses).toContain("pointer-coarse:last:-me-2.5");
+    expect(smallClasses).toContain("last:-me-0.5");
+    expect(smallClasses).toContain(
+      "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+    );
+    expect(smallClasses).not.toContain("last:-me-1");
+    expect(smallClasses).not.toContain("pointer-coarse:last:-me-2.5");
+    expect(smallClasses).not.toContain("pointer-coarse:last:-me-2");
 
     unmount();
 
@@ -500,7 +513,12 @@ describe("Autocomplete box padding with tags", () => {
       screen.getByRole("button", { name: "Open" }),
     );
     expect(largeClasses).toContain("last:-me-0.5");
-    expect(largeClasses).toContain("pointer-coarse:last:-me-2");
+    expect(largeClasses).toContain(
+      "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+    );
+    expect(largeClasses).not.toContain("last:-me-1");
+    expect(largeClasses).not.toContain("pointer-coarse:last:-me-2.5");
+    expect(largeClasses).not.toContain("pointer-coarse:last:-me-2");
   });
 
   it("adds no ps-(--tag-pad) when multiple has no value at size medium", () => {
@@ -619,7 +637,7 @@ describe("Autocomplete chip room", () => {
     },
   );
 
-  it("uses -my-0.5 and pointer-coarse:my-0 on Clear and Open for small multiple", () => {
+  it("adds no vertical margin to Clear and Open for small multiple", () => {
     render(
       <Autocomplete
         multiple
@@ -632,8 +650,8 @@ describe("Autocomplete chip room", () => {
 
     for (const name of ["Open", "Clear"] as const) {
       const classes = classesOf(screen.getByRole("button", { name }));
-      expect(classes).toContain("-my-0.5");
-      expect(classes).toContain("pointer-coarse:my-0");
+      expect(classes).not.toContain("-my-0.5");
+      expect(classes).not.toContain("pointer-coarse:my-0");
     }
   });
 
@@ -704,5 +722,108 @@ describe("Autocomplete chip room", () => {
       "py-[calc(0.5625rem-var(--default-border-width))]",
     );
     expect(classes).not.toContain("py-0.5");
+  });
+});
+
+describe("Autocomplete clear and arrow buttons", () => {
+  it.each([
+    ["small", "[button+&]:-ms-1", "[button+&]:-ms-1.5"],
+    ["medium", "[button+&]:-ms-1.5", "[button+&]:-ms-1"],
+    ["large", "[button+&]:-ms-1.5", "[button+&]:-ms-1"],
+  ] as const)(
+    "sets tight size, margin, and %s spacing on Clear and Open for single",
+    (size, expectedGap, otherGap) => {
+      render(
+        <Autocomplete
+          aria-label="City"
+          options={cities}
+          value={cities[0]}
+          size={size}
+        />,
+      );
+
+      for (const name of ["Clear", "Open"] as const) {
+        const classes = classesOf(screen.getByRole("button", { name }));
+        expect(classes).toContain("size-[calc(var(--control-icon)+0.25rem)]");
+        expect(classes).toContain("pointer-coarse:size-9");
+        expect(classes).toContain("last:-me-0.5");
+        expect(classes).toContain(
+          "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+        );
+        expect(classes).not.toContain("size-6");
+        expect(classes).toContain(expectedGap);
+        expect(classes).not.toContain(otherGap);
+      }
+    },
+  );
+
+  it.each([
+    ["small", "[button+&]:-ms-1", "[button+&]:-ms-1.5"],
+    ["medium", "[button+&]:-ms-1.5", "[button+&]:-ms-1"],
+    ["large", "[button+&]:-ms-1.5", "[button+&]:-ms-1"],
+  ] as const)(
+    "sets tight size, margin, and %s spacing on Clear and Open for multiple",
+    (size, expectedGap, otherGap) => {
+      render(
+        <Autocomplete
+          multiple
+          aria-label="City"
+          options={cities}
+          defaultValue={cities.slice(0, 1)}
+          size={size}
+        />,
+      );
+
+      for (const name of ["Clear", "Open"] as const) {
+        const classes = classesOf(screen.getByRole("button", { name }));
+        expect(classes).toContain("size-[calc(var(--control-icon)+0.25rem)]");
+        expect(classes).toContain("pointer-coarse:size-9");
+        expect(classes).toContain("last:-me-0.5");
+        expect(classes).toContain(
+          "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+        );
+        expect(classes).not.toContain("size-6");
+        expect(classes).toContain(expectedGap);
+        expect(classes).not.toContain(otherGap);
+      }
+    },
+  );
+
+  it("resets the end margin of Clear and Open for standard variant", () => {
+    render(
+      <Autocomplete
+        variant="standard"
+        aria-label="City"
+        options={cities}
+        value={cities[0]}
+      />,
+    );
+
+    for (const name of ["Clear", "Open"] as const) {
+      const classes = classesOf(screen.getByRole("button", { name }));
+      expect(classes).toContain("last:me-0");
+      expect(classes).toContain("pointer-coarse:last:me-0");
+      expect(classes).not.toContain("last:-me-0.5");
+      expect(classes).not.toContain(
+        "pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]",
+      );
+    }
+  });
+
+  it("uses classes.action override size-8 on Clear and Open", () => {
+    render(
+      <Autocomplete
+        aria-label="City"
+        options={cities}
+        value={cities[0]}
+        classes={{ action: "size-8" }}
+      />,
+    );
+
+    for (const name of ["Clear", "Open"] as const) {
+      const classes = classesOf(screen.getByRole("button", { name }));
+      expect(classes).toContain("size-8");
+      expect(classes).not.toContain("size-[calc(var(--control-icon)+0.25rem)]");
+    }
   });
 });
