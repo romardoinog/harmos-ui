@@ -26,26 +26,21 @@ const styles = createStyles({
     ...FIELD_STYLES.slots,
     // The cross stands inside a larger button, so its 4px of room count for the gap and the end.
     chip: "inline-flex h-7 max-w-full min-w-0 items-center gap-0.5 rounded-lg bg-ink/8 ps-2 pe-1 text-xs font-(weight:--label-weight) outline-none data-highlighted:bg-(--tone) data-highlighted:text-(--on-tone) focus-within:bg-ink/14",
-    action: FIELD_ACTION,
+    // With a mouse, a button is its icon plus 2px on each side, and the cross stands 2px before
+    // the arrow button. The negative end margin counts the 2px of the arrow button as padding of
+    // the box, so the arrow stands as far from the edge as the text at the start. Where a finger
+    // points, a button is 36px, and the margin is the room between that button and its icon.
+    action: `${FIELD_ACTION} size-[calc(var(--control-icon)+0.25rem)] [button+&]:-ms-1.5 last:-me-0.5 pointer-coarse:last:-me-[calc((2.25rem_-_var(--control-icon))/2)]`,
     popup: POPUP,
     list: POPUP_LIST,
     option: POPUP_ITEM,
     empty: "px-4 py-3 text-sm text-muted empty:hidden",
   },
   compoundVariants: [
-    // The arrow stands inside a larger button. The negative margin puts it as far from the edge
-    // as the text at the start.
+    // The gap of a small box is 6px and not 8px, so the cross needs 2px less to stand 2px away.
     {
       when: { size: "small" },
-      classes: { action: "last:-me-1 pointer-coarse:last:-me-2.5" },
-    },
-    {
-      when: { size: "medium" },
-      classes: { action: "last:-me-0.75 pointer-coarse:last:-me-2.25" },
-    },
-    {
-      when: { size: "large" },
-      classes: { action: "last:-me-0.5 pointer-coarse:last:-me-2" },
+      classes: { action: "[button+&]:-ms-1" },
     },
     // A chip has its own side padding, so the box needs less at the start: the first chip stands
     // as far from the start edge as from the top and the bottom edge. `--tag-pad` is that room,
@@ -67,10 +62,8 @@ const styles = createStyles({
       when: { multiple: true, size: "small" },
       classes: {
         box: "[--tag-pad:calc(0.375rem_-_var(--default-border-width))] py-(--tag-pad) pointer-coarse:py-[calc(0.25rem-var(--default-border-width))]",
-        // The cross of a 20px chip is 16px. The 24px buttons at the end are higher than the 20px
-        // row, and the negative margin keeps them from making the box higher.
+        // The cross of a 20px chip is 16px.
         chip: "h-5 [&>button]:size-4 pointer-coarse:h-6 pointer-coarse:[&>button]:size-5",
-        action: "-my-0.5 pointer-coarse:my-0",
         input: "py-0 pointer-coarse:py-0.5",
       },
     },
