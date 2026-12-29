@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import createTheme from "../theme/createTheme";
 import ThemeProvider from "../theme/ThemeProvider";
 import Button, { type ButtonProps } from "./Button";
-import ButtonGroup from "./ButtonGroup";
+import ButtonGroup, { type ButtonGroupProps } from "./ButtonGroup";
 
 afterEach(cleanup);
 
@@ -164,5 +164,41 @@ describe("ButtonGroup props", () => {
     const classes = classesOf("Grouped");
     expect(classes).toContain("ps-(--icon-pad)");
     expect(classes).toContain("[--icon-pad:--spacing(1.5)]");
+  });
+});
+
+describe("ButtonGroup icon padding", () => {
+  it.each<Pick<ButtonGroupProps, "fullWidth" | "orientation">>([
+    { fullWidth: true, orientation: "horizontal" },
+    { fullWidth: true, orientation: "vertical" },
+    { fullWidth: false, orientation: "vertical" },
+  ])(
+    "keeps both paddings of a Button with fullWidth $fullWidth and orientation $orientation",
+    (group) => {
+      render(
+        <ButtonGroup {...group}>
+          <Button startIcon={<span aria-hidden="true" />}>Start</Button>
+          <Button endIcon={<span aria-hidden="true" />}>End</Button>
+        </ButtonGroup>,
+      );
+
+      expect(classesOf("Start")).toContain("px-4");
+      expect(classesOf("Start")).not.toContain("ps-(--icon-pad)");
+      expect(classesOf("End")).toContain("px-4");
+      expect(classesOf("End")).not.toContain("pe-(--icon-pad)");
+    },
+  );
+
+  it("updates the padding of a Button if the group gets the full width", () => {
+    const renderGroup = (fullWidth: boolean) => (
+      <ButtonGroup fullWidth={fullWidth}>
+        <Button startIcon={<span aria-hidden="true" />}>Save</Button>
+      </ButtonGroup>
+    );
+    const { rerender } = render(renderGroup(false));
+    expect(classesOf("Save")).toContain("ps-(--icon-pad)");
+
+    rerender(renderGroup(true));
+    expect(classesOf("Save")).not.toContain("ps-(--icon-pad)");
   });
 });

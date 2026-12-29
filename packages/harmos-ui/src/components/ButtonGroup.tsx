@@ -82,9 +82,11 @@ export default function ButtonGroup(inProps: ButtonGroupProps) {
     { className, classes },
     { variant, color, size: toShortSize(size), orientation, fullWidth },
   );
+  // A vertical group makes every button as wide as the widest one.
+  const isStretched = fullWidth || orientation === "vertical";
   const group = useMemo(
-    () => ({ variant, color, size }),
-    [variant, color, size],
+    () => ({ variant, color, size, isStretched }),
+    [variant, color, size, isStretched],
   );
   return (
     <ButtonGroupContext value={group}>

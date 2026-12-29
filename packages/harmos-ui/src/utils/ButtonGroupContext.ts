@@ -8,6 +8,8 @@ const ButtonGroupContext = createContext<{
   variant: ButtonVariant;
   color: Color;
   size: ControlSize;
+  /** True if the group makes a button wider than its content. */
+  isStretched: boolean;
 } | null>(null);
 
 export default ButtonGroupContext;
