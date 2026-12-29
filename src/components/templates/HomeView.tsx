@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { SKILL_COMMAND } from "../../constants/agentLines";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
+import { toTitleCase } from "../../utils/toTitleCase";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
@@ -100,7 +101,7 @@ export default function HomeView() {
         </div>
       </Section>
       <Section
-        title="Data table"
+        title={toTitleCase("Data table")}
         text="This second package shows a large quantity of data. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
         action={
           <Button variant="outlined" render={<Link to="/data-table" />}>

@@ -12,6 +12,7 @@ import { Paper, Skeleton, Typography } from "@romardoinog/harmos-ui";
 import { type ExampleDoc } from "../../types/docs.types";
 import { type ExampleHeight } from "../../types/page.types";
 import { loadExample } from "../../utils/loadExample";
+import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import ExampleCardBar from "../molecules/ExampleCardBar";
@@ -141,7 +142,8 @@ export default function ExampleCard({
   /** The measured height of the example. Null for one that nobody has measured yet. */
   height: ExampleHeight | null;
 }) {
-  const { file, title, text } = example;
+  const { file, title: rawTitle, text } = example;
+  const title = toTitleCase(rawTitle);
   const exampleKey = `${folder}/${file}`;
   const sectionRef = useRef<HTMLElement>(null);
   // Null until the example comes near the viewport.

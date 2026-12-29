@@ -3,10 +3,13 @@ import { Link } from "@tanstack/react-router";
 
 import { DATA_TABLE_PAGES } from "../../generated/pageList";
 import { getPageLink } from "../../utils/getPageLink";
+import { toTitleCase } from "../../utils/toTitleCase";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import DataTablePageIndex from "../organisms/DataTablePageIndex";
 import DataTablePreview from "../organisms/DataTablePreview";
+
+const DATA_TABLE_TITLE = toTitleCase("Data table");
 
 const STYLES_CODE = `@import "@romardoinog/harmos-ui/styles.css";
 @import "@romardoinog/harmos-ui-data-table/styles.css";`;
@@ -24,12 +27,12 @@ export default function DataTableIndexView() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-14">
       <PageHead
-        title="Data table"
+        title={DATA_TABLE_TITLE}
         description="A React table for a lot of data. A person can sort, filter, group, edit and export the rows. It uses the components and the theme of HARMOS UI."
       />
       <header className="flex flex-col items-start gap-4">
         <Typography variant="h3" render={<h1 />}>
-          Data table
+          {DATA_TABLE_TITLE}
         </Typography>
         <Typography className="max-w-2xl" color="muted">
           A table for a lot of data. A person can sort, filter, group, edit and

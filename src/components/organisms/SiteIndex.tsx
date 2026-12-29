@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { COMPONENT_PAGES_BY_GROUP } from "../../content/pageGroups";
 import { getPageLink } from "../../utils/getPageLink";
+import { toTitleCase } from "../../utils/toTitleCase";
 import PageIndex from "../molecules/PageIndex";
 import DataTablePageIndex from "./DataTablePageIndex";
 
@@ -16,7 +17,7 @@ export default function SiteIndex() {
       />
       <div className="flex flex-col gap-6">
         <Typography variant="h6" render={<h3 />}>
-          Data table
+          {toTitleCase("Data table")}
         </Typography>
         <DataTablePageIndex heading="h4" />
       </div>

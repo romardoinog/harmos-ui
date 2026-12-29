@@ -1,6 +1,7 @@
 import { type ReactElement } from "react";
 import { Typography } from "@romardoinog/harmos-ui";
 
+import { toTitleCase } from "../../utils/toTitleCase";
 import PageLinks, { type PageLinksProps } from "./PageLinks";
 
 /** One group of links in a `PageIndex`. */
@@ -30,7 +31,7 @@ export default function PageIndex({
           className="flex break-inside-avoid flex-col gap-3 pb-10"
         >
           <Typography variant="subtitle2" render={<GroupHeading />}>
-            {group}
+            {toTitleCase(group)}
           </Typography>
           <PageLinks docs={docs} renderLink={renderLink} />
         </div>

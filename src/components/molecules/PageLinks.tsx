@@ -1,6 +1,8 @@
 import { type ReactElement } from "react";
 import { Link } from "@romardoinog/harmos-ui";
 
+import { toTitleCase } from "../../utils/toTitleCase";
+
 /** The props of `PageLinks`. */
 export interface PageLinksProps {
   docs: ReadonlyArray<{ slug: string; title: string }>;
@@ -25,7 +27,7 @@ export default function PageLinks(props: PageLinksProps) {
             className="text-muted hover:text-ink"
             render={renderLink(slug)}
           >
-            {title}
+            {toTitleCase(title)}
           </Link>
         </li>
       ))}

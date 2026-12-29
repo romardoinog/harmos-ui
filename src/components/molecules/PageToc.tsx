@@ -10,6 +10,7 @@ import {
 
 import useCurrentHeading from "../../hooks/useCurrentHeading";
 import { showActiveEntry } from "../../utils/showActiveEntry";
+import { toTitleCase } from "../../utils/toTitleCase";
 
 import { ChevronDown } from "lucide-react";
 
@@ -23,7 +24,7 @@ interface PageTocProps {
   items: ReadonlyArray<TocItem>;
 }
 
-const TITLE = "On this page";
+const TITLE = toTitleCase("On this page");
 
 interface TocListProps extends PageTocProps {
   /** The id of the heading that a person reads now. */

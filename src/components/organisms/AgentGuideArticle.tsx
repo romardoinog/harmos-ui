@@ -2,6 +2,7 @@ import { Link as TextLink, Typography } from "@romardoinog/harmos-ui";
 
 import { type AgentGuide } from "../../content/agentGuides";
 import { getToc } from "../../utils/getToc";
+import { toTitleCase } from "../../utils/toTitleCase";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
@@ -20,12 +21,13 @@ export default function AgentGuideArticle({
 }) {
   const { line, text, folder, files } = guide;
   const toc = getToc(text);
+  const pageTitle = toTitleCase(title);
   return (
     <div className="flex gap-12">
-      <PageHead title={title} description={summary} />
+      <PageHead title={pageTitle} description={summary} />
       <article className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col gap-4">
         <PageTocPicker items={toc} />
-        <PageTitle title={title} />
+        <PageTitle title={pageTitle} />
         <Typography color="muted" gutterBottom>
           {summary}
         </Typography>
@@ -37,15 +39,19 @@ export default function AgentGuideArticle({
           If an agent does not have the package, it can read these files:
         </Typography>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {[{ name: "AGENTS.md", title: "Agent guide" }, ...files].map(
-            (file) => (
-              <li key={file.name}>
-                <TextLink underline="always" href={`${folder}/${file.name}`}>
-                  {file.title} as Markdown
-                </TextLink>
-              </li>
-            ),
-          )}
+          {[
+            { name: "AGENTS.md", title: toTitleCase("Agent guide") },
+            ...files.map((file) => ({
+              ...file,
+              title: toTitleCase(file.title),
+            })),
+          ].map((file) => (
+            <li key={file.name}>
+              <TextLink underline="always" href={`${folder}/${file.name}`}>
+                {file.title} as Markdown
+              </TextLink>
+            </li>
+          ))}
         </ul>
         <hr className="my-4 border-line" />
         <GuideText text={text} folder={folder} />

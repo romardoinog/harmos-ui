@@ -17,8 +17,8 @@ describe("the table of contents of a guide", () => {
     ].join("\n");
 
     expect(getToc(text)).toEqual([
-      { id: "set-up", title: "Set up" },
-      { id: "dark-mode", title: "Dark mode" },
+      { id: "set-up", title: "Set Up" },
+      { id: "dark-mode", title: "Dark Mode" },
     ]);
   });
 

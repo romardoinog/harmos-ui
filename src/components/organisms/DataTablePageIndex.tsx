@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { DATA_TABLE_PAGES_BY_SECTION } from "../../content/pageGroups";
 import { getPageLink } from "../../utils/getPageLink";
+import { toTitleCase } from "../../utils/toTitleCase";
 import PageIndex from "../molecules/PageIndex";
 import PageLinks from "../molecules/PageLinks";
 
@@ -21,7 +22,7 @@ export default function DataTablePageIndex(props: DataTablePageIndexProps) {
   return DATA_TABLE_PAGES_BY_SECTION.map(({ title, groups }) => (
     <section key={title} className="flex flex-col gap-4">
       <Typography variant="subtitle1" render={<Heading />}>
-        {title}
+        {toTitleCase(title)}
       </Typography>
       {groups.length === 1 ? (
         // The group has the name of the section, so it needs no title of its own.

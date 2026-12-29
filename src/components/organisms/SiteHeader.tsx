@@ -15,6 +15,7 @@ import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import useNavGroups from "../../hooks/useNavGroups";
 import { getPageLink } from "../../utils/getPageLink";
 import { showActiveEntry } from "../../utils/showActiveEntry";
+import { toTitleCase } from "../../utils/toTitleCase";
 import Logo from "../atoms/Logo";
 import NavMenu from "./NavMenu";
 import SearchDialog from "./SearchDialog";
@@ -96,7 +97,7 @@ const HEADER_LINKS: ReadonlyArray<HeaderLink> = [
     link: <Link to="/components" activeOptions={{ exact: true }} />,
   },
   {
-    title: "Data table",
+    title: toTitleCase("Data table"),
     paths: ["/data-table"],
     link: <Link to="/data-table" activeOptions={{ exact: true }} />,
   },

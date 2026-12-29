@@ -2,6 +2,7 @@ import { Typography } from "@romardoinog/harmos-ui";
 
 import { type PageDoc } from "../../types/docs.types";
 import { type PageApi, type PageData } from "../../types/page.types";
+import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
@@ -22,9 +23,9 @@ function ArticleHeader({
   return (
     <header className="flex flex-col gap-3">
       <Typography variant="overline" color="muted">
-        {doc.group}
+        {toTitleCase(doc.group)}
       </Typography>
-      <PageTitle title={doc.title} />
+      <PageTitle title={toTitleCase(doc.title)} />
       <Typography color="muted">
         <InlineText text={doc.summary} />
       </Typography>
@@ -58,7 +59,7 @@ function ArticleApi({ api }: { api: PageApi }) {
 
 const toTocItem = ({ name }: { name: string }) => ({
   id: `api-${name}`,
-  title: `${name} API`,
+  title: toTitleCase(`${name} API`),
 });
 
 interface DocArticleProps {
@@ -75,19 +76,24 @@ export default function DocArticle({ page, folder, kind }: DocArticleProps) {
   const { main, tables, components, functions } = api;
   const apiToc = [
     ...(main == null ? [] : [toTocItem(main)]),
-    ...tables.map(({ id, title }) => ({ id, title })),
+    ...tables.map(({ id, title }) => ({ id, title: toTitleCase(title) })),
     ...[...components, ...functions].map(toTocItem),
   ];
   const exampleToc = doc.examples.map(({ file, title }) => ({
     id: file,
-    title,
+    title: toTitleCase(title),
   }));
   const toc = [...exampleToc, ...apiToc];
+  const pageTitle = toTitleCase(doc.title);
   return (
     <div className="flex gap-12">
       {/* Both packages have a page "Pagination", so the title of a data table page names its package. */}
       <PageHead
-        title={isDataTable ? `${doc.title} | Data table` : doc.title}
+        title={
+          isDataTable
+            ? `${pageTitle} | ${toTitleCase("Data table")}`
+            : pageTitle
+        }
         description={doc.summary}
       />
       <article
