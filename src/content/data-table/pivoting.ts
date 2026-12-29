@@ -35,7 +35,7 @@ export default {
     {
       file: "Panel",
       title: "Let a person build the pivot",
-      text: "`showToolbar` adds the button `Pivot` that opens the pivot dropdown. A person enables the pivot there, and moves the fields between the lists. `pivotable: false` keeps a column out of the dropdown.",
+      text: "`showToolbar` adds the button `Pivot` that opens the pivot dropdown. A person enables the pivot there, and moves the fields between the lists. `pivotable: false` keeps a column out of the dropdown. An active pivot of loaded rows ignores the filters on your columns, and the toolbar says how many.",
     },
     {
       file: "Dates",

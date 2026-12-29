@@ -17,7 +17,7 @@ export default {
     {
       file: "Bar",
       title: "The formula bar",
-      text: "`showFormulaBar` adds a field above the table. Click a cell in the last column to see its formula. Change the formula there. Then press Enter to save it.",
+      text: "`showFormulaBar` adds a field above the table. Click a cell in the last column to see its formula. Change the formula there. Then press Enter to save it. A text that the table refuses stays in the bar until you save another value in the cell or press Escape.",
     },
     {
       file: "Functions",
