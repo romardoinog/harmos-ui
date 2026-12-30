@@ -7,7 +7,7 @@ import createStyles from "../theme/createStyles";
 import { type Color, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { FOCUS_RING, TOUCH_AREA } from "../utils/classes";
+import { FOCUS_RING, OVERSHOOT, TOUCH_AREA } from "../utils/classes";
 
 /** A curve between a circle (1) and the squircle (2) of the baseline, which looks like a box on a part this small. */
 const SOFT_SQUIRCLE = "[corner-shape:superellipse(1.4)]";
@@ -15,7 +15,7 @@ const SOFT_SQUIRCLE = "[corner-shape:superellipse(1.4)]";
 const styles = createStyles({
   slots: {
     root: `relative inline-flex shrink-0 items-center bg-field p-0.5 transition-colors ${TOUCH_AREA} data-checked:bg-(--tone) data-disabled:opacity-50 inset-ring-(length:--default-border-width) inset-ring-(color:--color-control-edge,transparent) ${SOFT_SQUIRCLE} ${FOCUS_RING}`,
-    thumb: `aspect-square h-full bg-card shadow-sm transition-transform data-checked:bg-(--on-tone) motion-reduce:transition-none ${SOFT_SQUIRCLE}`,
+    thumb: `aspect-square h-full bg-card shadow-sm transition-transform ${OVERSHOOT} data-checked:bg-(--on-tone) motion-reduce:transition-none ${SOFT_SQUIRCLE}`,
   },
   variants: {
     // Each radius follows the theme. It reaches half the height only where the browser draws the

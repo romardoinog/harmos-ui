@@ -5,15 +5,14 @@ import createStyles from "../theme/createStyles";
 import { type Color, type SlotClasses, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
 import useThemeProps from "../theme/useThemeProps";
-import { ICON_BESIDE_TEXT } from "../utils/classes";
+import { ICON_BESIDE_TEXT, OVERSHOOT } from "../utils/classes";
 
 const styles = createStyles({
   slots: {
     root: "flex min-w-0 flex-col gap-4 data-[orientation=vertical]:flex-row",
     // More tabs than the screen is wide scroll sideways.
     list: "relative flex max-w-full shrink-0 overflow-x-auto [scrollbar-width:none] data-[orientation=horizontal]:border-b data-[orientation=horizontal]:border-line data-[orientation=vertical]:flex-col data-[orientation=vertical]:border-e data-[orientation=vertical]:border-line",
-    indicator:
-      "absolute bg-(--tone) transition-all duration-200 data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-(--active-tab-left) data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=vertical]:top-(--active-tab-top) data-[orientation=vertical]:end-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 motion-reduce:transition-none",
+    indicator: `absolute bg-(--tone) transition-all ${OVERSHOOT} data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-(--active-tab-left) data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=vertical]:top-(--active-tab-top) data-[orientation=vertical]:end-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 motion-reduce:transition-none`,
   },
   variants: {
     variant: {

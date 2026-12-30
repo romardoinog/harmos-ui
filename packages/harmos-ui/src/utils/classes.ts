@@ -26,6 +26,12 @@ export const PRESS_AREA =
   // `outline-0` moves the focus ring from the title to the box.
   "text-start outline-0 after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-(length:--focus-width) focus-visible:after:outline-offset-2 focus-visible:after:outline-(--focus-color,var(--color-ink))";
 
+/**
+ * The timing of a part that slides to a new place. The curve carries the part about 10% of the
+ * way past its end and back once: a move of 16px → 1.6px. The part sets its own `transition-*`.
+ */
+export const OVERSHOOT = "duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]";
+
 /** The panel of a `Collapsible` of Base UI. It opens to the height of its content. */
 export const COLLAPSIBLE_PANEL =
   "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none";
