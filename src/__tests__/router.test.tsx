@@ -356,7 +356,6 @@ describe("deferred example cards", () => {
 
     expect(html).not.toContain('role="tabpanel"');
     expect(html).not.toContain('role="tablist"');
-    expect(html).not.toContain('aria-label="Preview width"');
 
     expect(buttonDoc.examples.length).toBeGreaterThan(0);
     for (const { file, title, text } of buttonDoc.examples) {

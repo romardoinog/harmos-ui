@@ -1,11 +1,9 @@
 import {
   type CSSProperties,
-  type RefObject,
   Suspense,
   use,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -29,12 +27,6 @@ const BOX_CLASSES = {
 export type ExampleKind = keyof typeof BOX_CLASSES;
 
 type LoadingExample = ReturnType<typeof loadExample>;
-
-/**
- * The widths in pixels that the preview can take beside the full width: a phone and a tablet.
- * The smallest comes first, because `useFittingWidths` keeps the start of the list.
- */
-const PREVIEW_WIDTHS = [390, 768] as const;
 
 /**
  * An example starts to load 1500 pixels before it is in view. A table with a server shows grey rows for
@@ -89,27 +81,6 @@ const ExamplePlaceholder = ({
   return <div className="@container">{box}</div>;
 };
 
-/** Returns the `PREVIEW_WIDTHS` that fit in an element, and follows its size. The first render gets none. */
-function useFittingWidths(ref: RefObject<HTMLElement | null>) {
-  // The state is a count and not the width in pixels, so a resize renders the example again only
-  // when an option appears or disappears.
-  const [count, setCount] = useState(0);
-  // A layout effect measures before the first paint, so the width switch does not appear late.
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (element == null) return;
-    const measure = () => {
-      const available = element.clientWidth;
-      setCount(PREVIEW_WIDTHS.filter((option) => option <= available).length);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return PREVIEW_WIDTHS.slice(0, count);
-}
-
 function RunningExample({
   loadingExample,
   title,
@@ -121,24 +92,11 @@ function RunningExample({
 }) {
   const { Component, code } = use(loadingExample);
   const id = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState("preview");
-  const [chosenWidth, setChosenWidth] = useState<number | null>(null);
-  const widths = useFittingWidths(rootRef);
   const isPreview = tab === "preview";
-  // If the page gets too narrow for the chosen width, the preview is full until there is room again.
-  const width = widths.find((option) => option === chosenWidth) ?? null;
   return (
-    <div ref={rootRef} className="flex flex-col gap-3">
-      <ExampleCardBar
-        id={id}
-        title={title}
-        tab={tab}
-        onTabChange={setTab}
-        widths={widths}
-        width={width}
-        onWidthChange={setChosenWidth}
-      />
+    <div className="flex flex-col gap-3">
+      <ExampleCardBar id={id} title={title} tab={tab} onTabChange={setTab} />
       {/* One child of the gap, so the preview without a height leaves no second gap above the code. */}
       <div>
         <div
@@ -149,10 +107,7 @@ function RunningExample({
           // scroll area would go back to its start.
           className={isPreview ? "" : "invisible h-0 overflow-hidden"}
         >
-          <Paper
-            className="mx-auto max-w-full overflow-hidden"
-            style={{ width: width ?? "100%" }}
-          >
+          <Paper className="overflow-hidden">
             {/* The background of a page, so that a card or a panel in the example stands out. */}
             <div className={`flex gap-4 bg-surface ${BOX_CLASSES[kind]}`}>
               <Component />

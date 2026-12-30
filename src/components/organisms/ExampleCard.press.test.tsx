@@ -6,7 +6,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 import {
   afterEach,
@@ -19,7 +18,7 @@ import {
 } from "vitest";
 
 import { loadExample } from "../../utils/loadExample";
-import ExampleCard from "./ExampleCard";
+import ExampleCard, { type ExampleKind } from "./ExampleCard";
 
 /** happy-dom never reports an element as in view, so a test reports it. */
 class IntersectionObserverStub {
@@ -90,6 +89,7 @@ beforeAll(async () => {
     loadExample("button", "Sizes"),
     loadExample("checkbox", "SelectAll"),
     loadExample("accordion", "Controlled"),
+    loadExample("data-table/list-view", "Cards"),
   ]);
 });
 
@@ -115,13 +115,17 @@ afterEach(() => {
   }
 });
 
-const renderCard = (folder: string, file: string) => {
+const renderCard = (
+  folder: string,
+  file: string,
+  kind: ExampleKind = "component",
+) => {
   render(
     <SnackbarProvider>
       <ExampleCard
         folder={folder}
         example={{ file, title: file, text: "What it shows." }}
-        kind="component"
+        kind={kind}
         height={null}
       />
     </SnackbarProvider>,
@@ -137,23 +141,14 @@ const reportInView = async (isIntersecting: boolean) => {
 };
 
 /** Renders a card and brings it into view. */
-const openCard = async (folder: string, file: string) => {
-  renderCard(folder, file);
+const openCard = async (
+  folder: string,
+  file: string,
+  kind: ExampleKind = "component",
+) => {
+  renderCard(folder, file, kind);
   await reportInView(true);
   await screen.findByRole("tab", { name: "Preview" });
-};
-
-/** Changes the room of the card and reports it to the observer of the card. */
-const resizeRoom = (width: number) => {
-  room = width;
-  act(() => {
-    for (const observer of [...ResizeObserverStub.active]) {
-      const isCard = [...observer.elements].some(
-        (element) => element.querySelector('[role="tablist"]') != null,
-      );
-      if (isCard) observer.report();
-    }
-  });
 };
 
 const pressTab = (name: "Preview" | "Code") => {
@@ -173,26 +168,8 @@ const getPanel = (tabName: "Preview" | "Code"): HTMLElement => {
 const isShown = (panel: HTMLElement) =>
   !panel.hidden && !panel.classList.contains("invisible");
 
-const getPreviewWidth = () => {
-  const frame = getPanel("Preview").firstElementChild;
-  if (!(frame instanceof HTMLElement)) throw new Error("No preview frame");
-  return frame.style.width;
-};
-
 const querySwitch = () =>
   screen.queryByRole("group", { name: "Preview width" });
-
-/** Returns the names of the buttons of the width switch, or only of the pressed ones. */
-const getSwitchNames = (pressed?: boolean) => {
-  const group = screen.getByRole("group", { name: "Preview width" });
-  return within(group)
-    .getAllByRole("button", pressed == null ? {} : { pressed })
-    .map((button) => button.textContent ?? "");
-};
-
-const pressWidth = (name: string) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 
 describe("the tabs of an example", () => {
   it("loads the example only after the observer reports the card in view", async () => {
@@ -263,85 +240,38 @@ describe("the tabs of an example", () => {
   });
 });
 
-describe("the width switch of an example", () => {
+describe("the preview width of an example", () => {
   it.each([
-    [800, ["390 px", "768 px", "Full"]],
-    [768, ["390 px", "768 px", "Full"]],
-    [767, ["390 px", "Full"]],
-    [500, ["390 px", "Full"]],
-    [390, ["390 px", "Full"]],
-  ])("offers the widths that fit in %i px", async (width, names) => {
-    room = width;
+    ["component", "checkbox", "SelectAll"],
+    ["dataTable", "data-table/list-view", "Cards"],
+  ] as const)(
+    "shows Preview and Code with no width choice on a %s example",
+    async (kind, folder, file) => {
+      room = 800;
+
+      await openCard(folder, file, kind);
+
+      expect(screen.getByRole("tab", { name: "Preview" })).toBeDefined();
+      expect(screen.getByRole("tab", { name: "Code" })).toBeDefined();
+      expect(querySwitch()).toBeNull();
+      expect(screen.queryByRole("button", { name: "390 px" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "768 px" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Full" })).toBeNull();
+    },
+  );
+
+  it("shows the preview with no width choice after a switch to Code and back", async () => {
+    room = 800;
 
     await openCard("checkbox", "SelectAll");
-
-    expect(getSwitchNames()).toEqual(names);
-    expect(getSwitchNames(true)).toEqual(["Full"]);
-    expect(getPreviewWidth()).toBe("100%");
-  });
-
-  it.each([389, 300])("does not show in %i px", async (width) => {
-    room = width;
-
-    await openCard("checkbox", "SelectAll");
-
-    expect(querySwitch()).toBeNull();
-    expect(getPreviewWidth()).toBe("100%");
-  });
-});
-
-describe("a press on the width switch of an example", () => {
-  it("gives the preview the pressed width, and the full width again", async () => {
-    await openCard("checkbox", "SelectAll");
-
-    pressWidth("390 px");
-
-    expect(getPreviewWidth()).toBe("390px");
-    expect(getSwitchNames(true)).toEqual(["390 px"]);
-
-    pressWidth("Full");
-
-    expect(getPreviewWidth()).toBe("100%");
-    expect(getSwitchNames(true)).toEqual(["Full"]);
-  });
-
-  it("keeps the width after a second press on the pressed button", async () => {
-    await openCard("checkbox", "SelectAll");
-
-    pressWidth("390 px");
-    pressWidth("390 px");
-
-    expect(getPreviewWidth()).toBe("390px");
-    expect(getSwitchNames(true)).toEqual(["390 px"]);
-  });
-
-  it("does not show with the code, and returns with the chosen width", async () => {
-    await openCard("checkbox", "SelectAll");
-    pressWidth("390 px");
 
     pressTab("Code");
-
-    expect(querySwitch()).toBeNull();
-
     pressTab("Preview");
 
-    expect(getSwitchNames(true)).toEqual(["390 px"]);
-    expect(getPreviewWidth()).toBe("390px");
-  });
-
-  it("makes the preview full while the chosen width does not fit", async () => {
-    await openCard("checkbox", "SelectAll");
-    pressWidth("768 px");
-
-    resizeRoom(500);
-
-    expect(getSwitchNames()).toEqual(["390 px", "Full"]);
-    expect(getSwitchNames(true)).toEqual(["Full"]);
-    expect(getPreviewWidth()).toBe("100%");
-
-    resizeRoom(800);
-
-    expect(getSwitchNames(true)).toEqual(["768 px"]);
-    expect(getPreviewWidth()).toBe("768px");
+    expect(isShown(getPanel("Preview"))).toBe(true);
+    expect(querySwitch()).toBeNull();
+    expect(screen.queryByRole("button", { name: "390 px" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "768 px" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Full" })).toBeNull();
   });
 });
