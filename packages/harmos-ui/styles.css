@@ -5,11 +5,10 @@
  */
 
 /*
- * Tailwind skips node_modules, so these lines name the folders that it must read. An installed
- * package has only `dist`, and the workspace also reads `src`.
+ * Tailwind skips node_modules, so this line names the folder that it must read. An installed
+ * package has only `dist`.
  */
 @source "./dist";
-@source "./src";
 
 /* The components build these names from the `color` prop, so Tailwind cannot read them in the code. */
 @source inline("tone-{primary,secondary,success,warning,error,info,inherit}");
