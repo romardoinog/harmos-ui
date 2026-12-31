@@ -1,12 +1,14 @@
 # Harmos UI data table
 
-The data table of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`. It is private.
+The data table of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
+
+This repository is public. The package is restricted: it is on GitHub Packages and not on npmjs.org. An install needs an invitation from the owner and a GitHub token with the scope `read:packages`.
 
 The documentation is on the documentation site, in the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs).
 
 ## Install it
 
-The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The registry holds a version of this package only after that workflow has run for it. Until then, `bun add` answers 404 for the version. A person needs a GitHub token with the scope `read:packages`, and read access to this repository and to [harmos-ui](https://github.com/romardoinog/harmos-ui).
+The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The registry holds a version of this package only after that workflow has run for it. Until then, `bun add` answers 404 for the version. Both packages are restricted. A person needs an invitation from the owner to each package, and a GitHub token with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -106,3 +108,9 @@ To publish a new version:
 1. Change `version` in `package.json`.
 2. Merge the change.
 3. Start the `Publish` workflow on GitHub. It runs the full check first, and it skips a version that is already published.
+
+## Copyright
+
+Copyright © 2026 Romar George Doinog. All rights reserved.
+
+Romar George Doinog owns this code. The repository is public so that people can read it. It has no licence. Do not copy, change or publish the code without written permission from the owner.
