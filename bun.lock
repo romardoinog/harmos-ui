@@ -5,6 +5,7 @@
     "": {
       "name": "harmos-ui-docs",
       "dependencies": {
+        "@fontsource-variable/google-sans-flex": "^5.3.5",
         "@fontsource-variable/mona-sans": "^5.3.1",
         "@romardoinog/harmos-ui": "0.3.4",
         "@romardoinog/harmos-ui-data-table": "0.8.0",
@@ -107,6 +108,8 @@
     "@floating-ui/react-dom": ["@floating-ui/react-dom@2.1.10", "", { "dependencies": { "@floating-ui/dom": "^1.8.1" }, "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-rbjyfi7cBNlrZQ1lV1v1WDz3U8C9licdR8uN0f2c3k3Oe7ows+ZEX8wXeMAeJDPaum007laTEP2P3KesMNOd3Q=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
+
+    "@fontsource-variable/google-sans-flex": ["@fontsource-variable/google-sans-flex@5.3.5", "", {}, "sha512-M+OUgwQEUT/v24G9hBqaBH0VmGjCiKZA7ecv3lMoaVXf4QXk7fjoIPmkIdWyascy/mGNCGeyAm7zqoPdzcxPIg=="],
 
     "@fontsource-variable/mona-sans": ["@fontsource-variable/mona-sans@5.3.1", "", {}, "sha512-pPgji4uOmY32JI9zfn8C0mo/l6M0BohPoUkBzE7ZjrkEogAOYzNEBTCBNOnz7Jk2I+qtypDtuYIID+AQ34H87Q=="],
 

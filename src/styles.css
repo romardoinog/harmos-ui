@@ -4,9 +4,30 @@
 @import "@romardoinog/harmos-ui/baseline.css";
 @import "@romardoinog/harmos-ui-data-table/styles.css";
 
+/* The font of the headings, with fully round stroke ends. */
+@font-face {
+  font-family: "Google Sans Flex Round";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  font-variation-settings: "ROND" 100;
+  src: url("@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-rond-normal.woff2")
+    format("woff2");
+}
+
+/* `--font-heading` is a style setting of HARMOS UI: each heading and each title of a component reads it. */
+@theme {
+  --font-heading:
+    "Google Sans Flex Round", "Mona Sans Variable", system-ui, sans-serif;
+}
+
 /* The colours of code. Each one is a colour of the theme, so dark mode needs no second set. */
 @layer base {
   :root {
+    /* For a browser that does not read this setting in `@font-face`. Only the heading font has
+       this axis, so the text font and the code font ignore it. */
+    font-variation-settings: "ROND" 100;
+
     --code-keyword: var(--color-accent);
     --code-string: var(--color-pass);
     /* The plain `--color-review` has 4.43:1 on the code panel in light mode.

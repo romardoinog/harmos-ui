@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import font from "@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url";
+import headingFont from "@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-rond-normal.woff2?url";
+import textFont from "@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import RootNotFoundView from "../components/templates/RootNotFoundView";
@@ -32,15 +33,16 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: styles },
-      // The browser finds the font only after it has read the styles. This line loads both at once,
-      // so the text does not change its font and its width after the first paint.
-      {
+      // The browser finds a font only after it has read the styles. These lines load the two fonts
+      // of the first screen with the styles, so no text changes its font and its width after the
+      // first paint.
+      ...[headingFont, textFont].map((href) => ({
         rel: "preload",
         as: "font",
         type: "font/woff2",
-        href: font,
-        crossOrigin: "anonymous",
-      },
+        href,
+        crossOrigin: "anonymous" as const,
+      })),
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
     ],
     scripts: [{ children: MODE_SCRIPT }],

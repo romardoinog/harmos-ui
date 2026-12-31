@@ -15,6 +15,7 @@
     "check": "bun run api && bun run typecheck && bun run lint && bun run test && bun run pages"
   },
   "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@romardoinog/harmos-ui": "0.3.4",
     "@romardoinog/harmos-ui-data-table": "0.8.0",
