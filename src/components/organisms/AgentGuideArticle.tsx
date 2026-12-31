@@ -39,19 +39,15 @@ export default function AgentGuideArticle({
           If an agent does not have the package, it can read these files:
         </Typography>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {[
-            { name: "AGENTS.md", title: toTitleCase("Agent guide") },
-            ...files.map((file) => ({
-              ...file,
-              title: toTitleCase(file.title),
-            })),
-          ].map((file) => (
-            <li key={file.name}>
-              <TextLink underline="always" href={`${folder}/${file.name}`}>
-                {file.title} as Markdown
-              </TextLink>
-            </li>
-          ))}
+          {[{ name: "AGENTS.md", title: "Agent guide" }, ...files].map(
+            (file) => (
+              <li key={file.name}>
+                <TextLink underline="always" href={`${folder}/${file.name}`}>
+                  {toTitleCase(file.title)} as Markdown
+                </TextLink>
+              </li>
+            ),
+          )}
         </ul>
         <hr className="my-4 border-line" />
         <GuideText text={text} folder={folder} />
