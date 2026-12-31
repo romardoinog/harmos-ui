@@ -16,7 +16,7 @@ Each of the three folders `packages/harmos-ui`, `packages/harmos-ui-data-table` 
 
 ## Install the packages in an app
 
-The packages are in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have them. The install needs a GitHub token with the scope `read:packages`.
+The packages are in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have them. The install needs a GitHub personal access token (classic) with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -49,9 +49,9 @@ Run every command in the root folder.
 |---|---|
 | `bun run check` | Runs every step below, in this order: `build`, `api`, `typecheck`, `examples`, `lint`, `skill:stale`, `skill:check`, `size`, `test`, `pages`. No check runs on GitHub, so run this command locally before each merge |
 | `bun run build` | Writes `dist` of both packages: one JavaScript file and one type file per source file. Run it again after a change to a package |
-| `bun run api` | Writes the API data of the site from the built packages |
+| `bun run api` | Writes the API data of the site from the built packages, the data of each page, the agent guides and the Markdown files of the pages |
 | `bun run typecheck` | Type-checks both packages and the site |
-| `bun run examples` | Type-checks the code of `AGENTS.md` and `EXAMPLES.md` of both packages against their source |
+| `bun run examples` | Type-checks the code of `AGENTS.md` and `EXAMPLES.md` of both packages, and of `CUSTOMIZING.md` of `harmos-ui`, against their source |
 | `bun run lint` | Checks the format, the imports and the lint rules of all code. `bun run format` corrects what it can |
 | `bun run skill:stale`, `bun run skill:check` | Check the skill. See [The skill for AI agents](#the-skill-for-ai-agents) |
 | `bun run size` | Bundles one import from each built package and fails if a bundle is over its byte limit |
@@ -113,17 +113,22 @@ claude plugin install harmos-ui@harmos-ui-skill
 | File | Content |
 |---|---|
 | `skills/harmos-ui/SKILL.md` | The default look, the install, the main rule, and where to read next. Written by hand |
-| `skills/harmos-ui/references/` | Every component, every data table feature, the theme, and complete examples. Written by `bun run skill:build` |
+| `skills/harmos-ui/references/` | Every component, every data table feature, the server contract of the data table, the theme, and complete examples. Written by `bun run skill:build` |
 | `skills/harmos-ui/.claude-plugin/plugin.json` | The name and the version of the plugin |
 | `.claude-plugin/marketplace.json` | The list of plugins of this repository. Claude Code reads it to find the plugin |
 
 ### Rebuild it
 
-`bun run skill:build` writes `references/` from three sources: the component pages and the data table pages in `docs/src/content`, the example `docs/src/examples/dialog/WithForm.tsx`, and the files `EXAMPLES.md` and `CUSTOMIZING.md` of the two packages.
+`bun run skill:build` writes `references/` from four sources:
+
+- The component pages and the data table pages in `docs/src/content`.
+- The text of the data source page, `docs/src/content/data-table/data-source.md`.
+- The example `docs/src/examples/dialog/WithForm.tsx`.
+- `EXAMPLES.md` of both packages, and `CUSTOMIZING.md` of `harmos-ui`.
 
 | Command | What it does |
 |---|---|
-| `bun run skill:build` | Writes `references/` again. Run it after a change to `EXAMPLES.md` or `CUSTOMIZING.md` of a package, and after a change to the title, the summary, the group or the `api` of a page of the site |
+| `bun run skill:build` | Writes `references/` again. Run it after a change to one of these: `EXAMPLES.md` or `CUSTOMIZING.md` of a package, `data-source.md`, `WithForm.tsx`, or the title, the summary, the group or the `api` of a page of the site |
 | `bun run skill:stale` | Writes nothing. It fails if a file in `references/` differs from the file that `bun run skill:build` writes |
 | `bun run skill:check` | Compares `SKILL.md` with the two packages. It fails if a link, a file, an import path, an export or a prop does not exist, or if a code sample does not compile. In `references/`, it checks each link, each import path and each complete code sample |
 

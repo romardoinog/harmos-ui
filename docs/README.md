@@ -16,7 +16,7 @@ The paths on this page start in the folder `docs`. Run these commands in the roo
 |---|---|
 | `bun run dev` | Writes the API data and starts the site |
 | `bun run api` | Writes only the API data, the data of each page, the agent guides and the Markdown files of the pages |
-| `bun run pages` | `vite build`, then `404.html`, then a check that every page has its HTML file and its Markdown file, and that `404.html` exists. It writes the site into `dist/client` |
+| `bun run pages` | `vite build`, then `404.html`, then a check that every page has its HTML file and its Markdown file, and that `404.html` exists. It writes the site into `dist/client`. Run `bun run api` first, because the build reads `src/generated` |
 | `bun run preview` | Serves `dist/client` at `http://localhost:4350` as a static host does |
 
 `bun run check` in the root folder runs every check of the repository. The [README of the repository](../README.md) lists its steps.
@@ -25,7 +25,7 @@ The paths on this page start in the folder `docs`. Run these commands in the roo
 
 | Folder | Content |
 |---|---|
-| `src/routes` | One file per address. A file names the address, the page component and the loader of its data, and holds no other code. The router plugin writes `src/routeTree.gen.ts` from these files. Commit it. |
+| `src/routes` | One file per address. A file names the address, the page component and the loader of its data, and holds no other code. Two files hold more: `__root.tsx` has the HTML document and its `head`, and `_docs/components.$slug.tsx` has the redirect of the old data table address. The router plugin writes `src/routeTree.gen.ts` from these files. Commit it. |
 | `src/components` | The components of the site. `templates` holds one component per kind of page. |
 | `src/content/guides` | One Markdown file per guide |
 | `src/content/components` | One file per component page: its title, its summary and its list of examples |
@@ -34,7 +34,7 @@ The paths on this page start in the folder `docs`. Run these commands in the roo
 | `src/content/exampleHeights.json` | The height of each example, for the box that stands in its place until it loads. See [The height of an example](#the-height-of-an-example). |
 | `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the built packages, so git ignores them. `src/generated/pages` holds one file per page with only the API and the example heights of that page, `pageList.ts` the list of the pages for the menu, and `searchEntries.ts` what the search finds. |
 | `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `scripts/buildReferences.ts` loads every `.ts` file there as a page. |
-| `<file>.press.test.tsx` | A test that presses. Its first line, `// @vitest-environment happy-dom`, gives it a page to press on. Every other test runs without a browser, as the build does. happy-dom has no layout, so check a size or a position in a real browser. |
+| `<file>.press.test.tsx` | A test that presses. Its first line, `// @vitest-environment happy-dom`, gives it a page to press on. A test without that line runs without a browser, as the build does. happy-dom has no layout, so check a size or a position in a real browser. |
 | `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 | `scripts` | The scripts behind the commands. `buildReferences.ts` and `checkSkill.ts` write and check the skill in `../skills/harmos-ui`. The README of the repository describes the skill. |
 
