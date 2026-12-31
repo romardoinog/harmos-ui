@@ -120,7 +120,7 @@ describe("a list of props", () => {
       "the page of its group",
       "history.undo",
       "/data-table/undo-redo",
-      "Undo and redo",
+      "Undo and Redo",
     ],
     [
       "its own page before the one of its group",

@@ -15,7 +15,7 @@ const DATA_TABLE_OVERVIEW: SearchResult = {
   kind: "overview",
   slug: "data-table",
   hash: null,
-  title: "Data table",
+  title: "Data Table",
   summary: "A running table, every feature and the install.",
 };
 
