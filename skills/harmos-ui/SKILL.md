@@ -42,7 +42,7 @@ Then copy the closest example and change its content:
 
 - [Examples of screens](references/examples.md): a form with errors, a list with details, a confirmation before a delete, and a row of settings
 - [A form in a dialog](references/dialog-form.md): the form goes inside `DialogContent`. A form around all parts of the dialog stops the scroll of a long form
-- [Examples of tables](references/data-table-examples.md): a list with actions, rows from a server, editing, and groups with totals
+- [Examples of tables](references/data-table-examples.md): a list with actions, filters above the table, rows from a server, editing, and groups with totals
 
 ## Install
 
