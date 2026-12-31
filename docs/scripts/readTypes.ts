@@ -79,11 +79,9 @@ function toOneLine(typeCode: string): string {
 
 /** Whether every declaration of a member has the same code. The comment above it does not count. */
 function haveOneCode(declarations: ReadonlyArray<ts.Declaration>): boolean {
-  const code = declarations[0]?.getText() ?? null;
-  for (let i = 1, len = declarations.length; i < len; i++) {
-    if (declarations[i]?.getText() !== code) return false;
-  }
-  return true;
+  const codes = new Set<string>();
+  for (const declaration of declarations) codes.add(declaration.getText());
+  return codes.size <= 1;
 }
 
 /**
