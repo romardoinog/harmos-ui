@@ -1,6 +1,6 @@
-# Harmos UI data table
+# HARMOS UI data table
 
-The data table of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
+The data table of HARMOS UI. The package is `@romardoinog/harmos-ui-data-table`.
 
 Its code is in the folder `packages/harmos-ui-data-table` of the repository [harmos-ui](https://github.com/romardoinog/harmos-ui). The documentation site is in the folder [`docs`](https://github.com/romardoinog/harmos-ui/tree/main/docs) of the same repository.
 
@@ -24,7 +24,7 @@ The package is in GitHub Packages, the npm registry of GitHub. Its base, `@romar
 
 ### Add the styles
 
-Import the styles after the ones of Harmos UI.
+Import the styles after the ones of HARMOS UI.
 
 ```css
 @import "tailwindcss";

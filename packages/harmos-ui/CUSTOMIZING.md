@@ -1,6 +1,6 @@
-# Customizing Harmos UI
+# Customizing HARMOS UI
 
-An app changes the look of Harmos UI from the outside. It never edits a component file.
+An app changes the look of HARMOS UI from the outside. It never edits a component file.
 
 | Goal | Where | Section |
 |---|---|---|

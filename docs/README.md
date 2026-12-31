@@ -1,6 +1,6 @@
-# Harmos UI documentation site
+# HARMOS UI documentation site
 
-The site shows how to use the Harmos UI components and the data table: guides, live examples with their code, and the API. It uses `@romardoinog/harmos-ui` and `@romardoinog/harmos-ui-data-table` from the folder `packages` of this repository, through the bun workspace.
+The site shows how to use the HARMOS UI components and the data table: guides, live examples with their code, and the API. It uses `@romardoinog/harmos-ui` and `@romardoinog/harmos-ui-data-table` from the folder `packages` of this repository, through the bun workspace.
 
 The site is a TanStack Start app. The build writes one HTML file per page, so a static host serves it and no server runs.
 

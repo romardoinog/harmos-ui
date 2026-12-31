@@ -3,7 +3,7 @@ import Button, { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 
 import { useToolbarItem } from "./toolbar-context";
 
-/** The props of `ToolbarButton`: the props of the Harmos UI `Button`. */
+/** The props of `ToolbarButton`: the props of the HARMOS UI `Button`. */
 export type ToolbarButtonProps = ButtonProps;
 
 /** Puts the focus outline on the edge of the button, because the buttons stand close together. */

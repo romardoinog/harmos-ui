@@ -1,4 +1,4 @@
-# Harmos UI
+# HARMOS UI
 
 A design system for React, built on Base UI and Tailwind CSS. Its components work in the browser of a phone and of a computer.
 
@@ -64,9 +64,9 @@ Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.
 
 ## Icons
 
-Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`. Harmos UI brings no full icon set: `@romardoinog/harmos-ui/icons` holds only the icons that its components draw themselves.
+Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`. HARMOS UI brings no full icon set: `@romardoinog/harmos-ui/icons` holds only the icons that its components draw themselves.
 
-## Work on Harmos UI
+## Work on HARMOS UI
 
 Run `bun install` in the root folder of the repository. It installs the workspace. `bun run check` in the root folder runs every check of the repository, and the [README of the repository](https://github.com/romardoinog/harmos-ui#readme) lists its steps. Run these commands in this folder:
 

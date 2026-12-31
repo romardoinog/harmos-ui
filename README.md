@@ -1,4 +1,4 @@
-# Harmos UI
+# HARMOS UI
 
 A design system for React, built on Base UI and Tailwind CSS. This repository holds its two packages, its documentation site, and the skill that teaches an AI agent to use it.
 
@@ -82,7 +82,7 @@ The workflow runs `bun run check` first. It fails on a version that the registry
 
 ## The skill for AI agents
 
-`skills/harmos-ui` holds a skill that teaches an AI agent to install Harmos UI, pick its components and write screens with it. The agent can read it before the app has the packages. After the install, the skill sends the agent to the guide inside the installed package.
+`skills/harmos-ui` holds a skill that teaches an AI agent to install HARMOS UI, pick its components and write screens with it. The agent can read it before the app has the packages. After the install, the skill sends the agent to the guide inside the installed package.
 
 ### Install it
 

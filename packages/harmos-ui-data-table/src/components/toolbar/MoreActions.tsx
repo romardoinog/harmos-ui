@@ -69,7 +69,7 @@ const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
   const action = target.closest(ACTION);
   // React also sends the clicks in a dialog of the app, which stands elsewhere in the page.
   if (action == null || action.parentElement !== currentTarget) return false;
-  // A loading button of Harmos UI keeps the focus, so a key still sends its click.
+  // A loading button of HARMOS UI keeps the focus, so a key still sends its click.
   if (action.matches(":disabled, [aria-disabled=true]")) return false;
   return currentTarget.querySelector(KEEPS_OPEN) == null;
 };
