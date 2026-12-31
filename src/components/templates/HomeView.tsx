@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { SKILL_COMMAND } from "../../constants/agentLines";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
+import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import { toTitleCase } from "../../utils/toTitleCase";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
@@ -94,11 +95,8 @@ const AgentSection = () => (
 export default function HomeView() {
   return (
     <main
-      // The skip link in `SiteLayout` leads to this id.
-      id="content"
-      // Without it, the element takes no focus, and the skip link would only scroll.
-      tabIndex={-1}
-      className="mx-auto flex w-full max-w-7xl scroll-mt-16 flex-col gap-24 px-4 pt-14 pb-24 focus-visible:outline-none sm:px-8 sm:pt-20"
+      {...SKIP_TARGET}
+      className={`mx-auto flex w-full max-w-7xl flex-col gap-24 px-4 pt-14 pb-24 sm:px-8 sm:pt-20 ${SKIP_TARGET_CLASS}`}
     >
       <title>HARMOS UI</title>
       <meta name="description" content={DESCRIPTION} />

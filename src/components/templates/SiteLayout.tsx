@@ -6,6 +6,7 @@ import {
 import { Outlet } from "@tanstack/react-router";
 
 import { SITE_THEME } from "../../constants/siteTheme";
+import { SKIP_TARGET } from "../../constants/skipTarget";
 import SiteHeader from "../organisms/SiteHeader";
 
 /** The frame of every page: the theme of the site, the skip link and the app bar. */
@@ -16,7 +17,7 @@ export default function SiteLayout() {
         <Button
           variant="contained"
           // A plain link and not the one of the router, because the browser then moves the focus to the target.
-          href="#content"
+          href={`#${SKIP_TARGET.id}`}
           // `not-sr-only` also resets the position and the padding, so both come back on focus.
           // The app bar has `z-30`.
           className="sr-only fixed start-4 top-3 z-40 focus-visible:not-sr-only focus-visible:fixed focus-visible:px-4 focus-visible:py-1.5"

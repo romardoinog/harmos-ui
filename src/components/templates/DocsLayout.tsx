@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useRouter } from "@tanstack/react-router";
 
+import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import useNavGroups from "../../hooks/useNavGroups";
 import { showActiveEntry } from "../../utils/showActiveEntry";
 import NavMenu from "../organisms/NavMenu";
@@ -31,11 +32,8 @@ export default function DocsLayout() {
         <NavMenu {...navGroups} />
       </aside>
       <main
-        // The skip link in `SiteLayout` leads to this id.
-        id="content"
-        // Without it, the element takes no focus, and the skip link would only scroll.
-        tabIndex={-1}
-        className="min-w-0 flex-1 scroll-mt-16 px-4 py-8 focus-visible:outline-none sm:px-8 lg:px-12 lg:py-10"
+        {...SKIP_TARGET}
+        className={`min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 ${SKIP_TARGET_CLASS}`}
       >
         <Outlet />
       </main>
