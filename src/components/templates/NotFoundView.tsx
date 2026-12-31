@@ -8,7 +8,7 @@ export default function NotFoundView() {
   return (
     // The height is the one of the screen below the app bar. In the frame of a docs page, `main` takes 5rem of it.
     <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col items-center justify-center gap-4 px-4 py-10 text-center in-[main]:min-h-[calc(100dvh-9rem)] in-[main]:p-0">
-      <title>Page not found | Harmos UI</title>
+      <title>Page not found | HARMOS UI</title>
       <BrokenLogo className="w-full max-w-96" />
       <Typography variant="overline" color="primary">
         Error 404

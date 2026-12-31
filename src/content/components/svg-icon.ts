@@ -6,7 +6,7 @@ export default {
   aliases: ["SVG icon"],
   group: "Data display",
   summary:
-    "`SvgIcon` uses the path of your own icon to make a component with a size and a colour. Harmos UI has no icon set. For common icons, use a library, for example `lucide-react`.",
+    "`SvgIcon` uses the path of your own icon to make a component with a size and a colour. HARMOS UI has no icon set. For common icons, use a library, for example `lucide-react`.",
   api: ["SvgIcon"],
   examples: [
     {

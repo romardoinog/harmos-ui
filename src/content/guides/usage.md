@@ -63,14 +63,14 @@ On most components, `onChange` receives the event first and the new value second
 
 ## Icons
 
-Harmos UI has no icon set of its own. Pass an icon to any component that takes one. Use the icons of one set on a screen, because each set has its own line and size. A button that shows only an icon needs an `aria-label`, so that a screen reader can name it.
+HARMOS UI has no icon set of its own. Pass an icon to any component that takes one. Use the icons of one set on a screen, because each set has its own line and size. A button that shows only an icon needs an `aria-label`, so that a screen reader can name it.
 
 | Icon set                                         | Use it for                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------------- |
 | [Generative Icons](https://generativeicons.com/) | The default. Animated icons that play when a pointer enters them          |
 | [Lucide](https://lucide.dev/icons/)              | Simple icons without motion, or a name that the default set does not have |
 
-Both draw lines with round ends and round corners, which match the corners of Harmos UI. Both are free: the first has the MIT License and the second has the ISC License.
+Both draw lines with round ends and round corners, which match the corners of HARMOS UI. Both are free: the first has the MIT License and the second has the ISC License.
 
 ### Generative Icons
 

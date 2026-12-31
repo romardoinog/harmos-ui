@@ -325,6 +325,21 @@ describe("getMarkdownPages", () => {
     expect(matches).toEqual([]);
   });
 
+  it("does not name Harmos UI in any Markdown page except the agent guides, or in public/llms.txt", () => {
+    const oldBrand = /Harmos\s+UI/;
+    const skipped = new Set([
+      "/guides/agent-guide.md",
+      "/data-table/agent-guide.md",
+    ]);
+    const matches = pages
+      .filter(({ path, text }) => !skipped.has(path) && oldBrand.test(text))
+      .map(({ path }) => path);
+    const llmsText = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
+    if (oldBrand.test(llmsText)) matches.push("public/llms.txt");
+
+    expect(matches).toEqual([]);
+  });
+
   it("starts the generated Markdown of /components/fab with # Fab", () => {
     const text = pagesByPath.get("/components/fab.md")?.text;
 

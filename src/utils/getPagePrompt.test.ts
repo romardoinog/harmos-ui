@@ -7,7 +7,7 @@ describe("getPagePrompt", () => {
     const markdown = "# Button\n\nA button starts an action.\n";
 
     expect(getPagePrompt("Button", markdown)).toBe(
-      'Here is the page "Button" of the Harmos UI documentation. Read it, and use it to answer my questions and to write code.\n\n# Button\n\nA button starts an action.\n',
+      'Here is the page "Button" of the HARMOS UI documentation. Read it, and use it to answer my questions and to write code.\n\n# Button\n\nA button starts an action.\n',
     );
   });
 
@@ -15,7 +15,7 @@ describe("getPagePrompt", () => {
     const markdown = "# Heading\n";
 
     expect(getPagePrompt('The "Button" page', markdown)).toBe(
-      'Here is the page "The "Button" page" of the Harmos UI documentation. Read it, and use it to answer my questions and to write code.\n\n# Heading\n',
+      'Here is the page "The "Button" page" of the HARMOS UI documentation. Read it, and use it to answer my questions and to write code.\n\n# Heading\n',
     );
   });
 });

@@ -7,7 +7,7 @@ describe("the view of a page that failed", () => {
   const html = renderToString(<ErrorView />);
 
   it("has its own title and a first level heading", () => {
-    expect(html).toContain("<title>Page not loaded | Harmos UI</title>");
+    expect(html).toContain("<title>Page not loaded | HARMOS UI</title>");
     expect(html).toMatch(/<h1\b[^>]*>This page did not load<\/h1>/);
   });
 

@@ -11,7 +11,7 @@ import SiteIndex from "../organisms/SiteIndex";
 
 /** The text for a search engine. */
 const DESCRIPTION =
-  "The documentation of Harmos UI, a design system for React, built on Base UI and Tailwind CSS.";
+  "The documentation of HARMOS UI, a design system for React, built on Base UI and Tailwind CSS.";
 
 function Section({
   title,
@@ -48,7 +48,7 @@ const Intro = () => (
     </Typography>
     <div className="flex flex-col items-start gap-6">
       <Typography color="muted">
-        Harmos UI is a design system for React, built on Base UI and Tailwind
+        HARMOS UI is a design system for React, built on Base UI and Tailwind
         CSS. The components and the theme hold the class names, so your screens
         stay short and a new look is a small edit.
       </Typography>
@@ -58,7 +58,7 @@ const Intro = () => (
           size="large"
           render={<Link to="/guides/$slug" params={{ slug: "installation" }} />}
         >
-          Install Harmos UI
+          Install HARMOS UI
         </Button>
         <Button
           variant="outlined"
@@ -72,11 +72,11 @@ const Intro = () => (
   </header>
 );
 
-/** The home page: what Harmos UI is, components in use, and the way into both packages. */
+/** The home page: what HARMOS UI is, components in use, and the way into both packages. */
 export default function HomeView() {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-24 px-4 pt-14 pb-24 sm:px-8 sm:pt-20">
-      <title>Harmos UI</title>
+      <title>HARMOS UI</title>
       <meta name="description" content={DESCRIPTION} />
       <div className="flex flex-col gap-12">
         <Intro />
@@ -112,7 +112,7 @@ export default function HomeView() {
       </Section>
       <Section
         title="Ready for AI agents"
-        text="One skill teaches Claude Code, Codex and Antigravity what Harmos UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
+        text="One skill teaches Claude Code, Codex and Antigravity what HARMOS UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
         action={
           <Button
             variant="outlined"

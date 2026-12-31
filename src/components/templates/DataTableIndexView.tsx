@@ -25,7 +25,7 @@ export default function DataTableIndexView() {
     <div className="mx-auto flex max-w-5xl flex-col gap-14">
       <PageHead
         title="Data table"
-        description="A React table for a lot of data. A person can sort, filter, group, edit and export the rows. It uses the components and the theme of Harmos UI."
+        description="A React table for a lot of data. A person can sort, filter, group, edit and export the rows. It uses the components and the theme of HARMOS UI."
       />
       <header className="flex flex-col items-start gap-4">
         <Typography variant="h3" render={<h1 />}>
@@ -35,7 +35,7 @@ export default function DataTableIndexView() {
           A table for a lot of data. A person can sort, filter, group, edit and
           export the rows. It is its own package,
           @romardoinog/harmos-ui-data-table, and it uses the components and the
-          theme of Harmos UI.
+          theme of HARMOS UI.
         </Typography>
         <div className="flex flex-wrap gap-3">
           <Button variant="contained" render={renderPageLink("start")}>
@@ -73,7 +73,7 @@ export default function DataTableIndexView() {
           >
             Installation
           </TextLink>
-          . Then import the styles of the data table after the styles of Harmos
+          . Then import the styles of the data table after the styles of HARMOS
           UI.
         </Typography>
         <CodeBlock code={STYLES_CODE} language="css" />

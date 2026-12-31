@@ -1,4 +1,4 @@
-Write your own component if Harmos UI lacks a part, or if a part must look entirely different. For a smaller change, read [Pick the smallest change](/guides/theme#pick-the-smallest-change) first.
+Write your own component if HARMOS UI lacks a part, or if a part must look entirely different. For a smaller change, read [Pick the smallest change](/guides/theme#pick-the-smallest-change) first.
 
 A component of your app can use the same system. Its class names are in one file, so your screens stay short. The theme can then change it by its name, like a `Button`.
 

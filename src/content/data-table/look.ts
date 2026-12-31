@@ -6,7 +6,7 @@ export default {
   group: "Customization",
   order: 1,
   summary:
-    "Change the look of the table with Tailwind classes: for one part, for some rows or cells, or for every table in the theme. Your classes have priority over the Harmos UI classes.",
+    "Change the look of the table with Tailwind classes: for one part, for some rows or cells, or for every table in the theme. Your classes have priority over the HARMOS UI classes.",
   api: ["DataTable"],
   props: [
     "className",
@@ -51,7 +51,7 @@ export default {
     {
       file: "ThemeLook",
       title: "One look for every table",
-      text: "Put `defaultProps`, `classes` and `variants` into the theme under `DataTable`. A variant adds its classes only if its props match. It can match each prop that is a text, a number or a boolean. `layout` is `table` or `cards`, whichever shows. The style settings of Harmos UI, such as `--color-edge`, `--cell-padding` and `--focus-width`, change the table without a class.",
+      text: "Put `defaultProps`, `classes` and `variants` into the theme under `DataTable`. A variant adds its classes only if its props match. It can match each prop that is a text, a number or a boolean. `layout` is `table` or `cards`, whichever shows. The style settings of HARMOS UI, such as `--color-edge`, `--cell-padding` and `--focus-width`, change the table without a class.",
     },
     {
       file: "LightAndDark",

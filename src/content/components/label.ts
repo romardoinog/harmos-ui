@@ -16,7 +16,7 @@ export default {
     {
       file: "OwnControl",
       title: "Required",
-      text: "`Label` also names a control that is not a part of Harmos UI, here a file input. `required` adds a star to the label. Also set `required` on the control, because a screen reader reads it there.",
+      text: "`Label` also names a control that is not a part of HARMOS UI, here a file input. `required` adds a star to the label. Also set `required` on the control, because a screen reader reads it there.",
     },
   ],
 } satisfies ComponentDoc;

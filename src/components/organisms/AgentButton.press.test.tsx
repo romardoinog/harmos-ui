@@ -23,7 +23,7 @@ const MARKDOWN = "# A page\n\nIts text.";
 
 /** The prompt of a page with this title and the text of `MARKDOWN`. */
 const getExpectedPrompt = (title: string) =>
-  `Here is the page "${title}" of the Harmos UI documentation. Read it, and use it to answer my questions and to write code.\n\n${MARKDOWN}`;
+  `Here is the page "${title}" of the HARMOS UI documentation. Read it, and use it to answer my questions and to write code.\n\n${MARKDOWN}`;
 
 interface HappyDomSettings {
   disableCSSFileLoading: boolean;

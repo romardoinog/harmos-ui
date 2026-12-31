@@ -1,4 +1,4 @@
-An agent learns Harmos UI in two steps. The skill gives it the look, the list of components and the install, before the app has the packages. After the install, the guide inside each package gives it the details of that version.
+An agent learns HARMOS UI in two steps. The skill gives it the look, the list of components and the install, before the app has the packages. After the install, the guide inside each package gives it the details of that version.
 
 ## Install the skill
 

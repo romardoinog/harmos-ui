@@ -135,7 +135,7 @@ function isPageBroken(html: string): boolean {
   return (
     !html.includes("<h1") ||
     html.includes("This page does not exist") ||
-    html.includes("Page not found | Harmos UI")
+    html.includes("Page not found | HARMOS UI")
   );
 }
 
@@ -178,7 +178,7 @@ describe("the pages of the site", () => {
       const html = await renderPage(path);
 
       expect(html).toContain("This page does not exist");
-      expect(html).toContain("Page not found | Harmos UI");
+      expect(html).toContain("Page not found | HARMOS UI");
     },
   );
 
@@ -207,7 +207,7 @@ describe("the pages of the site", () => {
     const html = await renderPage("/guides/from-material-ui");
 
     expect(html).toContain("This page does not exist");
-    expect(html).toContain("Page not found | Harmos UI");
+    expect(html).toContain("Page not found | HARMOS UI");
   });
 
   it.each([
@@ -255,19 +255,19 @@ describe("the pages of the site", () => {
   });
 
   it.each([
-    ["/", "<title>Harmos UI</title>"],
-    ["/components", "<title>Components | Harmos UI</title>"],
-    ["/data-table", "<title>Data table | Harmos UI</title>"],
-    ["/components/button", "<title>Button | Harmos UI</title>"],
-    ["/guides/theme", "<title>Theme | Harmos UI</title>"],
-    ["/guides/agent-guide", "<title>Agent guide | Harmos UI</title>"],
+    ["/", "<title>HARMOS UI</title>"],
+    ["/components", "<title>Components | HARMOS UI</title>"],
+    ["/data-table", "<title>Data table | HARMOS UI</title>"],
+    ["/components/button", "<title>Button | HARMOS UI</title>"],
+    ["/guides/theme", "<title>Theme | HARMOS UI</title>"],
+    ["/guides/agent-guide", "<title>Agent guide | HARMOS UI</title>"],
     [
       "/data-table/formulas",
-      "<title>Formulas | Data table | Harmos UI</title>",
+      "<title>Formulas | Data table | HARMOS UI</title>",
     ],
     [
       "/data-table/overlays",
-      "<title>Overlays | Data table | Harmos UI</title>",
+      "<title>Overlays | Data table | HARMOS UI</title>",
     ],
   ])("each kind of page has its title: %s", async (path, title) => {
     const html = await renderPage(path);

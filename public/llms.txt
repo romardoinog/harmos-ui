@@ -1,6 +1,6 @@
-# Harmos UI
+# HARMOS UI
 
-> Harmos UI is a design system that any AI agent can understand and use. It has React components, styled with Tailwind CSS, and a data table. The theme owns the look, and a screen only picks components and props.
+> HARMOS UI is a design system that any AI agent can understand and use. It has React components, styled with Tailwind CSS, and a data table. The theme owns the look, and a screen only picks components and props.
 
 Read the agent guide of a package before you write a screen with it. In an app, read the copy inside `node_modules`, because it belongs to the installed version. The type files in `./dist` that the guides name are only in the installed package, not on this site.
 

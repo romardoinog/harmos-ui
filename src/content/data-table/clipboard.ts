@@ -6,7 +6,7 @@ export default {
   group: "Selection",
   order: 3,
   summary:
-    "With Ctrl or Cmd and C, a person copies cells or rows. With Ctrl or Cmd and V, the person pastes them into `editable` columns. The text has the format of a spreadsheet, so a person can copy between Harmos UI and Excel or Google Sheets.",
+    "With Ctrl or Cmd and C, a person copies cells or rows. With Ctrl or Cmd and V, the person pastes them into `editable` columns. The text has the format of a spreadsheet, so a person can copy between HARMOS UI and Excel or Google Sheets.",
   api: ["DataTable"],
   props: [
     "onClipboardCopy",

@@ -41,7 +41,7 @@ export default {
     {
       file: "CustomVariant",
       title: "Your own variant",
-      text: "`dashed` is not a part of Harmos UI. The theme of this site adds it. The guide New variants and colours shows the procedure.",
+      text: "`dashed` is not a part of HARMOS UI. The theme of this site adds it. The guide New variants and colours shows the procedure.",
     },
   ],
 } satisfies ComponentDoc;

@@ -10,7 +10,7 @@ export default function ComponentsIndexView() {
     <div className="mx-auto flex max-w-5xl flex-col gap-10">
       <PageHead
         title="Components"
-        description="Every component of Harmos UI and every page of its data table, by group, with live examples, their code and the API."
+        description="Every component of HARMOS UI and every page of its data table, by group, with live examples, their code and the API."
       />
       <header className="flex flex-col gap-3">
         <Typography variant="h3" render={<h1 />}>

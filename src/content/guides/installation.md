@@ -1,4 +1,4 @@
-Harmos UI has two packages. Each package has its own repository and its own versions. An app needs React 19 and Tailwind CSS 4.1 or later. The data table needs React 19.3.1 or later. If your app does not have Tailwind, [install it](https://tailwindcss.com/docs/installation) first.
+HARMOS UI has two packages. Each package has its own repository and its own versions. An app needs React 19 and Tailwind CSS 4.1 or later. The data table needs React 19.3.1 or later. If your app does not have Tailwind, [install it](https://tailwindcss.com/docs/installation) first.
 
 | Package                             | Content                       |
 | ----------------------------------- | ----------------------------- |

@@ -97,7 +97,7 @@ describe("the head of each page", () => {
     const wrong = Array.from(pages)
       .filter(([, html]) => {
         const [title = ""] = getTitles(html);
-        return title !== "Harmos UI" && !title.endsWith(" | Harmos UI");
+        return title !== "HARMOS UI" && !title.endsWith(" | HARMOS UI");
       })
       .map(([address]) => address);
 
@@ -109,7 +109,7 @@ describe("the head of each page", () => {
       .filter(([address]) => /^\/data-table\/(?!agent-guide$)/.test(address))
       .filter(
         ([, html]) =>
-          !getTitles(html)[0]?.endsWith(" | Data table | Harmos UI"),
+          !getTitles(html)[0]?.endsWith(" | Data table | HARMOS UI"),
       )
       .map(([address]) => address);
 
@@ -122,9 +122,9 @@ describe("the head of each page", () => {
       renderPage("/data-table/pagination"),
     ]);
 
-    expect(getTitles(component)).toEqual(["Pagination | Harmos UI"]);
+    expect(getTitles(component)).toEqual(["Pagination | HARMOS UI"]);
     expect(getTitles(dataTable)).toEqual([
-      "Pagination | Data table | Harmos UI",
+      "Pagination | Data table | HARMOS UI",
     ]);
   });
 
@@ -138,6 +138,20 @@ describe("the head of each page", () => {
       .trim();
 
     expect(heading).toBe("Fab");
-    expect(getTitles(html)).toEqual(["Fab | Harmos UI"]);
+    expect(getTitles(html)).toEqual(["Fab | HARMOS UI"]);
+  });
+
+  it("no page except the agent guides holds the old brand spelling", () => {
+    const oldBrand = /Harmos\s+UI/;
+    const matching = Array.from(pages)
+      .filter(
+        ([address, html]) =>
+          address !== "/guides/agent-guide" &&
+          address !== "/data-table/agent-guide" &&
+          oldBrand.test(html),
+      )
+      .map(([address]) => address);
+
+    expect(matching).toEqual([]);
   });
 });

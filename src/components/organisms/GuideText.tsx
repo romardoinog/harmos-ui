@@ -32,7 +32,7 @@ function getLanguage(node: ReactNode): string {
   return node.props.className?.replace("language-", "") ?? "plaintext";
 }
 
-/** Shows each part of a guide with the components of Harmos UI. */
+/** Shows each part of a guide with the components of HARMOS UI. */
 const COMPONENTS: Components = {
   h2: ({ children }) => (
     <Typography

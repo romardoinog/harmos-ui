@@ -9,7 +9,7 @@ interface PageHeadProps {
 export default function PageHead({ title, description }: PageHeadProps) {
   return (
     <>
-      <title>{`${title} | Harmos UI`}</title>
+      <title>{`${title} | HARMOS UI`}</title>
       <meta name="description" content={description.replaceAll("`", "")} />
     </>
   );

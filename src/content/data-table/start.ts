@@ -6,7 +6,7 @@ export default {
   group: "Start",
   order: 1,
   summary:
-    "The Harmos UI data table sorts, searches, filters, pages and selects without extra code. It is a separate package. On a narrow screen, each row is a card. For a plain table, use `Table`.",
+    "The HARMOS UI data table sorts, searches, filters, pages and selects without extra code. It is a separate package. On a narrow screen, each row is a card. For a plain table, use `Table`.",
   api: ["DataTable"],
   props: [
     "label",
