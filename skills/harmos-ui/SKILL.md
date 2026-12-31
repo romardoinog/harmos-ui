@@ -121,7 +121,7 @@ Add `tailwindcss()` from `@tailwindcss/vite` to the plugins in `vite.config.ts`.
 A `DataTable` with a `dataSource` asks the server for each range of rows. These three rules hold for the screen and for the server:
 
 - **Export.** The export holds only the rows that the table has loaded, also where the list of features says "the rows of every page". The CSV file, the Excel file and the print read the same rows. The table fetches no other page for an export.
-- **Date filter.** A filter rule of a column with `type: "date"` holds a text such as `2026-12-30`: a calendar day with no time zone. The table sends no time zone. If the server compares a moment with that day, send `Intl.DateTimeFormat().resolvedOptions().timeZone` to the server in `getRows(params)`.
+- **Date filter.** A filter rule of a column with `type: "date"` holds a text such as `2026-12-30`: a calendar day with no time zone. The table sends no time zone. If the server compares a moment with that day, send `Intl.DateTimeFormat().resolvedOptions().timeZone` to the server in `getRows(params)`. A rule of a column with `type: "dateTime"` that a person typed holds a moment as UTC text, such as `2026-12-30T16:00:00.000Z`.
 - **Range.** `params.end` is `Number.MAX_SAFE_INTEGER` when the table asks for every row. Cap the range on the server.
 
 ## Icons

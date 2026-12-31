@@ -42,7 +42,7 @@ The `type` of a column decides which operators a person can pick. The server get
 | `string` (the default), `longText`, `custom`                            | `contains`, `doesNotContain`, `equals`, `doesNotEqual`, `startsWith`, `endsWith` | a text                      |
 | `number`                                                                | `=`, `!=`, `>`, `>=`, `<`, `<=`                                                  | a number                    |
 | `date`                                                                  | `is`, `not`, `after`, `onOrAfter`, `before`, `onOrBefore`                        | a day as text, `YYYY-MM-DD` |
-| `dateTime`                                                              | the same as `date`                                                               | a date and a time as text   |
+| `dateTime`                                                              | the same as `date`                                                               | a moment as UTC text        |
 | `boolean`                                                               | `is`                                                                             | `true` or `false`           |
 | `singleSelect`                                                          | `is`, `not`                                                                      | the value of one option     |
 | `multiSelect`                                                           | `contains`, `doesNotContain`                                                     | the value of one option     |
@@ -56,6 +56,8 @@ The `type` of a column decides which operators a person can pick. The server get
 ### Dates
 
 A `date` rule holds a calendar day, `YYYY-MM-DD`, with no time and no time zone. The table sends no time zone. If the server stores moments, it needs the time zone of the person to know where that day starts and ends. Send it in your own `getRows`, for example `Intl.DateTimeFormat().resolvedOptions().timeZone`.
+
+A `dateTime` rule that a person typed holds a moment as UTC text, for example `2026-12-30T16:00:00.000Z`. The person picks a local day and time, and the table turns it into UTC. A rule that the app sets itself keeps the value that the app gave it.
 
 ### Cap the range
 
