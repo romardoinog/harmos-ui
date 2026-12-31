@@ -24,7 +24,8 @@ export function canExport({ store }: Table) {
  * no column can be exported.
  */
 export default function ExportMenu({ children, ...props }: ButtonProps) {
-  const { isExportingExcel, exportCsv, exportExcel, print } = useExports();
+  const { isExportingExcel, exportCsv, exportExcel, print, ...texts } =
+    useExports();
   const labels = useLabels();
   const isShown = useTableValue(canExport);
   if (!isShown) return null;
@@ -39,11 +40,9 @@ export default function ExportMenu({ children, ...props }: ButtonProps) {
         />
       }
     >
-      <MenuItem onClick={() => void exportCsv()}>{labels.exportCsv}</MenuItem>
-      <MenuItem onClick={() => void exportExcel()}>
-        {labels.exportExcel}
-      </MenuItem>
-      <MenuItem onClick={() => void print()}>{labels.exportPrint}</MenuItem>
+      <MenuItem onClick={() => void exportCsv()}>{texts.csvLabel}</MenuItem>
+      <MenuItem onClick={() => void exportExcel()}>{texts.excelLabel}</MenuItem>
+      <MenuItem onClick={() => void print()}>{texts.printLabel}</MenuItem>
     </Menu>
   );
 }

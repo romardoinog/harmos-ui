@@ -1,6 +1,9 @@
 import { type RowId } from "../rows/types";
 
-/** What an export contains. It holds the rows of every page and of closed groups. */
+/**
+ * What an export contains. It holds the rows that the table has, also on another page and in a
+ * closed group. With a `dataSource` or `paginationMode="server"`, the table has only the loaded rows.
+ */
 export interface ExportOptions {
   /** The name of the file, without its ending. Default: the title of the page. */
   fileName?: string;
@@ -11,7 +14,10 @@ export interface ExportOptions {
   fields?: ReadonlyArray<string>;
   /** Also exports the hidden columns. It has no effect with `fields`. Default false. */
   allColumns?: boolean;
-  /** Without it, the selected rows, or every row after the filter and the sort. */
+  /**
+   * Without it, the selected rows, or every row after the filter and the sort. With a `dataSource`,
+   * "every row" is every loaded row.
+   */
   getRowsToExport?(): ReadonlyArray<RowId>;
 }
 

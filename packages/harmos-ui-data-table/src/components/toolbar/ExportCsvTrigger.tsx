@@ -1,7 +1,6 @@
 import { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 
 import { type CsvExportOptions } from "../../features/exporting/types";
-import useLabels from "../shell/use-labels";
 import getTriggerContent from "./get-trigger-content";
 import ToolbarButton from "./ToolbarButton";
 import useExports from "./use-exports";
@@ -21,12 +20,11 @@ export default function ExportCsvTrigger({
   children,
   ...props
 }: ExportCsvTriggerProps) {
-  const { exportCsv } = useExports();
-  const labels = useLabels();
+  const { exportCsv, csvLabel } = useExports();
   return (
     <ToolbarButton
       startIcon={<DownloadIcon />}
-      {...getTriggerContent(children, labels.exportCsv)}
+      {...getTriggerContent(children, csvLabel)}
       {...props}
       onClick={(event) => {
         onClick?.(event);

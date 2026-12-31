@@ -49,6 +49,12 @@ export interface PanelsLabels {
   exportExcel: string;
   /** The item of the export menu, or a button of its own, that prints the table. */
   exportPrint: string;
+  /** Replaces `exportCsv` in a table with a `dataSource`. */
+  exportLoadedCsv: string;
+  /** Replaces `exportExcel` in a table with a `dataSource`. */
+  exportLoadedExcel: string;
+  /** Replaces `exportPrint` in a table with a `dataSource`. */
+  exportLoadedPrint: string;
   /** Read aloud if an export failed. */
   exportFailed: string;
   /** Read aloud if the code of a panel or of the sort menu did not load. */
@@ -174,6 +180,9 @@ export const PANELS_LABELS: PanelsLabels = {
   exportCsv: "Download as CSV",
   exportExcel: "Download as Excel",
   exportPrint: "Print",
+  exportLoadedCsv: "Download loaded rows as CSV",
+  exportLoadedExcel: "Download loaded rows as Excel",
+  exportLoadedPrint: "Print loaded rows",
   exportFailed: "The export failed",
   openFailed: "It could not open. Try again.",
   density: "Density",

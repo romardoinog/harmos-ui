@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { useTable } from "../../core/table-context";
+import { type Table } from "../../core/table";
+import { useTable, useTableValue } from "../../core/table-context";
 import {
   type CsvExportOptions,
   type ExcelExportOptions,
@@ -16,13 +17,24 @@ export interface Exports {
   exportCsv: (options?: CsvExportOptions) => Promise<void>;
   exportExcel: (options?: ExcelExportOptions) => Promise<void>;
   print: (options?: PrintExportOptions) => Promise<void>;
+  csvLabel: string;
+  excelLabel: string;
+  printLabel: string;
 }
 
-/** Runs the exports, and tells a screen reader if one of them failed. */
+function hasDataSource({ store }: Table) {
+  return store.getProps().dataSource != null;
+}
+
+/**
+ * Runs the exports, and tells a screen reader if one of them failed. With a `dataSource`, the labels
+ * name the loaded rows, because an export does not ask the server for the other rows.
+ */
 export default function useExports(): Exports {
   const { api, events } = useTable();
   const announce = useAnnounce();
-  const { exportFailed } = useLabels();
+  const labels = useLabels();
+  const isServer = useTableValue(hasDataSource);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   useEffect(
@@ -38,7 +50,7 @@ export default function useExports(): Exports {
       await task();
     } catch (error) {
       console.error(error);
-      announce(exportFailed);
+      announce(labels.exportFailed);
     }
   }
 
@@ -47,5 +59,8 @@ export default function useExports(): Exports {
     exportCsv: (options) => run(() => api.exportDataAsCsv(options)),
     exportExcel: (options) => run(() => api.exportDataAsExcel(options)),
     print: (options) => run(() => api.exportDataAsPrint(options)),
+    csvLabel: isServer ? labels.exportLoadedCsv : labels.exportCsv,
+    excelLabel: isServer ? labels.exportLoadedExcel : labels.exportExcel,
+    printLabel: isServer ? labels.exportLoadedPrint : labels.exportPrint,
   };
 }

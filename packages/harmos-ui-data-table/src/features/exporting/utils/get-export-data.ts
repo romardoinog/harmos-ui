@@ -35,7 +35,7 @@ function getColumns(table: Table, { fields, allColumns }: ExportOptions) {
   return columns;
 }
 
-/** Lists every row of the app and every group, also on another page or in a closed group. */
+/** Lists every loaded row and group of the app, also on another page or in a closed group. */
 function listRowIds(table: Table, ids: ReadonlyArray<RowId>) {
   const { nodes } = table.selectors.rowTree();
   const { pinnedRows } = table.store.getProps();
@@ -87,7 +87,10 @@ function getRowIds(
   );
 }
 
-/** Collects what to export. The pages and the closed groups do not count. */
+/**
+ * Collects what to export from the loaded rows, also from other pages and closed groups. It asks a
+ * `dataSource` for no more rows.
+ */
 export default function getExportData(
   table: Table,
   options: ExportOptions & { includeColumnGroupsHeaders?: boolean },

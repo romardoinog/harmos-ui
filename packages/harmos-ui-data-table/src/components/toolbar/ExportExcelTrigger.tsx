@@ -1,7 +1,6 @@
 import { type ButtonProps } from "@romardoinog/harmos-ui/Button";
 
 import { type ExcelExportOptions } from "../../features/exporting/types";
-import useLabels from "../shell/use-labels";
 import getTriggerContent from "./get-trigger-content";
 import ToolbarButton from "./ToolbarButton";
 import useExports from "./use-exports";
@@ -21,13 +20,12 @@ export default function ExportExcelTrigger({
   children,
   ...props
 }: ExportExcelTriggerProps) {
-  const { isExportingExcel, exportExcel } = useExports();
-  const labels = useLabels();
+  const { isExportingExcel, exportExcel, excelLabel } = useExports();
   return (
     <ToolbarButton
       startIcon={<DownloadIcon />}
       loading={isExportingExcel}
-      {...getTriggerContent(children, labels.exportExcel)}
+      {...getTriggerContent(children, excelLabel)}
       {...props}
       onClick={(event) => {
         onClick?.(event);
