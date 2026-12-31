@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import font from "@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
-import NotFoundView from "../components/templates/NotFoundView";
+import RootNotFoundView from "../components/templates/RootNotFoundView";
 import SiteLayout from "../components/templates/SiteLayout";
 import { MODE_SCRIPT } from "../constants/colorMode";
 import styles from "../styles.css?url";
@@ -47,5 +47,5 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootDocument,
   component: SiteLayout,
-  notFoundComponent: NotFoundView,
+  notFoundComponent: RootNotFoundView,
 });

@@ -30,7 +30,13 @@ export default function DocsLayout() {
       >
         <NavMenu {...navGroups} />
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+      <main
+        // The skip link in `SiteLayout` leads to this id.
+        id="content"
+        // Without it, the element takes no focus, and the skip link would only scroll.
+        tabIndex={-1}
+        className="min-w-0 flex-1 scroll-mt-16 px-4 py-8 focus-visible:outline-none sm:px-8 lg:px-12 lg:py-10"
+      >
         <Outlet />
       </main>
     </div>

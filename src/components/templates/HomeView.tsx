@@ -73,10 +73,33 @@ const Intro = () => (
   </header>
 );
 
+const AgentSection = () => (
+  <Section
+    title={toTitleCase("Ready for AI agents")}
+    text="One skill teaches Claude Code, Codex and Antigravity what HARMOS UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
+    action={
+      <Button
+        variant="outlined"
+        render={<Link to="/guides/$slug" params={{ slug: "ai-agents" }} />}
+      >
+        Set up an agent
+      </Button>
+    }
+  >
+    <CodeBlock code={SKILL_COMMAND} language="bash" />
+  </Section>
+);
+
 /** The home page: what HARMOS UI is, components in use, and the way into both packages. */
 export default function HomeView() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-24 px-4 pt-14 pb-24 sm:px-8 sm:pt-20">
+    <main
+      // The skip link in `SiteLayout` leads to this id.
+      id="content"
+      // Without it, the element takes no focus, and the skip link would only scroll.
+      tabIndex={-1}
+      className="mx-auto flex w-full max-w-7xl scroll-mt-16 flex-col gap-24 px-4 pt-14 pb-24 focus-visible:outline-none sm:px-8 sm:pt-20"
+    >
       <title>HARMOS UI</title>
       <meta name="description" content={DESCRIPTION} />
       <div className="flex flex-col gap-12">
@@ -111,20 +134,7 @@ export default function HomeView() {
       >
         <DataTablePreview />
       </Section>
-      <Section
-        title={toTitleCase("Ready for AI agents")}
-        text="One skill teaches Claude Code, Codex and Antigravity what HARMOS UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
-        action={
-          <Button
-            variant="outlined"
-            render={<Link to="/guides/$slug" params={{ slug: "ai-agents" }} />}
-          >
-            Set up an agent
-          </Button>
-        }
-      >
-        <CodeBlock code={SKILL_COMMAND} language="bash" />
-      </Section>
+      <AgentSection />
       <Section
         title={toTitleCase("Every component")}
         text="Most pages of both packages show live examples, their code and the API."

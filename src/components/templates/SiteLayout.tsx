@@ -1,14 +1,28 @@
-import { SnackbarProvider, ThemeProvider } from "@romardoinog/harmos-ui";
+import {
+  Button,
+  SnackbarProvider,
+  ThemeProvider,
+} from "@romardoinog/harmos-ui";
 import { Outlet } from "@tanstack/react-router";
 
 import { SITE_THEME } from "../../constants/siteTheme";
 import SiteHeader from "../organisms/SiteHeader";
 
-/** The frame of every page: the theme of the site and the app bar. */
+/** The frame of every page: the theme of the site, the skip link and the app bar. */
 export default function SiteLayout() {
   return (
     <ThemeProvider theme={SITE_THEME}>
       <SnackbarProvider>
+        <Button
+          variant="contained"
+          // A plain link and not the one of the router, because the browser then moves the focus to the target.
+          href="#content"
+          // `not-sr-only` also resets the position and the padding, so both come back on focus.
+          // The app bar has `z-30`.
+          className="sr-only fixed start-4 top-3 z-40 focus-visible:not-sr-only focus-visible:fixed focus-visible:px-4 focus-visible:py-1.5"
+        >
+          Skip to content
+        </Button>
         <SiteHeader />
         <Outlet />
       </SnackbarProvider>
