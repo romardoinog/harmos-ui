@@ -17,22 +17,15 @@ const doesContentFit = (list: HTMLElement) => {
   const { clientWidth, clientHeight } = list;
   // A hidden list has no size yet.
   if (clientWidth === 0 || clientHeight === 0) return false;
-  let left = Number.POSITIVE_INFINITY;
-  let right = Number.NEGATIVE_INFINITY;
-  let top = Number.POSITIVE_INFINITY;
-  let bottom = Number.NEGATIVE_INFINITY;
+  // The offsets start at the edge of the list and ignore its scroll position. Padding of an app
+  // can push a tab over one edge, and in a right-to-left row that is the left edge.
   for (const child of getContent(list)) {
     const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = child;
-    if (offsetWidth === 0 && offsetHeight === 0) continue;
-    left = Math.min(left, offsetLeft);
-    right = Math.max(right, offsetLeft + offsetWidth);
-    top = Math.min(top, offsetTop);
-    bottom = Math.max(bottom, offsetTop + offsetHeight);
+    if (offsetLeft < -ROUNDING || offsetTop < -ROUNDING) return false;
+    if (offsetLeft + offsetWidth > clientWidth + ROUNDING) return false;
+    if (offsetTop + offsetHeight > clientHeight + ROUNDING) return false;
   }
-  return (
-    right - left <= clientWidth + ROUNDING &&
-    bottom - top <= clientHeight + ROUNDING
-  );
+  return true;
 };
 
 /**

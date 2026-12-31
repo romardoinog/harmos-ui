@@ -638,12 +638,94 @@ describe("Tabs list overflow", () => {
   it("ignores a hidden tab with zero width and zero height", () => {
     tabBoxes = [
       { offsetLeft: 0, offsetTop: 0, offsetWidth: 0, offsetHeight: 0 },
-      { offsetLeft: 250, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
-      { offsetLeft: 350, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+      { offsetLeft: 100, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+      { offsetLeft: 200, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
     ];
     render(<Tabs tabs={THREE_TABS} />);
     expectVisible(getList());
   });
+
+  it.each([
+    {
+      given: "two tabs 140 wide at offsetLeft 16 and 156",
+      width: 300,
+      height: 44,
+      vertical: false,
+      boxes: [
+        { offsetLeft: 16, offsetTop: 0, offsetWidth: 140, offsetHeight: 44 },
+        { offsetLeft: 156, offsetTop: 0, offsetWidth: 140, offsetHeight: 44 },
+      ],
+      visible: true,
+    },
+    {
+      given: "two tabs 145 wide at offsetLeft 16 and 161",
+      width: 300,
+      height: 44,
+      vertical: false,
+      boxes: [
+        { offsetLeft: 16, offsetTop: 0, offsetWidth: 145, offsetHeight: 44 },
+        { offsetLeft: 161, offsetTop: 0, offsetWidth: 145, offsetHeight: 44 },
+      ],
+      visible: false,
+    },
+    {
+      given: "one tab 100 wide at offsetLeft -1",
+      width: 300,
+      height: 44,
+      vertical: false,
+      boxes: [
+        { offsetLeft: -1, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+      ],
+      visible: true,
+    },
+    {
+      given: "one tab 100 wide at offsetLeft -2",
+      width: 300,
+      height: 44,
+      vertical: false,
+      boxes: [
+        { offsetLeft: -2, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+      ],
+      visible: false,
+    },
+    {
+      given: "one tab 100 by 44 at offsetTop -2",
+      width: 300,
+      height: 44,
+      vertical: false,
+      boxes: [
+        { offsetLeft: 0, offsetTop: -2, offsetWidth: 100, offsetHeight: 44 },
+      ],
+      visible: false,
+    },
+    {
+      given:
+        "a vertical list 100 by 160 with one tab 100 by 150 at offsetTop 16",
+      width: 100,
+      height: 160,
+      vertical: true,
+      boxes: [
+        { offsetLeft: 0, offsetTop: 16, offsetWidth: 100, offsetHeight: 150 },
+      ],
+      visible: false,
+    },
+  ])(
+    "shows overflow-visible $visible when $given, although the span is smaller than the list",
+    ({ width, height, vertical, boxes, visible }) => {
+      listWidth = width;
+      listHeight = height;
+      tabBoxes = boxes;
+      const tabs =
+        boxes.length === 1 ? <Tab value="a" label="A" /> : TWO_FIT_TABS;
+      if (vertical) {
+        render(<Tabs orientation="vertical" tabs={tabs} />);
+      } else {
+        render(<Tabs tabs={tabs} />);
+      }
+      if (visible) expectVisible(getList());
+      else expectAuto(getList());
+    },
+  );
 
   it("switches to overflow-x-auto when a child of tabs adds tabs without a Tabs rerender", async () => {
     const addRef: { current: (() => void) | null } = { current: null };
