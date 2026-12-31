@@ -24,8 +24,7 @@ export function canExport({ store }: Table) {
  * no column can be exported.
  */
 export default function ExportMenu({ children, ...props }: ButtonProps) {
-  const { isExportingExcel, exportCsv, exportExcel, print, ...texts } =
-    useExports();
+  const exports = useExports();
   const labels = useLabels();
   const isShown = useTableValue(canExport);
   if (!isShown) return null;
@@ -34,15 +33,21 @@ export default function ExportMenu({ children, ...props }: ButtonProps) {
       trigger={
         <ToolbarButton
           startIcon={<DownloadIcon />}
-          loading={isExportingExcel}
+          loading={exports.isExportingExcel}
           {...getTriggerContent(children, labels.export)}
           {...props}
         />
       }
     >
-      <MenuItem onClick={() => void exportCsv()}>{texts.csvLabel}</MenuItem>
-      <MenuItem onClick={() => void exportExcel()}>{texts.excelLabel}</MenuItem>
-      <MenuItem onClick={() => void print()}>{texts.printLabel}</MenuItem>
+      <MenuItem onClick={() => void exports.exportCsv()}>
+        {exports.csvLabel}
+      </MenuItem>
+      <MenuItem onClick={() => void exports.exportExcel()}>
+        {exports.excelLabel}
+      </MenuItem>
+      <MenuItem onClick={() => void exports.print()}>
+        {exports.printLabel}
+      </MenuItem>
     </Menu>
   );
 }
