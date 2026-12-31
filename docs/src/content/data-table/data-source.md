@@ -67,6 +67,25 @@ A `dateTime` rule that a person typed holds a moment as UTC text, for example `2
 
 With a `dataSource`, a CSV export holds only the rows that the table has loaded: the open page and the open groups, or with lazy loading each range that the table has loaded. Excel and print read the same rows. The table asks the server for no other page. For a file with every row, build the file on the server.
 
+### Stop an old request
+
+`getRows` gets `{ signal }` as its second argument. Pass it to `fetch`. The table aborts the signal when a new sort, a new filter, a new page or a new `dataSource` replaces the request. The table does not abort it when the table leaves the page.
+
+```ts
+const dataSource: DataSource<User> = {
+  async getRows(params, { signal }) {
+    const response = await fetch("/api/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+      signal,
+    });
+    if (!response.ok) throw new Error(`Users: ${response.status}`);
+    return response.json();
+  },
+};
+```
+
 ### A reference handler
 
 This handler reads the object from the body of a `POST` request. It accepts only the fields and the operators that it knows, ignores a rule without a value, and caps the range. `findUsers` stands for the query of your database, which must pass each value as a parameter. The sample trusts the shape of the body, so check the body first with the schema library of your server.
