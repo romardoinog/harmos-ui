@@ -16,7 +16,7 @@ export default {
     {
       file: "SeveralInView",
       title: "Several slides in view",
-      text: "`slidesPerView` can change per breakpoint. A number such as `1.2` shows a part of the next slide. Then a person sees that there are more slides. `spacing` counts in steps of 4 pixels.",
+      text: "`slidesPerView` can change per breakpoint: here `1.2` on a phone, 2 from `sm` and 3 from `lg`. A number such as `1.2` shows a part of the next slide, so a person sees that there are more slides. To see it, make the window narrow. `spacing` counts in steps of 4 pixels.",
     },
     {
       file: "DotsAndLoop",

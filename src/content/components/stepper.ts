@@ -11,7 +11,7 @@ export default {
     {
       file: "NextAndBack",
       title: "Next and Back",
-      text: "`activeStep` counts from 0, and each step before it is done. The titles need much space, so on a phone this example uses the `vertical` stepper.",
+      text: "`activeStep` counts from 0, and each step before it is done. The titles need much space, so this example uses the `vertical` stepper in a window narrower than 40rem.",
     },
     {
       file: "Vertical",

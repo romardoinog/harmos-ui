@@ -17,7 +17,7 @@ export default {
     {
       file: "IconsAndText",
       title: "Icons and descriptions",
-      text: "`NavigationMenuLink` accepts an `icon` and a `description`. `classes` with `content` sets the columns of the panel. On a phone, the links show in one column.",
+      text: "`NavigationMenuLink` accepts an `icon` and a `description`. `classes` with `content` sets the columns of the panel. Here the panel has two columns from `sm`, and one column on a phone.",
     },
     {
       file: "CurrentPage",

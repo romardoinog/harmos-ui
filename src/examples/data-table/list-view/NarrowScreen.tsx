@@ -1,4 +1,3 @@
-import { useMediaQuery } from "@romardoinog/harmos-ui";
 import {
   DataTable,
   type DataTableColumn,
@@ -45,16 +44,18 @@ const FLIGHTS: ReadonlyArray<Flight> = [
 ];
 
 export default function NarrowScreen() {
-  const isNarrow = useMediaQuery("(max-width: 48rem)");
   return (
-    <DataTable
-      label="Flights"
-      rows={FLIGHTS}
-      columns={COLUMNS}
-      listView={isNarrow}
-      listViewColumn={LIST_COLUMN}
-      rowHeight={isNarrow ? 68 : 44}
-      hideFooter
-    />
+    // The width of a phone, so a wide window shows the phone list too.
+    <div className="max-w-[390px]">
+      <DataTable
+        label="Flights"
+        rows={FLIGHTS}
+        columns={COLUMNS}
+        listView
+        listViewColumn={LIST_COLUMN}
+        rowHeight={68}
+        hideFooter
+      />
+    </div>
   );
 }

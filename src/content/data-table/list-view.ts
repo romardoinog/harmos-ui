@@ -24,7 +24,7 @@ export default {
     {
       file: "NarrowScreen",
       title: "A list on a phone",
-      text: "Set `listView` with `useMediaQuery`. A narrow table then shows your list instead of the cards. To see it, make the window narrow.",
+      text: 'The box of this example is 390 pixels wide, as a phone is. In an app, pass `useMediaQuery("(max-width: 48rem)")` to `listView`. A phone then shows your list instead of the cards, and a wide screen shows the columns.',
     },
     {
       file: "Cards",

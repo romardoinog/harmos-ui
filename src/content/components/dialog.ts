@@ -33,7 +33,7 @@ export default {
     {
       file: "FullScreen",
       title: "Full screen on a phone",
-      text: "`useMediaQuery` tells whether the screen is narrow. `fullScreen` then gives a long form the whole screen.",
+      text: "`useMediaQuery` tells whether the screen is narrow. `fullScreen` then gives a long form the whole screen. The limit here is 40rem. In a wider window, the dialog keeps its normal size.",
     },
     {
       file: "LongContent",

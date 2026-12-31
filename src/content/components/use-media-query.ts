@@ -16,7 +16,7 @@ export default {
     {
       file: "PhoneButton",
       title: "Another component on a phone",
-      text: "A phone gets an `IconButton`, and a larger screen gets a `Button` with text. On the server, the second argument is the answer, and it is `false` by default.",
+      text: "A phone gets an `IconButton`, and a larger screen gets a `Button` with text. The limit here is 40rem. To see the other one, change the width of the window. On the server, the second argument is the answer, and it is `false` by default.",
     },
     {
       file: "SystemSettings",
