@@ -77,6 +77,15 @@ function toOneLine(typeCode: string): string {
     .replace(/^\| /, "");
 }
 
+/** Whether every declaration of a member has the same code. The comment above it does not count. */
+function haveOneCode(declarations: ReadonlyArray<ts.Declaration>): boolean {
+  const code = declarations[0]?.getText() ?? null;
+  for (let i = 1, len = declarations.length; i < len; i++) {
+    if (declarations[i]?.getText() !== code) return false;
+  }
+  return true;
+}
+
 /**
  * Returns the type of a data table member as the package writes it, or null for another package.
  * The data table names its shapes, so `SortModel` says more here than `readonly SortItem[]`.
@@ -85,7 +94,8 @@ function getWrittenType(
   checker: ts.TypeChecker,
   symbol: ts.Symbol,
 ): string | null {
-  const [declaration] = symbol.declarations ?? [];
+  const declarations = symbol.declarations ?? [];
+  const [declaration] = declarations;
   if (declaration == null) return null;
   if (!DATA_TABLE_FILE.test(declaration.getSourceFile().fileName)) return null;
   if (ts.isMethodSignature(declaration)) {
@@ -98,6 +108,9 @@ function getWrittenType(
   if (!ts.isPropertySignature(declaration) || declaration.type == null) {
     return null;
   }
+  // A member of a union has one declaration per case. The type of the first case is wrong for
+  // the others, so the compiler joins them.
+  if (!haveOneCode(declarations)) return null;
   const { type } = declaration;
   const hasValues = getValues(getPropType(checker, symbol)) != null;
   if (!hasValues || !ts.isTypeReferenceNode(type)) {

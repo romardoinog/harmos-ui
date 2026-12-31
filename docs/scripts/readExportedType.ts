@@ -63,18 +63,34 @@ function getAliasCode(symbol: ts.Symbol): string | null {
   );
 }
 
-/** Reads an exported interface or type alias with its members and comments. */
+/**
+ * Whether every case of a union is an interface, for example
+ * `OwnRowCellParams | MadeRowCellParams`. The code of such a union shows only the names of its cases.
+ */
+function isInterfaceUnion(type: ts.UnionType): boolean {
+  return type.types.every((part) => {
+    const declarations = part.getSymbol()?.declarations ?? [];
+    return declarations.some(ts.isInterfaceDeclaration);
+  });
+}
+
+/**
+ * Reads an exported interface or type alias with its members and comments. A union of interfaces
+ * gets its code and the members that every case has, because its code names no member.
+ */
 export function readExportedType(
   checker: ts.TypeChecker,
   symbol: ts.Symbol,
 ): ApiType {
   const type = checker.getDeclaredTypeOfSymbol(symbol);
-  // The shared members of a union would hide what differs between its cases.
-  const members = type.isUnion() ? [] : listMembers(checker, type);
+  const isUnion = type.isUnion();
+  // The code of any other union shows its cases in full, so a member list would repeat a part of it.
+  const hasMembers = !isUnion || isInterfaceUnion(type);
+  const members = hasMembers ? listMembers(checker, type) : [];
   return {
     name: symbol.name,
     description: readDocs(checker, symbol),
     members,
-    code: members.length === 0 ? getAliasCode(symbol) : null,
+    code: isUnion || members.length === 0 ? getAliasCode(symbol) : null,
   };
 }
