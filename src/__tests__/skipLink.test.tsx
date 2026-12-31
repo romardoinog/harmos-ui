@@ -1,15 +1,21 @@
 import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
 
-import { renderPage } from "./renderPage";
+import { renderAllPages, renderPage } from "./renderPage";
 
-/** The home page, a guide, a component page, a data table page and an address without a route. */
+/**
+ * The home page, a guide, a component page, a data table page, an address without a route, and
+ * a wrong slug of each kind of docs page, which shows "not found" inside the frame of the docs.
+ */
 const ADDRESSES = [
   "/",
   "/guides/installation",
   "/components/button",
   "/data-table/start",
   "/no-such-page",
+  "/guides/nope",
+  "/components/nope",
+  "/data-table/nope",
 ];
 
 /**
@@ -63,6 +69,22 @@ describe("the skip link", () => {
       expect(target.querySelectorAll("h1").length).toBe(1);
     },
   );
+
+  // A heading or an example with the name "content" would give a second element the id. The test
+  // renders every page, which takes longer than the default of 5 seconds.
+  it("has one target on every page of the site", {
+    timeout: 180_000,
+  }, async () => {
+    const pages = await renderAllPages();
+    const wrong: Array<string> = [];
+    for (const [address, html] of pages) {
+      const count = html.match(/\sid="content"/g)?.length ?? 0;
+      if (count !== 1) wrong.push(`${address}: ${count}`);
+    }
+
+    expect(pages.size).toBeGreaterThan(100);
+    expect(wrong).toEqual([]);
+  });
 
   it("leads past the menu of a docs page, which stands outside the target", async () => {
     const body = await renderBody("/components/button");

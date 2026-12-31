@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import buttonDoc from "../content/components/button";
 import dataSourceDoc from "../content/data-table/data-source";
+import sortingDoc from "../content/data-table/sorting";
 import { getMarkdownPages, type MarkdownPage } from "./getMarkdownPages";
 import { loadExampleCode } from "./loadExampleCode";
 
@@ -48,4 +50,43 @@ describe("the longer text in a Markdown copy", () => {
     expect(text).toBeDefined();
     expect(text).not.toContain("## Server contract");
   });
+
+  it("stands trimmed, with one empty line before the API", () => {
+    const guide = dataSourceDoc.guide.trim();
+
+    expect(guide).not.toBe("");
+    expect(getText("/data-table/data-source.md")).toContain(
+      `\n\n${guide}\n\n## API\n`,
+    );
+  });
+
+  it.each([
+    {
+      path: "/data-table/sorting.md",
+      folder: "data-table/sorting",
+      examples: sortingDoc.examples,
+    },
+    {
+      path: "/components/button.md",
+      folder: "button",
+      examples: buttonDoc.examples,
+    },
+  ])(
+    "adds no empty part between the examples and the API of $path",
+    async ({ path, folder, examples }) => {
+      const text = getText(path);
+      const example = examples.at(-1);
+
+      expect(text).toBeDefined();
+      expect(example).toBeDefined();
+      if (text == null || example == null) return;
+
+      const code = await loadExampleCode(folder, example.file);
+      const lastExample = `### ${example.title}\n\n${example.text}\n\n\`\`\`tsx\n${code}\n\`\`\``;
+      const start = text.indexOf(lastExample);
+
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(text.slice(start + lastExample.length)).toMatch(/^\n\n## API\n/);
+    },
+  );
 });

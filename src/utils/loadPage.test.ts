@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import LazyGuideText from "../components/organisms/LazyGuideText";
 import componentPagination from "../content/components/pagination";
+import dataSourceDoc from "../content/data-table/data-source";
 import dataTablePagination from "../content/data-table/pagination";
 import { loadPage } from "./loadPage";
 
@@ -29,5 +31,40 @@ describe("the loader of a page", () => {
     ["data-table" as const, "../components/button"],
   ])("returns null in %s for %j", async (folder, slug) => {
     expect(await loadPage(folder, slug)).toBeNull();
+  });
+});
+
+describe("the Markdown parser of a page", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { folder: "data-table" as const, slug: "data-source", calls: 1 },
+    { folder: "data-table" as const, slug: "sorting", calls: 0 },
+    { folder: "components" as const, slug: "button", calls: 0 },
+    { folder: "data-table" as const, slug: "no-such-page", calls: 0 },
+  ])(
+    "is loaded $calls times for $folder/$slug",
+    async ({ folder, slug, calls }) => {
+      const preload = vi.spyOn(LazyGuideText, "preload");
+
+      await loadPage(folder, slug);
+
+      expect(preload).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  // In a browser, the router removes `preload` after the first load, so a second visit has none.
+  it("is not needed again to return the page after its first load in a browser", async () => {
+    const { preload } = LazyGuideText;
+    LazyGuideText.preload = undefined;
+    try {
+      const page = await loadPage("data-table", "data-source");
+
+      expect(page?.doc).toEqual(dataSourceDoc);
+    } finally {
+      LazyGuideText.preload = preload;
+    }
   });
 });
