@@ -28,7 +28,7 @@ export default {
     {
       file: "WithForm",
       title: "Form",
-      text: "Put the form into `DialogContent`, and connect the button to it with `form`. A click outside and Escape close the dialog. To keep a long text safe from a wrong click, set `disableBackdropClose`.",
+      text: "Put the form into `DialogContent`, and connect the button to it with `form`. A dialog with a form needs `open` and `onClose`, because the app closes it after the submit. With only a `trigger`, the dialog stays open. A click outside and Escape close the dialog. To keep a long text safe from a wrong click, set `disableBackdropClose`.",
     },
     {
       file: "FullScreen",
