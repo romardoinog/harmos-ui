@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import Popover from "@romardoinog/harmos-ui/Popover";
 
 import { type Table } from "../../core/table";
@@ -54,8 +54,27 @@ function hasTableActions(table: Table): boolean {
   );
 }
 
+/** What closes the popover after a press. A field or a checkbox of the app keeps it open. */
+const ACTION = "button, a[href], [role=button], [role=menuitem]";
+
+/**
+ * Whether the click is a press on an action of the app. A button with its own popup is none, because
+ * the popup stands at that button and would close with it.
+ */
+const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
+  if (!(target instanceof Element)) return false;
+  const action = target.closest(ACTION);
+  if (action == null || action === currentTarget) return false;
+  // React also sends the clicks in a dialog of the app, which stands elsewhere in the page.
+  if (!currentTarget.contains(action)) return false;
+  return !action.hasAttribute("aria-haspopup");
+};
+
 interface MoreActionsProps {
-  /** The buttons of the app, if the toolbar has no room for them. Null shows none. */
+  /**
+   * The buttons of the app, if the toolbar has no room for them. Null shows none. A press on one
+   * closes the popover and unmounts them, so a dialog that the app renders in here closes too.
+   */
   actions: ReactNode;
 }
 
@@ -98,7 +117,14 @@ function MorePopover({ actions }: MoreActionsProps) {
           </>
         ) : null}
         {actions == null ? null : (
-          <div className="flex flex-col gap-1.5 not-first:mt-1.5 not-first:border-t not-first:border-line not-first:pt-1.5">
+          // biome-ignore lint/a11y/noStaticElementInteractions: it only hears the clicks of the buttons in it.
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the buttons in it take the keys.
+          <div
+            className="flex flex-col gap-1.5 not-first:mt-1.5 not-first:border-t not-first:border-line not-first:pt-1.5"
+            onClick={(event) => {
+              if (isActionClick(event)) close();
+            }}
+          >
             {actions}
           </div>
         )}
