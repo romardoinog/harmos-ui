@@ -19,16 +19,34 @@ function getGroupMethods(
   return checker.getTypeFromTypeNode(type).getProperties();
 }
 
-/** Lists the members of a type, the inherited ones too. */
+/**
+ * Whether every case of a union gives a member the same type. The text of the declarations does
+ * not answer this: `item: T` in `Held<string>` and in `Sent<number>` are two types.
+ */
+const haveOneType = (
+  checker: ts.TypeChecker,
+  cases: ReadonlyArray<ts.Type>,
+  name: string,
+): boolean => {
+  const types = new Set<ts.Type>();
+  for (const part of cases) {
+    const member = checker.getPropertyOfType(part, name);
+    if (member != null) types.add(checker.getTypeOfSymbol(member));
+  }
+  return types.size <= 1;
+};
+
+/** Lists the members of a type, the inherited ones too. Of a union, the ones that every case has. */
 function listMembers(
   checker: ts.TypeChecker,
   type: ts.Type,
 ): ReadonlyArray<ApiProp> {
   const members: Array<ApiProp> = [];
-  const addMember = (symbol: ts.Symbol, name: string) => {
+  const cases = type.isUnion() ? type.types : [];
+  const addMember = (symbol: ts.Symbol, name: string, isJoined: boolean) => {
     members.push({
       name,
-      type: getTypeText(checker, symbol),
+      type: getTypeText(checker, symbol, isJoined),
       isRequired: (symbol.flags & ts.SymbolFlags.Optional) === 0,
       defaultValue: null,
       description: readDocs(checker, symbol),
@@ -39,10 +57,12 @@ function listMembers(
     const file = declaration?.getSourceFile().fileName ?? "";
     // The members of an array or a function come from TypeScript, and they explain nothing here.
     if (!PACKAGE_FILE.test(file)) continue;
-    const methods = getGroupMethods(checker, symbol);
-    if (methods.length === 0) addMember(symbol, symbol.name);
+    const isJoined = !haveOneType(checker, cases, symbol.name);
+    // The methods of the first case would be wrong for a case with another group.
+    const methods = isJoined ? [] : getGroupMethods(checker, symbol);
+    if (methods.length === 0) addMember(symbol, symbol.name, isJoined);
     for (const method of methods) {
-      addMember(method, `${symbol.name}.${method.name}`);
+      addMember(method, `${symbol.name}.${method.name}`, false);
     }
   }
   return members;
