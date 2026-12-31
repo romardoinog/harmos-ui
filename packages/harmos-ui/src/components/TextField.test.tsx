@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -220,5 +221,65 @@ describe("TextField spacing", () => {
     expect([...helper.classList]).toContain("px-0");
     expect([...helper.classList]).not.toContain("px-1");
     expect([...helper.classList]).not.toContain("px-1.5");
+  });
+});
+
+describe("TextField press", () => {
+  it.each(KINDS)(
+    "focuses the input on a press on the box when $kind",
+    async ({ multiline }) => {
+      render(<TextField label="Name" multiline={multiline} />);
+      const input = screen.getByRole("textbox");
+      const box = input.parentElement;
+      if (box == null) throw new Error("The input has no box");
+
+      await userEvent.setup().click(box);
+
+      expect(document.activeElement).toBe(input);
+    },
+  );
+
+  it("does not blur the focused input on a press on the box", async () => {
+    const onBlur = vi.fn();
+    const user = userEvent.setup();
+    render(<TextField label="Name" onBlur={onBlur} />);
+    const input = screen.getByRole("textbox");
+    const box = input.parentElement;
+    if (box == null) throw new Error("The input has no box");
+    await user.click(input);
+    expect(document.activeElement).toBe(input);
+
+    await user.click(box);
+
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("leaves the focus and the click on an adornment button", async () => {
+    const onClick = vi.fn();
+    render(
+      <TextField
+        label="Password"
+        endAdornment={
+          <button type="button" onClick={onClick}>
+            Show
+          </button>
+        }
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Show" });
+
+    await userEvent.setup().click(button);
+
+    expect(document.activeElement).toBe(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the ref of the app to the input", () => {
+    const ref = createRef<HTMLInputElement>();
+
+    render(<TextField label="Name" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("textbox"));
   });
 });

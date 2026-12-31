@@ -1,4 +1,11 @@
-import { type ComponentProps, type ReactElement, type ReactNode } from "react";
+import {
+  type ComponentProps,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  useRef,
+} from "react";
 import { Field } from "@base-ui/react/field";
 
 import createStyles from "../theme/createStyles";
@@ -32,8 +39,32 @@ export type TextFieldProps = OwnProps &
       } & Omit<ComponentProps<"textarea">, keyof OwnProps | "rows">)
   );
 
+interface InputBoxProps {
+  inputRef: RefObject<HTMLElement | null>;
+  className: string;
+  children: ReactNode;
+}
+
+/** The frame around the input. A press on its side padding focuses the input. */
+const InputBox = ({ inputRef, className, children }: InputBoxProps) => {
+  const focusInput = (event: MouseEvent) => {
+    // A press on the input or on an adornment has another target and keeps its own behavior.
+    if (event.button !== 0 || event.target !== event.currentTarget) return;
+    // Without this, the browser takes the focus away from the input after the handler.
+    event.preventDefault();
+    inputRef.current?.focus();
+  };
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: only a pointer can press the padding, and a keyboard reaches the input itself.
+    <div className={className} onMouseDown={focusInput}>
+      {children}
+    </div>
+  );
+};
+
 /** A text input with its label, help text and error state. */
 export default function TextField(inProps: TextFieldProps) {
+  const inputRef = useRef<HTMLElement>(null);
   const {
     label,
     helperText,
@@ -75,9 +106,11 @@ export default function TextField(inProps: TextFieldProps) {
       slot={slot}
       name={input.name}
     >
-      <div className={slot.box}>
+      <InputBox inputRef={inputRef} className={slot.box}>
         {startAdornment}
         <Field.Control
+          // `Field.Control` also keeps the `ref` of the app, which is on `element`.
+          ref={inputRef}
           // `Field.Control` links the id to the label and adds the help text to the description.
           id={id}
           aria-describedby={describedBy}
@@ -86,7 +119,7 @@ export default function TextField(inProps: TextFieldProps) {
           render={element}
         />
         {endAdornment}
-      </div>
+      </InputBox>
     </FieldFrame>
   );
 }
