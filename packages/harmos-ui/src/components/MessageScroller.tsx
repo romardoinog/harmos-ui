@@ -1,6 +1,7 @@
 import {
   type ComponentProps,
   type Ref,
+  type RefObject,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -66,6 +67,24 @@ export interface MessageScrollerProps
   actionsRef?: Ref<MessageScrollerActions>;
 }
 
+/** Returns the viewport and the callback for its `ref`, which also notes when React hides it. */
+function useViewport(scroll: RefObject<ScrollState>) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  // `Activity` and `Suspense` hide the chat without a render of it. Both run this cleanup, and set
+  // the ref again when they show the chat. `Suspense` does not run the cleanup of a `useEffect`.
+  const setViewport = useCallback(
+    (viewport: HTMLDivElement) => {
+      viewportRef.current = viewport;
+      return () => {
+        viewportRef.current = null;
+        hide(scroll.current);
+      };
+    },
+    [scroll],
+  );
+  return { viewportRef, setViewport };
+}
+
 function useMessageScroller({
   disableFollow = false,
   onReachStart,
@@ -74,8 +93,8 @@ function useMessageScroller({
   MessageScrollerProps,
   "disableFollow" | "onReachStart" | "actionsRef"
 >) {
-  const viewportRef = useRef<HTMLDivElement>(null);
   const scroll = useRef<ScrollState>({ ...START_STATE });
+  const { viewportRef, setViewport } = useViewport(scroll);
   const [isAtEnd, setIsAtEnd] = useState(true);
 
   /** Runs a function that can change the place, and then shows or hides the jump button. */
@@ -85,16 +104,12 @@ function useMessageScroller({
       change(viewportRef.current, scroll.current);
       setIsAtEnd(scroll.current.isAtEnd);
     },
-    [],
+    [viewportRef],
   );
   const settleView = useCallback(
     () => update((viewport, state) => settle(viewport, state, !disableFollow)),
     [update, disableFollow],
   );
-
-  // React's `Activity` hides the chat without a render of it. It only runs this cleanup, and runs
-  // the effects again when it shows the chat.
-  useEffect(() => () => hide(scroll.current), []);
 
   // New messages settle in the same step in which React adds them. A scroll event before that
   // would look as if the person had left the end.
@@ -109,7 +124,7 @@ function useMessageScroller({
     observer.observe(viewport);
     for (const content of viewport.children) observer.observe(content);
     return () => observer.disconnect();
-  }, [settleView]);
+  }, [viewportRef, settleView]);
 
   const handleScroll = () => {
     update((viewport, state) => {
@@ -125,7 +140,13 @@ function useMessageScroller({
       update((viewport, state) => moveToMessage(viewport, state, id, true)),
   }));
 
-  return { viewportRef, isAtEnd, handleScroll, handleTakeOver, scrollToEnd };
+  const viewportProps = {
+    ref: setViewport,
+    onScroll: handleScroll,
+    onTouchStart: handleTakeOver,
+    onWheel: handleTakeOver,
+  };
+  return { viewportRef, viewportProps, isAtEnd, scrollToEnd };
 }
 
 /**
@@ -154,7 +175,7 @@ export default function MessageScroller(inProps: MessageScrollerProps) {
     { className, classes },
     {},
   );
-  const { viewportRef, isAtEnd, handleScroll, handleTakeOver, scrollToEnd } =
+  const { viewportRef, viewportProps, isAtEnd, scrollToEnd } =
     useMessageScroller({ disableFollow, onReachStart, actionsRef });
 
   const jump = () => {
@@ -166,7 +187,7 @@ export default function MessageScroller(inProps: MessageScrollerProps) {
   return (
     <div {...props} className={slot.root}>
       <div
-        ref={viewportRef}
+        {...viewportProps}
         role="log"
         aria-label={label}
         aria-busy={busy}
@@ -174,9 +195,6 @@ export default function MessageScroller(inProps: MessageScrollerProps) {
         aria-relevant={relevant}
         // It takes the focus, so that the arrow keys can scroll it.
         tabIndex={0}
-        onScroll={handleScroll}
-        onTouchStart={handleTakeOver}
-        onWheel={handleTakeOver}
         className={slot.viewport}
       >
         <div className={slot.content}>{children}</div>

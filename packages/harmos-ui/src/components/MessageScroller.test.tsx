@@ -1,4 +1,11 @@
-import { Activity, type ComponentProps, createRef, StrictMode } from "react";
+import {
+  Activity,
+  type ComponentProps,
+  createRef,
+  StrictMode,
+  Suspense,
+  use,
+} from "react";
 import {
   act,
   cleanup,
@@ -410,6 +417,12 @@ const open = async (
       await settle();
     },
   };
+};
+
+/** While `promise` is pending, the `Suspense` boundary around it shows its fallback. */
+const Wait = ({ promise }: { promise: Promise<void> | null }) => {
+  if (promise !== null) use(promise);
+  return null;
 };
 
 const jumpButton = (name = "Jump to the latest message") =>
@@ -845,6 +858,45 @@ describe("MessageScroller", () => {
       await settle();
 
       expect(position).toBe(200);
+    },
+  );
+
+  it.each([
+    { place: "the end", top: END },
+    { place: "200px", top: 200 },
+  ])(
+    "keeps its place at $place through a Suspense fallback in a browser that forgets it",
+    async ({ top }) => {
+      let resolve = () => {};
+      const pending = new Promise<void>((done) => {
+        resolve = done;
+      });
+      const inSuspense = (promise: Promise<void> | null) => (
+        <Suspense fallback={<p>Waiting</p>}>
+          {chat(TEN)}
+          <Wait promise={promise} />
+        </Suspense>
+      );
+      const view = render(inSuspense(null));
+      await settle();
+      await personScrollsTo(top);
+
+      // The resize observer does not report the hidden size, as in a background tab.
+      isHidden = true;
+      await act(async () => view.rerender(inSuspense(pending)));
+      expect(screen.getByText("Waiting")).toBeDefined();
+      position = 0;
+      reported = 0;
+
+      isHidden = false;
+      await act(async () => {
+        resolve();
+        await pending;
+      });
+      expect(screen.queryByText("Waiting")).toBeNull();
+      await settle();
+
+      expect(position).toBe(top);
     },
   );
 
