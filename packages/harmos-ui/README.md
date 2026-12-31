@@ -10,7 +10,7 @@ The documentation site is in the folder [`docs`](https://github.com/romardoinog/
 
 ## Install it
 
-The package is in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have it. The install needs a GitHub token with the scope `read:packages`.
+The package is in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have it. The install needs a GitHub personal access token (classic) with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -28,29 +28,39 @@ The package is in GitHub Packages, the npm registry of GitHub. The public npm re
 
 ## Use it in an app
 
-The app needs React 19 and Tailwind CSS 4.
+The app needs React 19 and Tailwind CSS 4.1 or later. If the app does not have Tailwind, [install it](https://tailwindcss.com/docs/installation) first.
 
 1. Import the styles in the CSS file of the app, after Tailwind.
 
    ```css
    @import "tailwindcss";
    @import "@romardoinog/harmos-ui/styles.css";
-   /* Optional: page colours, squircle corners and the focus ring. */
+   /* The page rules: page colours, squircle corners and the default focus ring. Leave this line out only if the app has its own page rules. */
    @import "@romardoinog/harmos-ui/baseline.css";
    ```
 
-2. Use the components.
+2. Load a font. The default font is Mona Sans, and the package does not include it. Without it, the page shows the system font. Run `bun add @fontsource-variable/mona-sans`, and add `@import "@fontsource-variable/mona-sans";` after the Tailwind import. To use another font, set `--font-sans`, as [CUSTOMIZING.md](./CUSTOMIZING.md) shows.
+
+3. Use the components.
 
    ```tsx
-   import { Button, TextField } from "@romardoinog/harmos-ui";
+   import { Button, Stack, TextField } from "@romardoinog/harmos-ui";
 
-   <TextField label="Name" />
-   <Button variant="contained" color="success">Save</Button>
+   export default function NameForm() {
+     return (
+       <Stack spacing={4} render={<form />}>
+         <TextField label="Name" name="name" />
+         <Button type="submit" variant="contained">
+           Save
+         </Button>
+       </Stack>
+     );
+   }
    ```
 
-3. Put a `SnackbarProvider` around the app if it shows snackbars.
+4. Put a `SnackbarProvider` around the app if it shows snackbars.
 
-The package ships JavaScript with type files, and no built CSS. The Tailwind build of the app writes the classes. Each component also has its own path, for example `@romardoinog/harmos-ui/Button`.
+The package ships JavaScript with type files, and no built CSS. The Tailwind build of the app writes the classes. Each component file also has its own path, named after the file, for example `@romardoinog/harmos-ui/Button`. A part such as `CardHeader` comes from the path of its file, `@romardoinog/harmos-ui/Card`.
 
 [CUSTOMIZING.md](./CUSTOMIZING.md) shows how to change colours, defaults and variants without editing a component. It also lists the parts of each component.
 
@@ -76,7 +86,7 @@ Run `bun install` in the root folder of the repository. It installs the workspac
 | `bun run test` | Runs the tests |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles one import of `Button` from `dist` and fails if the bundle is over the byte limit in `scripts/checkSize.ts` |
-| `bun run examples` | Type-checks the complete examples of `AGENTS.md` and `EXAMPLES.md` against the source, and names the guide and the line of each error |
+| `bun run examples` | Type-checks the complete examples of `AGENTS.md`, `EXAMPLES.md` and `CUSTOMIZING.md` against the source, and names the guide and the line of each error |
 
 To publish a new version, follow "Publish a package" in the README of the repository.
 
@@ -85,8 +95,9 @@ To add a component:
 1. Write it in `src/components`, with `createStyles`, `useThemeProps` and `useSlotClasses`.
 2. Add its props to `src/theme/components.ts`.
 3. Export it from `src/index.ts`.
-4. Add it to the table in `CUSTOMIZING.md`. If it replaces another choice, also add it to the table in `AGENTS.md`.
-5. Add its page with examples to the site, as [`docs/README.md`](https://github.com/romardoinog/harmos-ui/blob/main/docs/README.md) describes.
+4. Add its names and its file to the lists in `src/__tests__/publicSurface.test.ts`. The test fails on an export, a path or a source file that the lists do not name.
+5. Add it to the table in `CUSTOMIZING.md`. If it replaces another choice, also add it to the table in `AGENTS.md`.
+6. Add its page with examples to the site, as [`docs/README.md`](https://github.com/romardoinog/harmos-ui/blob/main/docs/README.md) describes.
 
 ## Copyright
 

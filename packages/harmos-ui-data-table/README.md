@@ -6,7 +6,9 @@ Its code is in the folder `packages/harmos-ui-data-table` of the repository [har
 
 ## Install it
 
-The package is in GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The public npm registry, npmjs.org, does not have them. The install needs a GitHub token with the scope `read:packages`. The registry holds a version of this package only after the `Publish` workflow has run for it.
+The package is in GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The public npm registry, npmjs.org, does not have them. The install needs a GitHub personal access token (classic) with the scope `read:packages`.
+
+The app needs React 19.3.1 or later and Tailwind CSS 4.1 or later.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -29,8 +31,44 @@ Import the styles after the ones of HARMOS UI.
 ```css
 @import "tailwindcss";
 @import "@romardoinog/harmos-ui/styles.css";
+/* The page rules: page colours, squircle corners and the default focus ring. Leave this line out only if the app has its own page rules. */
+@import "@romardoinog/harmos-ui/baseline.css";
 @import "@romardoinog/harmos-ui-data-table/styles.css";
 ```
+
+## Show a table
+
+```tsx
+import {
+  DataTable,
+  type DataTableColumn,
+} from "@romardoinog/harmos-ui-data-table";
+
+interface Order {
+  id: string;
+  customer: string;
+  total: number;
+  orderedOn: Date;
+}
+
+const COLUMNS: ReadonlyArray<DataTableColumn<Order>> = [
+  { field: "customer", headerName: "Customer" },
+  { field: "total", headerName: "Total", type: "number" },
+  { field: "orderedOn", headerName: "Ordered on", type: "date" },
+];
+
+export default function OrderTable({
+  orders,
+}: {
+  orders: ReadonlyArray<Order>;
+}) {
+  return (
+    <DataTable label="Orders" rows={orders} columns={COLUMNS} showToolbar />
+  );
+}
+```
+
+[EXAMPLES.md](./EXAMPLES.md) has complete code for larger screens, for example rows from a server and editing.
 
 ## Let an AI agent use it
 
@@ -39,8 +77,6 @@ The package brings a guide for AI agents, for example Claude Code: [AGENTS.md](.
 ```md
 Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` and follow it.
 ```
-
-If you change a prop, a column option or a default, correct these files in the same change.
 
 ## Change the language
 
@@ -68,13 +104,15 @@ const theme = createTheme({
 ```
 
 - To change one text, spread the language: `{ ...filipino, noRows: "Walang order" }`. Create the object outside of the component.
-- Arabic also needs `dir="rtl"` on the page.
+- Arabic also needs `dir="rtl"` on the `html` element, and `DirectionProvider` of `@romardoinog/harmos-ui` around the app.
 - The dates and the numbers in the cells follow the language of the browser. A `valueFormatter` changes them.
 - The messages about an error in a formula stay English. The descriptions of the built-in functions also stay English, unless the app replaces the functions with `formulaFunctions`.
 
 ## Work on it
 
 Run `bun install` in the root folder of the repository. It installs the workspace, and it needs no token. The tests and the type-check use `@romardoinog/harmos-ui` from the folder `packages/harmos-ui`, through the workspace link in `devDependencies`. They read its built files, so run `bun run build` in the root folder first, and again after a change to `@romardoinog/harmos-ui`.
+
+If you change a prop, a column option or a default, correct `AGENTS.md`, `EXAMPLES.md` and `llms.txt` in the same change.
 
 `peerDependencies` holds the range of `@romardoinog/harmos-ui` that an app may install. If a new version of `@romardoinog/harmos-ui` is outside that range, change the range in the same commit.
 
@@ -88,7 +126,7 @@ Run `bun install` in the root folder of the repository. It installs the workspac
 | `bun run size` | Bundles a plain table from `dist` and fails over the byte limit in `scripts/check-size.ts` |
 | `bun run examples` | Type-checks each complete example of `AGENTS.md` and `EXAMPLES.md` against the source |
 
-`DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, the menu of the sort button, and the print and CSV export. If a change imports one of them statically, the size check fails.
+`DataTable` loads these parts with `import()` at their first use: the side panels, the formula bar, the formula engine, the formula editor of a cell, the menu of the sort button, and the print, CSV and Excel export. If a change imports one of them statically, the size check fails.
 
 A table with a formula column or a computed column waits for the formula engine before it starts. If the engine is missing, the table asks for the engine and the formula editor together and waits until both requests have ended. If the engine is here, the table starts at once, also while the formula editor is still on its way. Until it starts, it shows its frame and its column titles in the loading state, no control of it works, and `apiRef.current` is `null`. A table without formulas starts at once. A table with a `dataSource` never waits, because it computes no formula.
 
