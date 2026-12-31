@@ -43,7 +43,11 @@ const NavPages = ({ pages, pathname, onNavigate }: NavPagesProps) => (
             />
           }
         >
-          <ListItemText primary={title} />
+          <ListItemText
+            primary={title}
+            // A label can be longer than the menu, and a cut label does not tell where its link goes.
+            classes={{ primary: "whitespace-normal wrap-anywhere" }}
+          />
         </ListItemButton>
       </ListItem>
     ))}
