@@ -88,6 +88,9 @@ export default function CodeBlock({
       <div className="flex items-start rounded-[inherit]">
         {/* The block cuts what is outside its edge, so the focus ring stands inside. */}
         <pre
+          // A screen reader needs a name for an element that takes focus, and `pre` alone has no role that can hold one.
+          role="group"
+          aria-label="Code"
           // The arrow keys scroll a block only while it has focus. Every block takes focus, also one that does not scroll.
           tabIndex={0}
           // Markdown is a text to read, so its lines wrap.
