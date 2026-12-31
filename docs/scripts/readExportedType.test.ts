@@ -79,6 +79,45 @@ export interface Part<T extends object> {
 }
 export declare type Box<T extends object> = Full<T> | Part<T>;
 export declare type Three = Left | Right | Fixed;
+export interface ById {
+    get(id: string): string;
+}
+export interface ByIndex {
+    get(index: number): string;
+}
+export declare type Source = ById | ByIndex;
+export interface Undo {
+    history: {
+        undo(): void;
+    };
+}
+export interface Redo {
+    history: {
+        redo(): void;
+    };
+}
+export declare type Steps = Undo | Redo;
+export interface Held<T> {
+    item: T;
+}
+export interface Sent<T> {
+    item: T;
+}
+export declare type Parcel = Held<string> | Sent<number>;
+export declare type Pair = Held<string> | Held<number>;
+export interface HistoryBase {
+    history: {
+        undo(): void;
+        redo(): void;
+    };
+}
+export interface OwnSteps extends HistoryBase {
+    kind: "own";
+}
+export interface MadeSteps extends HistoryBase {
+    kind: "made";
+}
+export declare type Both = OwnSteps | MadeSteps;
 `;
 
 // An installed package has its name in the path. The compiler reads the real path of a package of
@@ -339,6 +378,38 @@ describe("readExportedType", () => {
       );
     },
   );
+
+  it("gives a method that the cases of a union declare differently both signatures", () => {
+    expect(read("Source").members).toContainEqual(
+      expect.objectContaining({
+        name: "get",
+        type: "((id: string) => string) | ((index: number) => string)",
+      }),
+    );
+  });
+
+  it("lists a group of methods that differs between the cases as one member", () => {
+    const names = read("Steps").members.map(({ name }) => name);
+
+    expect(names).toEqual(["history"]);
+  });
+
+  it.each(["Parcel", "Pair"])(
+    "joins the types of a member of %s that the cases write with the same text",
+    (typeName) => {
+      expect(read(typeName).members).toContainEqual(
+        expect.objectContaining({ name: "item", type: "string | number" }),
+      );
+    },
+  );
+
+  it("lists each method of a group that the cases of a union take from one base", () => {
+    const names = read("Both").members.map(({ name }) => name);
+
+    expect(names).toContain("history.undo");
+    expect(names).toContain("history.redo");
+    expect(names).not.toContain("history");
+  });
 
   it("leaves out the members that TypeScript gives an array", () => {
     const type = read("Names");

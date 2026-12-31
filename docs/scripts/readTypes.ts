@@ -77,13 +77,6 @@ function toOneLine(typeCode: string): string {
     .replace(/^\| /, "");
 }
 
-/** Whether every declaration of a member has the same code. The comment above it does not count. */
-function haveOneCode(declarations: ReadonlyArray<ts.Declaration>): boolean {
-  const codes = new Set<string>();
-  for (const declaration of declarations) codes.add(declaration.getText());
-  return codes.size <= 1;
-}
-
 /**
  * Returns the type of a data table member as the package writes it, or null for another package.
  * The data table names its shapes, so `SortModel` says more here than `readonly SortItem[]`.
@@ -92,8 +85,7 @@ function getWrittenType(
   checker: ts.TypeChecker,
   symbol: ts.Symbol,
 ): string | null {
-  const declarations = symbol.declarations ?? [];
-  const [declaration] = declarations;
+  const [declaration] = symbol.declarations ?? [];
   if (declaration == null) return null;
   if (!DATA_TABLE_FILE.test(declaration.getSourceFile().fileName)) return null;
   if (ts.isMethodSignature(declaration)) {
@@ -106,9 +98,6 @@ function getWrittenType(
   if (!ts.isPropertySignature(declaration) || declaration.type == null) {
     return null;
   }
-  // A member of a union has one declaration per case. The type of the first case is wrong for
-  // the others, so the compiler joins them.
-  if (!haveOneCode(declarations)) return null;
   const { type } = declaration;
   const hasValues = getValues(getPropType(checker, symbol)) != null;
   if (!hasValues || !ts.isTypeReferenceNode(type)) {
@@ -121,12 +110,18 @@ function getWrittenType(
   return toOneLine((isAlias ? source.type : type).getText());
 }
 
-/** Returns the type of a prop as text. It leaves out the `undefined` of an optional prop. */
+/**
+ * Returns the type of a prop as text. It leaves out the `undefined` of an optional prop. With
+ * `isJoined`, the prop is a member that the cases of a union give different types, for example
+ * `row` in `CellParams` → `Row | Partial<Row>`.
+ */
 export function getTypeText(
   checker: ts.TypeChecker,
   symbol: ts.Symbol,
+  isJoined = false,
 ): string {
-  const written = getWrittenType(checker, symbol);
+  // The written type is the one of the first case, which is wrong for the other cases.
+  const written = isJoined ? null : getWrittenType(checker, symbol);
   if (written != null) return written;
   const declared = checker.getTypeOfSymbol(symbol);
   const type = checker.getNonNullableType(declared);
