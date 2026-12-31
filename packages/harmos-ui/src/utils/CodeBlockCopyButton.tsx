@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 
 import Button from "../components/Button";
 
-import { CheckIcon, CopyIcon } from "./icons";
+import { CheckIcon, CloseIcon, CopyIcon } from "./icons";
 
-/** How long the button shows that the copy worked, in milliseconds. */
-const COPIED_TIME = 1500;
+/** How long the button shows that the copy worked or failed, in milliseconds. */
+const RESULT_TIME = 1500;
 
 interface CodeBlockCopyButtonProps {
   code: string;
   copyLabel: string;
   copiedLabel: string;
+  copyFailedLabel: string;
   className: string;
 }
 
@@ -19,41 +20,49 @@ export default function CodeBlockCopyButton({
   code,
   copyLabel,
   copiedLabel,
+  copyFailedLabel,
   className,
 }: CodeBlockCopyButtonProps) {
-  // Counts the copies, so a second click starts the time anew. Null shows `copyLabel`.
-  const [copyCount, setCopyCount] = useState<number | null>(null);
-  const isCopied = copyCount != null;
+  // Each click sets a new object, so a second click starts the time anew. Null shows `copyLabel`.
+  const [result, setResult] = useState<{ isCopied: boolean } | null>(null);
 
   useEffect(() => {
-    if (copyCount == null) return;
-    const timer = setTimeout(() => setCopyCount(null), COPIED_TIME);
+    if (result == null) return;
+    const timer = setTimeout(() => setResult(null), RESULT_TIME);
     return () => clearTimeout(timer);
-  }, [copyCount]);
+  }, [result]);
 
   const copy = async () => {
+    let isCopied = true;
     try {
       await navigator.clipboard.writeText(code);
-      setCopyCount((count) => (count ?? 0) + 1);
     } catch {
-      // The browser refuses without a permission or on a page without HTTPS.
-      setCopyCount(null);
+      // The browser refuses without a permission. On a page without HTTPS, it has no clipboard.
+      isCopied = false;
     }
+    setResult({ isCopied });
   };
+
+  let icon = <CopyIcon />;
+  let message: string | null = null;
+  if (result != null) {
+    icon = result.isCopied ? <CheckIcon /> : <CloseIcon />;
+    message = result.isCopied ? copiedLabel : copyFailedLabel;
+  }
 
   return (
     <span className="relative inline-flex shrink-0">
       <Button
         size="small"
         color="secondary"
-        startIcon={isCopied ? <CheckIcon /> : <CopyIcon />}
+        startIcon={icon}
         onClick={copy}
         className={className}
       >
-        {isCopied ? copiedLabel : copyLabel}
+        {message ?? copyLabel}
       </Button>
       <span role="status" className="sr-only">
-        {isCopied ? copiedLabel : null}
+        {message}
       </span>
     </span>
   );

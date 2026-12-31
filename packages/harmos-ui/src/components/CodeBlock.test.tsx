@@ -29,6 +29,11 @@ const stubClipboard = (writeText: (text: string) => Promise<void>) => {
 
 const accept = () => vi.fn((_text: string) => Promise.resolve());
 
+const refuse = () =>
+  vi.fn((_text: string) =>
+    Promise.reject(new DOMException("denied", "NotAllowedError")),
+  );
+
 const button = (name: string) => screen.getByRole("button", { name });
 
 /** Clicks and lets the answer of the clipboard arrive. */
@@ -137,15 +142,76 @@ describe("CodeBlock", () => {
         ),
     },
     { browser: "no clipboard at all", prepare: () => {} },
-  ])("keeps the copy label with $browser", async ({ prepare }) => {
-    prepare();
+  ])(
+    "says that the copy failed in the button and in a status with $browser",
+    async ({ prepare }) => {
+      prepare();
+      render(<CodeBlock code={CODE} />);
+
+      await press("Copy");
+
+      expect(button("Copy failed")).toBeDefined();
+      expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("Copy failed");
+    },
+  );
+
+  it("shows that the copy failed for 1.5 seconds", async () => {
+    vi.useFakeTimers();
+    stubClipboard(refuse());
     render(<CodeBlock code={CODE} />);
+    await press("Copy");
+
+    pass(1499);
+    expect(button("Copy failed")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("Copy failed");
+
+    pass(1);
+    expect(button("Copy")).toBeDefined();
+    expect(statusTexts().join("")).toBe("");
+  });
+
+  it("counts the 1.5 seconds again from a second failed copy", async () => {
+    vi.useFakeTimers();
+    stubClipboard(refuse());
+    render(<CodeBlock code={CODE} />);
+    await press("Copy");
+    pass(1000);
+
+    await press("Copy failed");
+    pass(1000);
+
+    expect(button("Copy failed")).toBeDefined();
+  });
+
+  it("takes its own label for a failed copy", async () => {
+    stubClipboard(refuse());
+    const { container } = render(
+      <CodeBlock code={CODE} copyFailedLabel="Not copied" />,
+    );
 
     await press("Copy");
 
-    expect(button("Copy")).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
-    expect(statusTexts().join("")).not.toContain("Copied");
+    expect(button("Not copied")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("Not copied");
+    expect(
+      container.firstElementChild?.getAttribute("copyfailedlabel"),
+    ).toBeNull();
+  });
+
+  it("says the copied label when a copy works after a failed one", async () => {
+    const writeText = accept().mockRejectedValueOnce(
+      new DOMException("denied", "NotAllowedError"),
+    );
+    stubClipboard(writeText);
+    render(<CodeBlock code={CODE} />);
+    await press("Copy");
+    expect(button("Copy failed")).toBeDefined();
+
+    await press("Copy failed");
+
+    expect(button("Copied")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("Copied");
   });
 
   it("takes its own labels", async () => {

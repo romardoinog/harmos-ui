@@ -76,6 +76,8 @@ export interface CodeBlockProps
   copyLabel?: string;
   /** Shown for a moment after the copy worked. */
   copiedLabel?: string;
+  /** Shown for a moment after the copy failed. */
+  copyFailedLabel?: string;
 }
 
 /** Code with a header, line numbers and a copy button. */
@@ -98,6 +100,7 @@ export default function CodeBlock(inProps: CodeBlockProps) {
     hideCopy = false,
     copyLabel = "Copy",
     copiedLabel = "Copied",
+    copyFailedLabel = "Copy failed",
     className,
     classes,
     ...props
@@ -115,6 +118,7 @@ export default function CodeBlock(inProps: CodeBlockProps) {
       code={code}
       copyLabel={copyLabel}
       copiedLabel={copiedLabel}
+      copyFailedLabel={copyFailedLabel}
       className={slot.copy}
     />
   );
