@@ -8,9 +8,13 @@ import { Outlet } from "@tanstack/react-router";
 
 import { SITE_THEME } from "../../constants/siteTheme";
 import { SKIP_TARGET } from "../../constants/skipTarget";
+import { PACKAGE_VERSIONS } from "../../constants/versions";
 import SiteHeader from "../organisms/SiteHeader";
 
-/** The frame of every page: the theme of the site, the skip link, the app bar and the copyright line. */
+/** The versions that the site documents, as the footer shows them. */
+const VERSION_LINE = `HARMOS UI ${PACKAGE_VERSIONS["harmos-ui"]} · Data table ${PACKAGE_VERSIONS["harmos-ui-data-table"]}`;
+
+/** The frame of every page: the theme of the site, the skip link, the app bar, and the footer with the copyright and the versions. */
 export default function SiteLayout() {
   return (
     <ThemeProvider theme={SITE_THEME}>
@@ -28,9 +32,12 @@ export default function SiteLayout() {
         <SiteHeader />
         <Outlet />
         {/* The height is a setting in `styles.css`, because `NotFoundView` takes it off the height of the screen. */}
-        <footer className="flex min-h-(--site-footer-height) items-center justify-center border-t border-line px-4 py-6 text-center sm:px-6">
+        <footer className="flex min-h-(--site-footer-height) flex-col items-center justify-center border-t border-line px-4 py-6 text-center sm:px-6">
           <Typography variant="body2" color="muted">
             Copyright © 2026 Romar George Doinog. All rights reserved.
+          </Typography>
+          <Typography variant="body2" color="muted">
+            {VERSION_LINE}
           </Typography>
         </footer>
       </SnackbarProvider>

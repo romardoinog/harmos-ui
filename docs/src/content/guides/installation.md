@@ -5,6 +5,8 @@ HARMOS UI has two packages. Each package has its own versions. An app needs Reac
 | `@romardoinog/harmos-ui`            | The components and the theme  |
 | `@romardoinog/harmos-ui-data-table` | The [data table](/data-table) |
 
+This site documents version {{version:harmos-ui}} of `@romardoinog/harmos-ui` and version {{version:harmos-ui-data-table}} of `@romardoinog/harmos-ui-data-table`.
+
 ## No app yet?
 
 Create a React app with Vite, and add Tailwind CSS to it. If the app exists, skip this step.
