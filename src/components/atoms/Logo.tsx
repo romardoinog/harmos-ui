@@ -8,11 +8,11 @@ import {
 
 const { topLeft, topRight, bottomLeft, bottomRight } = LOGO_MIRRORS;
 
-/** The logo of Harmos UI. It is a decoration, so the link or the text around it carries the name. */
+/** The logo of HARMOS UI. It is a decoration, so the link or the text around it carries the name. */
 export default function Logo(props: ComponentProps<"svg">) {
   return (
     <svg viewBox="0 0 512 512" aria-hidden="true" {...props}>
-      <g fill="#6176fc">
+      <g className="fill-accent">
         <path d={LOGO_QUARTER} transform={topLeft} />
         <path d={LOGO_QUARTER} transform={topRight} />
         <path d={LOGO_QUARTER} transform={bottomLeft} />

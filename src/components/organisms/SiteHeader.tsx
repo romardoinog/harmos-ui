@@ -140,7 +140,8 @@ export default function SiteHeader() {
         <Link
           to="/"
           // On the narrowest phones, the smaller text leaves room for the search and the switch.
-          className="flex items-center gap-2 rounded-lg font-semibold whitespace-nowrap max-[22.5rem]:text-sm pointer-coarse:py-2"
+          // `text-accent` is cobalt, and in dark mode a lighter cobalt that stays readable.
+          className="flex items-center gap-2 rounded-lg font-semibold whitespace-nowrap text-accent max-[22.5rem]:text-sm pointer-coarse:py-2"
         >
           {/* The background is the one of the light and dark switch under a mouse. */}
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink/10">

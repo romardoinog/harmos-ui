@@ -38,7 +38,7 @@ export default function BrokenLogo(props: ComponentProps<"svg">) {
           <path d={LOGO_QUARTER} transform={bottomRight} />
           <path d={LOGO_BAR} />
         </g>
-        <g fill="#6176fc">
+        <g className="fill-accent">
           <path d={LOGO_QUARTER} transform={topLeft} />
           <path d={LOGO_QUARTER} transform={bottomLeft} />
           <g transform="translate(210 -170) rotate(24 438 123)">

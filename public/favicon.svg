@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- The logo in its tile, as in the app bar (`src/constants/logoPaths.ts`). Tile and bar follow the colour mode of the browser, as the tab does. -->
+  <!-- The logo in its tile, as in the app bar (`src/constants/logoPaths.ts`). The colours follow the colour mode of the browser, as the tab does. -->
   <style>
     .tile, .bar { fill: #0b0d17; }
     .tile { fill-opacity: .1; }
-    @media (prefers-color-scheme: dark) { .tile, .bar { fill: #f4f6fa; } }
+    .quarters { fill: #1d3bff; }
+    @media (prefers-color-scheme: dark) {
+      .tile, .bar { fill: #f4f6fa; }
+      .quarters { fill: #6f86ff; }
+    }
   </style>
   <rect class="tile" width="512" height="512" rx="146" />
   <!-- In the app bar the logo takes half of the tile. Here it takes 60%, because a tab shows only 16 pixels. -->
   <g transform="translate(102.4 102.4) scale(.6)">
-    <g fill="#6176fc">
+    <g class="quarters">
       <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" />
       <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(-1 0 0 1 512 0)" />
       <path d="M31 0h86a31 31 0 0 1 31 31v156a10 10 0 0 1-10 10H92a30 30 0 0 0-30 30v9a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V31A31 31 0 0 1 31 0Z" transform="matrix(1 0 0 -1 0 512)" />
