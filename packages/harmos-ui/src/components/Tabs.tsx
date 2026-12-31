@@ -21,8 +21,9 @@ const styles = createStyles({
       fullWidth: { list: "[&>[role=tab]]:flex-1" },
     },
     // The indicator can move past the first and the last tab. A list that scrolls still cuts
-    // it off, together with the tabs outside the view.
-    fits: { true: { list: "overflow-visible" } },
+    // it off, together with the tabs outside the view. With `contain-layout`, the browser only
+    // paints that part. Without it, the page or a box around the tabs would scroll for a moment.
+    fits: { true: { list: "overflow-visible contain-layout" } },
   },
 });
 

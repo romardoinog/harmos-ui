@@ -606,6 +606,40 @@ describe("Tabs list overflow", () => {
     expectVisible(list);
   });
 
+  it("contains the layout of the list only while the tabs fit and the list has a size", () => {
+    setRowTabs(200, 3);
+    render(<Tabs tabs={THREE_TABS} />);
+    const list = getList();
+    expectVisible(list);
+    expect(list.classList.contains("contain-layout")).toBe(true);
+
+    listWidth = 150;
+    notifyResize(list);
+    expectAuto(list);
+    expect(list.classList.contains("contain-layout")).toBe(false);
+
+    listWidth = 300;
+    notifyResize(list);
+    expectVisible(list);
+    expect(list.classList.contains("contain-layout")).toBe(true);
+
+    listWidth = 0;
+    listHeight = 0;
+    notifyResize(list);
+    expectAuto(list);
+    expect(list.classList.contains("contain-layout")).toBe(false);
+  });
+
+  it("contains the layout of a vertical list while its stacked tabs fit", () => {
+    listWidth = 100;
+    listHeight = 132;
+    setStackedTabs(3, 100, 44);
+    render(<Tabs orientation="vertical" tabs={THREE_TABS} />);
+    const list = getList();
+    expectVisible(list);
+    expect(list.classList.contains("contain-layout")).toBe(true);
+  });
+
   it("lets an app overflow-hidden class win when tabs fit, and overflow-visible without that class", () => {
     setRowTabs(200, 3);
     const { rerender } = render(
