@@ -442,6 +442,7 @@ const SOURCE_FILES = [
   "hooks/useQuestionnaire.ts",
   "hooks/useSharedRef.ts",
   "hooks/useSidebarState.ts",
+  "hooks/useTabsFit.ts",
   "index.ts",
   "theme/ThemeContext.ts",
   "theme/ThemeProvider.tsx",

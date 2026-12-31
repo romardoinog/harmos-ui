@@ -1,6 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 
+import useTabsFit from "../hooks/useTabsFit";
 import createStyles from "../theme/createStyles";
 import { type Color, type SlotClasses, type Styled } from "../theme/types";
 import useSlotClasses from "../theme/useSlotClasses";
@@ -19,6 +20,9 @@ const styles = createStyles({
       standard: {},
       fullWidth: { list: "[&>[role=tab]]:flex-1" },
     },
+    // The indicator can move past the first and the last tab. A list that scrolls still cuts
+    // it off, together with the tabs outside the view.
+    fits: { true: { list: "overflow-visible" } },
   },
 });
 
@@ -59,11 +63,12 @@ export default function Tabs(inProps: TabsProps) {
     classes,
     ...props
   } = useThemeProps("Tabs", inProps);
+  const { listRef, fits } = useTabsFit();
   const slot = useSlotClasses(
     "Tabs",
     styles,
     { className, classes },
-    { variant, color, orientation: props.orientation },
+    { variant, color, orientation: props.orientation, fits },
   );
   // The last tab that `onChange` received since a pointer went down.
   const reportedRef = useRef<string | null>(null);
@@ -85,6 +90,7 @@ export default function Tabs(inProps: TabsProps) {
       className={slot.root}
     >
       <BaseTabs.List
+        ref={listRef}
         aria-label={label}
         activateOnFocus
         onPointerDownCapture={() => {
