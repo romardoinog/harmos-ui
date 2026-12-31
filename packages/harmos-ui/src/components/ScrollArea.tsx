@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, type Ref } from "react";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 
 import createStyles from "../theme/createStyles";
@@ -26,6 +26,8 @@ export interface ScrollAreaProps {
   children: ReactNode;
   className?: string;
   classes?: SlotClasses<"root" | "viewport" | "scrollbar" | "thumb">;
+  /** Gives the element that scrolls, for example to read or set its position. */
+  viewportRef?: Ref<HTMLDivElement>;
 }
 
 /** A box that scrolls, with a thin scrollbar on hover and while it scrolls. Give it a height. */
@@ -35,6 +37,7 @@ export default function ScrollArea(inProps: ScrollAreaProps) {
     children,
     className,
     classes,
+    viewportRef,
   } = useThemeProps("ScrollArea", inProps);
   const slot = useSlotClasses(
     "ScrollArea",
@@ -45,7 +48,7 @@ export default function ScrollArea(inProps: ScrollAreaProps) {
   const isVertical = orientation === "vertical";
   return (
     <BaseScrollArea.Root className={slot.root}>
-      <BaseScrollArea.Viewport className={slot.viewport}>
+      <BaseScrollArea.Viewport ref={viewportRef} className={slot.viewport}>
         {/* Base UI lets the content grow sideways. A vertical area needs its width for `truncate`. */}
         <BaseScrollArea.Content style={isVertical ? { minWidth: 0 } : {}}>
           {children}
