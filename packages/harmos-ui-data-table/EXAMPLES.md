@@ -205,6 +205,108 @@ export default function OrdersPage({
 }
 ```
 
+## Filters above the table
+
+- Keep the `filterModel` in the state of the page, and pass `onFilterModelChange` too. A control of the page then changes the same rules that the filter panel of the table shows.
+- Give each rule of the page an `id`. The page finds its rule by that `id` among the rules that a person adds in the panel.
+- The words of a search field of the page go into `quickFilterValues`.
+- With a `dataSource`, `getRows` gets the same rules and words in `filterModel`.
+
+```tsx
+import { useState } from "react";
+import {
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@romardoinog/harmos-ui";
+import {
+  DataTable,
+  type DataTableColumn,
+  type FilterModel,
+} from "@romardoinog/harmos-ui-data-table";
+
+interface Invoice {
+  id: string;
+  customer: string;
+  amount: number;
+  status: string;
+}
+
+const STATUSES = ["Open", "Paid", "Late"] as const;
+
+const COLUMNS: ReadonlyArray<DataTableColumn<Invoice>> = [
+  { field: "customer", headerName: "Customer", flex: 1 },
+  { field: "amount", headerName: "Amount", type: "number" },
+  {
+    field: "status",
+    headerName: "Status",
+    type: "singleSelect",
+    valueOptions: STATUSES,
+  },
+];
+
+const NO_FILTER: FilterModel = { items: [] };
+
+export default function InvoiceList({
+  invoices,
+}: {
+  invoices: ReadonlyArray<Invoice>;
+}) {
+  const [text, setText] = useState("");
+  const [filterModel, setFilterModel] = useState(NO_FILTER);
+  const rule = filterModel.items.find(({ id }) => id === "status") ?? null;
+  const status = typeof rule?.value === "string" ? rule.value : null;
+
+  function search(next: string) {
+    setText(next);
+    const words = next.split(" ").filter((word) => word !== "");
+    setFilterModel({ ...filterModel, quickFilterValues: words });
+  }
+
+  function pickStatus(next: string | null) {
+    const others = filterModel.items.filter(({ id }) => id !== "status");
+    const item = { id: "status", field: "status", operator: "is" };
+    const items =
+      next == null ? others : [...others, { ...item, value: next }];
+    setFilterModel({ ...filterModel, items });
+  }
+
+  return (
+    <Stack spacing={4}>
+      <Stack direction="row" spacing={3} alignItems="end" flexWrap="wrap">
+        <TextField
+          type="search"
+          label="Search the invoices"
+          value={text}
+          onChange={(event) => search(event.currentTarget.value)}
+        />
+        <ToggleButtonGroup
+          exclusive
+          aria-label="Status"
+          value={status}
+          onChange={(_, next) => pickStatus(next)}
+        >
+          {STATUSES.map((name) => (
+            <ToggleButton key={name} value={name}>
+              {name}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      </Stack>
+      <DataTable
+        label="Invoices"
+        rows={invoices}
+        columns={COLUMNS}
+        filterModel={filterModel}
+        onFilterModelChange={setFilterModel}
+        showToolbar
+      />
+    </Stack>
+  );
+}
+```
+
 ## Rows from a server
 
 - `getRows` gets everything that the server needs. Send `sortModel` and `filterModel` as JSON, and let the server check them. The words of the search box are in `filterModel.quickFilterValues`.

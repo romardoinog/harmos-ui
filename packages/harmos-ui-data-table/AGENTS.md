@@ -134,7 +134,7 @@ export default function OrderTable({
 | The same picture outside of a table | `TableMessage`, for example in place of a list that did not load. `hidePicture` leaves the picture out |
 | Another language | `localeText` with a default import: `import filipino from "@romardoinog/harmos-ui-data-table/locales/filipino"`. The others are `arabic`, `french`, `german`, `japanese` and `spanish`. For every table, set it in the theme: `DataTable: { defaultProps: { localeText: filipino } }` |
 
-[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, an admin list on a server, groups with totals, and a cell with its own text. Read the one that is closest to your screen first.
+[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, filters above the table, rows from a server, editing, an admin list on a server, groups with totals, and a cell with its own text. Read the one that is closest to your screen first.
 
 ## The state at the start
 
