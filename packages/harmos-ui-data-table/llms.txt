@@ -1,6 +1,6 @@
-# Harmos UI data table
+# HARMOS UI data table
 
-> `DataTable` is a React table that sorts, searches, filters, edits, groups and exports. It has the look of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
+> `DataTable` is a React table that sorts, searches, filters, edits, groups and exports. It has the look of HARMOS UI. The package is `@romardoinog/harmos-ui-data-table`.
 
 Read `AGENTS.md` first. Keep `columns`, `rows`, `dataSource` and `slots` stable, and change the look in the theme.
 

@@ -1,4 +1,4 @@
-# Harmos UI examples
+# HARMOS UI examples
 
 Copy the example that is closest to your screen, then change the content. No example sets a colour, a corner or a font.
 

@@ -1,6 +1,6 @@
-# Harmos UI for AI agents
+# HARMOS UI for AI agents
 
-Harmos UI is a design system that any AI agent can understand and use. It is a set of React components, built on Base UI and Tailwind CSS. The components and the theme hold the class names, so a screen stays short and a new look is a small edit. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
+HARMOS UI is a design system that any AI agent can understand and use. It is a set of React components, built on Base UI and Tailwind CSS. The components and the theme hold the class names, so a screen stays short and a new look is a small edit. Read this file before you write or change a screen in an app that uses `@romardoinog/harmos-ui`.
 
 ## Set up the app once
 
@@ -41,7 +41,7 @@ Before you style anything, take the first step that works:
 2. **Use its props:** `variant`, `color` and `size`.
 3. **Change the theme** if every use must look different.
 4. **Add a variant** to the theme if the same look appears on more than one screen.
-5. **Write an own component** with `createStyles` if the app needs a part that Harmos UI lacks, or if a part must look entirely different. Don't replace the look of a component with a long `className`.
+5. **Write an own component** with `createStyles` if the app needs a part that HARMOS UI lacks, or if a part must look entirely different. Don't replace the look of a component with a long `className`.
 6. **Use `className`** only for place and layout, never for the look.
 
 | Allowed in `className` | Belongs in the theme |
@@ -79,7 +79,7 @@ Never write these on a screen:
 - A hex colour, or a palette class such as `bg-blue-600`. Use `color`, or a token class from the table below.
 - `!important`, or a `dark:` class. The tokens change with the mode.
 - A `style` prop for a colour, a corner or a font.
-- A copy of a component of Harmos UI, or an edit inside `node_modules`.
+- A copy of a component of HARMOS UI, or an edit inside `node_modules`.
 
 ## Change the whole design
 
@@ -126,7 +126,7 @@ Keep the design of the app in two files. No screen changes when the design chang
 
 ### Style settings
 
-These variables change the character of every component at once. Set them in `@theme`, and the ones that differ per mode in `mode-dark` too. The default keeps the look of Harmos UI.
+These variables change the character of every component at once. Set them in `@theme`, and the ones that differ per mode in `mode-dark` too. The default keeps the look of HARMOS UI.
 
 | Setting | Default | Changes |
 |---|---|---|
@@ -245,7 +245,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 | A block with a title and actions | `Card` and its parts | |
 | A plain block | `Paper` | |
 | A few rows to read | `Table` | |
-| Many rows to sort, search, page or select | `DataTable` of `@romardoinog/harmos-ui-data-table`. It is a separate package: if the app lacks it, ask before you add it. After you add it, put `@import "@romardoinog/harmos-ui-data-table/styles.css";` after the Harmos UI styles in the CSS file, or the table has missing styles and no error tells you. Then read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` | |
+| Many rows to sort, search, page or select | `DataTable` of `@romardoinog/harmos-ui-data-table`. It is a separate package: if the app lacks it, ask before you add it. After you add it, put `@import "@romardoinog/harmos-ui-data-table/styles.css";` after the HARMOS UI styles in the CSS file, or the table has missing styles and no error tells you. Then read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` | |
 | Up to about 30 rows with a search or a filter | `Table` with a `TextField` and a `Select` above it | |
 | The details of one row | `Drawer` with `anchor="right"`, opened by a `Button` in the row | `onClick` on the `TableRow`, a `Link` |
 | Rows with a picture, a text and actions, for example members | `ItemGroup` | `Table` |
@@ -272,7 +272,7 @@ This table is not the full list. `./dist/index.d.ts` names every export and its 
 
 ## Names to use here
 
-Harmos UI has its own names and values. Nothing in the left column works here.
+HARMOS UI has its own names and values. Nothing in the left column works here.
 
 | Don't write | Write |
 |---|---|
