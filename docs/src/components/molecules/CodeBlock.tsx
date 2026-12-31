@@ -84,13 +84,14 @@ export default function CodeBlock({
   const isCut = isShort && !isOpen && lines.length > SHORT_LINES + 4;
   const shown = isCut ? lines.slice(0, SHORT_LINES) : lines;
   return (
-    <div className={`overflow-hidden bg-panel ${className}`}>
+    // A `figure` can hold a name, and `pre` cannot. A screen reader says the name when the focus enters the block.
+    <figure
+      aria-label="Code"
+      className={`overflow-hidden bg-panel ${className}`}
+    >
       <div className="flex items-start rounded-[inherit]">
         {/* The block cuts what is outside its edge, so the focus ring stands inside. */}
         <pre
-          // A screen reader needs a name for an element that takes focus, and `pre` alone has no role that can hold one.
-          role="group"
-          aria-label="Code"
           // The arrow keys scroll a block only while it has focus. Every block takes focus, also one that does not scroll.
           tabIndex={0}
           // Markdown is a text to read, so its lines wrap.
@@ -111,6 +112,6 @@ export default function CodeBlock({
           </Button>
         </div>
       ) : null}
-    </div>
+    </figure>
   );
 }
