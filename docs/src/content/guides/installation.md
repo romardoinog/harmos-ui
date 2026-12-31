@@ -17,6 +17,8 @@ bun add tailwindcss @tailwindcss/vite
 
 Then add the plugin `tailwindcss()` to `vite.config.ts`, as [the Vite guide of Tailwind](https://tailwindcss.com/docs/installation/using-vite) shows.
 
+If the app calls an API on another port with a relative address such as `/api`, add `server: { proxy: { "/api": "http://localhost:3000" } }` to the same file, with the port of your API. The dev server of Vite then sends each such request to the API.
+
 ## Get access
 
 The code of both packages is in one public repository on GitHub, [harmos-ui](https://github.com/romardoinog/harmos-ui), so anyone can read it. The packages are in GitHub Packages, the npm registry of GitHub, and npmjs.org does not have them. The install needs a GitHub token with the scope `read:packages`.
