@@ -156,6 +156,16 @@ const openMenu = async (path: string) => {
 
 const queryMenu = () => screen.queryByRole("dialog", { name: "Menu" });
 
+const LIBRARY_LINK = {
+  name: "harmos-ui on GitHub",
+  href: "https://github.com/romardoinog/harmos-ui",
+};
+
+const DATA_TABLE_LINK = {
+  name: "harmos-ui-data-table on GitHub",
+  href: "https://github.com/romardoinog/harmos-ui-data-table",
+};
+
 describe("the menu on a phone", () => {
   it("opens with the pages of the site", async () => {
     const { menu } = await openMenu("/guides/theme");
@@ -201,4 +211,70 @@ describe("the menu on a phone", () => {
     );
     await waitFor(() => expect(queryMenu()).toBeNull());
   });
+
+  it("holds one link to GitHub that opens in the same tab", async () => {
+    const { menu } = await openMenu("/guides/theme");
+
+    const links = menu.querySelectorAll('a[href^="https://github.com/"]');
+
+    expect(links).toHaveLength(1);
+    expect(links[0]).toBe(
+      within(menu).getByRole("link", { name: LIBRARY_LINK.name }),
+    );
+    expect(links[0]?.getAttribute("href")).toBe(LIBRARY_LINK.href);
+    expect(links[0]?.getAttribute("target")).toBeNull();
+  });
+
+  it.each([
+    ["/", LIBRARY_LINK],
+    ["/components/button", LIBRARY_LINK],
+    ["/data-table", DATA_TABLE_LINK],
+    ["/data-table/sorting", DATA_TABLE_LINK],
+    ["/data-table/no-such-page", DATA_TABLE_LINK],
+    // A static host can add a slash at the end of an address.
+    ["/data-table/", DATA_TABLE_LINK],
+    ["/data-table/sorting/", DATA_TABLE_LINK],
+  ])("names the repository of %s in its GitHub link", async (path, link) => {
+    const { menu } = await openMenu(path);
+
+    const found = within(menu).getByRole("link", { name: link.name });
+
+    expect(found.getAttribute("href")).toBe(link.href);
+  });
+
+  it("links to the repository of the new part of the site when it opens again", async () => {
+    const { router, menu } = await openMenu("/data-table/sorting");
+    expect(
+      within(menu).getByRole("link", { name: DATA_TABLE_LINK.name }),
+    ).toBeDefined();
+
+    fireEvent.click(within(menu).getByRole("link", { name: "Theme" }));
+    await waitFor(() =>
+      expect(router.history.location.pathname).toBe("/guides/theme"),
+    );
+    await waitFor(() => expect(queryMenu()).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+    const reopened = await screen.findByRole("dialog", { name: "Menu" });
+
+    const found = await within(reopened).findByRole("link", {
+      name: LIBRARY_LINK.name,
+    });
+    expect(found.getAttribute("href")).toBe(LIBRARY_LINK.href);
+    expect(
+      reopened.querySelectorAll('a[href^="https://github.com/"]'),
+    ).toHaveLength(1);
+  });
+
+  // The build writes one `404.html` for every address that no route has, so the link must not
+  // change with the address.
+  it.each(["/no-such-page", "/data-table/no/such/page"])(
+    "links to harmos-ui on GitHub for the unknown address %s",
+    async (path) => {
+      const { menu } = await openMenu(path);
+
+      const found = within(menu).getByRole("link", { name: LIBRARY_LINK.name });
+
+      expect(found.getAttribute("href")).toBe(LIBRARY_LINK.href);
+    },
+  );
 });

@@ -6,7 +6,7 @@ The site is a TanStack Start app. The build writes one HTML file per page, so a 
 
 ## Run it
 
-The two packages are private packages in GitHub Packages, the npm registry of GitHub. The install needs a GitHub token with the scope `read:packages`, and read access to both packages. The `.npmrc` of this repository reads the token from `GITHUB_PACKAGES_TOKEN`. Pass the token in the environment of the one command, for example with the GitHub CLI. Never write the token into a file.
+This repository is public. The two packages are restricted packages in GitHub Packages, the npm registry of GitHub, and npmjs.org does not have them. The install needs an invitation to both packages from the owner of the GitHub account `romardoinog`. It also needs a GitHub token with the scope `read:packages`. The `.npmrc` of this repository reads the token from `GITHUB_PACKAGES_TOKEN`. Pass the token in the environment of the one command, for example with the GitHub CLI. Never write the token into a file.
 
 1. Install the packages:
 
@@ -23,7 +23,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page has its HTML file and its Markdown file, and that `404.html` exists |
 | `bun run pages` | The build without the API data: `vite build`, then `404.html`, then the check of the files |
 | `bun run preview` | Serves `dist/client` at `http://localhost:4350` as a static host does |
-| `bun run check` | Runs the API data, the types, the lint, the tests and the build. No check runs on GitHub, so run this command locally before each merge |
+| `bun run check` | Runs the API data, the types, the lint, the two checks of the skill, the tests and the build. No check runs on GitHub, so run this command locally before each merge |
 
 ## Where things are
 
@@ -37,7 +37,8 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `src/examples/<page>` | One component per example. The site runs the file and shows the same file as code. The examples of the data table are in `src/examples/data-table/<page>`. |
 | `src/content/exampleHeights.json` | The height of each example, for the box that stands in its place until it loads. See [The height of an example](#the-height-of-an-example). |
 | `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. `src/generated/pages` holds one file per page with only the API and the example heights of that page, `pageList.ts` the list of the pages for the menu, and `searchEntries.ts` what the search finds. |
-| `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `harmos-ui-skill` loads every `.ts` file there as a page. |
+| `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `scripts/buildReferences.ts` loads every `.ts` file there as a page. |
+| `skills/harmos-ui`, `.claude-plugin` | The skill for AI agents and the files that let Claude Code install it as a plugin. See [The skill for AI agents](#the-skill-for-ai-agents). |
 | `<file>.press.test.tsx` | A test that presses. Its first line, `// @vitest-environment happy-dom`, gives it a page to press on. Every other test runs without a browser, as the build does. happy-dom has no layout, so check a size or a position in a real browser. |
 | `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 
@@ -90,3 +91,60 @@ A grey box stands in the place of an example until it loads. `src/content/exampl
 3. Run `bun install` with the token, as in [Run it](#run-it). Commit `package.json` and `bun.lock`.
 4. Run `bun run dev`. The API tables follow the new types.
 5. If the version adds a component, add `src/content/components/<slug>.ts` with its `slug`, `title`, `group`, `summary`, `api` and `examples`, and add its examples as above.
+
+## The skill for AI agents
+
+`skills/harmos-ui` holds a skill that teaches an AI agent to install Harmos UI, pick its components and write screens with it. The agent can read it before the app has the packages. After the install, the skill sends the agent to the guide inside the installed package.
+
+### Install it
+
+Run this command in the folder of the app. Name each agent that you use:
+
+```bash
+npx skills add romardoinog/harmos-ui-docs -a claude-code -a codex -a antigravity
+```
+
+| Agent | Folder in the app |
+|---|---|
+| Claude Code | `.claude/skills/harmos-ui/` |
+| Codex, Antigravity | `.agents/skills/harmos-ui/` |
+
+With `-g`, the skill goes into your user folder and works in every app.
+
+In Claude Code, you can install it as a plugin instead:
+
+```bash
+claude plugin marketplace add romardoinog/harmos-ui-docs
+claude plugin install harmos-ui@harmos-ui-skill
+```
+
+`harmos-ui-skill` is the name of the marketplace in `.claude-plugin/marketplace.json`. The plugin is the folder `skills/harmos-ui`, so Claude Code copies only that folder into its plugin folder, and not the code of the site.
+
+### What it contains
+
+| File | Content |
+|---|---|
+| `skills/harmos-ui/SKILL.md` | The default look, the install, the main rule, and where to read next. Written by hand |
+| `skills/harmos-ui/references/` | Every component, every data table feature, the theme, and complete examples. Written by `bun run skill:build` |
+| `skills/harmos-ui/.claude-plugin/plugin.json` | The name and the version of the plugin |
+| `.claude-plugin/marketplace.json` | The list of plugins of this repository. Claude Code reads it to find the plugin |
+
+### Rebuild it
+
+`bun run skill:build` writes `references/` from three sources: the component pages and the data table pages in `src/content`, the example `src/examples/dialog/WithForm.tsx`, and the files `EXAMPLES.md` and `CUSTOMIZING.md` of the installed packages.
+
+| Command | What it does |
+|---|---|
+| `bun run skill:build` | Writes `references/` again. Run it after a new version of a package, and after a change to the title, the summary, the group or the `api` of a page |
+| `bun run skill:stale` | Writes nothing. It fails if a file in `references/` differs from the file that `bun run skill:build` writes |
+| `bun run skill:check` | Compares `SKILL.md` with the installed packages. It fails if a link, a file, an import path, an export or a prop does not exist, or if a code sample does not compile. In `references/`, it checks each link, each import path and each complete code sample |
+
+`bun run check` runs `skill:stale` and `skill:check`.
+
+After a change to the skill, raise `version` in `skills/harmos-ui/.claude-plugin/plugin.json`. Claude Code updates an installed plugin only when its version changes.
+
+## Copyright
+
+Copyright © 2026 Romar George Doinog. All rights reserved.
+
+Romar George Doinog owns this code. The repository is public so that people can read it. It has no licence. Do not copy, change or publish the code without written permission from the owner.

@@ -2,6 +2,7 @@ import {
   Button,
   SnackbarProvider,
   ThemeProvider,
+  Typography,
 } from "@romardoinog/harmos-ui";
 import { Outlet } from "@tanstack/react-router";
 
@@ -9,7 +10,7 @@ import { SITE_THEME } from "../../constants/siteTheme";
 import { SKIP_TARGET } from "../../constants/skipTarget";
 import SiteHeader from "../organisms/SiteHeader";
 
-/** The frame of every page: the theme of the site, the skip link and the app bar. */
+/** The frame of every page: the theme of the site, the skip link, the app bar and the copyright line. */
 export default function SiteLayout() {
   return (
     <ThemeProvider theme={SITE_THEME}>
@@ -26,6 +27,12 @@ export default function SiteLayout() {
         </Button>
         <SiteHeader />
         <Outlet />
+        {/* The height is a setting in `styles.css`, because `NotFoundView` takes it off the height of the screen. */}
+        <footer className="flex min-h-(--site-footer-height) items-center justify-center border-t border-line px-4 py-6 text-center sm:px-6">
+          <Typography variant="body2" color="muted">
+            Copyright © 2026 Romar George Doinog. All rights reserved.
+          </Typography>
+        </footer>
       </SnackbarProvider>
     </ThemeProvider>
   );

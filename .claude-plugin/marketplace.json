@@ -1,0 +1,11 @@
+{
+  "name": "harmos-ui-skill",
+  "owner": { "name": "Romar Doinog" },
+  "plugins": [
+    {
+      "name": "harmos-ui",
+      "source": "./skills/harmos-ui",
+      "description": "Teaches an agent to install HARMOS UI, pick its components and write screens with it."
+    }
+  ]
+}

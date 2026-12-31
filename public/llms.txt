@@ -4,7 +4,7 @@
 
 Read the agent guide of a package before you write a screen with it. In an app, read the copy inside `node_modules`, because it belongs to the installed version. The type files in `./dist` that the guides name are only in the installed package, not on this site.
 
-If the app does not have the packages yet, start with the skill. It holds the look, the list of components and the install: `npx skills add romardoinog/harmos-ui-skill`. The skill is in a private repository, so the command needs read access to it.
+If the app does not have the packages yet, start with the skill. It holds the look, the list of components and the install: `npx skills add romardoinog/harmos-ui-docs`. The skill is in a public repository, so the command needs no sign-in. The packages are restricted packages in GitHub Packages, and npmjs.org does not have them. Their install needs an invitation from the owner of the GitHub account `romardoinog` and a token with the scope `read:packages`.
 
 ## Components: `@romardoinog/harmos-ui`
 

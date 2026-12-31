@@ -1147,10 +1147,10 @@ describe("the agent button", () => {
 });
 
 describe("the home page skill command", () => {
-  it("shows npx skills add romardoinog/harmos-ui-skill", async () => {
+  it("shows npx skills add romardoinog/harmos-ui-docs", async () => {
     const plainText = getMain(await renderPage("/")).replace(/<[^>]+>/g, "");
 
-    expect(plainText).toContain("npx skills add romardoinog/harmos-ui-skill");
+    expect(plainText).toContain("npx skills add romardoinog/harmos-ui-docs");
   });
 });
 

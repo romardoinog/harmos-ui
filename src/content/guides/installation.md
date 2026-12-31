@@ -19,7 +19,7 @@ Then add the plugin `tailwindcss()` to `vite.config.ts`, as [the Vite guide of T
 
 ## Get access
 
-The packages are private packages in GitHub Packages, the npm registry of GitHub. The public npm registry does not have them, so the install fails without access. Ask the owner of the GitHub account `romardoinog` for read access to both packages. Without the data table, access to `@romardoinog/harmos-ui` is enough.
+The repositories of both packages are public on GitHub, so anyone can read the code. The packages are restricted packages in GitHub Packages, the npm registry of GitHub, and npmjs.org does not have them. The install needs an invitation to each package from the owner of the GitHub account `romardoinog`, and a token with the scope `read:packages`. Without the invitation or the token, GitHub Packages refuses the install. Ask the owner for an invitation to both packages. Without the data table, an invitation to `@romardoinog/harmos-ui` is enough.
 
 1. Create a personal access token (classic) with the scope `read:packages`. GitHub describes the steps in [Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
 

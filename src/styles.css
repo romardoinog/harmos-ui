@@ -44,6 +44,14 @@
     /* An almost white bar would disappear on the light grey behind the logo in light mode. */
     --logo-bar: var(--color-midnight);
 
+    /* The height of the footer of the site: 3rem of padding, the line above it, and the copyright
+       text. The text has two lines of 1.25rem on a phone, and one line from `sm` up. */
+    --site-footer-height: calc(5.5rem + 1px);
+
+    @variant sm {
+      --site-footer-height: calc(4.25rem + 1px);
+    }
+
     @variant mode-dark {
       /* A grey page without the blue of the default. */
       --color-surface: #121214;

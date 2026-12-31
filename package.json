@@ -1,5 +1,6 @@
 {
   "name": "harmos-ui-docs",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +13,10 @@
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "test": "vitest run",
-    "check": "bun run api && bun run typecheck && bun run lint && bun run test && bun run pages"
+    "skill:build": "bun run scripts/buildReferences.ts",
+    "skill:stale": "bun run scripts/buildReferences.ts --check",
+    "skill:check": "bun run scripts/checkSkill.ts",
+    "check": "bun run api && bun run typecheck && bun run lint && bun run skill:stale && bun run skill:check && bun run test && bun run pages"
   },
   "dependencies": {
     "@fontsource-variable/google-sans-flex": "^5.3.5",

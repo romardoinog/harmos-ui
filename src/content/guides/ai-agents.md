@@ -5,17 +5,17 @@ An agent learns HARMOS UI in two steps. The skill gives it the look, the list of
 Run this command in the folder of the app. It asks which agents you use, for example Claude Code, Codex or Antigravity.
 
 ```bash
-npx skills add romardoinog/harmos-ui-skill
+npx skills add romardoinog/harmos-ui-docs
 ```
 
-The skill is in a private repository. You need read access to it, and a Git sign-in on your computer, for example with `gh auth login`.
+The skill is in a public repository, so the command needs no sign-in. The packages that the skill installs are restricted. Their install needs an invitation from the owner and a token with the scope `read:packages`, as [Installation](/guides/installation) describes.
 
 To install the skill for every app on your computer, add `-g` to the command.
 
 In Claude Code, you can install the skill as a plugin instead:
 
 ```bash
-claude plugin marketplace add romardoinog/harmos-ui-skill
+claude plugin marketplace add romardoinog/harmos-ui-docs
 claude plugin install harmos-ui@harmos-ui-skill
 ```
 
