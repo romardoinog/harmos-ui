@@ -45,8 +45,8 @@ const FLIGHTS: ReadonlyArray<Flight> = [
 
 export default function NarrowScreen() {
   return (
-    // The width of a phone, so a wide window shows the phone list too.
-    <div className="max-w-[390px]">
+    // The width of a phone, in the middle of the box, so a wide window shows the phone list too.
+    <div className="mx-auto max-w-[390px]">
       <DataTable
         label="Flights"
         rows={FLIGHTS}
