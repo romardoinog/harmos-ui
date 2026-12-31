@@ -26,20 +26,23 @@ import {
   Grid,
   NumberField,
   Select,
+  type SelectOption,
   Stack,
   TextField,
   Typography,
   useSnackbar,
 } from "@romardoinog/harmos-ui";
 
+type Category = "travel" | "food";
+
 const CATEGORIES = [
   { value: "travel", label: "Travel" },
   { value: "food", label: "Food" },
-];
+] as const satisfies ReadonlyArray<SelectOption<Category>>;
 
 const EMPTY_EXPENSE = {
   email: "",
-  category: null as string | null,
+  category: null as Category | null,
   start: null as Date | null,
   end: null as Date | null,
   people: 1 as number | null,
@@ -188,6 +191,7 @@ import {
   DrawerClose,
   Empty,
   Select,
+  type SelectOption,
   Skeleton,
   Stack,
   Table,
@@ -206,16 +210,18 @@ interface Supplier {
   city: string;
 }
 
+type CityFilter = "all" | "Cebu" | "Davao";
+
 const CITIES = [
   { value: "all", label: "All cities" },
   { value: "Cebu", label: "Cebu" },
   { value: "Davao", label: "Davao" },
-];
+] as const satisfies ReadonlyArray<SelectOption<CityFilter>>;
 
 /** `suppliers` is null while they load. */
 export default function SuppliersPage({ suppliers }: { suppliers: ReadonlyArray<Supplier> | null }) {
   const [search, setSearch] = useState("");
-  const [city, setCity] = useState("all");
+  const [city, setCity] = useState<CityFilter>("all");
   // The supplier stays set while the drawer closes, so its text does not disappear.
   const [selected, setSelected] = useState<Supplier | null>(null);
   const [isOpen, setIsOpen] = useState(false);
