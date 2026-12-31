@@ -1,5 +1,8 @@
 import { type ReactNode } from "react";
 import Button from "@romardoinog/harmos-ui/Button";
+import Checkbox from "@romardoinog/harmos-ui/Checkbox";
+import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
+import Switch from "@romardoinog/harmos-ui/Switch";
 import TextField from "@romardoinog/harmos-ui/TextField";
 import {
   act,
@@ -65,6 +68,16 @@ async function openMoreWith(actions: ReactNode) {
     screen.getByRole("button", { name: ROWS_LABELS.moreActions }),
   );
   return user;
+}
+
+// The popover can leave the page after its state changes, so the state of its button counts too.
+function expectMoreOpen(action: Element) {
+  const more = screen.getByRole("button", {
+    name: ROWS_LABELS.moreActions,
+    hidden: true,
+  });
+  expect(more.getAttribute("aria-expanded")).toBe("true");
+  expect(action.isConnected).toBe(true);
 }
 
 afterEach(cleanup);
@@ -138,5 +151,103 @@ describe("More popover of the toolbar", () => {
     fireEvent.click(wrapper);
 
     expect(addButton.isConnected).toBe(true);
+  });
+
+  it.each([
+    { element: "a link", role: "link", name: "New user" },
+    {
+      element: "an element with the role button",
+      role: "button",
+      name: "Import",
+    },
+    {
+      element: "an element with the role menuitem",
+      role: "menuitem",
+      name: "Archive",
+    },
+  ])("closes after a press on $element of the app", async ({ role, name }) => {
+    const user = await openMoreWith(
+      <>
+        <a href="#new">New user</a>
+        <div role="button" tabIndex={0}>
+          Import
+        </div>
+        <div role="menuitem" tabIndex={-1}>
+          Archive
+        </div>
+      </>,
+    );
+    const action = await screen.findByRole(role, { name });
+
+    await user.click(action);
+
+    await waitFor(() => {
+      expect(action.isConnected).toBe(false);
+    });
+  });
+
+  it.each([
+    { control: "a checkbox", role: "checkbox", name: "Only mine" },
+    { control: "a switch", role: "switch", name: "Show archived" },
+  ])(
+    "stays open after a click on $control of the app",
+    async ({ role, name }) => {
+      const user = await openMoreWith(
+        <>
+          <Checkbox aria-label="Only mine" />
+          <Switch aria-label="Show archived" />
+        </>,
+      );
+      const control = await screen.findByRole(role, { name });
+
+      await user.click(control);
+
+      expect(control.getAttribute("aria-checked")).toBe("true");
+      expectMoreOpen(control);
+    },
+  );
+
+  it("stays open after a click on a disabled button of the app", async () => {
+    await openMoreWith(<Button disabled>Archive</Button>);
+    const archive = await screen.findByRole("button", { name: "Archive" });
+
+    fireEvent.click(archive);
+
+    expectMoreOpen(archive);
+  });
+
+  it("stays open after a press on an item of a menu of the app", async () => {
+    const user = await openMoreWith(
+      <Menu trigger={<Button>Views</Button>}>
+        <MenuItem>Compact</MenuItem>
+      </Menu>,
+    );
+    const views = await screen.findByRole("button", { name: "Views" });
+    await user.click(views);
+    const compact = await screen.findByRole("menuitem", { name: "Compact" });
+
+    await user.click(compact);
+
+    expectMoreOpen(views);
+  });
+
+  it("closes after a press on one of two buttons and calls only that one", async () => {
+    const onAdd = vi.fn();
+    const onImport = vi.fn();
+    const user = await openMoreWith(
+      <>
+        <Button onClick={onAdd}>Add user</Button>
+        <Button onClick={onImport}>Import</Button>
+      </>,
+    );
+    const importButton = await screen.findByRole("button", { name: "Import" });
+
+    await user.click(importButton);
+
+    expect(onImport).toHaveBeenCalledTimes(1);
+    expect(onAdd).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(importButton.isConnected).toBe(false);
+    });
   });
 });

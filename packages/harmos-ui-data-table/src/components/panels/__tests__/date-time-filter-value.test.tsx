@@ -1,4 +1,6 @@
+import { createRef } from "react";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,7 +11,9 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { type FilterItem } from "../../../features/filtering/types";
 import { DataTable } from "../../../index";
+import { HEADER_LABELS } from "../../../labels/header";
 import { PANELS_LABELS } from "../../../labels/panels";
+import { type DataTableApi } from "../../../types/api";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
 
@@ -154,5 +158,97 @@ describe("the value of a dateTime filter rule", () => {
 
     await waitFor(() => expect(lastRule().value ?? null).toBeNull());
     expect(input.value).toBe("");
+  });
+
+  it("holds a typed time with seconds as the UTC ISO text", async () => {
+    const { enter, lastRule } = await renderRule("startsAt");
+
+    enter("2026-12-31T00:00:30");
+
+    await waitFor(() =>
+      expect(lastRule().value).toBe("2026-12-30T16:00:30.000Z"),
+    );
+  });
+
+  it("holds the time typed into a header filter as the UTC ISO text", async () => {
+    const onChange =
+      vi.fn<NonNullable<DataTableProps<Meeting>["onFilterModelChange"]>>();
+    renderTable({ headerFilters: true, onFilterModelChange: onChange });
+    // The cell around the field has the same name, so the query asks for the input.
+    const input = await screen.findByLabelText<HTMLInputElement>(
+      HEADER_LABELS.headerFilter("Starts at"),
+      { selector: "input" },
+    );
+    expect(input.type).toBe("datetime-local");
+
+    fireEvent.change(input, { target: { value: "2026-12-31T00:00" } });
+    fireEvent.blur(input);
+
+    await waitFor(() =>
+      expect(onChange.mock.lastCall?.[0].items[0]).toMatchObject({
+        field: "startsAt",
+        value: MIDNIGHT,
+      }),
+    );
+  });
+});
+
+describe("a dateTime rule value that the app set without a zone", () => {
+  const LOCAL_TEXT = "2026-12-31T00:00";
+  const RULE: FilterItem = {
+    id: 1,
+    field: "startsAt",
+    operator: "is",
+    value: LOCAL_TEXT,
+  };
+
+  /** Waits for the field of the rule, and leaves it without typing. */
+  async function showAndLeaveField() {
+    const input = await screen.findByLabelText<HTMLInputElement>(
+      PANELS_LABELS.filterValue,
+    );
+    await waitFor(() => expect(input.value).toBe(LOCAL_TEXT));
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+  }
+
+  it("stays in the model of `initialState` while nobody types", async () => {
+    const apiRef = createRef<DataTableApi<Meeting>>();
+    const onChange =
+      vi.fn<NonNullable<DataTableProps<Meeting>["onFilterModelChange"]>>();
+    renderTable({
+      apiRef,
+      initialState: {
+        filter: { filterModel: { items: [RULE] } },
+        openPanel: "filters",
+      },
+      onFilterModelChange: onChange,
+    });
+
+    await showAndLeaveField();
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(apiRef.current?.getFilterModel().items[0]?.value).toBe(LOCAL_TEXT);
+  });
+
+  it("stays in the model of `setFilterModel` while nobody types", async () => {
+    const apiRef = createRef<DataTableApi<Meeting>>();
+    const onChange =
+      vi.fn<NonNullable<DataTableProps<Meeting>["onFilterModelChange"]>>();
+    renderTable({
+      apiRef,
+      initialState: { openPanel: "filters" },
+      onFilterModelChange: onChange,
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    act(() => apiRef.current?.setFilterModel({ items: [RULE] }));
+
+    await showAndLeaveField();
+
+    // `setFilterModel` reports the change of the app. The field must report no other value.
+    for (const [model] of onChange.mock.calls) {
+      expect(model.items[0]?.value).toBe(LOCAL_TEXT);
+    }
+    expect(apiRef.current?.getFilterModel().items[0]?.value).toBe(LOCAL_TEXT);
   });
 });
