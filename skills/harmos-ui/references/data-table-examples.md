@@ -1,4 +1,4 @@
-# Harmos UI data table examples
+# HARMOS UI data table examples
 
 Copy the example that is closest to your screen, then change the content. No example sets a colour, a corner or a font.
 

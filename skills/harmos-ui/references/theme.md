@@ -1,6 +1,6 @@
-# Customizing Harmos UI
+# Customizing HARMOS UI
 
-An app changes the look of Harmos UI from the outside. It never edits a component file.
+An app changes the look of HARMOS UI from the outside. It never edits a component file.
 
 | Goal | Where | Section |
 |---|---|---|
@@ -166,7 +166,13 @@ Create the theme outside the component, so it stays the same object on each rend
 `createTheme` merges several options from left to right. Use it to build one theme on another:
 
 ```tsx
-const compact = createTheme(theme, {
+import { createTheme } from "@romardoinog/harmos-ui";
+
+const theme = createTheme({
+  components: { Button: { defaultProps: { variant: "contained" } } },
+});
+
+export const compact = createTheme(theme, {
   components: { TextField: { defaultProps: { size: "small" } } },
 });
 ```
@@ -176,6 +182,8 @@ const compact = createTheme(theme, {
 Give the variant its classes in the theme. Then add its name to the type.
 
 ```tsx
+import { Button, createTheme, ThemeProvider } from "@romardoinog/harmos-ui";
+
 declare module "@romardoinog/harmos-ui/Button" {
   interface ButtonVariantOverrides {
     dashed: true;
@@ -197,7 +205,11 @@ const theme = createTheme({
   },
 });
 
-<Button variant="dashed" color="error">Add</Button>;
+<ThemeProvider theme={theme}>
+  <Button variant="dashed" color="error">
+    Add
+  </Button>
+</ThemeProvider>;
 ```
 
 The path in `declare module` names the file of the component. TypeScript cannot extend a type through the short path `@romardoinog/harmos-ui`.
