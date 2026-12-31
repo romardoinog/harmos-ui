@@ -1,6 +1,8 @@
 import { type ReactNode } from "react";
 import Button from "@romardoinog/harmos-ui/Button";
 import Checkbox from "@romardoinog/harmos-ui/Checkbox";
+import Chip from "@romardoinog/harmos-ui/Chip";
+import DatePicker from "@romardoinog/harmos-ui/DatePicker";
 import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
 import NumberField from "@romardoinog/harmos-ui/NumberField";
 import Switch from "@romardoinog/harmos-ui/Switch";
@@ -277,7 +279,7 @@ describe("More popover of the toolbar", () => {
     expectMoreOpen(go);
   });
 
-  it("closes after a press on a button beside a field as a direct action", async () => {
+  it("stays open after a press on a button beside a field as a direct action", async () => {
     const user = await openMoreWith(
       <>
         <TextField aria-label="Code" />
@@ -288,12 +290,10 @@ describe("More popover of the toolbar", () => {
 
     await user.click(go);
 
-    await waitFor(() => {
-      expect(go.isConnected).toBe(false);
-    });
+    expectMoreOpen(go);
   });
 
-  it("closes after a press on a button in an element of the app without a field", async () => {
+  it("stays open after a press on a button in an element of the app without a field", async () => {
     const user = await openMoreWith(
       <div>
         <Button>Add user</Button>
@@ -304,8 +304,80 @@ describe("More popover of the toolbar", () => {
 
     await user.click(importButton);
 
+    expectMoreOpen(importButton);
+  });
+
+  it("stays open after a press on the clear button of a date picker", async () => {
+    const user = await openMoreWith(
+      <DatePicker
+        aria-label="Due"
+        defaultValue={new Date(2026, 11, 31)}
+        clearable
+      />,
+    );
+    const field = await screen.findByRole("button", { name: "Due" });
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    expectMoreOpen(field);
+  });
+
+  it("stays open after a press on a button beside a hidden file input", async () => {
+    const user = await openMoreWith(
+      <>
+        <Button>Import</Button>
+        <input type="file" hidden aria-label="File" />
+      </>,
+    );
+    const importButton = await screen.findByRole("button", { name: "Import" });
+    const fileInput = screen.getByLabelText("File");
+
+    await user.click(importButton);
+
+    expectMoreOpen(importButton);
+    expect(fileInput.isConnected).toBe(true);
+  });
+
+  it("stays open after a press on the remove button of a chip", async () => {
+    const onDelete = vi.fn();
+    const user = await openMoreWith(<Chip label="Open" onDelete={onDelete} />);
+    const remove = await screen.findByRole("button", { name: "Remove" });
+
+    await user.click(remove);
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expectMoreOpen(remove);
+  });
+
+  it("stays open after a press on a button beside a button with a menu", async () => {
+    const user = await openMoreWith(
+      <>
+        <Menu trigger={<Button>Views</Button>}>
+          <MenuItem>Compact</MenuItem>
+        </Menu>
+        <Button>Add user</Button>
+      </>,
+    );
+    const addButton = await screen.findByRole("button", { name: "Add user" });
+
+    await user.click(addButton);
+
+    expectMoreOpen(addButton);
+  });
+
+  it("closes after a press on a button that is a link", async () => {
+    const user = await openMoreWith(
+      <>
+        <Button>Add user</Button>
+        <Button href="#help">Help</Button>
+      </>,
+    );
+    const help = await screen.findByRole("link", { name: "Help" });
+
+    await user.click(help);
+
     await waitFor(() => {
-      expect(importButton.isConnected).toBe(false);
+      expect(help.isConnected).toBe(false);
     });
   });
 });
