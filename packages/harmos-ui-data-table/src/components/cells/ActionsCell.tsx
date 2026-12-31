@@ -22,15 +22,14 @@ import CellButton from "./CellButton";
 import { KebabIcon } from "../toolbar/icons";
 
 /** The props of `ActionsCell`: the params of `renderCell`, and the actions as children. */
-export interface ActionsCellProps<Row extends object = object>
-  extends CellParams<Row> {
+export type ActionsCellProps<Row extends object = object> = CellParams<Row> & {
   /**
    * One `ActionsCellItem` per action, also inside of a fragment. Each one must be an
    * `ActionsCellItem` itself, because the table cannot look into a component around it, and
    * `showInMenu` then has no effect.
    */
   children: ReactNode;
-}
+};
 
 const MENU_PLACE: ActionsPlace = { isInMenu: true, tabIndex: -1 };
 

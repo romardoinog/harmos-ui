@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type DataSource } from "../../../features/data-source/types";
 import { type PaginationModel } from "../../../features/pagination/types";
-import { type RowParams } from "../../../features/rows/types";
+import { type RowClickParams } from "../../../features/rows/types";
 import { type RowSelectionModel } from "../../../features/selection/types";
 import { type SortModel } from "../../../features/sorting/types";
 import {
@@ -800,7 +800,7 @@ describe("grid keyboard", () => {
 describe("grid clicks", () => {
   it("runs onCellClick and then onRowClick with their params", async () => {
     const onCellClick = vi.fn<(params: CellParams<Person>) => void>();
-    const onRowClick = vi.fn<(params: RowParams<Person>) => void>();
+    const onRowClick = vi.fn<(params: RowClickParams<Person>) => void>();
     const { user } = renderTable({ onCellClick, onRowClick });
 
     await user.click(cell(2, 1));

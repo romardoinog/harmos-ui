@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import DataTable from "./DataTable";
 import { type FilterModel } from "./features/filtering/types";
 import { type PaginationModel } from "./features/pagination/types";
-import { type RowParams } from "./features/rows/types";
+import { type RowClickParams } from "./features/rows/types";
 import { type RowSelectionModel } from "./features/selection/types";
 import { type SortModel } from "./features/sorting/types";
 import { PANELS_LABELS } from "./labels/panels";
@@ -822,7 +822,7 @@ describe("DataTable selection", () => {
 describe("DataTable row click", () => {
   it("runs onRowClick with the row on a click and on Enter", async () => {
     const user = userEvent.setup();
-    const onRowClick = vi.fn<(params: RowParams<Person>) => void>();
+    const onRowClick = vi.fn<(params: RowClickParams<Person>) => void>();
     const apiRef = createRef<DataTableApi<Person>>();
     render(
       <DataTable
@@ -931,7 +931,7 @@ describe("DataTable server mode", () => {
 
 describe("DataTable row click from a control that renderCell returns", () => {
   const renderControls = () => {
-    const onRowClick = vi.fn<(params: RowParams<Person>) => void>();
+    const onRowClick = vi.fn<(params: RowClickParams<Person>) => void>();
     const onArchive = vi.fn();
     render(
       <DataTable

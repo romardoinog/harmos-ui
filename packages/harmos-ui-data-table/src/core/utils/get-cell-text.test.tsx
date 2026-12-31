@@ -43,7 +43,8 @@ const ORDERS: ReadonlyArray<Order> = [
   },
 ];
 
-const withCustomer: DataTableColumn<Order>["valueFormatter"] = (value, row) =>
+// The row is typed as a whole `Order`, so the formatter throws in a row that the table makes.
+const withCustomer = (value: unknown, row: Order) =>
   `${String(value)} for ${row.customer.name}`;
 
 const PRODUCT: DataTableColumn<Order> = {
@@ -54,7 +55,8 @@ const PRODUCT: DataTableColumn<Order> = {
 const AMOUNT: DataTableColumn<Order> = {
   field: "amount",
   type: "number",
-  valueFormatter: (value, row) => `${String(value)} ${row.currency.code}`,
+  valueFormatter: (value: unknown, row: Order) =>
+    `${String(value)} ${row.currency.code}`,
 };
 
 afterEach(cleanup);

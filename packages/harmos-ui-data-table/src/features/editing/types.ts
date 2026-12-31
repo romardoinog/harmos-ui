@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
-import { type CellParams, type ColumnState } from "../../types/column";
+import { type OwnRowCellParams } from "../../types/cell-params";
+import { type ColumnState } from "../../types/column";
 import { type RowId, type RowReplacement } from "../rows/types";
 
 /** Whether a cell or a row shows its value or an editor. */
@@ -57,7 +58,7 @@ export interface EditCellProps {
 
 /** The data of a cell in edit mode, for `renderEditCell`. */
 export interface EditCellParams<Row extends object = object>
-  extends CellParams<Row>,
+  extends OwnRowCellParams<Row>,
     Omit<EditCellProps, "value"> {}
 
 /** One choice of a select column. */
@@ -110,7 +111,7 @@ export interface EditingProps<Row extends object = object> {
   /** Whether a person edits one cell or a whole row at a time. Default `cell`. */
   editMode?: "cell" | "row";
   /** Decides for each cell if a person can edit it. It runs only for a column with `editable`. */
-  isCellEditable?(params: CellParams<Row>): boolean;
+  isCellEditable?(params: OwnRowCellParams<Row>): boolean;
   /**
    * The cells in edit mode, if the app keeps them. Change them in `onCellModesModelChange`. It has no
    * effect with `editMode="row"`.
@@ -130,7 +131,7 @@ export interface EditingProps<Row extends object = object> {
    * event is null for a method.
    */
   onCellEditStart?(
-    params: CellParams<Row> & { reason: EditStartReason },
+    params: OwnRowCellParams<Row> & { reason: EditStartReason },
     event: { defaultTablePrevented?: boolean } | null,
   ): void;
   /**
@@ -138,7 +139,7 @@ export interface EditingProps<Row extends object = object> {
    * open. The event is null for a method.
    */
   onCellEditStop?(
-    params: CellParams<Row> & { reason: EditStopReason },
+    params: OwnRowCellParams<Row> & { reason: EditStopReason },
     event: { defaultTablePrevented?: boolean } | null,
   ): void;
   /** The same as `onCellEditStart`, for `editMode="row"`. */
@@ -237,9 +238,9 @@ export interface EditingApi<Row extends object = object> {
 /** The events about editing. */
 export interface EditingEvents<Row extends object = object> {
   /** A cell is about to start its edit. A handler can prevent it. */
-  cellEditStart: CellParams<Row> & { reason: EditStartReason };
+  cellEditStart: OwnRowCellParams<Row> & { reason: EditStartReason };
   /** A cell is about to end its edit. A handler can prevent it. */
-  cellEditStop: CellParams<Row> & { reason: EditStopReason };
+  cellEditStop: OwnRowCellParams<Row> & { reason: EditStopReason };
   /** A row is about to start its edit. A handler can prevent it. */
   rowEditStart: { id: RowId; row: Row; reason: EditStartReason };
   /** A row is about to end its edit. A handler can prevent it. */

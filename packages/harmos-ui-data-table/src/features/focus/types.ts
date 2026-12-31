@@ -7,7 +7,7 @@ import {
 
 import { type TableDomEvent } from "../../core/create-events";
 import { type CellParams } from "../../types/column";
-import { type RowId, type RowParams } from "../rows/types";
+import { type RowClickParams, type RowId } from "../rows/types";
 
 /**
  * The one part of the table that the Tab key reaches. The arrow keys move it. A group title is
@@ -48,10 +48,13 @@ export interface FocusProps<Row extends object = object> {
     event: KeyboardEvent & TableDomEvent,
   ): void;
   /** Does not run for a click on a button, a link or a field in the row. */
-  onRowClick?(params: RowParams<Row>, event: MouseEvent & TableDomEvent): void;
+  onRowClick?(
+    params: RowClickParams<Row>,
+    event: MouseEvent & TableDomEvent,
+  ): void;
   /** Does not run for a double-click on a button, a link or a field in the row. */
   onRowDoubleClick?(
-    params: RowParams<Row>,
+    params: RowClickParams<Row>,
     event: MouseEvent & TableDomEvent,
   ): void;
 }
@@ -111,10 +114,13 @@ export interface FocusEvents<Row extends object = object> {
   /** The focus leaves a part of a cell in edit mode. A cell that is not in edit mode sends nothing. */
   cellBlur: CellEvent<FocusEvent, Row>;
   /** A person clicks a row, also a button in it. */
-  rowClick: { params: RowParams<Row>; event: MouseEvent & TableDomEvent };
+  rowClick: {
+    params: RowClickParams<Row>;
+    event: MouseEvent & TableDomEvent;
+  };
   /** A person double-clicks a row, also a button in it. */
   rowDoubleClick: {
-    params: RowParams<Row>;
+    params: RowClickParams<Row>;
     event: MouseEvent & TableDomEvent;
   };
   /** A person clicks a column title. */

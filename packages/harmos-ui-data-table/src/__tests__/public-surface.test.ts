@@ -98,7 +98,7 @@ describe("the entry", () => {
 
   it("exports these types", () => {
     // The type-check fails if a name of `ExportedTypes` is gone. No type exists at run time.
-    expectTypeOf<ExportedTypes["length"]>().toEqualTypeOf<210>();
+    expectTypeOf<ExportedTypes["length"]>().toEqualTypeOf<211>();
   });
 });
 
@@ -384,6 +384,7 @@ type ExportedTypes = [
   Entry.PrintExportOptions,
   Entry.QuickFilterProps,
   Entry.RenderRange,
+  Entry.RowClickParams,
   Entry.RowGroupingKey,
   Entry.RowGroupingModel,
   Entry.RowHeightParams,
