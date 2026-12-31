@@ -23,7 +23,7 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `bun run build` | Writes the API data and the site into `dist/client`, and checks that every page has its HTML file and its Markdown file, and that `404.html` exists |
 | `bun run pages` | The build without the API data: `vite build`, then `404.html`, then the check of the files |
 | `bun run preview` | Serves `dist/client` at `http://localhost:4350` as a static host does |
-| `bun run check` | Runs the API data, the types, the lint, the tests and the build, as the `Check` workflow does |
+| `bun run check` | Runs the API data, the types, the lint, the tests and the build. No check runs on GitHub, so run this command locally before each merge |
 
 ## Where things are
 
