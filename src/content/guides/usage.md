@@ -65,12 +65,20 @@ On most components, `onChange` receives the event first and the new value second
 
 HARMOS UI has no icon set of its own. Pass an icon to any component that takes one. Use the icons of one set on a screen, because each set has its own line and size. A button that shows only an icon needs an `aria-label`, so that a screen reader can name it.
 
-| Icon set                                         | Use it for                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------- |
-| [Generative Icons](https://generativeicons.com/) | The default. Animated icons that play when a pointer enters them          |
-| [Lucide](https://lucide.dev/icons/)              | Simple icons without motion, or a name that the default set does not have |
+| Icon set                                         | Use it for                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| [Lucide](https://lucide.dev/icons/)              | The default. Simple icons without motion                            |
+| [Generative Icons](https://generativeicons.com/) | An app that wants motion. Its icons play when a pointer enters them |
 
-Both draw lines with round ends and round corners, which match the corners of HARMOS UI. Both are free: the first has the MIT License and the second has the ISC License.
+Both draw lines with round ends and round corners, which match the corners of HARMOS UI. Both are free: Lucide has the ISC License and Generative Icons has the MIT License.
+
+### Lucide
+
+```tsx
+import { Plus } from "lucide-react";
+
+<Button startIcon={<Plus />}>Add tenant</Button>;
+```
 
 ### Generative Icons
 
@@ -100,14 +108,6 @@ If the app uses TypeScript, add this line to a `.d.ts` file of the app, for exam
 If one page shows the same icon more than once, export one file for each place, and give each file its own `--id-prefix`. The motion uses the ids in the file, and an id must exist only once on a page.
 
 The file plays its motion also for a person who asked the computer for less motion. For an icon that must follow that setting, use the component `AnimatedIcon` of `@lottiefiles/generative-icons-react`. It needs a colour as a hex value, so it does not follow the theme.
-
-### Lucide
-
-```tsx
-import { Plus } from "lucide-react";
-
-<Button startIcon={<Plus />}>Add tenant</Button>;
-```
 
 ## Phone and computer
 
