@@ -158,19 +158,22 @@ function createRunningRequests(table: Table) {
     /** Makes a request the last one of its parent. */
     start({ parentId, isFill, isBackground = false }: LoadRequest) {
       const own = { isBackground };
-      const controller = new AbortController();
       const isLast = () => lastRequests.get(parentId) === own;
       lastRequests.set(parentId, own);
       // The list still needs the range that a fill replaces, and its answer goes to the cache.
       if (!isFill) abort((id) => id === parentId);
       return {
         isLast,
-        /** Returns the signal for the server, which can abort until `closeSignal`. */
-        openSignal() {
+        /** Asks the server with a signal, which can abort until the server answers. */
+        async ask<Answer>(send: (signal: AbortSignal) => Promise<Answer>) {
+          const controller = new AbortController();
           controllers.set(controller, parentId);
-          return controller.signal;
+          try {
+            return await send(controller.signal);
+          } finally {
+            controllers.delete(controller);
+          }
         },
-        closeSignal: () => controllers.delete(controller),
         end() {
           if (isLast()) lastRequests.delete(parentId);
         },
@@ -225,9 +228,9 @@ export default function createBranchLoader(
       if (!isBackground) {
         startLoading(table, parentId, isClearing(table, request));
       }
-      const signal = own.openSignal();
-      response = await dataSource.getRows(params, { signal });
-      own.closeSignal();
+      response = await own.ask((signal) =>
+        dataSource.getRows(params, { signal }),
+      );
       if (!own.isLast()) {
         storeAnswer(response);
         return null;
@@ -243,7 +246,6 @@ export default function createBranchLoader(
       storeAnswer(response);
       return "server";
     } catch (cause) {
-      own.closeSignal();
       const signs = { hasAnswer: response != null, isSilent: isStopped() };
       if (own.isLast()) failRequest(table, request, cause, signs);
       return null;
