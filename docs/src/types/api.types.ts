@@ -54,9 +54,15 @@ export interface ApiFunction {
 export interface ApiType {
   name: string;
   description: string;
-  /** Empty for a type that is not an object with named members, for example a union. */
+  /**
+   * Empty for a type that is not an object with named members, for example a union of texts. A
+   * union of interfaces lists the members that every case has.
+   */
   members: ReadonlyArray<ApiProp>;
-  /** The declaration of a type without members, for example `type LogicOperator = "and" | "or"`. */
+  /**
+   * The declaration of a union, or of a type without members, for example
+   * `type LogicOperator = "and" | "or"`.
+   */
   code: string | null;
 }
 

@@ -35,6 +35,24 @@ export declare type Rule =
         group: string;
     };
 export declare type Names = ReadonlyArray<string>;
+export interface OwnCell {
+    /** The id. */
+    id: string;
+    /** False, the app gave the row. */
+    made: false;
+    /** The row of the app. */
+    row: string;
+}
+export interface MadeCell {
+    /** The id. */
+    id: string;
+    /** True, the table made the row. */
+    made: true;
+    row: number;
+    extra: string;
+}
+export declare type Cell = OwnCell | MadeCell;
+export declare type CellOrNone = OwnCell | "none";
 `;
 
 // An installed package has its name in the path. The compiler reads the real path of a package of
@@ -205,6 +223,51 @@ describe("readExportedType", () => {
       members: [],
       code: "type Rule =\n  | {\n    field: string;\n  }\n  | {\n    group: string;\n  };",
     });
+  });
+
+  it("lists the shared members of a union of interfaces in the order of the first case, with its code", () => {
+    const { members, code } = read("Cell");
+
+    expect(members.map(({ name }) => name)).toEqual(["id", "made", "row"]);
+    expect(code).toBe("type Cell = OwnCell | MadeCell;");
+  });
+
+  it("leaves out a member that only one case of a union of interfaces has", () => {
+    const names = read("Cell").members.map(({ name }) => name);
+
+    // An empty list would hold no `extra` either, so a shared member must be in it.
+    expect(names).toContain("id");
+    expect(names).not.toContain("extra");
+  });
+
+  it.each([
+    ["id", "string"],
+    ["made", "boolean"],
+    ["row", "string | number"],
+  ])(
+    "requires the shared member %s of a union and gives it the type %s",
+    (name, type) => {
+      expect(read("Cell").members).toContainEqual(
+        expect.objectContaining({ name, type, isRequired: true }),
+      );
+    },
+  );
+
+  it.each([
+    ["id", "The id."],
+    ["made", "False, the app gave the row. True, the table made the row."],
+    ["row", "The row of the app."],
+  ])("describes the shared member %s of a union as %j", (name, description) => {
+    expect(read("Cell").members).toContainEqual(
+      expect.objectContaining({ name, description }),
+    );
+  });
+
+  it("gives a union of an interface and a text its code, and no members", () => {
+    const { members, code } = read("CellOrNone");
+
+    expect(members).toEqual([]);
+    expect(code).toBe('type CellOrNone = OwnCell | "none";');
   });
 
   it("leaves out the members that TypeScript gives an array", () => {
