@@ -112,7 +112,7 @@ function getWrittenType(
 
 /**
  * Returns the type of a prop as text. It leaves out the `undefined` of an optional prop. With
- * `isJoined`, the prop is a member that the cases of a union give different types, for example
+ * `isJoined`, the prop is a member that the cases of a union declare separately, for example
  * `row` in `CellParams` → `Row | Partial<Row>`.
  */
 export function getTypeText(
