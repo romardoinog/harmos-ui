@@ -5,18 +5,32 @@ HARMOS UI has two packages. Each package has its own repository and its own vers
 | `@romardoinog/harmos-ui`            | The components and the theme  |
 | `@romardoinog/harmos-ui-data-table` | The [data table](/data-table) |
 
+## No app yet?
+
+Create a React app with Vite, and add Tailwind CSS to it. If the app exists, skip this step.
+
+```bash
+bun create vite my-app --template react-ts
+cd my-app
+bun add tailwindcss @tailwindcss/vite
+```
+
+Then add the plugin `tailwindcss()` to `vite.config.ts`, as [the Vite guide of Tailwind](https://tailwindcss.com/docs/installation/using-vite) shows.
+
 ## Get access
 
-The packages are private packages in GitHub Packages, the npm registry of GitHub. The public npm registry does not have them. You need read access to both packages and a GitHub token with the scope `read:packages`. Without the data table, access to `@romardoinog/harmos-ui` is enough.
+The packages are private packages in GitHub Packages, the npm registry of GitHub. The public npm registry does not have them, so the install fails without access. Ask the owner of the GitHub account `romardoinog` for read access to both packages. Without the data table, access to `@romardoinog/harmos-ui` is enough.
 
-1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
+1. Create a personal access token (classic) with the scope `read:packages`. GitHub describes the steps in [Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
+2. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
    ```ini
    @romardoinog:registry=https://npm.pkg.github.com
    //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
    ```
 
-2. Set `GITHUB_PACKAGES_TOKEN` in the environment. Never write the token into the file.
+3. Set `GITHUB_PACKAGES_TOKEN` in the environment. Never write the token into the file.
 
 ## Install the packages
 
@@ -43,13 +57,13 @@ Import the styles in the CSS file of the app, after Tailwind. If the app has no 
 @import "@romardoinog/harmos-ui-data-table/styles.css";
 ```
 
-| File                                           | Content                                                             |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `@romardoinog/harmos-ui/styles.css`            | The theme variables. It also tells Tailwind to read the components. |
-| `@romardoinog/harmos-ui/baseline.css`          | Optional: page colours, squircle corners and the focus ring.        |
-| `@romardoinog/harmos-ui-data-table/styles.css` | Only for the data table.                                            |
+| File                                           | Content                                                                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@romardoinog/harmos-ui/styles.css`            | The theme variables. It also tells Tailwind to read the components.                                                     |
+| `@romardoinog/harmos-ui/baseline.css`          | The page rules: page colours, squircle corners and the focus ring. Leave it out only if the app has its own page rules. |
+| `@romardoinog/harmos-ui-data-table/styles.css` | Only for the data table.                                                                                                |
 
-With `baseline.css`, a browser that draws squircles shows them. Every other browser shows a round corner of the same visual size, so the app needs no second set of radii.
+A squircle is a rounded corner with a smoother curve than the arc of a circle. With `baseline.css`, a browser that draws squircles shows them. Every other browser shows a round corner of the same visual size, so the app needs no second set of radii.
 
 The packages contain no built CSS. The Tailwind build of your app writes each class that the components use, one time.
 
@@ -67,19 +81,36 @@ bun add @fontsource-variable/mona-sans
 
 To use another font, set `--font-sans` as in [Colours and dark mode](/guides/colours).
 
+## Add the providers
+
+If the app shows snackbars, put one `SnackbarProvider` around it. `useSnackbar` throws an error without it, and the type-check does not find that. If the app has its own [theme](/guides/theme), put `ThemeProvider` around both. The other components need no provider.
+
+```tsx
+import { SnackbarProvider, ThemeProvider } from "@romardoinog/harmos-ui";
+import { theme } from "./theme";
+
+export default function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <SnackbarProvider>{/* The pages of the app */}</SnackbarProvider>
+    </ThemeProvider>
+  );
+}
+```
+
 ## Use a component
 
 ```tsx
-import { Button, TextField } from "@romardoinog/harmos-ui";
+import { Button, Stack, TextField } from "@romardoinog/harmos-ui";
 
 export default function NameForm() {
   return (
-    <form className="flex flex-col gap-4">
+    <Stack spacing={4} render={<form />}>
       <TextField label="Name" name="name" />
       <Button type="submit" variant="contained">
         Save
       </Button>
-    </form>
+    </Stack>
   );
 }
 ```
