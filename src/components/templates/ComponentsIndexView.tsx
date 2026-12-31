@@ -25,7 +25,7 @@ export default function ComponentsIndexView() {
       </header>
       <section className="flex flex-col gap-6">
         <Typography variant="h5" render={<h2 />}>
-          Every component
+          Every Component
         </Typography>
         <SiteIndex />
       </section>

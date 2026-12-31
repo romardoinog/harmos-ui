@@ -53,7 +53,7 @@ export default function DataTableIndexView() {
       <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Typography variant="h5" render={<h2 />}>
-            Every page
+            Every Page
           </Typography>
           <Typography color="muted">
             {PAGES_WITH_EXAMPLES} pages with live examples. The search also

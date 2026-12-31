@@ -813,9 +813,9 @@ function getHeadings(fragment: string): Array<{ level: number; text: string }> {
   );
 }
 
-/** Returns the HTML after the `h2` heading "Every component", or null if missing. */
+/** Returns the HTML after the `h2` heading "Every Component", or null if missing. */
 function sliceAfterEveryComponent(html: string): string | null {
-  const headingEnd = "Every component</h2>";
+  const headingEnd = "Every Component</h2>";
   const headingStart = html.indexOf(headingEnd);
   if (headingStart === -1) return null;
   return html.slice(headingStart + headingEnd.length);
@@ -942,7 +942,7 @@ describe("the data table overview", () => {
     );
   });
 
-  it("uses the Every page heading and lists the four sections with group headings only under Features", async () => {
+  it("uses the Every Page heading and lists the four sections with group headings only under Features", async () => {
     const main = getMain(await renderPage("/data-table"));
     const featureGroups =
       DATA_TABLE_SECTIONS.find(({ title }) => title === "Features")?.groups ??
@@ -950,7 +950,7 @@ describe("the data table overview", () => {
 
     expect(getHeadings(main)).toEqual([
       { level: 1, text: "Data Table" },
-      { level: 2, text: "Every page" },
+      { level: 2, text: "Every Page" },
       { level: 3, text: "Start" },
       { level: 3, text: "Features" },
       ...featureGroups.map((text) => ({ level: 4, text: expectedTitle(text) })),
@@ -1033,7 +1033,7 @@ describe("the data table look page", () => {
     if (section == null) return;
 
     const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
-    expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe("Striped rows");
+    expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe("Striped Rows");
 
     const example = lookDoc.examples.find(
       (item) => item.file === "StripedRows",
