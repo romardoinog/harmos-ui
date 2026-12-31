@@ -87,8 +87,12 @@ export interface ColumnOrderChange {
 
 /** The settings of a column about its place, width, title and spans. */
 export interface ColumnsColumn<Row extends object = object> {
-  /** The unique name of the column. Without a `valueGetter`, it is the key of the value in the row. */
-  field: string;
+  /**
+   * The unique name of the column and, without a `valueGetter`, the key of its value in the row.
+   * Other text compiles too, because a computed column, a `valueGetter` column and a column that
+   * the table adds have no key.
+   */
+  field: Extract<keyof Row, string> | (string & {});
   /** The title. Without it, the title is the field. */
   headerName?: string;
   /** Shown in a tooltip on the title. */
