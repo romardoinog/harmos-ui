@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { toTitleCase } from "./toTitleCase";
 
@@ -227,5 +227,29 @@ describe("toTitleCase", () => {
     ["hello-école menu", "Hello-École Menu"],
   ])("capitalizes non-ASCII letters when formatting %j", (input, expected) => {
     expect(toTitleCase(input)).toBe(expected);
+  });
+
+  it("gives the same title when the language of the browser is Turkish", () => {
+    const toUpper = String.prototype.toLocaleUpperCase;
+    const toLower = String.prototype.toLocaleLowerCase;
+    const upperSpy = vi
+      .spyOn(String.prototype, "toLocaleUpperCase")
+      .mockImplementation(function (this: string) {
+        return toUpper.call(this, "tr");
+      });
+    const lowerSpy = vi
+      .spyOn(String.prototype, "toLocaleLowerCase")
+      .mockImplementation(function (this: string) {
+        return toLower.call(this, "tr");
+      });
+
+    try {
+      expect(toTitleCase("your own icon")).toBe("Your Own Icon");
+      expect(toTitleCase("the id of a row")).toBe("The Id of a Row");
+      expect(toTitleCase("INDEX page")).toBe("INDEX Page");
+    } finally {
+      upperSpy.mockRestore();
+      lowerSpy.mockRestore();
+    }
   });
 });

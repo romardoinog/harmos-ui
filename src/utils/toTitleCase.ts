@@ -36,7 +36,8 @@ const isCodeWord = (word: string): boolean => {
 /** Capitalises the first letter of a plain word; leaves other letters lowercase. */
 const capitaliseWord = (word: string): string => {
   if (word.length === 0) return word;
-  return word.charAt(0).toLocaleUpperCase() + word.slice(1).toLocaleLowerCase();
+  // The `toLocale` forms follow the language of the browser: in Turkish, `i` becomes `İ`.
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 };
 
 /**
