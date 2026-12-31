@@ -13,7 +13,8 @@ import { useDirection } from "./DirectionProvider";
 
 const styles = createStyles({
   slots: {
-    root: "flex w-full min-w-0 flex-col gap-3",
+    // `relative` holds the hidden status text, which could make a scroll area around it longer.
+    root: "relative flex w-full min-w-0 flex-col gap-3",
     viewport: `relative grid snap-mandatory gap-(--slide-gap) scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden ${FOCUS_RING}`,
     slide: "min-h-0 min-w-0 snap-start",
     arrow: "border border-line",
@@ -77,7 +78,10 @@ export interface CarouselProps
   previousLabel?: string;
   /** The name of the button that goes on, for a screen reader. It is "Next slide" by default. */
   nextLabel?: string;
-  /** The name of a slide for a screen reader. The first index is 0. */
+  /**
+   * The name of a slide for a screen reader, which also says it after a person moves to the
+   * slide. The first index is 0.
+   */
   slideLabel?: (index: number, count: number) => string;
 }
 
@@ -125,6 +129,31 @@ function Slide({ label, className, children }: SlideProps) {
   );
 }
 
+interface ViewportProps extends ComponentProps<"div"> {
+  slides: ReadonlyArray<ReactNode>;
+  slideLabel: (index: number, count: number) => string;
+  slideClassName: string;
+}
+
+/** The scroll area. It takes the focus, so it is a group with a name. */
+const Viewport = ({
+  slides,
+  slideLabel,
+  slideClassName,
+  ...props
+}: ViewportProps) => {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields.
+    <div {...props} role="group">
+      {Children.map(slides, (slide, i) => (
+        <Slide label={slideLabel(i, slides.length)} className={slideClassName}>
+          {slide}
+        </Slide>
+      ))}
+    </div>
+  );
+};
+
 /** Slides in a row. A finger swipes them, and the arrow keys move the focused row. */
 export default function Carousel(inProps: CarouselProps) {
   const {
@@ -154,10 +183,9 @@ export default function Carousel(inProps: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
   const place = { count, index, defaultIndex, loop, isVertical, isRtl };
-  const { viewportProps, current, last, goTo, step } = useCarouselScroll({
-    ...place,
-    onChange,
-  });
+  const scroll = useCarouselScroll({ ...place, onChange });
+  const { current, last } = scroll;
+  const status = scroll.isMovedByPerson ? slideLabel(current, count) : null;
   const labels = { previousLabel, nextLabel, slideLabel };
   const controls = { ...labels, count, current, last, loop, hideArrows };
   return (
@@ -167,24 +195,25 @@ export default function Carousel(inProps: CarouselProps) {
       aria-roledescription="carousel"
       className={slot.root}
     >
-      <div
-        {...viewportProps}
+      <Viewport
+        {...scroll.viewportProps}
+        aria-label={label}
+        slides={slides}
+        slideLabel={slideLabel}
+        slideClassName={slot.slide}
         className={slot.viewport}
         style={getTrackVars(slidesPerView, spacing, count, isVertical)}
-      >
-        {Children.map(slides, (slide, i) => (
-          <Slide label={slideLabel(i, count)} className={slot.slide}>
-            {slide}
-          </Slide>
-        ))}
-      </div>
+      />
       <CarouselControls
         {...controls}
         showDots={showDots}
         slot={slot}
-        onStep={step}
-        onPick={goTo}
+        onStep={scroll.step}
+        onPick={scroll.goTo}
       />
+      <span role="status" className="sr-only">
+        {status}
+      </span>
     </section>
   );
 }

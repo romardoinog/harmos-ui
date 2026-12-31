@@ -906,4 +906,126 @@ describe("Carousel", () => {
         .getAttribute("aria-current"),
     ).toBe("true");
   });
+
+  it("gives the scroll area that takes the focus the name of the carousel", () => {
+    render(<Photos />);
+
+    const area = screen.getByRole("group", { name: "Photos" });
+
+    expect(area.getAttribute("tabindex")).toBe("0");
+  });
+
+  it.each([
+    {
+      move: "a press on the next arrow",
+      expected: "2 of 3",
+      perform: (user: ReturnType<typeof userEvent.setup>) => user.click(next()),
+    },
+    {
+      move: "a press on a dot",
+      expected: "3 of 3",
+      perform: (user: ReturnType<typeof userEvent.setup>) =>
+        user.click(screen.getByRole("button", { name: "3 of 3" })),
+    },
+    {
+      move: "ArrowRight on the scroll area",
+      expected: "2 of 3",
+      perform: (user: ReturnType<typeof userEvent.setup>) => {
+        viewport().focus();
+        return user.keyboard("{ArrowRight}");
+      },
+    },
+    {
+      move: "a scroll",
+      expected: "2 of 3",
+      perform: async () => {
+        fireEvent.touchStart(viewport());
+        act(() => {
+          viewport().scrollLeft = SIZE;
+        });
+      },
+    },
+  ])("announces the new slide after $move", async ({ expected, perform }) => {
+    const user = userEvent.setup();
+    render(<Photos showDots />);
+    await settle();
+    // The region must be in the page before the move, or a screen reader misses its first text.
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("");
+
+    await perform(user);
+    await settle();
+
+    expect(status.textContent).toBe(expected);
+  });
+
+  it("announces a move with the slide label of the app", async () => {
+    const user = userEvent.setup();
+    render(
+      <Photos
+        slideLabel={(index: number, count: number) =>
+          `Photo ${index + 1} from ${count}`
+        }
+      />,
+    );
+    await settle();
+
+    await user.click(next());
+    await settle();
+
+    expect(screen.getByRole("status").textContent).toBe("Photo 2 from 3");
+  });
+
+  it.each([{ defaultIndex: 0 }, { defaultIndex: 2 }])(
+    "has a hidden and empty status on load, at slide $defaultIndex",
+    async ({ defaultIndex }) => {
+      render(<Photos defaultIndex={defaultIndex} />);
+      const status = screen.getByRole("status");
+      expect(status.textContent).toBe("");
+
+      await settle();
+
+      expect(status.textContent).toBe("");
+      expect(status.classList.contains("sr-only")).toBe(true);
+    },
+  );
+
+  it("does not announce an index that the app sets by itself", async () => {
+    const { rerender } = render(<Photos index={0} />);
+    await settle();
+
+    rerender(<Photos index={2} />);
+    await settle();
+
+    expect(viewport().scrollLeft).toBe(2 * SIZE);
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("empties the status once the app moves on from the slide of the person", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Photos index={0} />);
+    await settle();
+    await user.click(next());
+    rerender(<Photos index={1} />);
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("2 of 3");
+
+    rerender(<Photos index={2} />);
+    await settle();
+
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("does not announce a move that a controlled parent refuses", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Photos index={0} onChange={onChange} />);
+    await settle();
+
+    await user.click(next());
+    await settle();
+
+    expect(onChange.mock.calls).toEqual([[1]]);
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
 });

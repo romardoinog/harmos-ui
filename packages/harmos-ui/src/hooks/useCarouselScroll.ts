@@ -134,7 +134,8 @@ interface CarouselScrollOptions {
 
 /**
  * Keeps the index of a `Carousel` and the scroll position of its viewport equal. A new index
- * scrolls the viewport, and a scroll by a person sets the index.
+ * scrolls the viewport, and a scroll by a person sets the index. `isMovedByPerson` is false on load,
+ * after an index that the app sets by itself, and after a move that a controlled parent refuses.
  */
 export default function useCarouselScroll({
   count,
@@ -149,9 +150,19 @@ export default function useCarouselScroll({
   const [ownIndex, setOwnIndex] = useState(defaultIndex);
   const { last, hasSize } = useLastStop(viewportRef, count, isVertical);
   const current = Math.min(Math.max(index ?? ownIndex, 0), last);
+  // The slide that the person asked for last. Null after the app moves to another slide.
+  const [asked, setAsked] = useState<number | null>(null);
+  const [seen, setSeen] = useState(current);
+  if (seen !== current) {
+    setSeen(current);
+    // Without this, autoplay would announce the asked slide each time it comes around again.
+    if (asked !== current) setAsked(null);
+  }
+  const isMovedByPerson = count > 0 && asked === current;
 
   const goTo = (next: number) => {
     if (next === current) return;
+    setAsked(next);
     setOwnIndex(next);
     onChange?.(next);
   };
@@ -186,5 +197,5 @@ export default function useCarouselScroll({
     tabIndex: 0,
     onKeyDown,
   };
-  return { viewportProps, current, last, goTo, step };
+  return { viewportProps, current, last, isMovedByPerson, goTo, step };
 }
