@@ -83,20 +83,17 @@ To use another font, set `--font-sans` as in [Colours and dark mode](/guides/col
 
 ## Add the providers
 
-If the app shows snackbars, put one `SnackbarProvider` around it. `useSnackbar` throws an error without it, and the type-check does not find that. If the app has its own [theme](/guides/theme), put `ThemeProvider` around both. The other components need no provider.
+If the app shows snackbars, put one `SnackbarProvider` around it. `useSnackbar` throws an error without it, and the type-check does not find that. The other components need no provider.
 
 ```tsx
-import { SnackbarProvider, ThemeProvider } from "@romardoinog/harmos-ui";
-import { theme } from "./theme";
+import { SnackbarProvider } from "@romardoinog/harmos-ui";
 
 export default function App() {
-  return (
-    <ThemeProvider theme={theme}>
-      <SnackbarProvider>{/* The pages of the app */}</SnackbarProvider>
-    </ThemeProvider>
-  );
+  return <SnackbarProvider>{/* The pages of the app */}</SnackbarProvider>;
 }
 ```
+
+If the app has its own theme, put `ThemeProvider` around `SnackbarProvider`. [Theme](/guides/theme#create-a-theme) shows how to create the theme and pass it.
 
 ## Use a component
 
