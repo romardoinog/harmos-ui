@@ -42,7 +42,10 @@ export interface IconButtonProps extends Styled<BaseButton.Props, "root"> {
   edge?: "start" | "end" | null;
 }
 
-/** A button that shows only an icon. Give it an `aria-label`, because an icon has no text. */
+/**
+ * A button that shows only an icon. An icon has no text, so give it an `aria-label`, or wrap it in
+ * a `Tooltip` with a text `title`, which names it.
+ */
 export default function IconButton(inProps: IconButtonProps) {
   const {
     color = "secondary",

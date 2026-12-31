@@ -139,7 +139,7 @@ const theme = createTheme({
   components: {
     Button: {
       // Props that a button takes if the app does not pass them.
-      defaultProps: { variant: "contained", size: "sm" },
+      defaultProps: { variant: "contained", size: "small" },
       // Classes for every button.
       classes: { root: "rounded-lg", startIcon: "text-base" },
       // Classes for red outlined buttons only.

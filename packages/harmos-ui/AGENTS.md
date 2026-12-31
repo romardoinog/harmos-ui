@@ -177,7 +177,7 @@ declare module "@romardoinog/harmos-ui/Button" {
 export const theme = createTheme({
   components: {
     Button: {
-      defaultProps: { size: "sm" },
+      defaultProps: { size: "small" },
       variants: [
         {
           props: { variant: "dashed" },
@@ -224,7 +224,7 @@ For a layout of your own, use these Tailwind classes and no other colours:
 - Keep the page clean: no gradients, no decoration and no pill shapes, unless the user asks for another style. Then put that style in the two files.
 - Start with the phone. Give one value per width to the `direction` of `Stack`, `direction={{ xs: "column", md: "row" }}`, and to the `size` of a `Grid` item, `size={{ xs: 12, md: 6 }}`.
 - Show each state: `Skeleton` while the page loads, `Empty` without data, `Alert` for an error.
-- Give an icon-only button an `aria-label`, and each field a `label`.
+- Give an icon-only button an `aria-label`, or wrap it in a `Tooltip` with a text `title`, which names it. Give each field a `label`.
 
 ## Pick a component
 
