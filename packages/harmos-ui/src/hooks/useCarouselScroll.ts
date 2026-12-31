@@ -153,7 +153,8 @@ export default function useCarouselScroll({
   // The slide that the person asked for last. Null after the app moves to another slide.
   const [asked, setAsked] = useState<number | null>(null);
   const [seen, setSeen] = useState(current);
-  if (seen !== current) {
+  // `seen` matters only after a move by the person, so a move by the app alone renders once.
+  if (asked != null && seen !== current) {
     setSeen(current);
     // Without this, autoplay would announce the asked slide each time it comes around again.
     if (asked !== current) setAsked(null);
@@ -163,6 +164,7 @@ export default function useCarouselScroll({
   const goTo = (next: number) => {
     if (next === current) return;
     setAsked(next);
+    setSeen(current);
     setOwnIndex(next);
     onChange?.(next);
   };

@@ -87,9 +87,7 @@ export default function NativeSelect(inProps: NativeSelectProps) {
     fullWidth = true,
     options,
     placeholder = null,
-    id,
     ref,
-    "aria-describedby": describedBy,
     onChange,
     onBlur,
     className,
@@ -111,9 +109,6 @@ export default function NativeSelect(inProps: NativeSelectProps) {
       <div className={slot.box}>
         <Field.Control
           {...props}
-          // `Field.Control` links the id to the label and adds the help text to the description.
-          id={id}
-          aria-describedby={describedBy}
           required={required}
           onValueChange={(value, details) => onChange?.(details.event, value)}
           className={slot.input}
