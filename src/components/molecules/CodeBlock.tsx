@@ -88,6 +88,8 @@ export default function CodeBlock({
       <div className="flex items-start rounded-[inherit]">
         {/* The block cuts what is outside its edge, so the focus ring stands inside. */}
         <pre
+          // The arrow keys scroll a block only while it has focus. Every block takes focus, also one that does not scroll.
+          tabIndex={0}
           // Markdown is a text to read, so its lines wrap.
           className={`min-w-0 flex-1 overflow-x-auto rounded-[inherit] p-4 font-mono text-[13px] leading-6 focus-visible:-outline-offset-2 ${language === "md" ? "wrap-anywhere whitespace-pre-wrap" : ""}`}
         >

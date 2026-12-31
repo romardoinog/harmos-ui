@@ -9,7 +9,13 @@
   :root {
     --code-keyword: var(--color-accent);
     --code-string: var(--color-pass);
-    --code-property: var(--color-review);
+    /* The plain `--color-review` has 4.43:1 on the code panel in light mode.
+       The mix with the text colour reaches 4.5:1 in both modes. */
+    --code-property: color-mix(
+      in srgb,
+      var(--color-review) 85%,
+      var(--color-ink)
+    );
     --code-comment: var(--color-muted);
     --code-sign: var(--color-muted);
 

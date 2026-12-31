@@ -49,6 +49,19 @@
       }
     }
   },
+  "overrides": [
+    {
+      // A code block scrolls sideways, and it takes the focus so that a person can scroll it with the arrow keys.
+      "includes": ["src/components/molecules/CodeBlock.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
