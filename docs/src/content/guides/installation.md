@@ -59,11 +59,11 @@ Import the styles in the CSS file of the app, after Tailwind. If the app has no 
 @import "@romardoinog/harmos-ui-data-table/styles.css";
 ```
 
-| File                                           | Content                                                                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `@romardoinog/harmos-ui/styles.css`            | The theme variables. It also tells Tailwind to read the components.                                                     |
+| File                                           | Content                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `@romardoinog/harmos-ui/styles.css`            | The theme variables. It also tells Tailwind to read the components.                                                             |
 | `@romardoinog/harmos-ui/baseline.css`          | The page rules: page colours, squircle corners and the default focus ring. Leave it out only if the app has its own page rules. |
-| `@romardoinog/harmos-ui-data-table/styles.css` | Only for the data table.                                                                                                |
+| `@romardoinog/harmos-ui-data-table/styles.css` | Only for the data table.                                                                                                        |
 
 A squircle is a rounded corner with a smoother curve than the arc of a circle. With `baseline.css`, a browser that draws squircles shows them. Every other browser shows a round corner of the same visual size, so the app needs no second set of radii.
 
