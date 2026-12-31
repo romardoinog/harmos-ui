@@ -1,0 +1,18 @@
+# HARMOS UI
+
+> HARMOS UI is a design system that any AI agent can understand and use. It has React components, styled with Tailwind CSS, and a data table. The theme owns the look, and a screen only picks components and props.
+
+Read the agent guide of a package before you write a screen with it. In an app, read the copy inside `node_modules`, because it belongs to the installed version. The type files in `./dist` that the guides name are only in the installed package, not on this site.
+
+If the app does not have the packages yet, start with the skill. It holds the look, the list of components and the install: `npx skills add romardoinog/harmos-ui`. The skill is in a public repository, so the command needs no sign-in. The packages are in GitHub Packages, and npmjs.org does not have them. Their install needs a GitHub token with the scope `read:packages`.
+
+## Components: `@romardoinog/harmos-ui`
+
+- [Agent guide](/harmos-ui/AGENTS.md): the setup, the rules, the choice of components, and the names to use
+- [Examples](/harmos-ui/EXAMPLES.md): a form with errors, a list with details, a confirmation before a delete, and a row of settings
+- [Customizing](/harmos-ui/CUSTOMIZING.md): CSS variables, the theme, new variants and colours, dark mode, and own components
+
+## Data table: `@romardoinog/harmos-ui-data-table`
+
+- [Agent guide](/harmos-ui-data-table/AGENTS.md): the setup, the rules, the choice of features, and the names to use
+- [Examples](/harmos-ui-data-table/EXAMPLES.md): a list with actions, rows from a server, editing, groups with totals, and a cell with its own text

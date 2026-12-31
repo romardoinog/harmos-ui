@@ -4,17 +4,20 @@ dist
 .env
 .env.*
 !.env.example
+*.local
+*.tgz
+coverage
+.claude/worktrees/
+# Written by the build of the site.
 .nitro
 .output
 .tanstack
-*.local
-coverage
-# Written by `bun run api` from the types of the installed packages.
-src/generated
-# Written by `bun run api` from the guides of the installed packages.
-public/harmos-ui
-public/harmos-ui-data-table
+# Written by `bun run api` from the types of the two packages.
+docs/src/generated
+# Written by `bun run api` from the guides of the two packages.
+docs/public/harmos-ui
+docs/public/harmos-ui-data-table
 # Written by `bun run api` from the pages.
-public/components/*.md
-public/data-table/*.md
-public/guides/*.md
+docs/public/components/*.md
+docs/public/data-table/*.md
+docs/public/guides/*.md

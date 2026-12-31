@@ -139,7 +139,7 @@ const theme = createTheme({
   components: {
     Button: {
       // Props that a button takes if the app does not pass them.
-      defaultProps: { variant: "contained", size: "sm" },
+      defaultProps: { variant: "contained", size: "small" },
       // Classes for every button.
       classes: { root: "rounded-lg", startIcon: "text-base" },
       // Classes for red outlined buttons only.
@@ -475,6 +475,7 @@ A `Card` is a `Paper`, so a change to `Paper` reaches every card.
 Set the language of every calendar and date field once. The language comes from `react-day-picker`, so add that package to the app:
 
 ```tsx
+import { createTheme } from "@romardoinog/harmos-ui";
 import { ja } from "react-day-picker/locale";
 
 createTheme({

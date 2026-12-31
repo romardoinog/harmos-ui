@@ -4,13 +4,13 @@ A design system for React, built on Base UI and Tailwind CSS. Its components wor
 
 The components and the theme hold the class names, so the screens of an app stay short. A small change of the look is an edit of a prop, a CSS variable or the theme. For an entirely different look, the app writes its own component with `createStyles`, and a screen uses it by its name.
 
-The package is `@romardoinog/harmos-ui`. This repository is public. The package is restricted: an install needs an invitation from the owner and a GitHub token.
+The package is `@romardoinog/harmos-ui`. Its code is in the folder `packages/harmos-ui` of the repository [harmos-ui](https://github.com/romardoinog/harmos-ui).
 
-The documentation site is the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs). It has a page with live examples and the API for each component.
+The documentation site is in the folder [`docs`](https://github.com/romardoinog/harmos-ui/tree/main/docs) of the same repository. It has a page with live examples and the API for each component.
 
 ## Install it
 
-The package is in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have it. The package is restricted, so read access to this repository does not allow an install. A person needs an invitation to the package from the owner and a GitHub token with the scope `read:packages`.
+The package is in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have it. The install needs a GitHub token with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -52,11 +52,11 @@ The app needs React 19 and Tailwind CSS 4.
 
 The package ships JavaScript with type files, and no built CSS. The Tailwind build of the app writes the classes. Each component also has its own path, for example `@romardoinog/harmos-ui/Button`.
 
-[CUSTOMIZING.md](packages/harmos-ui/CUSTOMIZING.md) shows how to change colours, defaults and variants without editing a component. It also lists the parts of each component.
+[CUSTOMIZING.md](./CUSTOMIZING.md) shows how to change colours, defaults and variants without editing a component. It also lists the parts of each component.
 
 ### For AI agents
 
-The package ships [AGENTS.md](packages/harmos-ui/AGENTS.md), a guide for AI agents, and `llms.txt`, which points to it. An agent does not look inside `node_modules` by itself, so add this line to the `AGENTS.md` or `CLAUDE.md` of the app:
+The package ships [AGENTS.md](./AGENTS.md), a guide for AI agents, and `llms.txt`, which points to it. An agent does not look inside `node_modules` by itself, so add this line to the `AGENTS.md` or `CLAUDE.md` of the app:
 
 ```md
 Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.md` and follow it.
@@ -68,27 +68,25 @@ Any icon library works, for example `startIcon={<Plus />}` from `lucide-react`. 
 
 ## Work on Harmos UI
 
+Run `bun install` in the root folder of the repository. It installs the workspace. `bun run check` in the root folder runs every check of the repository, and the [README of the repository](https://github.com/romardoinog/harmos-ui#readme) lists its steps. Run these commands in this folder:
+
 | Command | Effect |
 |---|---|
-| `bun install` | Installs the workspace |
-| `bun run check` | Runs the type-check, the check of the examples, the lint, the tests, the build and the size check |
+| `bun run typecheck` | Type-checks the source, the tests and the scripts |
+| `bun run test` | Runs the tests |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles one import of `Button` from `dist` and fails if the bundle is over the byte limit in `scripts/checkSize.ts` |
 | `bun run examples` | Type-checks the complete examples of `AGENTS.md` and `EXAMPLES.md` against the source, and names the guide and the line of each error |
 
-To publish a new version:
-
-1. Change `version` in `packages/harmos-ui/package.json`.
-2. Merge the change.
-3. Start the `Publish` workflow on GitHub. It runs the full check first, and it fails on a version that is already published.
+To publish a new version, follow "Publish a package" in the README of the repository.
 
 To add a component:
 
-1. Write it in `packages/harmos-ui/src/components`, with `createStyles`, `useThemeProps` and `useSlotClasses`.
-2. Add its props to `packages/harmos-ui/src/theme/components.ts`.
-3. Export it from `packages/harmos-ui/src/index.ts`.
-4. Add it to the table in `packages/harmos-ui/CUSTOMIZING.md`. If it replaces another choice, also add it to the table in `packages/harmos-ui/AGENTS.md`.
-5. After the publish, add its page with examples to `harmos-ui-docs`.
+1. Write it in `src/components`, with `createStyles`, `useThemeProps` and `useSlotClasses`.
+2. Add its props to `src/theme/components.ts`.
+3. Export it from `src/index.ts`.
+4. Add it to the table in `CUSTOMIZING.md`. If it replaces another choice, also add it to the table in `AGENTS.md`.
+5. Add its page with examples to the site, as [`docs/README.md`](https://github.com/romardoinog/harmos-ui/blob/main/docs/README.md) describes.
 
 ## Copyright
 

@@ -1,6 +1,6 @@
 import ts from "typescript";
 
-import manifest from "../packages/harmos-ui/package.json" with { type: "json" };
+import manifest from "../package.json" with { type: "json" };
 
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -11,8 +11,7 @@ import { basename, join } from "node:path";
  * compiles them against `src`. It writes no file: the compiler reads the blocks from memory.
  */
 
-const ROOT = join(import.meta.dirname, "..");
-const PACKAGE = join(ROOT, "packages/harmos-ui");
+const PACKAGE = join(import.meta.dirname, "..");
 const GUIDES = ["EXAMPLES.md", "AGENTS.md"];
 
 /** A `tsx` block of a guide. The groups are the indentation of the block and its code. */
@@ -28,7 +27,7 @@ function getSourcePaths() {
   for (const [name, target] of Object.entries(manifest.exports)) {
     if (typeof target === "string") continue;
     const source = target.types
-      .replace("./dist/", "./packages/harmos-ui/src/")
+      .replace("./dist/", "./src/")
       .replace(".d.ts", "");
     paths[join(manifest.name, name)] = [source];
   }
@@ -59,12 +58,12 @@ function readExamples() {
 }
 
 const { config } = ts.readConfigFile(
-  join(ROOT, "tsconfig.json"),
+  join(PACKAGE, "tsconfig.json"),
   ts.sys.readFile,
 );
 const { options } = ts.convertCompilerOptionsFromJson(
   { ...config.compilerOptions, paths: getSourcePaths() },
-  ROOT,
+  PACKAGE,
 );
 const examples = readExamples();
 examples.set(join(PACKAGE, "app.d.ts"), APP_FILE);

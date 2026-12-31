@@ -1,0 +1,48 @@
+{
+  "name": "harmos-ui-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "bun run scripts/generateApi.ts && bun run scripts/copyAgentGuides.ts && bun run scripts/writePageData.ts && bun run scripts/writeMarkdownPages.ts",
+    "dev": "bun run api && vite dev --port 4350 --strictPort",
+    "build": "bun run api && bun run pages",
+    "pages": "vite build && bun run scripts/writeNotFoundPage.ts && bun run scripts/checkPages.ts",
+    "preview": "vite preview --config static.config.ts --port 4350 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "skill:build": "bun run scripts/buildReferences.ts",
+    "skill:stale": "bun run scripts/buildReferences.ts --check",
+    "skill:check": "bun run scripts/checkSkill.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@romardoinog/harmos-ui": "workspace:*",
+    "@romardoinog/harmos-ui-data-table": "workspace:*",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sugar-high": "^2.8.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

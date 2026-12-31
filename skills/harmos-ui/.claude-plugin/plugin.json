@@ -1,7 +1,7 @@
 {
   "name": "harmos-ui",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Teaches an agent to install HARMOS UI, pick its components and write screens with it.",
   "author": { "name": "Romar Doinog" },
-  "repository": "https://github.com/romardoinog/harmos-ui-docs"
+  "repository": "https://github.com/romardoinog/harmos-ui"
 }

@@ -2,13 +2,11 @@
 
 The data table of Harmos UI. The package is `@romardoinog/harmos-ui-data-table`.
 
-This repository is public. The package is restricted: it is on GitHub Packages and not on npmjs.org. An install needs an invitation from the owner and a GitHub token with the scope `read:packages`.
-
-The documentation is on the documentation site, in the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs).
+Its code is in the folder `packages/harmos-ui-data-table` of the repository [harmos-ui](https://github.com/romardoinog/harmos-ui). The documentation site is in the folder [`docs`](https://github.com/romardoinog/harmos-ui/tree/main/docs) of the same repository.
 
 ## Install it
 
-The `Publish` workflow sends the package to GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The registry holds a version of this package only after that workflow has run for it. Until then, `bun add` answers 404 for the version. Both packages are restricted. A person needs an invitation from the owner to each package, and a GitHub token with the scope `read:packages`.
+The package is in GitHub Packages, the npm registry of GitHub. Its base, `@romardoinog/harmos-ui`, is there too. The public npm registry, npmjs.org, does not have them. The install needs a GitHub token with the scope `read:packages`. The registry holds a version of this package only after the `Publish` workflow has run for it.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -76,17 +74,16 @@ const theme = createTheme({
 
 ## Work on it
 
-The tests and the type-check use `@romardoinog/harmos-ui` from GitHub Packages, so the install needs a token with the scope `read:packages`. The `.npmrc` of this repository reads it from `GITHUB_PACKAGES_TOKEN`. Pass the token in the environment of the one command, for example with the GitHub CLI, and never write it into a file:
+Run `bun install` in the root folder of the repository. It installs the workspace, and it needs no token. The tests and the type-check use `@romardoinog/harmos-ui` from the folder `packages/harmos-ui`, through the workspace link in `devDependencies`. They read its built files, so run `bun run build` in the root folder first, and again after a change to `@romardoinog/harmos-ui`.
 
-```bash
-GITHUB_PACKAGES_TOKEN=$(gh auth token) bun install
-```
+`peerDependencies` holds the range of `@romardoinog/harmos-ui` that an app may install. If a new version of `@romardoinog/harmos-ui` is outside that range, change the range in the same commit.
 
-To test against a newer version, change the version in `devDependencies` and run the install again. If the new version is outside the range in `peerDependencies`, widen the range too.
+`bun run check` in the root folder runs every check of the repository, and the [README of the repository](https://github.com/romardoinog/harmos-ui#readme) lists its steps. Run these commands in this folder:
 
 | Command | Effect |
 |---|---|
-| `bun run check` | Runs the type-check, the check of the examples, the lint, the tests, the build and the size check |
+| `bun run typecheck` | Type-checks the source, the tests and the scripts |
+| `bun run test` | Runs the tests |
 | `bun run build` | Writes `dist`: one JavaScript file and one type file per source file |
 | `bun run size` | Bundles a plain table from `dist` and fails over the byte limit in `scripts/check-size.ts` |
 | `bun run examples` | Type-checks each complete example of `AGENTS.md` and `EXAMPLES.md` against the source |
@@ -103,11 +100,7 @@ With `formulaReferencePicking`, the plain field keeps a formula that a click can
 
 `restoreState` with computed columns waits for the engine too, if the page has not loaded it and the table has no `dataSource`. The state is then applied after the call returns, also while the table waits in its `Suspense` boundary. A table in a hidden `Activity` gets the state when it shows again. A table that has left the page for good does not get it. `addComputedColumn` and `setComputedColumns` do not wait: the first computed column of a table shows when the engine is here, and a filter that the app sets on it before that counts no row. To set a computed column together with a filter, a page or a selection, use `restoreState`.
 
-To publish a new version:
-
-1. Change `version` in `package.json`.
-2. Merge the change.
-3. Start the `Publish` workflow on GitHub. It runs the full check first, and it skips a version that is already published.
+To publish a new version, follow "Publish a package" in the README of the repository.
 
 ## Copyright
 

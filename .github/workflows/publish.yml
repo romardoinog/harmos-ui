@@ -1,0 +1,105 @@
+# Start it by hand after a merge that changes the version of a package. If both versions change,
+# publish `harmos-ui` first, because the data table names it as a peer.
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: The package to publish. Its folder in `packages/` has the same name.
+        required: true
+        type: choice
+        options:
+          - harmos-ui
+          - harmos-ui-data-table
+
+# Each job names its own permissions.
+permissions: {}
+
+concurrency:
+  group: publish
+  # A second start waits, so it never stops a publish halfway.
+  cancel-in-progress: false
+
+jobs:
+  # This job runs the code of the repository and of its dependencies, so its token cannot write.
+  check:
+    # Only merged code reaches the registry. If this job is skipped, `publish` is skipped too.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # The check builds both packages and the site.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # No later step runs an authenticated git command. Without this setting, the checkout keeps
+      # the job token in the git config, where the code of the check can read it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          # The action saves the binary after the last step. Without this setting, a binary that
+          # the check changed would come back in the next run.
+          no-cache: true
+      # The two packages come from this repository, so the install needs no token.
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      # `--ignore-scripts` skips `prepack`, so the packed `dist` is the one that the check built
+      # and tested.
+      - name: Pack the package
+        working-directory: packages/${{ inputs.package }}
+        run: bun pm pack --ignore-scripts --destination "$RUNNER_TEMP/pack"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  # This job holds the token that can write. It has no checkout and no install, so it runs no code
+  # of the repository or of its dependencies.
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # The run that published the first package had both. The repository is public, so the
+      # first one gives the token nothing new.
+      contents: read
+      packages: write
+    env:
+      # Bun reads the `.npmrc` of the user from this folder if the variable is set, and only then
+      # from the home folder. The runner sets it to `~/.config`, so Bun would miss `~/.npmrc`.
+      XDG_CONFIG_HOME: /home/runner
+    steps:
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: pack
+      # Bun ignores `publishConfig.registry`. Without the first line, it publishes to npmjs.org.
+      # Bun reads the token from the environment, so the file holds only the name of the variable.
+      - name: Point Bun at GitHub Packages
+        run: |
+          echo '@romardoinog:registry=https://npm.pkg.github.com' > ~/.npmrc
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
+      # A version that is already published fails the run, so a run that publishes nothing never passes.
+      - name: Publish the package
+        # Bun starts only in a folder with a `package.json`, also for a packed file. It reads the
+        # name, the version and the access from the packed file.
+        # `set --` puts the packed file in `$1`, and `test` stops the job if there is more than one.
+        # The dry run stops the job if Bun would publish to another registry. `tee` prints the whole
+        # output of the dry run, because `grep` alone would hide its error.
+        run: |
+          echo '{}' > package.json
+          set -- pack/*.tgz
+          test "$#" -eq 1
+          bun publish --dry-run --ignore-scripts "$1" 2>&1 | tee /dev/stderr | grep -F 'Registry: https://npm.pkg.github.com'
+          bun publish --ignore-scripts "$1"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -6,8 +6,20 @@
     "useIgnoreFile": true
   },
   "files": {
-    // The router plugin writes the route tree, and its own format differs from the one of Biome.
-    "includes": ["src/**", "scripts/**", "*.ts", "!src/routeTree.gen.ts"]
+    "includes": [
+      "packages/*/src/**",
+      "packages/*/scripts/**",
+      "packages/*/*.css",
+      "packages/*/*.ts",
+      "docs/src/**",
+      "docs/scripts/**",
+      "docs/*.ts",
+      "!**/dist",
+      // `bun run api` writes these files.
+      "!docs/src/generated",
+      // The router plugin writes the route tree, and its own format differs from the one of Biome.
+      "!docs/src/routeTree.gen.ts"
+    ]
   },
   "formatter": {
     "indentStyle": "space"
@@ -21,11 +33,11 @@
             // React, then packages, then files of this repo, then icons.
             "groups": [
               ["react", "react-dom", "react-dom/**"],
-              [":PACKAGE:", "!lucide-react"],
+              [":PACKAGE:", "!lucide-react", "!@romardoinog/harmos-ui/icons"],
               ":BLANK_LINE:",
-              ":PATH:",
+              [":PATH:", "!**/icons"],
               ":BLANK_LINE:",
-              "lucide-react"
+              ["lucide-react", "@romardoinog/harmos-ui/icons", "**/icons"]
             ]
           }
         }
@@ -34,11 +46,6 @@
   },
   "linter": {
     "rules": {
-      "a11y": {
-        // `render={<h1 />}` looks empty, but the component puts its children into the element.
-        "useAnchorContent": "off",
-        "useHeadingContent": "off"
-      },
       "style": {
         "useImportType": {
           "level": "error",
@@ -49,19 +56,6 @@
       }
     }
   },
-  "overrides": [
-    {
-      // A code block scrolls sideways, and it takes the focus so that a person can scroll it with the arrow keys.
-      "includes": ["src/components/molecules/CodeBlock.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "noNoninteractiveTabindex": "off"
-          }
-        }
-      }
-    }
-  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
@@ -71,5 +65,76 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/*/*.css"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      // `render={<h1 />}` looks empty, but the component puts its children into the element.
+      "includes": ["packages/harmos-ui/**", "docs/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useAnchorContent": "off",
+            "useHeadingContent": "off"
+          }
+        }
+      }
+    },
+    {
+      // The input of `FormControlLabel` comes in through its `control` prop.
+      "includes": ["packages/harmos-ui/src/components/FormControl.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "off"
+          }
+        }
+      }
+    },
+    {
+      // A scroll area takes the focus, so that a person can scroll it with the arrow keys.
+      "includes": [
+        "packages/harmos-ui/src/components/MessageScroller.tsx",
+        "packages/harmos-ui/src/utils/CodeBlockArea.tsx",
+        "docs/src/components/molecules/CodeBlock.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
+    {
+      // On a phone the CSS takes the table layout away, and the browser then drops the roles
+      // of the table elements. The explicit roles keep the table readable for a screen reader.
+      "includes": ["packages/harmos-ui-data-table/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noRedundantRoles": "off"
+          }
+        }
+      }
+    },
+    {
+      // The grid places its rows one by one, which table elements cannot do. So it draws `div`
+      // elements with the roles of a grid, and its cells take the focus instead of its rows.
+      "includes": ["packages/harmos-ui-data-table/src/components/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useFocusableInteractive": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    }
+  ]
 }

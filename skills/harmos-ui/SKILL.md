@@ -59,7 +59,7 @@ bun add tailwindcss @tailwindcss/vite
 
 Add `tailwindcss()` from `@tailwindcss/vite` to the plugins in `vite.config.ts`. If the app calls an API on another port with a relative address such as `/api`, add `server: { proxy: { "/api": "http://localhost:3000" } }` to the same file, with the port of the API.
 
-1. The repositories on GitHub are public, but the packages are restricted: they are on GitHub Packages and not on npmjs.org. An install needs an invitation from the owner and a token. Add this `.npmrc` to the app:
+1. The packages are on GitHub Packages and not on npmjs.org. An install needs a GitHub token. Add this `.npmrc` to the app:
 
    ```ini
    @romardoinog:registry=https://npm.pkg.github.com
@@ -68,7 +68,7 @@ Add `tailwindcss()` from `@tailwindcss/vite` to the plugins in `vite.config.ts`.
 
    `GITHUB_PACKAGES_TOKEN` is a GitHub token with the scope `read:packages`. The user sets it in the environment. Never ask for the token in the chat, print it, or write it into a file.
 
-   If the install answers 401, 403 or 404, the token is missing or the user has no access to the packages. Stop the install. Tell the user to ask Romar Doinog, the owner of the packages, for read access. Don't look for the packages in another registry.
+   If the install answers 401, 403 or 404, stop the install and tell the user what the registry answered. The token may be missing, or it may lack the scope `read:packages`. Don't look for the packages in another registry.
 
 2. Install with the package manager of the app, for example:
 
