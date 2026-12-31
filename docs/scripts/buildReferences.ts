@@ -10,9 +10,9 @@ import { pathToFileURL } from "node:url";
 
 /*
  * Writes `skills/harmos-ui/references/` from the pages of this site: the list of the components,
- * the list of the data table features, a form in a dialog, the examples of both packages, and the
- * theme guide of `@romardoinog/harmos-ui`. With `--check`, it writes nothing and fails if a file is
- * stale.
+ * the list of the data table features, a form in a dialog, the server contract of the data table,
+ * the examples of both packages, and the theme guide of `@romardoinog/harmos-ui`. With `--check`,
+ * it writes nothing and fails if a file is stale.
  */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -22,6 +22,8 @@ const PACKAGES = join(ROOT, "node_modules/@romardoinog");
 
 /** A Markdown link to `./AGENTS.md`, with or without an anchor. The file is not in `references/`. */
 const AGENTS_LINK = /\[[^[\]]*\]\(\.\/AGENTS\.md[^()]*\)/g;
+/** A Markdown link to a page of this site. The skill has no address of the site, so only the text stays. */
+const SITE_LINK = /\[([^[\]]*)\]\(\/[^()]*\)/g;
 
 /** The part of a page of the site that a list needs. */
 interface Page {
@@ -114,6 +116,14 @@ For fields with error messages, take the checks from the first example of [examp
 ${readFileSync(join(ROOT, "src/examples/dialog/WithForm.tsx"), "utf8").trim()}
 \`\`\`
 `,
+  // The page starts at the second heading level, because the site writes its title above it.
+  "server-contract.md": readFileSync(
+    join(ROOT, "src/content/data-table/data-source.md"),
+    "utf8",
+  )
+    .replace(/^## Server contract/, "# The server contract of the data table")
+    .replace(/^### /gm, "## ")
+    .replace(SITE_LINK, "$1"),
   "examples.md": readPackageDoc("harmos-ui", "EXAMPLES.md"),
   "data-table-examples.md": readPackageDoc(
     "harmos-ui-data-table",
@@ -140,5 +150,5 @@ if (stale.length > 0) {
   process.exit(1);
 }
 console.log(
-  `${isCheck ? "Checked" : "Wrote"} ${components.length} components, ${features.length} data table features, the examples and the theme file.`,
+  `${isCheck ? "Checked" : "Wrote"} ${components.length} components, ${features.length} data table features, the server contract, the examples and the theme file.`,
 );
