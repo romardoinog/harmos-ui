@@ -53,6 +53,32 @@ export interface MadeCell {
 }
 export declare type Cell = OwnCell | MadeCell;
 export declare type CellOrNone = OwnCell | "none";
+export interface Left {
+    left: string;
+}
+export interface Right {
+    right: string;
+}
+export declare type Apart = Left | Right;
+export interface Fixed {
+    id: string;
+    width: number;
+}
+export interface Loose {
+    id: string;
+    width?: number;
+}
+export declare type Sized = Fixed | Loose;
+export interface Full<T extends object> {
+    kind: "full";
+    item: T;
+}
+export interface Part<T extends object> {
+    kind: "part";
+    item: Partial<T>;
+}
+export declare type Box<T extends object> = Full<T> | Part<T>;
+export declare type Three = Left | Right | Fixed;
 `;
 
 // An installed package has its name in the path. The compiler reads the real path of a package of
@@ -269,6 +295,50 @@ describe("readExportedType", () => {
     expect(members).toEqual([]);
     expect(code).toBe('type CellOrNone = OwnCell | "none";');
   });
+
+  it.each([
+    ["Apart", "type Apart = Left | Right;"],
+    ["Three", "type Three = Left | Right | Fixed;"],
+  ])(
+    "gives the union %s, with no member that every case has, its code and no members",
+    (typeName, expected) => {
+      const { members, code } = read(typeName);
+
+      expect(members).toEqual([]);
+      expect(code).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["width", "number", false],
+    ["id", "string", true],
+  ])(
+    "gives the member %s of a union with an optional case the type %s and isRequired %s",
+    (name, type, isRequired) => {
+      expect(read("Sized").members).toContainEqual(
+        expect.objectContaining({ name, type, isRequired }),
+      );
+    },
+  );
+
+  it("lists the members of a union of generic interfaces in the order of the first case, with its code", () => {
+    const { members, code } = read("Box");
+
+    expect(members.map(({ name }) => name)).toEqual(["kind", "item"]);
+    expect(code).toBe("type Box<T extends object> = Full<T> | Part<T>;");
+  });
+
+  it.each([
+    ["kind", '"full" | "part"'],
+    ["item", "T | Partial<T>"],
+  ])(
+    "gives the member %s of a union of generic interfaces the type %s",
+    (name, type) => {
+      expect(read("Box").members).toContainEqual(
+        expect.objectContaining({ name, type }),
+      );
+    },
+  );
 
   it("leaves out the members that TypeScript gives an array", () => {
     const type = read("Names");
