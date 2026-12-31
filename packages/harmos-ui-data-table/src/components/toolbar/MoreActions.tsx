@@ -64,9 +64,8 @@ const ACTION = "button, a[href], [role=button], [role=menuitem]";
 const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
   if (!(target instanceof Element)) return false;
   const action = target.closest(ACTION);
-  if (action == null || action === currentTarget) return false;
   // React also sends the clicks in a dialog of the app, which stands elsewhere in the page.
-  if (!currentTarget.contains(action)) return false;
+  if (action == null || !currentTarget.contains(action)) return false;
   return !action.hasAttribute("aria-haspopup");
 };
 
