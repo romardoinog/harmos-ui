@@ -15,7 +15,8 @@
     format("woff2");
 }
 
-/* `--font-heading` is a style setting of HARMOS UI: each heading and each title of a component reads it. */
+/* `--font-heading` is a style setting of HARMOS UI. `h1` to `h6` read it, and so do the titles of
+   cards, dialogs, `Empty` and `Questionnaire`. */
 @theme {
   --font-heading:
     "Google Sans Flex Round", "Mona Sans Variable", system-ui, sans-serif;
