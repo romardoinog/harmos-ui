@@ -1,0 +1,2 @@
+/* Import after "@romardoinog/harmos-ui/styles.css". It names the folder that Tailwind must read. */
+@source "./dist";
