@@ -13,10 +13,14 @@ Three props set the look of most components.
 [Button](/components/button), [ButtonGroup](/components/button-group), [IconButton](/components/icon-button) and [Chip](/components/chip) take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. Every other component takes `small`, `medium` and `large`, and some take only two of them.
 
 ```tsx
+import { Button } from "@romardoinog/harmos-ui";
+
 <Button variant="outlined" color="error" size="sm">
   Delete
 </Button>;
 ```
+
+Every component comes from `@romardoinog/harmos-ui`. A sample with no import line takes its components from there.
 
 The API section of each component page lists the values that the component accepts and their defaults.
 
@@ -38,9 +42,12 @@ Your class removes a class of the component that sets the same thing. You do not
 
 ## Change the element
 
-`render` replaces the HTML element. Use it for the link of a router. In the sample, `Link` is the link component of your router.
+`render` replaces the HTML element. Use it for the link of a router. In the sample, `Link` comes from TanStack Router. Import the link component of your own router in its place.
 
 ```tsx
+import { Link } from "@tanstack/react-router";
+import { Button } from "@romardoinog/harmos-ui";
+
 <Button render={<Link to="/tenants" />}>Tenants</Button>;
 ```
 
@@ -52,11 +59,36 @@ For a plain link, pass `href`:
 
 ## Events
 
-On most components, `onChange` receives the event first and the new value second. In the sample, `setAgreed` and `setCity` are the setters of two `useState` calls, and `CITIES` is your list of options.
+On most components, `onChange` receives the event first and the new value second.
 
 ```tsx
-<Checkbox onChange={(event, isChecked) => setAgreed(isChecked)} />
-<Select options={CITIES} onChange={(event, city) => setCity(city)} />
+import { useState } from "react";
+import { Checkbox, Select } from "@romardoinog/harmos-ui";
+
+const CITIES = [
+  { value: "cebu", label: "Cebu" },
+  { value: "davao", label: "Davao" },
+];
+
+export default function CityForm() {
+  const [hasAgreed, setHasAgreed] = useState(false);
+  const [city, setCity] = useState<string | null>(null);
+  return (
+    <>
+      <Checkbox
+        aria-label="I agree"
+        checked={hasAgreed}
+        onChange={(event, isChecked) => setHasAgreed(isChecked)}
+      />
+      <Select
+        label="City"
+        options={CITIES}
+        value={city}
+        onChange={(event, next) => setCity(next)}
+      />
+    </>
+  );
+}
 ```
 
 [TextField](/components/text-field) is a normal input, so its `onChange` receives only the event. A few components, for example [Pagination](/components/pagination) and [Date picker](/components/date-picker), pass only the new value. The API section of each page shows the type of `onChange`.
