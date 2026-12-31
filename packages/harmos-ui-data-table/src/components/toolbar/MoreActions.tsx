@@ -54,37 +54,31 @@ function hasTableActions(table: Table): boolean {
   );
 }
 
-/** What closes the popover after a press. A field or a checkbox of the app keeps it open. */
+/** What closes the popover after a press, if it is a direct child of the wrapper. */
 const ACTION = "button, a[href], [role=button], [role=menuitem]";
 
-const FIELD = "input, textarea, select";
+/** A field, or a button with its own popup. The closed popover would remove it while it is in use. */
+const KEEPS_OPEN = "input, textarea, select, [aria-haspopup]";
 
 /**
- * Whether the click is a press on an action of the app. A button with its own popup is none, because
- * the popup stands at that button and would close with it.
+ * Whether a press closes the popover: only if the app passed nothing but plain buttons and links.
+ * A button deeper in belongs to a control of the app, such as a step of a number field.
  */
 const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
   if (!(target instanceof Element)) return false;
   const action = target.closest(ACTION);
   // React also sends the clicks in a dialog of the app, which stands elsewhere in the page.
-  if (action == null || !currentTarget.contains(action)) return false;
+  if (action == null || action.parentElement !== currentTarget) return false;
   // A loading button of Harmos UI keeps the focus, so a key still sends its click.
-  if (action.matches("[aria-haspopup], :disabled, [aria-disabled=true]")) {
-    return false;
-  }
-  // A button in one element with a field belongs to it, like a step of a number field.
-  let box = action.parentElement;
-  while (box != null && box !== currentTarget) {
-    if (box.querySelector(FIELD) != null) return false;
-    box = box.parentElement;
-  }
-  return true;
+  if (action.matches(":disabled, [aria-disabled=true]")) return false;
+  return currentTarget.querySelector(KEEPS_OPEN) == null;
 };
 
 interface MoreActionsProps {
   /**
-   * The buttons of the app, if the toolbar has no room for them. Null shows none. A press on one
-   * closes the popover and unmounts them, so a dialog that the app renders in here closes too.
+   * The buttons of the app, if the toolbar has no room for them. Null shows none. If they are only
+   * plain buttons and links, a press on one closes the popover and unmounts them, so a dialog that
+   * the app renders in here closes too.
    */
   actions: ReactNode;
 }
