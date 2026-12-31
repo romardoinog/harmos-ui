@@ -123,8 +123,8 @@ export interface AutocompleteProps<Value, Multiple extends boolean = false>
     >[0],
   ) => void;
   /**
-   * Receives the text while the person types and after a form reset, for example to load options
-   * from a server.
+   * Receives the text when it changes: while the person types, on a pick, on a clear, and after a
+   * form reset. Use it, for example, to load options from a server.
    */
   onInputChange?: (event: Event, text: string) => void;
   classes?: SlotClasses<

@@ -18,6 +18,9 @@ export interface PopperProps {
 /**
  * Keeps its children at an element, with no look and no focus of its own. It is the base for an
  * own floating part. For a finished one, use `Popover`, `Menu` or `Tooltip`.
+ *
+ * If a popper in a dialog is open and nothing has the focus, Escape does not close the dialog,
+ * because Base UI gives the key to the newest layer only.
  */
 export default function Popper({
   open,

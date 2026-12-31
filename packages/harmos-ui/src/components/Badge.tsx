@@ -39,6 +39,7 @@ export interface BadgeProps
   /** Shows the badge for a count of 0 too. */
   showZero?: boolean;
   invisible?: boolean;
+  /** A `dot` ignores `badgeContent` and `showZero`. `invisible` hides it. */
   variant?: "standard" | "dot";
   color?: Color;
   anchorOrigin?: { vertical: "top" | "bottom"; horizontal: "left" | "right" };

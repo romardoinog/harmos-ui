@@ -48,7 +48,9 @@ export interface TooltipProps {
   title: ReactNode;
   /**
    * The element that the tooltip explains. It must take a ref and the focus. If it has no name
-   * of its own, for example an icon button, the title names it for a screen reader.
+   * of its own, for example an icon button, a string `title` names it for a screen reader. Give
+   * an `aria-label` to a component of the app that shows its own text. The tooltip cannot see
+   * that text, so a string `title` would replace it as the name.
    */
   children: ReactElement;
   placement?: Placement;
