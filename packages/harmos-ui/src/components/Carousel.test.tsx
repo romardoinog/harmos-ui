@@ -1028,4 +1028,43 @@ describe("Carousel", () => {
     expect(onChange.mock.calls).toEqual([[1]]);
     expect(screen.getByRole("status").textContent).toBe("");
   });
+
+  it("stays quiet when the app comes back to the slide that the person moved to", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Photos index={0} />);
+    await settle();
+    await user.click(next());
+    rerender(<Photos index={1} />);
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("2 of 3");
+
+    for (const index of [2, 0, 1]) {
+      rerender(<Photos index={index} />);
+      await settle();
+    }
+
+    expect(viewport().scrollLeft).toBe(SIZE);
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("empties the status when the app removes every slide", async () => {
+    const user = userEvent.setup();
+    const gallery = (names: Array<string>) => (
+      <Carousel aria-label="Photos" defaultIndex={1}>
+        {names.map((name) => (
+          <img key={name} alt={name} src={`${name}.jpg`} />
+        ))}
+      </Carousel>
+    );
+    const { rerender } = render(gallery(["Beach", "Forest", "City"]));
+    await settle();
+    await user.click(previous());
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("1 of 3");
+
+    rerender(gallery([]));
+    await settle();
+
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
 });

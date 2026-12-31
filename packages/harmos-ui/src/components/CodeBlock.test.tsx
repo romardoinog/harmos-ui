@@ -184,6 +184,24 @@ describe("CodeBlock", () => {
     expect(button("Copy failed")).toBeDefined();
   });
 
+  it("says that a copy failed right after one that worked", async () => {
+    vi.useFakeTimers();
+    const writeText = accept()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));
+    stubClipboard(writeText);
+    render(<CodeBlock code={CODE} />);
+    await press("Copy");
+    expect(button("Copied")).toBeDefined();
+    pass(1000);
+
+    await press("Copied");
+    pass(1000);
+
+    expect(button("Copy failed")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("Copy failed");
+  });
+
   it("takes its own label for a failed copy", async () => {
     stubClipboard(refuse());
     const { container } = render(

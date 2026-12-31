@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { de, faIR, th } from "react-day-picker/locale";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -959,6 +959,96 @@ describe("DatePicker field props", () => {
     expect(described(/More/)).not.toBeNull();
     expect(described(/Pick a date/)).not.toBeNull();
     expect(described(/Required/)).not.toBeNull();
+  });
+
+  /** Runs the focus check that `onBlur` waits for, also one that a first check queued. */
+  const runFocusChecks = async () => {
+    for (let step = 0; step < 2; step += 1) {
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+    }
+  };
+
+  it("runs onBlur once on a press on an empty part of the page with the calendar open", async () => {
+    const onBlur = vi.fn();
+    render(<DatePicker aria-label="Departure" onBlur={onBlur} />);
+    const { user } = await open();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(dayButton("2026-03-15")),
+    );
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.click(document.body);
+
+    await closed();
+    await waitFor(() => expect(onBlur).toHaveBeenCalled());
+    await runFocusChecks();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps onBlur quiet when a picked day closes the calendar", async () => {
+    const onBlur = vi.fn();
+    render(<DatePicker aria-label="Departure" onBlur={onBlur} />);
+    const { user, button } = await open();
+
+    await user.click(dayButton("2026-03-11"));
+
+    await closed();
+    await waitFor(() => expect(document.activeElement).toBe(button));
+    await runFocusChecks();
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it("runs onBlur once when Tab leaves the field from the clear button", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <DatePicker
+          aria-label="Departure"
+          clearable
+          defaultValue={march(10)}
+          onBlur={onBlur}
+        />
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(clear());
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(next());
+    await waitFor(() => expect(onBlur).toHaveBeenCalled());
+    await runFocusChecks();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps onBlur quiet if the browser takes the focus during a press in the field", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(<DatePicker aria-label="Departure" onBlur={onBlur} />);
+    await user.tab();
+    const button = field();
+    expect(document.activeElement).toBe(button);
+    const box = button.parentElement;
+    if (box == null) throw new Error("The button has no box");
+    // jsdom has no pressed state, so the box says that it is pressed, as during a press in Safari.
+    const original = box.matches.bind(box);
+    const matches = vi.fn(
+      (selector: string) => selector === ":active" || original(selector),
+    );
+    Object.defineProperty(box, "matches", {
+      configurable: true,
+      value: matches,
+    });
+
+    act(() => button.blur());
+    await runFocusChecks();
+
+    expect(matches).toHaveBeenCalledWith(":active");
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });
 

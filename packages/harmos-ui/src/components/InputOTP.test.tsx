@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -286,6 +286,51 @@ describe("InputOTP field props", () => {
     );
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    {
+      way: "a typed",
+      fill: (user: ReturnType<typeof userEvent.setup>) =>
+        user.keyboard("654321"),
+    },
+    {
+      way: "a pasted",
+      fill: (user: ReturnType<typeof userEvent.setup>) => user.paste("654321"),
+    },
+  ])(
+    "keeps onBlur quiet, its ref and the form reset after $way full code",
+    async ({ fill }) => {
+      const onBlur = vi.fn();
+      const ref = createRef<HTMLInputElement>();
+      render(
+        <form aria-label="Verify">
+          <InputOTP defaultValue="12" ref={ref} onBlur={onBlur} />
+        </form>,
+      );
+      const user = await enter("");
+
+      await fill(user);
+      expect(code()).toEqual(["6", "5", "4", "3", "2", "1"]);
+      await user.keyboard("{ArrowLeft}");
+      const [first] = boxes();
+      if (first == null) throw new Error("No box");
+      await user.click(first);
+
+      expect(document.activeElement).toBe(first);
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(ref.current).toBe(boxes()[0]);
+
+      act(() => screen.getByRole<HTMLFormElement>("form").reset());
+
+      await waitFor(() => expect(code()).toEqual(["1", "2", "", "", "", ""]));
+      expect(ref.current).toBe(boxes()[0]);
+      expect(onBlur).not.toHaveBeenCalled();
+
+      await user.click(document.body);
+
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("describes the group by the help text and by aria-describedby", () => {
     render(
