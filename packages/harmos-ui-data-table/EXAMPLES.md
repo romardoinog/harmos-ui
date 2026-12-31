@@ -384,6 +384,7 @@ export default function CustomerTable() {
 
 ## Edit in the table
 
+- A person opens the editor with a double click on a cell, or with Enter, F2 or a letter key on the focused cell. Backspace and Delete open it empty. Enter saves the value and moves one row down, Tab saves it, and Escape restores the old value.
 - `editable` allows the edit in a column, and `isCellEditable` decides for one cell.
 - `preProcessEditCellProps` checks a value while a person types. An `error` stops the save, and the editor shows its text.
 - With a `dataSource`, save in its `updateRow` and show the error in `onDataSourceError`.
