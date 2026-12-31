@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import Button from "@romardoinog/harmos-ui/Button";
 import Checkbox from "@romardoinog/harmos-ui/Checkbox";
 import Menu, { MenuItem } from "@romardoinog/harmos-ui/Menu";
+import NumberField from "@romardoinog/harmos-ui/NumberField";
 import Switch from "@romardoinog/harmos-ui/Switch";
 import TextField from "@romardoinog/harmos-ui/TextField";
 import {
@@ -246,6 +247,63 @@ describe("More popover of the toolbar", () => {
 
     expect(onImport).toHaveBeenCalledTimes(1);
     expect(onAdd).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(importButton.isConnected).toBe(false);
+    });
+  });
+
+  it("stays open after a press on the increase button of a number field", async () => {
+    const user = await openMoreWith(
+      <NumberField aria-label="Year" defaultValue={2026} />,
+    );
+    const field = await screen.findByRole("textbox", { name: "Year" });
+
+    await user.click(screen.getByRole("button", { name: "Increase" }));
+
+    expectMoreOpen(field);
+  });
+
+  it("stays open after a press on a button that shares an element with a field", async () => {
+    const user = await openMoreWith(
+      <div>
+        <TextField aria-label="Code" />
+        <Button>Go</Button>
+      </div>,
+    );
+    const go = await screen.findByRole("button", { name: "Go" });
+
+    await user.click(go);
+
+    expectMoreOpen(go);
+  });
+
+  it("closes after a press on a button beside a field as a direct action", async () => {
+    const user = await openMoreWith(
+      <>
+        <TextField aria-label="Code" />
+        <Button>Go</Button>
+      </>,
+    );
+    const go = await screen.findByRole("button", { name: "Go" });
+
+    await user.click(go);
+
+    await waitFor(() => {
+      expect(go.isConnected).toBe(false);
+    });
+  });
+
+  it("closes after a press on a button in an element of the app without a field", async () => {
+    const user = await openMoreWith(
+      <div>
+        <Button>Add user</Button>
+        <Button>Import</Button>
+      </div>,
+    );
+    const importButton = await screen.findByRole("button", { name: "Import" });
+
+    await user.click(importButton);
+
     await waitFor(() => {
       expect(importButton.isConnected).toBe(false);
     });
