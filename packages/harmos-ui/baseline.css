@@ -1,0 +1,60 @@
+/*
+ * The page rules: page colours, squircle corners and the default focus ring.
+ * An app that has its own page rules leaves this file out.
+ */
+@layer base {
+  html {
+    color-scheme: light dark;
+
+    /* Scrollbars and form controls follow the chosen mode, not the system's. */
+    &[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    &[data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Every rounded corner is a squircle where the browser supports it. Other browsers keep the round corner. */
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+
+  /*
+   * A squircle stays closer to its corner than a circle of the same radius. A radius 1.75 times
+   * as large looks about as round. Every `--radius-*` of `styles.css` multiplies by this factor.
+   */
+  @supports (corner-shape: squircle) {
+    :root {
+      --corner-scale: 1.75;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus-color, currentColor);
+    outline-offset: var(--focus-offset);
+  }
+}

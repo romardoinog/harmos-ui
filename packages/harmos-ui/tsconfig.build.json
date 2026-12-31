@@ -1,0 +1,13 @@
+{
+  // Writes the type files of the package. Vite writes the JavaScript.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/__tests__", "src/**/*.test.*"]
+}
