@@ -85,17 +85,14 @@ export default function DocArticle({ page, folder, kind }: DocArticleProps) {
   }));
   const toc = [...exampleToc, ...apiToc];
   const pageTitle = toTitleCase(doc.title);
+  let headTitle = pageTitle;
+  if (isDataTable) {
+    headTitle = `${pageTitle} | ${toTitleCase("Data table")}`;
+  }
   return (
     <div className="flex gap-12">
       {/* Both packages have a page "Pagination", so the title of a data table page names its package. */}
-      <PageHead
-        title={
-          isDataTable
-            ? `${pageTitle} | ${toTitleCase("Data table")}`
-            : pageTitle
-        }
-        description={doc.summary}
-      />
+      <PageHead title={headTitle} description={doc.summary} />
       <article
         key={doc.slug}
         // An example with a data table needs more room than one with a component.
