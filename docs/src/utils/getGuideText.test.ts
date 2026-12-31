@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { GUIDE_DOCS } from "../content/guideDocs";
 import { getGuideText } from "./getGuideText";
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+/** The guides with a Markdown file. The agent guide has none, because its text comes from a package. */
+const SLUGS_WITH_FILE = GUIDE_DOCS.map(({ slug }) => slug).filter((slug) =>
+  existsSync(join(import.meta.dirname, "../content/guides", `${slug}.md`)),
+);
 
 /** Reads the version from the `package.json` of a package, so a new version does not break the test. */
 const readVersion = (folder: string): string => {
@@ -47,5 +53,12 @@ describe("the text of a guide", () => {
 
   it("is null for a name without a guide", () => {
     expect(getGuideText("no-such-guide")).toBeNull();
+  });
+
+  it.each(SLUGS_WITH_FILE)("leaves no version mark in the %s guide", (slug) => {
+    const text = getGuideText(slug);
+
+    expect(text).not.toBeNull();
+    expect(text).not.toContain("{{version:");
   });
 });
