@@ -45,7 +45,7 @@ const findField = () =>
 
 const openSearch = async () => {
   const router = await renderInRouter(<SearchDialog />);
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(screen.getByRole("button", { name: "Search Ctrl K" }));
   const field = await findField();
   return { router, field };
 };
@@ -80,12 +80,12 @@ const expectActive = (field: HTMLInputElement, index: number) => {
 };
 
 describe("opening the search", () => {
-  it("opens with the button Search", async () => {
+  it("opens with the button Search Ctrl K", async () => {
     await renderInRouter(<SearchDialog />);
 
     expect(queryDialog()).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search Ctrl K" }));
 
     expect(await findDialog()).toBeDefined();
     expect(await findField()).toBeDefined();
@@ -160,18 +160,19 @@ describe("a key that leaves the search closed", () => {
 
 describe("the button and the dialog of the search", () => {
   it.each([
-    ["another computer", LINUX, "Control+K /", "Ctrl K"],
-    ["a Mac", MAC, "Meta+K /", "⌘K"],
+    ["another computer", LINUX, "Control+K /", "Search Ctrl K"],
+    ["a Mac", MAC, "Meta+K /", "Search ⌘K"],
   ])(
-    "names the shortcut of %s on its button",
-    async (_, userAgent, shortcuts, label) => {
+    "names its button by its visible text, with the shortcut of %s",
+    async (_, userAgent, shortcuts, text) => {
       setUserAgent(userAgent);
 
       await renderInRouter(<SearchDialog />);
 
-      const button = screen.getByRole("button", { name: "Search" });
+      const button = screen.getByRole("button", { name: text });
+      expect(button.hasAttribute("aria-label")).toBe(false);
       expect(button.getAttribute("aria-keyshortcuts")).toBe(shortcuts);
-      expect(button.textContent).toContain(label);
+      expect(button.textContent).toBe(text);
     },
   );
 

@@ -61,7 +61,6 @@ const SearchButton = ({ onClick }: { onClick: () => void }) => {
   );
   return (
     <Button
-      aria-label="Search"
       aria-keyshortcuts={isMac ? "Meta+K /" : "Control+K /"}
       variant="outlined"
       color="secondary"
@@ -72,8 +71,10 @@ const SearchButton = ({ onClick }: { onClick: () => void }) => {
       // the tag is the same as above and below it.
       className={`${HEADER_BUTTON} max-sm:w-8 max-sm:px-0 max-sm:pointer-coarse:w-9 sm:pointer-fine:pe-[calc(0.25rem-var(--default-border-width))]`}
     >
-      <span className="hidden sm:inline">Search</span>
-      {/* A phone has no keyboard, so its button stays small. */}
+      {/* A phone shows only the icon, which has no name. `sr-only` hides the word from the eye and
+          keeps it in the name of the button. The space keeps the word and the key apart there. */}
+      <span className="max-sm:sr-only">Search</span>{" "}
+      {/* A phone has no keyboard, so `hidden` takes the key off its screen and out of the name. */}
       <Kbd className="hidden rounded-[calc(var(--radius-xl)-0.25rem*var(--corner-scale,1))] sm:inline-flex">
         {isMac ? "⌘K" : "Ctrl K"}
       </Kbd>

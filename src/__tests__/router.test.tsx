@@ -295,6 +295,17 @@ describe("the pages of the site", () => {
     expect(html).toContain("Ctrl K");
   });
 
+  it("the build names the search button by its visible text", async () => {
+    const html = await renderPage("/");
+    const searchButtons = getButtons(html).filter(({ openTag }) =>
+      openTag.includes('aria-keyshortcuts="Control+K /"'),
+    );
+
+    expect(searchButtons).toHaveLength(1);
+    expect(searchButtons[0]?.text).toBe("Search Ctrl K");
+    expect(searchButtons[0]?.openTag).not.toContain('aria-label="Search"');
+  });
+
   it("the document holds the script of the colour mode", async () => {
     const html = await renderPage("/");
 
