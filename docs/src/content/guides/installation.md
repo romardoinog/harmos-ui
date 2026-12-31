@@ -71,7 +71,7 @@ The packages contain no built CSS. The Tailwind build of your app writes each cl
 
 ## Load a font
 
-The default font is Mona Sans, and the package does not include it. Without it, the page shows the font of the system. Install the font, and import it after Tailwind:
+The default font is Mona Sans, and the package does not include it. Without it, the page shows the system font. Install the font, and import it after Tailwind:
 
 ```bash
 bun add @fontsource-variable/mona-sans

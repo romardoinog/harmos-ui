@@ -123,7 +123,7 @@ export default function HomeView() {
       </Section>
       <Section
         title={toTitleCase("Data table")}
-        text="This second package shows a large quantity of data. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
+        text="This second package shows many rows. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
         action={
           <Button variant="outlined" render={<Link to="/data-table" />}>
             See the data table
