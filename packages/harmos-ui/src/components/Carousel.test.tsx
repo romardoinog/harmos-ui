@@ -1047,6 +1047,30 @@ describe("Carousel", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
+  it("announces a move by the person that follows a move by the app", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Photos index={0} />);
+    await settle();
+    rerender(<Photos index={2} />);
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("");
+
+    await user.click(previous());
+    // The parent takes the slide after the press, not in the same render.
+    rerender(<Photos index={1} />);
+    await settle();
+
+    expect(screen.getByRole("status").textContent).toBe("2 of 3");
+
+    for (const index of [0, 1]) {
+      rerender(<Photos index={index} />);
+      await settle();
+    }
+
+    expect(viewport().scrollLeft).toBe(SIZE);
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
   it("empties the status when the app removes every slide", async () => {
     const user = userEvent.setup();
     const gallery = (names: Array<string>) => (
