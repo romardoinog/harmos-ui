@@ -1236,6 +1236,7 @@ describe("grid server mode", () => {
     await waitFor(() =>
       expect(getRows).toHaveBeenLastCalledWith(
         expect.objectContaining({ sortModel: [{ field: "age", sort: "asc" }] }),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       ),
     );
   });

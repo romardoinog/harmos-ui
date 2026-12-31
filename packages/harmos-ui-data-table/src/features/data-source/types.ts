@@ -20,7 +20,7 @@ export interface GetRowsParams {
   start: number;
   /**
    * The index of the last row, which is part of the answer. It is `Number.MAX_SAFE_INTEGER` if the
-   * table asks for every row, for example the rows of a group.
+   * table asks for every row, for example the rows of a group. So a server must cap the range.
    */
   end: number;
   /** The keys of the open group whose rows are asked for. Empty for the top level. */
@@ -31,6 +31,12 @@ export interface GetRowsParams {
   aggregationModel: AggregationModel;
   /** The visible fields of the pivot. Null if the pivot is not active. */
   pivotModel: PivotModel | null;
+}
+
+/** What `getRows` gets beside the request. */
+export interface GetRowsContext {
+  /** The table aborts it when it no longer needs the answer. Pass it to `fetch`. */
+  signal: AbortSignal;
 }
 
 /** One column group of a pivot that the server made. */
@@ -60,7 +66,10 @@ export interface GetRowsResponse<Row extends object = object> {
 /** Loads the rows from a server. The table calls it when the sort, the filter or the page changes. */
 export interface DataSource<Row extends object = object> {
   /** Returns the rows of one page or of one group. A rejection shows an error with "Try again". */
-  getRows(params: GetRowsParams): Promise<GetRowsResponse<Row>>;
+  getRows(
+    params: GetRowsParams,
+    context: GetRowsContext,
+  ): Promise<GetRowsResponse<Row>>;
   /**
    * Saves an edited row and returns it as the server stored it. `processRowUpdate` then does not
    * run. Without it, `processRowUpdate` saves the edit.

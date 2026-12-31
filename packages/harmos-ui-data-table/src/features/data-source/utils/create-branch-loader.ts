@@ -133,18 +133,65 @@ function getRepeatedParams(
   };
 }
 
-/** The last request of each parent, until it ends. */
-type RunningRequests = Map<RowId, { isBackground: boolean }>;
+/** Tracks the requests of a table until they end, and aborts the ones it no longer needs. */
+function createRunningRequests(table: Table) {
+  /** The last request of each parent. */
+  const lastRequests = new Map<RowId, { isBackground: boolean }>();
+  /**
+   * The parent of each request that waits for the server, by what aborts the request. A parent can
+   * have several, because a fill does not abort the request that it replaces.
+   */
+  const controllers = new Map<AbortController, RowId>();
 
-function cancelUnder(table: Table, requests: RunningRequests, parentId: RowId) {
-  const { getState, setState } = table.store;
-  const loadingBranches = new Set(getState().loadingBranches);
-  for (const id of requests.keys()) {
-    if (!isUnder(table, id, parentId)) continue;
-    requests.delete(id);
-    loadingBranches.delete(id);
+  function abort(isMatch: (parentId: RowId) => boolean) {
+    // A copy, because a listener of the app can start a request, which must go on.
+    for (const [controller, parentId] of [...controllers]) {
+      if (!isMatch(parentId)) continue;
+      controllers.delete(controller);
+      controller.abort();
+    }
   }
-  setState({ loadingBranches });
+
+  return {
+    isRefreshing: (parentId: RowId) =>
+      lastRequests.get(parentId)?.isBackground === true,
+    /** Makes a request the last one of its parent. */
+    start({ parentId, isFill, isBackground = false }: LoadRequest) {
+      const own = { isBackground };
+      const controller = new AbortController();
+      const isLast = () => lastRequests.get(parentId) === own;
+      lastRequests.set(parentId, own);
+      // The list still needs the range that a fill replaces, and its answer goes to the cache.
+      if (!isFill) abort((id) => id === parentId);
+      return {
+        isLast,
+        /** Returns the signal for the server, which can abort until `closeSignal`. */
+        openSignal() {
+          controllers.set(controller, parentId);
+          return controller.signal;
+        },
+        closeSignal: () => controllers.delete(controller),
+        end() {
+          if (isLast()) lastRequests.delete(parentId);
+        },
+      };
+    },
+    cancelAll() {
+      lastRequests.clear();
+      abort(() => true);
+    },
+    cancelUnder(parentId: RowId) {
+      const { getState, setState } = table.store;
+      const loadingBranches = new Set(getState().loadingBranches);
+      for (const id of lastRequests.keys()) {
+        if (!isUnder(table, id, parentId)) continue;
+        lastRequests.delete(id);
+        loadingBranches.delete(id);
+      }
+      setState({ loadingBranches });
+      abort((id) => isUnder(table, id, parentId));
+    },
+  };
 }
 
 /**
@@ -156,20 +203,18 @@ export default function createBranchLoader(
   isStopped: () => boolean,
 ): BranchLoader {
   const cache = createAnswerCache(table);
-  const lastRequests: RunningRequests = new Map();
+  const requests = createRunningRequests(table);
   let editCount = 0;
 
   async function load(request: LoadRequest): Promise<AnswerSource | null> {
     const { parentId, params, isBackground = false } = request;
     const { dataSource } = table.store.getProps();
-    const isRefreshing = lastRequests.get(parentId)?.isBackground === true;
+    const isRefreshing = requests.isRefreshing(parentId);
     // Else no answer would show from a server that is slower than the interval.
     if (dataSource == null || (isBackground && isRefreshing)) return null;
     const storeAnswer = cache.prepareStore(params);
     const startEditCount = editCount;
-    const own = { isBackground };
-    lastRequests.set(parentId, own);
-    const isLast = () => lastRequests.get(parentId) === own;
+    const own = requests.start(request);
     let response: GetRowsResponse | null = null;
     try {
       if (request.skipCache !== true) response = cache.find(params);
@@ -180,14 +225,16 @@ export default function createBranchLoader(
       if (!isBackground) {
         startLoading(table, parentId, isClearing(table, request));
       }
-      response = await dataSource.getRows(params);
-      if (!isLast()) {
+      const signal = own.openSignal();
+      response = await dataSource.getRows(params, { signal });
+      own.closeSignal();
+      if (!own.isLast()) {
         storeAnswer(response);
         return null;
       }
       // This answer can be older than the edit, and would bring the old row back.
       if (editCount !== startEditCount) {
-        lastRequests.delete(parentId);
+        own.end();
         const nextParams = getRepeatedParams(table, request);
         return load({ ...request, params: nextParams, skipCache: true });
       }
@@ -196,18 +243,19 @@ export default function createBranchLoader(
       storeAnswer(response);
       return "server";
     } catch (cause) {
+      own.closeSignal();
       const signs = { hasAnswer: response != null, isSilent: isStopped() };
-      if (isLast()) failRequest(table, request, cause, signs);
+      if (own.isLast()) failRequest(table, request, cause, signs);
       return null;
     } finally {
-      if (isLast()) lastRequests.delete(parentId);
+      own.end();
     }
   }
 
   return {
     load,
-    cancelAll: () => lastRequests.clear(),
-    cancelUnder: (parentId) => cancelUnder(table, lastRequests, parentId),
+    cancelAll: requests.cancelAll,
+    cancelUnder: requests.cancelUnder,
     clearCache: cache.clear,
     expireAnswers() {
       editCount++;
