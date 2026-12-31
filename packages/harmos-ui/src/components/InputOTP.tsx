@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react";
+import { type FocusEventHandler, Fragment, type Ref, useRef } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { OTPField } from "@base-ui/react/otp-field";
 
@@ -70,10 +70,18 @@ export interface InputOTPProps
   /** The characters that the boxes accept. */
   characters?: "numeric" | "alphanumeric";
   name?: string;
+  /** The id of the first box. */
+  id?: string;
+  /** Receives the first box. */
+  ref?: Ref<HTMLInputElement>;
+  /** Runs when the focus leaves the group of boxes. */
+  onBlur?: FocusEventHandler<HTMLDivElement>;
   /** Moves the focus to the first box when the field appears. It is off by default. */
   autoFocus?: boolean;
   /** Names the group of boxes for a screen reader if it has no `label`. */
   "aria-label"?: string;
+  /** Describes the group of boxes, next to the help text. */
+  "aria-describedby"?: string;
   /** The name of each box for a screen reader. The first box has the index 1. */
   boxLabel?: (index: number, length: number) => string;
   classes?: SlotClasses<
@@ -125,8 +133,12 @@ function CodeControl({
   onComplete,
   groupSize = length,
   characters = "numeric",
+  id,
+  ref,
+  onBlur,
   autoFocus = false,
   "aria-label": ariaLabel = "Code",
+  "aria-describedby": describedBy,
   boxLabel = getBoxLabel,
   slot,
   ...props
@@ -142,19 +154,29 @@ function CodeControl({
       <OTPField.Root
         {...props}
         ref={groupRef}
+        // Base UI gives this id to the first box.
+        id={id}
         dir="ltr"
         length={length}
         value={code}
         validationType={characters}
         aria-label={ariaLabel}
+        aria-describedby={describedBy}
         onValueChange={(next, details) => {
           setCode(next);
           onChange?.(details.event, next);
+        }}
+        onBlur={(event) => {
+          // The blur of each box bubbles to the group, also if the focus goes to the next box.
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            onBlur?.(event);
+          }
         }}
         onValueComplete={(full) => onComplete?.(full)}
         className={slot.group}
       >
         <Boxes
+          firstBoxRef={ref}
           names={Array.from({ length }, (_, i) => boxLabel(i + 1, length))}
           groupSize={groupSize}
           autoFocus={autoFocus}
@@ -167,11 +189,13 @@ function CodeControl({
 
 /** The boxes, with a line between two groups. */
 function Boxes({
+  firstBoxRef,
   names,
   groupSize,
   autoFocus,
   slot,
 }: {
+  firstBoxRef: Ref<HTMLInputElement> | undefined;
   names: ReadonlyArray<string>;
   groupSize: number;
   autoFocus: boolean;
@@ -184,6 +208,7 @@ function Boxes({
         <OTPField.Separator className={slot.separator} />
       ) : null}
       <OTPField.Input
+        ref={index === 0 ? firstBoxRef : undefined}
         autoFocus={autoFocus && index === 0}
         className={slot.box}
         // Base UI drops an `aria-label` on the first box, but it keeps the props of the element.

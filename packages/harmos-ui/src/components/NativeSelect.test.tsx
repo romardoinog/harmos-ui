@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -158,5 +159,59 @@ describe("NativeSelect", () => {
     expect([...icon.classList]).toContain("end-3.5");
     expect([...icon.classList]).not.toContain("end-4");
     expect([...box.classList]).toContain("px-0");
+  });
+});
+
+describe("NativeSelect field props", () => {
+  it("gives its id to the select", () => {
+    render(<NativeSelect id="country" options={OPTIONS} />);
+
+    expect(select().id).toBe("country");
+  });
+
+  it("gives its ref to the select", () => {
+    const ref = createRef<HTMLSelectElement>();
+    render(<NativeSelect ref={ref} options={OPTIONS} />);
+
+    expect(ref.current).toBe(select());
+  });
+
+  it("runs onBlur once when the focus leaves the select", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <NativeSelect options={OPTIONS} onBlur={onBlur} />
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(select());
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Next" }),
+    );
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("is described by the help text and by aria-describedby", () => {
+    render(
+      <>
+        <NativeSelect
+          options={OPTIONS}
+          helperText="Help"
+          aria-describedby="extra"
+        />
+        <p id="extra">More</p>
+      </>,
+    );
+    const described = (description: RegExp) =>
+      screen.queryByRole("combobox", { description });
+
+    expect(described(/Help/)).not.toBeNull();
+    expect(described(/More/)).not.toBeNull();
   });
 });

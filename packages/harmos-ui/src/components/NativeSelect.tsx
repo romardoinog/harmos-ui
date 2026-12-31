@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { type ComponentProps, type FocusEventHandler, type Ref } from "react";
 import { Field } from "@base-ui/react/field";
 
 import createStyles from "../theme/createStyles";
@@ -62,10 +62,14 @@ export interface NativeSelectProps extends Omit<FieldProps, "classes"> {
   /** The text of a first option with an empty value. */
   placeholder?: string;
   name?: string;
+  id?: string;
+  ref?: Ref<HTMLSelectElement>;
   /** Names the field for a screen reader if it has no `label`. */
   "aria-label"?: string;
+  "aria-describedby"?: string;
   /** Receives the event and the chosen value. */
   onChange?: (event: Event, value: string) => void;
+  onBlur?: FocusEventHandler<HTMLSelectElement>;
   classes?: SlotClasses<FieldSlot | "icon">;
 }
 
@@ -83,7 +87,11 @@ export default function NativeSelect(inProps: NativeSelectProps) {
     fullWidth = true,
     options,
     placeholder = null,
+    id,
+    ref,
+    "aria-describedby": describedBy,
     onChange,
+    onBlur,
     className,
     classes,
     ...props
@@ -103,10 +111,21 @@ export default function NativeSelect(inProps: NativeSelectProps) {
       <div className={slot.box}>
         <Field.Control
           {...props}
+          // `Field.Control` links the id to the label and adds the help text to the description.
+          id={id}
+          aria-describedby={describedBy}
           required={required}
           onValueChange={(value, details) => onChange?.(details.event, value)}
           className={slot.input}
-          render={<OptionList options={options} placeholder={placeholder} />}
+          render={
+            // `Field.Control` has no `select` types for `ref` and `onBlur`, but it merges these two.
+            <OptionList
+              ref={ref}
+              onBlur={onBlur}
+              options={options}
+              placeholder={placeholder}
+            />
+          }
         />
         <span className={slot.icon}>
           <ChevronDownIcon />

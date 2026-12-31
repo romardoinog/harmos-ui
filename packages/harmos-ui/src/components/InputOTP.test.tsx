@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -246,6 +247,58 @@ describe("InputOTP", () => {
     await userEvent.setup({ pointerEventsCheck: 0 }).keyboard("1");
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("InputOTP field props", () => {
+  it("gives its id to the first box", () => {
+    render(<InputOTP id="code" />);
+
+    expect(boxes()[0]?.id).toBe("code");
+  });
+
+  it("gives its ref to the first box", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<InputOTP ref={ref} />);
+
+    expect(ref.current).toBe(boxes()[0]);
+  });
+
+  it("runs onBlur only when the focus leaves the group of boxes", async () => {
+    const onBlur = vi.fn();
+    render(
+      <>
+        <InputOTP onBlur={onBlur} />
+        <button type="button">Next</button>
+      </>,
+    );
+
+    const user = await enter("12");
+
+    expect(code()).toEqual(["1", "2", "", "", "", ""]);
+    expect(document.activeElement).toBe(boxes()[2]);
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Next" }),
+    );
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("describes the group by the help text and by aria-describedby", () => {
+    render(
+      <>
+        <InputOTP helperText="Help" aria-describedby="extra" />
+        <p id="extra">More</p>
+      </>,
+    );
+    const described = (description: RegExp) =>
+      screen.queryByRole("group", { name: "Code", description });
+
+    expect(described(/Help/)).not.toBeNull();
+    expect(described(/More/)).not.toBeNull();
   });
 });
 

@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { de, faIR, th } from "react-day-picker/locale";
@@ -811,6 +812,153 @@ describe("DatePicker that becomes disabled", () => {
     rerender(picker(false));
     expect(popup()).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("DatePicker field props", () => {
+  const next = () => screen.getByRole("button", { name: "Next" });
+
+  it("gives its id to the button, which names the open calendar", async () => {
+    render(<DatePicker id="due" aria-label="Departure" />);
+    expect(field().id).toBe("due");
+
+    await open();
+
+    expect(screen.getByRole("dialog").getAttribute("aria-labelledby")).toBe(
+      "due",
+    );
+  });
+
+  it("gives its ref to the button that opens the calendar", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<DatePicker ref={ref} aria-label="Departure" />);
+
+    expect(ref.current).toBe(field());
+  });
+
+  it("runs onBlur once when Tab leaves the closed field", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <DatePicker aria-label="Departure" onBlur={onBlur} />
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(field());
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(next());
+    await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps onBlur quiet in the calendar until the focus leaves the field", async () => {
+    const onBlur = vi.fn();
+    render(
+      <>
+        <DatePicker
+          aria-label="Departure"
+          defaultValue={march(10)}
+          onBlur={onBlur}
+        />
+        <button type="button">Next</button>
+      </>,
+    );
+    const { user, button } = await open();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(dayButton("2026-03-10")),
+    );
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(dayButton("2026-03-11")),
+    );
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    await closed();
+    await waitFor(() => expect(document.activeElement).toBe(button));
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(next());
+    await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(1));
+  });
+
+  it("runs onBlur once when the focus leaves from the open calendar", async () => {
+    const onBlur = vi.fn();
+    render(
+      <>
+        <DatePicker aria-label="Departure" onBlur={onBlur} />
+        <button type="button">Next</button>
+      </>,
+    );
+    const { user } = await open();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(dayButton("2026-03-15")),
+    );
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.click(next());
+
+    await closed();
+    expect(document.activeElement).toBe(next());
+    await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps onBlur quiet on the clear button until the focus leaves the field", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <DatePicker
+          aria-label="Departure"
+          clearable
+          defaultValue={march(10)}
+          onBlur={onBlur}
+        />
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.tab();
+    await user.tab();
+    const button = clear();
+    if (button == null) throw new Error("No clear button");
+    expect(document.activeElement).toBe(button);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.click(button);
+    expect(field().textContent).toContain("Pick a date");
+    await waitFor(() => expect(document.activeElement).toBe(field()));
+    expect(onBlur).not.toHaveBeenCalled();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(next());
+    await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(1));
+  });
+
+  it("adds aria-describedby to the ids that the button already has", () => {
+    render(
+      <>
+        <DatePicker
+          aria-label="Departure"
+          required
+          helperText="Help"
+          aria-describedby="extra"
+        />
+        <p id="extra">More</p>
+      </>,
+    );
+    const described = (description: RegExp) =>
+      screen.queryByRole("button", { name: "Departure", description });
+
+    expect(described(/Help/)).not.toBeNull();
+    expect(described(/More/)).not.toBeNull();
+    expect(described(/Pick a date/)).not.toBeNull();
+    expect(described(/Required/)).not.toBeNull();
   });
 });
 
