@@ -8,15 +8,15 @@ Three props set the look of most components.
 | --------- | -------------------------------------------------------------------------------------------------------------- |
 | `variant` | Different for each component, for example `text`, `outlined` and `contained` on a [Button](/components/button) |
 | `color`   | `primary`, `secondary`, `success`, `warning`, `error`, `info` and `inherit`                                    |
-| `size`    | `small`, `medium` and `large`                                                                                  |
+| `size`    | `small`, `medium` and `large`. Four components name them `xs`, `sm`, `md` and `lg`                             |
+
+[Button](/components/button), [ButtonGroup](/components/button-group), [IconButton](/components/icon-button) and [Chip](/components/chip) take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. Every other component takes `small`, `medium` and `large`, and some take only two of them.
 
 ```tsx
 <Button variant="outlined" color="error" size="sm">
   Delete
 </Button>;
 ```
-
-[Button](/components/button), [ButtonGroup](/components/button-group), [IconButton](/components/icon-button) and [Chip](/components/chip) take the sizes `xs`, `sm`, `md` and `lg`. For these four, `small`, `medium` and `large` still work and equal `sm`, `md` and `lg`. Every other component takes `small`, `medium` and `large`, and some take only two of them.
 
 The API section of each component page lists the values that the component accepts and their defaults.
 
@@ -38,7 +38,7 @@ Your class removes a class of the component that sets the same thing. You do not
 
 ## Change the element
 
-`render` replaces the HTML element. Use it for the link of a router.
+`render` replaces the HTML element. Use it for the link of a router. In the sample, `Link` is the link component of your router.
 
 ```tsx
 <Button render={<Link to="/tenants" />}>Tenants</Button>;
@@ -52,7 +52,7 @@ For a plain link, pass `href`:
 
 ## Events
 
-On most components, `onChange` receives the event first and the new value second.
+On most components, `onChange` receives the event first and the new value second. In the sample, `setAgreed` and `setCity` are the setters of two `useState` calls, and `CITIES` is your list of options.
 
 ```tsx
 <Checkbox onChange={(event, isChecked) => setAgreed(isChecked)} />

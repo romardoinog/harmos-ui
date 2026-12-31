@@ -59,7 +59,7 @@ The fill of `primary` is the same in both modes. A dark brand colour is hard to 
 
 ## Corners
 
-Also set the corners in `@theme`. One value works in every browser. Set every step. If you do not, small and large controls do not match.
+Also set the corners in `@theme`. One value works in every browser. Set each of the seven steps below. If you do not, small and large controls do not match. The theme also has `--radius-4xl` and `--radius-5xl`, and no component uses them.
 
 ```css
 @theme {
