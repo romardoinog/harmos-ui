@@ -36,13 +36,13 @@ jobs:
         run: |
           echo '@romardoinog:registry=https://npm.pkg.github.com' > ~/.npmrc
           echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
-      # `--tolerate-republish` skips a version that is already published.
+      # A version that is already published fails the run, so a run that publishes nothing never passes.
       - name: Publish the package
         working-directory: packages/harmos-ui
-        # The dry run stops the job if Bun would publish to another registry. With
-        # `--tolerate-republish`, it would not name the registry of a version that is already there.
+        # The dry run stops the job if Bun would publish to another registry. `tee` prints the whole
+        # output of the dry run, because `grep` alone would hide its error.
         run: |
-          bun publish --dry-run 2>&1 | grep -F 'Registry: https://npm.pkg.github.com'
-          bun publish --tolerate-republish
+          bun publish --dry-run 2>&1 | tee /dev/stderr | grep -F 'Registry: https://npm.pkg.github.com'
+          bun publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

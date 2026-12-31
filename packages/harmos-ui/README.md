@@ -80,7 +80,7 @@ To publish a new version:
 
 1. Change `version` in `packages/harmos-ui/package.json`.
 2. Merge the change.
-3. Start the `Publish` workflow on GitHub. It runs the full check first, and it skips a version that is already published.
+3. Start the `Publish` workflow on GitHub. It runs the full check first, and it fails on a version that is already published.
 
 To add a component:
 
