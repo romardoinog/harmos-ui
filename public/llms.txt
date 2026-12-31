@@ -4,7 +4,7 @@
 
 Read the agent guide of a package before you write a screen with it. In an app, read the copy inside `node_modules`, because it belongs to the installed version. The type files in `./dist` that the guides name are only in the installed package, not on this site.
 
-If the app does not have the packages yet, start with the skill. It holds the look, the list of components and the install: `npx skills add romardoinog/harmos-ui-skill`.
+If the app does not have the packages yet, start with the skill. It holds the look, the list of components and the install: `npx skills add romardoinog/harmos-ui-skill`. The skill is in a private repository, so the command needs read access to it.
 
 ## Components: `@romardoinog/harmos-ui`
 

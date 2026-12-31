@@ -12,6 +12,13 @@ The skill is in a private repository. You need read access to it, and a Git sign
 
 To install the skill for every app on your computer, add `-g` to the command.
 
+In Claude Code, you can install the skill as a plugin instead:
+
+```bash
+claude plugin marketplace add romardoinog/harmos-ui-skill
+claude plugin install harmos-ui@harmos-ui-skill
+```
+
 ## The guide in each package
 
 With the guide, an agent selects the correct component, avoids the usual mistakes and keeps the look in the theme.
@@ -44,6 +51,12 @@ The files are part of the installed version, so they always match the components
 ## Without the package
 
 An agent that cannot read `node_modules` can read the same files on this site. `/llms.txt` lists their addresses. The type files in `./dist` that the guides name are only in the installed package, not on this site.
+
+## Hand a page to an agent
+
+Each guide, each component page and each data table page has the button Copy as prompt beside or below its title. The two overviews do not have it. The button copies one instruction and the Markdown text of the page. Paste the text into the chat of an agent.
+
+The arrow beside the button opens a menu. The items Open in Claude and Open in ChatGPT copy the same text, then open a new chat in a new tab. Paste the text there. The item View as Markdown shows the Markdown text of the page in a new tab.
 
 ## The main rule for an agent
 
