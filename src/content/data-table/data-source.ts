@@ -1,4 +1,5 @@
 import { type DataTableDoc } from "../../types/docs.types";
+import GUIDE from "./data-source.md?raw";
 
 export default {
   slug: "data-source",
@@ -62,4 +63,5 @@ export default {
       text: "`dataSourceRevalidateMs` asks the server again after each interval, without a loading state. Here, the minutes change every 3 seconds.",
     },
   ],
+  guide: GUIDE,
 } satisfies DataTableDoc;

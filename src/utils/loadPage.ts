@@ -1,3 +1,4 @@
+import LazyGuideText from "../components/organisms/LazyGuideText";
 import { type PageData } from "../types/page.types";
 
 const files = import.meta.glob<PageData>("../generated/pages/*/*.ts", {
@@ -13,5 +14,10 @@ export async function loadPage(
   slug: string,
 ): Promise<PageData | null> {
   const load = files[`../generated/pages/${folder}/${slug}.ts`];
-  return load == null ? null : load();
+  if (load == null) return null;
+  const page = await load();
+  // Without the wait, the first render shows no text: the HTML of the build lacks the section, and
+  // a link to one of its headings finds nothing. After a load in the browser, `preload` is gone.
+  if (page.doc.guide != null) await LazyGuideText.preload?.();
+  return page;
 }

@@ -1,16 +1,20 @@
+import { Suspense } from "react";
 import { Typography } from "@romardoinog/harmos-ui";
 
 import { type PageDoc } from "../../types/docs.types";
 import { type PageApi, type PageData } from "../../types/page.types";
+import { getToc } from "../../utils/getToc";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
+import LoadBoundary from "../molecules/LoadBoundary";
 import PageToc, { PageTocPicker } from "../molecules/PageToc";
 import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
 import ExampleCard, { type ExampleKind } from "./ExampleCard";
 import FunctionSection from "./FunctionSection";
+import LazyGuideText from "./LazyGuideText";
 import PageTitle from "./PageTitle";
 
 function ArticleHeader({
@@ -31,6 +35,19 @@ function ArticleHeader({
       </Typography>
       {importCode == null ? null : <CodeBlock code={importCode} />}
     </header>
+  );
+}
+
+function ArticleGuide({ text }: { text: string }) {
+  return (
+    <LoadBoundary title="This text did not load">
+      {/* `loadPage` loads the component before the page renders, so nobody sees a fallback. */}
+      <Suspense fallback={null}>
+        <div className="flex flex-col gap-4">
+          <LazyGuideText text={text} />
+        </div>
+      </Suspense>
+    </LoadBoundary>
   );
 }
 
@@ -69,7 +86,7 @@ interface DocArticleProps {
   kind: ExampleKind;
 }
 
-/** The body of a page: what it is about, the examples, then the API. */
+/** The body of a page: what it is about, the examples, the longer text if there is one, then the API. */
 export default function DocArticle({ page, folder, kind }: DocArticleProps) {
   const { doc, api, exampleHeights } = page;
   const isDataTable = kind === "dataTable";
@@ -83,7 +100,9 @@ export default function DocArticle({ page, folder, kind }: DocArticleProps) {
     id: file,
     title: toTitleCase(title),
   }));
-  const toc = [...exampleToc, ...apiToc];
+  const guide = doc.guide ?? null;
+  const guideToc = guide == null ? [] : getToc(guide);
+  const toc = [...exampleToc, ...guideToc, ...apiToc];
   const pageTitle = toTitleCase(doc.title);
   let headTitle = pageTitle;
   if (isDataTable) {
@@ -109,6 +128,7 @@ export default function DocArticle({ page, folder, kind }: DocArticleProps) {
             height={exampleHeights[example.file] ?? null}
           />
         ))}
+        {guide == null ? null : <ArticleGuide text={guide} />}
         {apiToc.length === 0 ? null : <ArticleApi api={api} />}
       </article>
       <PageToc items={toc} />

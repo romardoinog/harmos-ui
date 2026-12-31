@@ -19,6 +19,11 @@ export interface PageDoc<Group extends string> {
   /** The exports whose props the page lists, the main one first. */
   api: ReadonlyArray<string>;
   examples: ReadonlyArray<ExampleDoc>;
+  /**
+   * The Markdown of a longer text that the page shows between the examples and the API. It starts
+   * at `##`.
+   */
+  guide?: string;
 }
 
 /** The page of one component. */

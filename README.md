@@ -33,11 +33,11 @@ The two packages are private packages in GitHub Packages, the npm registry of Gi
 | `src/components` | The components of the site. `templates` holds one component per kind of page. |
 | `src/content/guides` | One Markdown file per guide |
 | `src/content/components` | One file per component page: its title, its summary and its list of examples |
-| `src/content/data-table` | One file per page of the data table: the same, and the props, column options, methods and types that belong to the page |
+| `src/content/data-table` | One file per page of the data table: the same, and the props, column options, methods and types that belong to the page. A page with a longer text has a Markdown file of the same name beside it, and the page shows that text between its examples and its API. |
 | `src/examples/<page>` | One component per example. The site runs the file and shows the same file as code. The examples of the data table are in `src/examples/data-table/<page>`. |
 | `src/content/exampleHeights.json` | The height of each example, for the box that stands in its place until it loads. See [The height of an example](#the-height-of-an-example). |
 | `src/generated`, `public/harmos-ui*` | The API data and the agent guides. `bun run api` writes them from the installed packages, so git ignores them. `src/generated/pages` holds one file per page with only the API and the example heights of that page, `pageList.ts` the list of the pages for the menu, and `searchEntries.ts` what the search finds. |
-| `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `harmos-ui-skill` loads every file there as a page. |
+| `<file>.test.ts`, `__tests__` | The test of one file stands next to that file. A test that covers several files stands in a `__tests__` folder. Put no test in `src/content/components` or `src/content/data-table`, because `harmos-ui-skill` loads every `.ts` file there as a page. |
 | `<file>.press.test.tsx` | A test that presses. Its first line, `// @vitest-environment happy-dom`, gives it a page to press on. Every other test runs without a browser, as the build does. happy-dom has no layout, so check a size or a position in a real browser. |
 | `public/components/*.md`, `public/data-table/*.md`, `public/guides/*.md` | One Markdown file per page, for an AI agent. `bun run api` writes them from the pages, so git ignores them. The button beside the title of a page copies its file as a prompt. If you change a text or an example, run `bun run api` again. |
 

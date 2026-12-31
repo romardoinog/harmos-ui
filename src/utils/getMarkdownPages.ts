@@ -117,7 +117,7 @@ function getApiParts(
 
 /** Writes a page with examples. `folder` is the folder of the examples inside `src/examples`. */
 async function getDocText(
-  { title, summary, api, examples }: PageDoc<string>,
+  { title, summary, api, examples, guide = "" }: PageDoc<string>,
   folder: string,
   dataTableApi: DataTablePageApi | null,
 ): Promise<string> {
@@ -135,6 +135,7 @@ async function getDocText(
     importCode == null ? "" : getCodeBlock(importCode),
     exampleParts.length === 0 ? "" : "## Examples",
     ...exampleParts,
+    guide.trim(),
     ...getApiParts(api, dataTableApi),
   ];
   return `${joinParts(parts)}\n`;

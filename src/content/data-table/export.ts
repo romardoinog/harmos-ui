@@ -6,7 +6,7 @@ export default {
   group: "Export",
   order: 1,
   summary:
-    "A person can download the rows as a CSV or an Excel file, or print them. The export has the rows of every page, after the filter and the sort.",
+    "A person can download the rows as a CSV or an Excel file, or print them. The export has the rows of every page, after the filter and the sort. With a `dataSource`, the export has only the loaded rows.",
   api: [
     "DataTable",
     "ExportMenu",
