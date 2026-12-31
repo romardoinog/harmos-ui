@@ -16,14 +16,22 @@ import remarkGfm from "remark-gfm";
 import { getSlug } from "../../utils/getSlug";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
+import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 
-/** Reads the text of a heading or of a code block, whose children are a string or an element. */
-function getText(node: ReactNode): string {
+/**
+ * Reads the text of a heading or of a code block, whose children are a string or an element.
+ * `codeMark` goes before and after each part that is inline code.
+ */
+function getText(node: ReactNode, codeMark = ""): string {
   if (typeof node === "string") return node;
-  if (Array.isArray(node)) return node.map(getText).join("");
+  if (Array.isArray(node)) {
+    return node.map((child) => getText(child, codeMark)).join("");
+  }
   if (isValidElement<{ children?: ReactNode }>(node)) {
-    return getText(node.props.children);
+    const text = getText(node.props.children, codeMark);
+    if (node.type !== COMPONENTS.code) return text;
+    return `${codeMark}${text}${codeMark}`;
   }
   return "";
 }
@@ -35,27 +43,28 @@ function getLanguage(node: ReactNode): string {
 
 /** Shows each part of a guide with the components of HARMOS UI. */
 const COMPONENTS: Components = {
+  // `toTitleCase` keeps the letters in backticks, and `InlineText` shows them as code again.
   h2: ({ children }) => {
-    const text = getText(children);
+    const text = getText(children, "`");
     return (
       <Typography
         variant="h5"
         render={<h2 id={getSlug(text)} />}
         className="pt-6"
       >
-        {toTitleCase(text)}
+        <InlineText text={toTitleCase(text)} />
       </Typography>
     );
   },
   h3: ({ children }) => {
-    const text = getText(children);
+    const text = getText(children, "`");
     return (
       <Typography
         variant="h6"
         render={<h3 id={getSlug(text)} />}
         className="pt-3"
       >
-        {toTitleCase(text)}
+        <InlineText text={toTitleCase(text)} />
       </Typography>
     );
   },

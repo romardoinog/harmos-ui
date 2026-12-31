@@ -81,6 +81,26 @@ describe("the parts of a guide", () => {
     expect(html).toMatch(/<h3\b[^>]*\bid="dark-mode"/);
   });
 
+  it.each([
+    ["##", "h2"],
+    ["###", "h3"],
+  ])(
+    "keep inline code as code in a %s heading, with the other words in Title Case",
+    async (marks, tag) => {
+      const html = await render(`${marks} Set the \`theme\` prop`);
+
+      const heading = html.match(
+        new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)</${tag}>`),
+      );
+      const attributes = heading?.[1] ?? "";
+      const content = heading?.[2] ?? "";
+
+      expect(content).toMatch(/<code\b[^>]*>theme<\/code>/);
+      expect(content.replace(/<[^>]+>/g, "")).toBe("Set the theme Prop");
+      expect(attributes).toContain('id="set-the-theme-prop"');
+    },
+  );
+
   it("colour a code block by its language, and give it a copy button", async () => {
     const html = await render("```tsx\nconst a = 1;\n```");
 
