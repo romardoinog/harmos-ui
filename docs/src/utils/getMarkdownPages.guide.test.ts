@@ -6,6 +6,9 @@ import sortingDoc from "../content/data-table/sorting";
 import { getMarkdownPages, type MarkdownPage } from "./getMarkdownPages";
 import { loadExampleCode } from "./loadExampleCode";
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 let pages: ReadonlyArray<MarkdownPage> = [];
 
 beforeAll(async () => {
@@ -14,6 +17,40 @@ beforeAll(async () => {
 
 const getText = (path: string) =>
   pages.find((page) => page.path === path)?.text;
+
+/** Reads the version from the `package.json` of a package, so a new version does not break the test. */
+const readVersion = (folder: string): string => {
+  const path = join(
+    import.meta.dirname,
+    "../../../packages",
+    folder,
+    "package.json",
+  );
+  const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (
+    typeof manifest !== "object" ||
+    manifest == null ||
+    !("version" in manifest) ||
+    typeof manifest.version !== "string"
+  ) {
+    throw new Error(`The file ${path} has no version.`);
+  }
+  return manifest.version;
+};
+
+describe("the versions in a Markdown copy", () => {
+  it("names the versions of the two packages in the installation page", () => {
+    const core = readVersion("harmos-ui");
+    const table = readVersion("harmos-ui-data-table");
+
+    const text = getText("/guides/installation.md");
+
+    expect(text).toContain(
+      `This site documents version ${core} of \`@romardoinog/harmos-ui\` and version ${table} of \`@romardoinog/harmos-ui-data-table\`.`,
+    );
+    expect(text).not.toContain("{{version:");
+  });
+});
 
 describe("the longer text in a Markdown copy", () => {
   it("stands between the example Fresh values and the API of the data source page", async () => {
