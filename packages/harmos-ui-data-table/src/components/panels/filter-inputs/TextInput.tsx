@@ -41,6 +41,11 @@ function toText(value: unknown, type: ColumnType): string {
 
 function toValue(text: string, type: ColumnType): string | number | null {
   if (text.trim() === "") return null;
+  if (type === "dateTime") {
+    // The native input gives a local time without a zone, which a server cannot place.
+    const date = new Date(text);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
   if (type !== "number") return text;
   const number = Number(text);
   return Number.isNaN(number) ? null : number;

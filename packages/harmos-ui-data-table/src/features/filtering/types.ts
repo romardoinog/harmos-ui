@@ -15,7 +15,11 @@ export interface FilterItem {
   field: string;
   /** The `value` of an operator of the column, for example `contains`. */
   operator: string;
-  /** What a cell is compared with. Without it, a rule filters nothing if its operator needs one. */
+  /**
+   * What a cell is compared with; without it, a rule filters nothing if its operator needs one.
+   * A typed value of a `date` column is `YYYY-MM-DD`, a day with no time zone, and one of a
+   * `dateTime` column is a UTC ISO text, for example `2026-12-30T16:00:00.000Z`.
+   */
   value?: unknown;
 }
 
