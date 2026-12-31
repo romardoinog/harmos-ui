@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import LazyGuideText from "../components/organisms/LazyGuideText";
 import componentPagination from "../content/components/pagination";
@@ -35,6 +35,12 @@ describe("the loader of a page", () => {
 });
 
 describe("the Markdown parser of a page", () => {
+  // The first import of the Markdown parser takes seconds when every test file runs at once.
+  // It loads here, so no test pays for it inside its own time limit.
+  beforeAll(async () => {
+    await import("../components/organisms/GuideText");
+  }, 30_000);
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

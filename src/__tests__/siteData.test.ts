@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { COMPONENT_DOCS } from "../content/componentDocs";
 import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
@@ -22,6 +22,12 @@ const toListedPage = ({ slug, title, group, examples }: PageDoc<string>) => ({
 
 // A failure here after a change of the content means that `bun run api` did not run.
 describe("the generated files of the site", () => {
+  // The first import of the Markdown parser takes seconds when every test file runs at once.
+  // It loads here, so no test pays for it inside its own time limit.
+  beforeAll(async () => {
+    await import("../components/organisms/GuideText");
+  }, 30_000);
+
   it.each(COMPONENT_DOCS.map((doc) => [doc.slug, doc] as const))(
     "hold the texts and the API of the component page %s",
     async (slug, doc) => {

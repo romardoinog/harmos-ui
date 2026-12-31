@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { COMPONENT_DOCS } from "../content/componentDocs";
 import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
@@ -69,6 +69,12 @@ describe("the file with the heights of the examples", () => {
 });
 
 describe("the heights in the data of a page", () => {
+  // The first import of the Markdown parser takes seconds when every test file runs at once.
+  // It loads here, so no test pays for it inside its own time limit.
+  beforeAll(async () => {
+    await import("../components/organisms/GuideText");
+  }, 30_000);
+
   it.each(PAGES.map((page) => [page.prefix, page] as const))(
     "are the stored ones of its own examples: %s",
     async (_, { folder, slug, prefix, examples }) => {
