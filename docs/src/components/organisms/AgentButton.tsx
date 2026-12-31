@@ -159,6 +159,7 @@ export default function AgentButton({ title }: { title: string }) {
         <Button
           startIcon={isCopied ? <Check /> : <Copy />}
           onClick={copy}
+          title="Copy this page as Markdown, with an instruction for an AI agent"
           // The shorter "Copied" keeps the width, so the arrow does not move under the pointer.
           className="min-w-38"
         >
