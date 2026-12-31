@@ -94,7 +94,7 @@ function useMessageScroller({
 
   // React's `Activity` hides the chat without a render of it. It only runs this cleanup, and runs
   // the effects again when it shows the chat.
-  useLayoutEffect(() => () => hide(scroll.current), []);
+  useEffect(() => () => hide(scroll.current), []);
 
   // New messages settle in the same step in which React adds them. A scroll event before that
   // would look as if the person had left the end.
