@@ -7,12 +7,13 @@ import { basename, join } from "node:path";
 
 /*
  * Type-checks the code of the guides, so that an app or an agent can copy it. The script takes
- * each `tsx` block of `EXAMPLES.md`, and each `tsx` block of `AGENTS.md` with an import. It
- * compiles them against `src`. It writes no file: the compiler reads the blocks from memory.
+ * each `tsx` block of `EXAMPLES.md`, and each `tsx` block of `AGENTS.md` and `CUSTOMIZING.md`
+ * with an import. It compiles them against `src`. It writes no file: the compiler reads the
+ * blocks from memory.
  */
 
 const PACKAGE = join(import.meta.dirname, "..");
-const GUIDES = ["EXAMPLES.md", "AGENTS.md"];
+const GUIDES = ["EXAMPLES.md", "AGENTS.md", "CUSTOMIZING.md"];
 
 /** A `tsx` block of a guide. The groups are the indentation of the block and its code. */
 const TSX_BLOCK = /^( *)```tsx\b[^\n]*\n(.*?)^\1```$/gms;
@@ -44,8 +45,8 @@ function readExamples() {
     const text = readFileSync(join(PACKAGE, guide), "utf8");
     const sizeBefore = examples.size;
     for (const { index, 2: code = "" } of text.matchAll(TSX_BLOCK)) {
-      // A block of `AGENTS.md` without an import is a part of an example, and does not compile.
-      if (guide === "AGENTS.md" && !IMPORT.test(code)) continue;
+      // Outside `EXAMPLES.md`, a block without an import is a part of an example, and does not compile.
+      if (guide !== "EXAMPLES.md" && !IMPORT.test(code)) continue;
       const line = text.slice(0, index).split("\n").length;
       // Each guide is a folder, so that `./theme` finds the theme of the same guide.
       const isTheme = code.includes("export const theme =");
