@@ -118,6 +118,16 @@ export interface MadeSteps extends HistoryBase {
     kind: "made";
 }
 export declare type Both = OwnSteps | MadeSteps;
+export interface Keyed<K> {
+    key: K;
+    label: string;
+}
+export interface Named<N> {
+    key: N;
+    label: string;
+}
+export declare type Lookup = Keyed<string> | Named<string>;
+export declare type Same = Held<string> | Sent<string>;
 `;
 
 // An installed package has its name in the path. The compiler reads the real path of a package of
@@ -402,6 +412,29 @@ describe("readExportedType", () => {
       );
     },
   );
+
+  it.each([
+    ["Lookup", "key"],
+    ["Same", "item"],
+  ])(
+    "gives a member of %s, where each case declares %s with a type parameter, the type that the parameter stands for",
+    (typeName, name) => {
+      expect(read(typeName).members).toContainEqual(
+        expect.objectContaining({ name, type: "string" }),
+      );
+    },
+  );
+
+  it("keeps the type of a member that each case of a union declares itself with the same plain type", () => {
+    const { members } = read("Lookup");
+    const names = members.map(({ name }) => name);
+
+    expect(names).toContain("key");
+    expect(names).toContain("label");
+    expect(members).toContainEqual(
+      expect.objectContaining({ name: "label", type: "string" }),
+    );
+  });
 
   it("lists each method of a group that the cases of a union take from one base", () => {
     const names = read("Both").members.map(({ name }) => name);

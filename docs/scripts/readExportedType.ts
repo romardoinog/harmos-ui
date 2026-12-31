@@ -20,20 +20,25 @@ function getGroupMethods(
 }
 
 /**
- * Whether every case of a union gives a member the same type. The text of the declarations does
- * not answer this: `item: T` in `Held<string>` and in `Sent<number>` are two types.
+ * Whether every case of a union takes a member from one declaration and gives it one type. Only
+ * then is the written type right for every case. `item: T` in `Held<string>` and `Held<number>`
+ * is one text for two types, and `key: K` and `key: N` can be two texts for one type.
  */
-const haveOneType = (
+const haveOneSource = (
   checker: ts.TypeChecker,
   cases: ReadonlyArray<ts.Type>,
   name: string,
 ): boolean => {
   const types = new Set<ts.Type>();
+  const declarations = new Set<ts.Declaration>();
   for (const part of cases) {
     const member = checker.getPropertyOfType(part, name);
-    if (member != null) types.add(checker.getTypeOfSymbol(member));
+    if (member == null) continue;
+    types.add(checker.getTypeOfSymbol(member));
+    const [declaration] = member.declarations ?? [];
+    if (declaration != null) declarations.add(declaration);
   }
-  return types.size <= 1;
+  return types.size <= 1 && declarations.size <= 1;
 };
 
 /** Lists the members of a type, the inherited ones too. Of a union, the ones that every case has. */
@@ -57,7 +62,7 @@ function listMembers(
     const file = declaration?.getSourceFile().fileName ?? "";
     // The members of an array or a function come from TypeScript, and they explain nothing here.
     if (!PACKAGE_FILE.test(file)) continue;
-    const isJoined = !haveOneType(checker, cases, symbol.name);
+    const isJoined = !haveOneSource(checker, cases, symbol.name);
     // The methods of the first case would be wrong for a case with another group.
     const methods = isJoined ? [] : getGroupMethods(checker, symbol);
     if (methods.length === 0) addMember(symbol, symbol.name, isJoined);
