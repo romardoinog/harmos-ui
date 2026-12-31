@@ -24,7 +24,11 @@ export default function CodeBlockCopyButton({
   className,
 }: CodeBlockCopyButtonProps) {
   // Each click sets a new object, so a second click starts the time anew. Null shows `copyLabel`.
-  const [result, setResult] = useState<{ isCopied: boolean } | null>(null);
+  const [result, setResult] = useState<{
+    isCopied: boolean;
+    /** Counts the clicks, to tell one result from the next. */
+    id: number;
+  } | null>(null);
 
   useEffect(() => {
     if (result == null) return;
@@ -40,7 +44,7 @@ export default function CodeBlockCopyButton({
       // The browser refuses without a permission. On a page without HTTPS, it has no clipboard.
       isCopied = false;
     }
-    setResult({ isCopied });
+    setResult((last) => ({ isCopied, id: (last?.id ?? 0) + 1 }));
   };
 
   let icon = <CopyIcon />;
@@ -62,7 +66,8 @@ export default function CodeBlockCopyButton({
         {message ?? copyLabel}
       </Button>
       <span role="status" className="sr-only">
-        {message}
+        {/* A new key renews the text, so a screen reader also says a repeated result. */}
+        {result == null ? null : <span key={result.id}>{message}</span>}
       </span>
     </span>
   );

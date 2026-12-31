@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -201,6 +202,33 @@ describe("CodeBlock", () => {
     expect(button("Copy failed")).toBeDefined();
     expect(screen.getByRole("status").textContent).toBe("Copy failed");
   });
+
+  it.each([
+    {
+      results: "two failed copies",
+      clipboard: refuse,
+      message: "Copy failed",
+    },
+    { results: "two copies that worked", clipboard: accept, message: "Copied" },
+  ])(
+    "puts the status text in a new element, so a screen reader says it again after $results",
+    async ({ clipboard, message }) => {
+      vi.useFakeTimers();
+      stubClipboard(clipboard());
+      render(<CodeBlock code={CODE} />);
+      await press("Copy");
+      const status = screen.getByRole("status");
+      expect(status.textContent).toBe(message);
+      const first = within(status).getByText(message);
+      pass(1000);
+
+      await press(message);
+
+      expect(screen.getByRole("status")).toBe(status);
+      expect(status.textContent).toBe(message);
+      expect(within(status).getByText(message)).not.toBe(first);
+    },
+  );
 
   it("takes its own label for a failed copy", async () => {
     stubClipboard(refuse());
