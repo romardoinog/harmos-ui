@@ -76,7 +76,7 @@ export default function OrderTable({
 
    ```tsx
    renderCell: ({ formattedValue }) => (
-     <div data-cell-text="" className="min-w-0 truncate font-medium">
+     <div data-cell-text="" className="min-w-0 truncate">
        {formattedValue}
      </div>
    ),
