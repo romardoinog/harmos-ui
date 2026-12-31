@@ -78,13 +78,13 @@ export default function CityForm() {
       <Checkbox
         aria-label="I agree"
         checked={hasAgreed}
-        onChange={(event, isChecked) => setHasAgreed(isChecked)}
+        onChange={(_event, isChecked) => setHasAgreed(isChecked)}
       />
       <Select
         label="City"
         options={CITIES}
         value={city}
-        onChange={(event, next) => setCity(next)}
+        onChange={(_event, next) => setCity(next)}
       />
     </>
   );
