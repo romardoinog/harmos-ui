@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import {
   act,
   cleanup,
@@ -618,4 +618,125 @@ describe("Tabs list overflow", () => {
     rerender(<Tabs tabs={THREE_TABS} />);
     expectVisible(getList());
   });
+
+  it.each([
+    { width: 0, height: 44 },
+    { width: 300, height: 0 },
+  ])(
+    "keeps overflow-x-auto when the list is $width by $height",
+    ({ width, height }) => {
+      listWidth = width;
+      listHeight = height;
+      tabBoxes = [
+        { offsetLeft: 0, offsetTop: 0, offsetWidth: 1, offsetHeight: 1 },
+      ];
+      render(<Tabs tabs={<Tab value="a" label="A" />} />);
+      expectAuto(getList());
+    },
+  );
+
+  it("ignores a hidden tab with zero width and zero height", () => {
+    tabBoxes = [
+      { offsetLeft: 0, offsetTop: 0, offsetWidth: 0, offsetHeight: 0 },
+      { offsetLeft: 250, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+      { offsetLeft: 350, offsetTop: 0, offsetWidth: 100, offsetHeight: 44 },
+    ];
+    render(<Tabs tabs={THREE_TABS} />);
+    expectVisible(getList());
+  });
+
+  it("switches to overflow-x-auto when a child of tabs adds tabs without a Tabs rerender", async () => {
+    const addRef: { current: (() => void) | null } = { current: null };
+    setRowTabs(200, 2);
+    render(<Tabs tabs={<NestedGrowingTabs addRef={addRef} />} />);
+    expectVisible(getList());
+
+    setRowTabs(400, 4);
+    const addTabs = addRef.current;
+    expect(addTabs).toBeDefined();
+    if (addTabs == null) return;
+    act(() => {
+      addTabs();
+    });
+    await waitFor(() => expectAuto(getList()));
+  });
+
+  it("shows overflow-visible on mount when ResizeObserver is missing", () => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(globalThis, "ResizeObserver");
+    setRowTabs(200, 3);
+    render(<Tabs tabs={THREE_TABS} />);
+    expectVisible(getList());
+  });
+
+  it("switches overflow on resize under StrictMode", () => {
+    setRowTabs(200, 3);
+    render(
+      <StrictMode>
+        <Tabs tabs={THREE_TABS} />
+      </StrictMode>,
+    );
+    const list = getList();
+    expectVisible(list);
+
+    listWidth = 150;
+    notifyResize(list);
+    expectAuto(list);
+  });
+
+  it.each([
+    { span: 133, visible: true },
+    { span: 134, visible: false },
+  ])(
+    "uses overflow-visible $visible when vertical tabs span $span in a list of height 132",
+    ({ span, visible }) => {
+      listWidth = 100;
+      listHeight = 132;
+      tabBoxes = [
+        {
+          offsetLeft: 0,
+          offsetTop: 0,
+          offsetWidth: 100,
+          offsetHeight: span,
+        },
+      ];
+      render(
+        <Tabs orientation="vertical" tabs={<Tab value="a" label="A" />} />,
+      );
+      if (visible) expectVisible(getList());
+      else expectAuto(getList());
+    },
+  );
+
+  it.each([
+    { given: "fullWidth", props: { variant: "fullWidth" as const } },
+    { given: "a controlled value", props: { value: "a" } },
+  ])("shows overflow-visible for $given when tabs fit", ({ props }) => {
+    setRowTabs(200, 3);
+    render(<Tabs tabs={THREE_TABS} {...props} />);
+    expectVisible(getList());
+  });
 });
+
+function NestedGrowingTabs({
+  addRef,
+}: {
+  addRef: { current: (() => void) | null };
+}) {
+  const [showMore, setShowMore] = useState(false);
+  addRef.current = () => {
+    setShowMore(true);
+  };
+  return (
+    <>
+      <Tab value="a" label="A" />
+      <Tab value="b" label="B" />
+      {showMore ? (
+        <>
+          <Tab value="c" label="C" />
+          <Tab value="d" label="D" />
+        </>
+      ) : null}
+    </>
+  );
+}
