@@ -57,6 +57,8 @@ function hasTableActions(table: Table): boolean {
 /** What closes the popover after a press. A field or a checkbox of the app keeps it open. */
 const ACTION = "button, a[href], [role=button], [role=menuitem]";
 
+const FIELD = "input, textarea, select";
+
 /**
  * Whether the click is a press on an action of the app. A button with its own popup is none, because
  * the popup stands at that button and would close with it.
@@ -67,7 +69,16 @@ const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
   // React also sends the clicks in a dialog of the app, which stands elsewhere in the page.
   if (action == null || !currentTarget.contains(action)) return false;
   // A loading button of Harmos UI keeps the focus, so a key still sends its click.
-  return !action.matches("[aria-haspopup], :disabled, [aria-disabled=true]");
+  if (action.matches("[aria-haspopup], :disabled, [aria-disabled=true]")) {
+    return false;
+  }
+  // A button in one element with a field belongs to it, like a step of a number field.
+  let box = action.parentElement;
+  while (box != null && box !== currentTarget) {
+    if (box.querySelector(FIELD) != null) return false;
+    box = box.parentElement;
+  }
+  return true;
 };
 
 interface MoreActionsProps {
