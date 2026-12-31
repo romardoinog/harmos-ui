@@ -4,13 +4,13 @@ A design system for React, built on Base UI and Tailwind CSS. Its components wor
 
 The components and the theme hold the class names, so the screens of an app stay short. A small change of the look is an edit of a prop, a CSS variable or the theme. For an entirely different look, the app writes its own component with `createStyles`, and a screen uses it by its name.
 
-The package is `@romardoinog/harmos-ui`. It is private.
+The package is `@romardoinog/harmos-ui`. This repository is public. The package is restricted: an install needs an invitation from the owner and a GitHub token.
 
 The documentation site is the repository [harmos-ui-docs](https://github.com/romardoinog/harmos-ui-docs). It has a page with live examples and the API for each component.
 
 ## Install it
 
-The package is in GitHub Packages, the npm registry of GitHub. The public npm registry does not have it. A person needs read access to this repository and a GitHub token with the scope `read:packages`.
+The package is in GitHub Packages, the npm registry of GitHub. The public npm registry, npmjs.org, does not have it. The package is restricted, so read access to this repository does not allow an install. A person needs an invitation to the package from the owner and a GitHub token with the scope `read:packages`.
 
 1. Add a `.npmrc` file to the app. It sends only the `@romardoinog` packages to GitHub.
 
@@ -89,3 +89,9 @@ To add a component:
 3. Export it from `packages/harmos-ui/src/index.ts`.
 4. Add it to the table in `packages/harmos-ui/CUSTOMIZING.md`. If it replaces another choice, also add it to the table in `packages/harmos-ui/AGENTS.md`.
 5. After the publish, add its page with examples to `harmos-ui-docs`.
+
+## Copyright
+
+Copyright © 2026 Romar George Doinog. All rights reserved.
+
+Romar George Doinog owns this code. The repository is public so that people can read it. It has no licence. Do not copy, change or publish the code without written permission from the owner.
