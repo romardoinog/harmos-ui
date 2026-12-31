@@ -208,7 +208,7 @@ function Boxes({
         <OTPField.Separator className={slot.separator} />
       ) : null}
       <OTPField.Input
-        ref={index === 0 ? firstBoxRef : undefined}
+        ref={index === 0 ? firstBoxRef : null}
         autoFocus={autoFocus && index === 0}
         className={slot.box}
         // Base UI drops an `aria-label` on the first box, but it keeps the props of the element.
