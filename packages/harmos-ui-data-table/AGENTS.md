@@ -24,7 +24,7 @@ The table needs no provider and no license.
 | A few rows to read | `Table` of `@romardoinog/harmos-ui` |
 | Up to about 30 rows with one search or one filter | `Table`, with a `TextField` and a `Select` above it |
 | Rows to sort, filter, page, select, edit or export | `DataTable` with `rows` |
-| Rows that stay on a server | `DataTable` with a `dataSource` |
+| Rows that stay on a server | `DataTable` with a `dataSource`. An export then holds only the loaded rows |
 
 ## The smallest table
 
@@ -125,6 +125,7 @@ export default function OrderTable({
 | Rows that stay in view | `pinnedRows`. Each one needs an `id` that no row in `rows` has |
 | A person moves the rows | `rowReordering` and `onRowOrderChange`. A move to another group changes the grouped field. If that column has a `groupingValueGetter` or a `valueGetter`, or its value is an array, give it a `groupingValueSetter`, because the table refuses the move without one |
 | Check a pasted value | `preProcessEditCellProps` of the column. A paste and a fill leave out each cell with an `error` |
+| A value that must not be empty | `preProcessEditCellProps` of the column, with an `error` for an empty value. The editor of a `singleSelect` column always offers "None", so the check is the only way to refuse it |
 | A download from your own button | `exportDataAsCsv`, `exportDataAsExcel` or `exportDataAsPrint` of `apiRef`. `{ fileName: "orders" }` names the file, without its ending. Each one returns a promise, because its code loads at the first use |
 | Keep the settings of a person | `exportState` of `apiRef`, and `initialState` at the next visit |
 | Loading | `loading`. A `dataSource` shows it itself. In a table without a `height`, set `loadingRowCount` to the number of rows that usually arrive, so the page does not move. The default is 10 |
@@ -133,7 +134,7 @@ export default function OrderTable({
 | The same picture outside of a table | `TableMessage`, for example in place of a list that did not load. `hidePicture` leaves the picture out |
 | Another language | `localeText` with a default import: `import filipino from "@romardoinog/harmos-ui-data-table/locales/filipino"`. The others are `arabic`, `french`, `german`, `japanese` and `spanish`. For every table, set it in the theme: `DataTable: { defaultProps: { localeText: filipino } }` |
 
-[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, groups with totals, and a cell with its own text. Read the one that is closest to your screen first.
+[EXAMPLES.md](./EXAMPLES.md) has complete code for a list with actions, rows from a server, editing, an admin list on a server, groups with totals, and a cell with its own text. Read the one that is closest to your screen first.
 
 ## The state at the start
 
@@ -174,7 +175,11 @@ An undo also changes a row that a filter or another page hides, and it waits for
 ## Rows from a server
 
 - `getRows` gets `sortModel`, `filterModel`, `start` and `end`. The words of the search box are in `filterModel.quickFilterValues`.
+- `end` is `Number.MAX_SAFE_INTEGER` for the rows of a group and with `pagination={false}`. Cap the range on the server, so one request cannot read a whole table.
+- `getRows` gets `{ signal }` as its second argument. Pass it to `fetch`. The table aborts it when a new sort, a new filter, a new page or a new `dataSource` replaces the request. It does not abort when the table leaves the page.
 - A rule without a `value` is not complete yet. Ignore it, except for `isEmpty` and `isNotEmpty`. With `isAnyOf`, the value is an array.
+- The value of a `date` rule is `YYYY-MM-DD`, a day with no time zone. The value of a `dateTime` rule that a person typed is a UTC text, for example `2026-12-30T16:00:00.000Z`. A rule that the app sets itself keeps its value. If the server compares a day with moments, send `Intl.DateTimeFormat().resolvedOptions().timeZone` with the request.
+- An export holds only the rows that the table has loaded, and the export actions then say "loaded rows". For a file with every row, export on the server.
 - Save an edit with `updateRow` of the `dataSource`. If it throws, the cell stays open, and `onDataSourceError` gets `{ type: "updateRow", cause }`. `processRowUpdate` and `onProcessRowUpdateError` then do not run.
 - After any other change on the server, call `apiRef.current?.dataSource.clearCache()` and then `apiRef.current?.dataSource.fetchRows()`. With groups or a tree, call `fetchRows(undefined, { keepChildrenExpanded: false })`. It closes the open groups and drops their old rows.
 - `updateRows` of `apiRef` changes and deletes loaded rows. An added row shows only after `dataSource.fetchRows()`, because the server decides its place.
@@ -191,7 +196,7 @@ An undo also changes a row that a filter or another page hides, and it waits for
 - Don't hide columns by width with classes, and don't build a second list for the phone.
 - Cards draw no column titles. `renderHeader`, `onColumnHeaderClick` and `setColumnHeaderFocus` of `apiRef` do nothing there. The fields of `headerFilters` stay above the cards.
 - With `showToolbar`, the toolbar of the cards is one row: select-all, Columns, Filters, Sort, Search and More. More holds the pivot, the computed columns, the density, the export, undo and redo. A `listView` table that is narrower than 672 pixels gets the same row, without select-all.
-- On a table of cards or of the list view that is narrower than 480 pixels, `toolbarActions` move into More.
+- On a table of cards or of the list view that is narrower than 480 pixels, `toolbarActions` move into More. A press on one of them closes More, and the closed More removes them from the page. Keep a dialog that an action opens outside of `toolbarActions`, or it closes with More.
 - Without `showToolbar`, a strip above the cards holds select-all, Sort and Columns, and Filters while a filter is active. With your own `slots.toolbar`, the strip holds select-all and Sort. A `listView` table has no strip.
 - The menu of a column opens from the menu button of that column in the columns panel, or with `showColumnMenu` of `apiRef`.
 

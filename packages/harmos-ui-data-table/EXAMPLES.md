@@ -201,6 +201,8 @@ export default function OrdersPage({
 
 - `getRows` gets everything that the server needs. Send `sortModel` and `filterModel` as JSON, and let the server check them. The words of the search box are in `filterModel.quickFilterValues`.
 - `start` and `end` are the first and the last row, and both are part of the answer. `end` is `Number.MAX_SAFE_INTEGER` if the table asks for every row.
+- Cap the range on the server, so one request cannot read a whole table.
+- Pass the `signal` to `fetch`. The table aborts it when a new sort, a new filter or a new page replaces the request.
 - Return the rows of that range, and the number of all rows in `rowCount`.
 - The table shows the loading state, the error with "Try again", and it keeps each answer for 5 minutes. Write no `useEffect` for it.
 - Throw an error if the answer is not good. Without it, the table shows an empty list.
@@ -238,14 +240,14 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Customer>> = [
 ];
 
 const CUSTOMERS: DataSource<Customer> = {
-  async getRows({ sortModel, filterModel, start, end }) {
+  async getRows({ sortModel, filterModel, start, end }, { signal }) {
     const query = new URLSearchParams({
       sort: JSON.stringify(sortModel),
       filter: JSON.stringify(filterModel),
       start: String(start),
       end: String(end),
     });
-    const response = await fetch(`/api/customers?${query}`);
+    const response = await fetch(`/api/customers?${query}`, { signal });
     if (!response.ok) throw new Error(`Customers: ${response.status}`);
     const { rows, total }: CustomerAnswer = await response.json();
     return {
@@ -332,6 +334,183 @@ export default function ProductTable({
         })
       }
     />
+  );
+}
+```
+
+## An admin list on a server
+
+- The `dataSource` stands outside of the component, so it stays the same object. It reads the rows in `getRows` and saves an edit in `updateRow`.
+- The component calls `useSnackbar`, and the `dataSource` never needs it. `onDataSourceError` reports a failed save. The table shows a failed load itself, with "Try again".
+- After an add or a delete, `clearCache` and `fetchRows` load the rows again, because the server decides their place.
+- The dialog stands outside of `toolbarActions`. On a narrow table of cards, the button moves into More, and More closes on a press.
+- The editor of `role` always offers "None", so `preProcessEditCellProps` refuses an empty value.
+- Ask before the delete, as the first example does. This one leaves that dialog out to stay short.
+
+```tsx
+import { useCallback, useMemo, useState } from "react";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  useSnackbar,
+} from "@romardoinog/harmos-ui";
+import {
+  ActionsCell,
+  ActionsCellItem,
+  type DataSource,
+  DataTable,
+  type DataTableColumn,
+  useDataTableApiRef,
+} from "@romardoinog/harmos-ui-data-table";
+
+interface User {
+  id: string;
+  name: string;
+  role: "admin" | "member";
+}
+
+const ROLES = [
+  { value: "admin", label: "Admin" },
+  { value: "member", label: "Member" },
+];
+
+const NOT_SAVED = "The change is not saved. Try again.";
+
+async function send(path: string, init?: RequestInit) {
+  const response = await fetch(path, init);
+  if (!response.ok) throw new Error(`Users: ${response.status}`);
+  return response;
+}
+
+function toJson(method: string, value: unknown): RequestInit {
+  const headers = { "Content-Type": "application/json" };
+  return { method, headers, body: JSON.stringify(value) };
+}
+
+const USERS: DataSource<User> = {
+  async getRows({ sortModel, filterModel, start, end }, { signal }) {
+    const query = new URLSearchParams({
+      sort: JSON.stringify(sortModel),
+      filter: JSON.stringify(filterModel),
+      start: String(start),
+      end: String(end),
+    });
+    const response = await send(`/api/users?${query}`, { signal });
+    const answer: { rows: ReadonlyArray<User>; total: number } =
+      await response.json();
+    return { rows: answer.rows, rowCount: answer.total };
+  },
+  async updateRow({ rowId, updatedRow }) {
+    const path = `/api/users/${rowId}`;
+    const response = await send(path, toJson("PATCH", updatedRow));
+    const saved: User = await response.json();
+    return saved;
+  },
+};
+
+const DATA_COLUMNS: ReadonlyArray<DataTableColumn<User>> = [
+  { field: "name", headerName: "Name", editable: true, flex: 1 },
+  {
+    field: "role",
+    headerName: "Role",
+    type: "singleSelect",
+    valueOptions: ROLES,
+    editable: true,
+    preProcessEditCellProps: ({ props }) => ({
+      ...props,
+      error: props.value == null ? "Pick a role." : null,
+    }),
+  },
+];
+
+export default function UsersPage() {
+  const apiRef = useDataTableApiRef<User>();
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const { enqueueSnackbar } = useSnackbar();
+
+  const change = useCallback(
+    async (request: () => Promise<Response>, message: string) => {
+      try {
+        await request();
+        apiRef.current?.dataSource.clearCache();
+        await apiRef.current?.dataSource.fetchRows();
+        enqueueSnackbar({ message, severity: "success" });
+      } catch {
+        enqueueSnackbar({ message: NOT_SAVED, severity: "error" });
+      }
+    },
+    [apiRef, enqueueSnackbar],
+  );
+
+  const columns = useMemo<ReadonlyArray<DataTableColumn<User>>>(
+    () => [
+      ...DATA_COLUMNS,
+      {
+        field: "actions",
+        headerName: "Actions",
+        type: "actions",
+        width: 100,
+        renderCell: (params) => (
+          <ActionsCell {...params}>
+            <ActionsCellItem
+              label={`Delete ${params.row.name}`}
+              showInMenu
+              onClick={() => {
+                const path = `/api/users/${params.id}`;
+                void change(() => send(path, { method: "DELETE" }), "Deleted");
+              }}
+            />
+          </ActionsCell>
+        ),
+      },
+    ],
+    [change],
+  );
+
+  async function addUser(data: FormData) {
+    setIsAddOpen(false);
+    const user = { name: String(data.get("name")), role: "member" };
+    await change(() => send("/api/users", toJson("POST", user)), "Added");
+  }
+
+  return (
+    <>
+      <DataTable
+        label="Users"
+        apiRef={apiRef}
+        dataSource={USERS}
+        columns={columns}
+        rowSelection={false}
+        disableRowGrouping
+        disablePivoting
+        showToolbar
+        toolbarActions={
+          <Button onClick={() => setIsAddOpen(true)}>Add user</Button>
+        }
+        onDataSourceError={({ type }) => {
+          if (type !== "updateRow") return;
+          enqueueSnackbar({ message: NOT_SAVED, severity: "error" });
+        }}
+      />
+      <Dialog open={isAddOpen} onClose={() => setIsAddOpen(false)}>
+        <form action={addUser}>
+          <DialogTitle>Add a user</DialogTitle>
+          <DialogContent>
+            <TextField name="name" label="Name" required />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setIsAddOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="contained">
+              Add
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
   );
 }
 ```
