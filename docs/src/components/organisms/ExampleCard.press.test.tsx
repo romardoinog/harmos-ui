@@ -26,9 +26,14 @@ import ExampleCard, { type ExampleKind } from "./ExampleCard";
 class IntersectionObserverStub {
   static readonly active = new Set<IntersectionObserverStub>();
   private readonly callback: IntersectionObserverCallback;
+  readonly rootMargin: string | null;
 
-  constructor(callback: IntersectionObserverCallback) {
+  constructor(
+    callback: IntersectionObserverCallback,
+    options?: IntersectionObserverInit,
+  ) {
     this.callback = callback;
+    this.rootMargin = options?.rootMargin ?? null;
   }
 
   observe() {
@@ -175,6 +180,15 @@ const querySwitch = () =>
   screen.queryByRole("group", { name: "Preview width" });
 
 describe("an example card", () => {
+  // No test reports this example in view, so the card has not seen it before and creates an observer.
+  it("watches for the card from 1500 pixels before the screen", () => {
+    renderCard("checkbox", "Basic");
+
+    expect(
+      [...IntersectionObserverStub.active].map(({ rootMargin }) => rootMargin),
+    ).toEqual(["1500px 0px"]);
+  });
+
   it("loads the example only after the observer reports the card in view", async () => {
     renderCard("button", "Variants");
 
