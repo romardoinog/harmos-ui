@@ -49,11 +49,11 @@ const renderGuideLink = (slug: string) => (
 );
 
 const renderComponentLink = (slug: string) => (
-  <Link to="/components" hash={slug} />
+  <Link {...getPageLink("overview", "components")} hash={slug} />
 );
 
 const renderDataTableLink = (slug: string) => (
-  <Link to="/data-table" hash={slug} />
+  <Link {...getPageLink("overview", "data-table")} hash={slug} />
 );
 
 interface FooterColumnProps extends Pick<PageLinksProps, "docs"> {

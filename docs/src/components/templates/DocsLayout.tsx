@@ -12,6 +12,16 @@ import { showActiveEntry } from "../../utils/showActiveEntry";
 import PageFooter from "../molecules/PageFooter";
 import NavMenu from "../organisms/NavMenu";
 
+/** The width of an overview page, which has no page navigation. */
+const INDEX_WIDTH = "max-w-5xl";
+
+/**
+ * The width of an article with the page navigation beside it. From 85rem, the page navigation takes 16rem:
+ * `max-w-5xl` is the 48rem of the article plus that padding. A data table article is 56rem wide, so it gets
+ * `max-w-6xl`.
+ */
+const ARTICLE_WIDTH = "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64";
+
 /**
  * The width classes of the footer by route, so that it lines up with the page above it, beside `PageToc` too. They
  * repeat the widths in `ComponentsIndexView`, `DataTableIndexView`, `DocArticle`, `GuideView` and `AgentGuideArticle`.
@@ -19,17 +29,12 @@ import NavMenu from "../organisms/NavMenu";
 const FOOTER_WIDTHS: Readonly<
   Partial<Record<keyof FileRoutesByPath | "__root__", string>>
 > = {
-  "/_docs/components/": "max-w-5xl",
-  "/_docs/data-table/": "max-w-5xl",
-  // From 85rem, the page navigation takes 16rem. `max-w-5xl` is the 48rem of the article plus that padding, and
-  // `max-w-6xl` is 56rem plus that padding.
-  "/_docs/components/$slug":
-    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
-  "/_docs/guides/$slug": "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
-  "/_docs/guides/agent-guide":
-    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
-  "/_docs/data-table/agent-guide":
-    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
+  "/_docs/components/": INDEX_WIDTH,
+  "/_docs/data-table/": INDEX_WIDTH,
+  "/_docs/components/$slug": ARTICLE_WIDTH,
+  "/_docs/guides/$slug": ARTICLE_WIDTH,
+  "/_docs/guides/agent-guide": ARTICLE_WIDTH,
+  "/_docs/data-table/agent-guide": ARTICLE_WIDTH,
   "/_docs/data-table/$slug":
     "max-w-4xl min-[85rem]:max-w-6xl min-[85rem]:pe-64",
 };
