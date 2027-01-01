@@ -20,8 +20,13 @@ import Toolbar from "./Toolbar";
 import ToolbarSummary from "./ToolbarSummary";
 import UndoButton from "./UndoButton";
 
-/** Buttons that belong together. Each trigger can draw nothing, and an empty group takes no gap. */
-const GROUP = "flex flex-wrap items-center empty:hidden";
+/**
+ * Buttons that belong together. Each trigger can draw nothing, and an empty group takes no gap. The
+ * line before a group stands in the middle of the gap and takes no room. It has a colour only after
+ * a group with buttons.
+ */
+const GROUP =
+  "relative flex flex-wrap items-center empty:hidden before:absolute before:inset-y-0 before:-start-[4.5px] before:my-auto before:h-4.5 before:w-px [:not(:empty)~&]:before:bg-line";
 
 /**
  * Whether the actions stand in a row under the search. The limit is the one of the `@max-2xl` classes
