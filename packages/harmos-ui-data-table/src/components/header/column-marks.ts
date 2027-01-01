@@ -2,13 +2,14 @@ import createSelector from "../../core/create-selector";
 import { type Table } from "../../core/table";
 import { type AggregationFunction } from "../../features/aggregation/types";
 import getActiveAggregations from "../../features/aggregation/utils/get-active-aggregations";
+import { type ComputedColumnIssue } from "../../features/computed-columns/types";
 import { getFormulaRuntime } from "../../features/formulas/utils/load-formula-runtime";
 
 /** What the title of a computed column shows. */
 export interface ComputedMark {
   formula: string;
   /** What is wrong with the formula. Null if nothing is. */
-  problem: string | null;
+  problem: ComputedColumnIssue | null;
   /** False for a column that a person cannot change. */
   isEditable: boolean;
 }
@@ -60,7 +61,7 @@ export const selectComputedMarks = createSelector(
       const [issue] = runtime.getComputedColumnIssues(table, definition);
       marks.set(field, {
         formula,
-        problem: issue?.message ?? null,
+        problem: issue ?? null,
         isEditable: editable !== false,
       });
     }

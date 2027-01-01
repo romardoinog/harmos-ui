@@ -68,6 +68,7 @@ const german: DataTableLabels = {
   computedColumnMark: "Berechnete Spalte",
   computedColumnProblem: (problem) =>
     `Berechnete Spalte mit einem Problem: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `Breite von „${title}“ ändern`,
   columnResized: (title, width) =>
     `„${title}“ ist ${formatNumber(width)} Pixel breit`,

@@ -12,17 +12,22 @@ import { FilterIcon } from "../toolbar/icons";
 
 /** Says that a formula fills the column, and shows the formula or what is wrong with it. */
 export function ComputedBadge({ field }: { field: string }) {
-  const { computedColumnMark, computedColumnProblem } = useLabels();
+  const { computedColumnMark, computedColumnProblem, formulaErrorText } =
+    useLabels();
   const mark = useTableValue((table) => selectComputedMarks(table).get(field));
   if (mark == null) return null;
   const { formula, problem } = mark;
-  const hasProblem = problem != null;
+  const text =
+    problem == null
+      ? null
+      : formulaErrorText(problem.message, problem.reason ?? null);
+  const hasProblem = text != null;
   return (
-    <Tooltip title={problem ?? formula}>
+    <Tooltip title={text ?? formula}>
       <span
         role="img"
         aria-label={
-          hasProblem ? computedColumnProblem(problem) : computedColumnMark
+          hasProblem ? computedColumnProblem(text) : computedColumnMark
         }
         className={`shrink-0 ${hasProblem ? "text-base text-review" : "font-mono text-[0.6875rem] text-muted italic"}`}
       >

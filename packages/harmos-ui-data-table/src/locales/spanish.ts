@@ -77,6 +77,7 @@ const spanish: DataTableLabels = {
   computedColumnMark: "Columna calculada",
   computedColumnProblem: (problem) =>
     `Columna calculada con un problema: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `Cambiar el ancho de ${title}`,
   columnResized: (title, width) =>
     `Ancho de ${title}: ${formatCount(width, { one: "# píxel", other: "# píxeles" })}`,

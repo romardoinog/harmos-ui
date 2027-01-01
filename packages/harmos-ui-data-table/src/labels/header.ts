@@ -1,3 +1,5 @@
+import { type FormulaErrorReason } from "../features/formulas/types";
+
 /** The texts of the column titles, their menus and the header filters. */
 export interface HeaderLabels {
   /**
@@ -65,6 +67,14 @@ export interface HeaderLabels {
   /** The name of the mark on a column whose formula is wrong. The problem is a sentence. */
   computedColumnProblem: (problem: string) => string;
   /**
+   * Returns the text of a formula error. `message` is the English text. `reason` names a built-in
+   * text, and is null for a text of the app. The English label returns `message`.
+   */
+  formulaErrorText: (
+    message: string,
+    reason: FormulaErrorReason | null,
+  ) => string;
+  /**
    * Names the edge of a column title that a person drags to change the width, for a screen reader.
    * `title` is the column title.
    */
@@ -117,6 +127,7 @@ export const HEADER_LABELS: HeaderLabels = {
   computedColumnMark: "Computed column",
   computedColumnProblem: (problem) =>
     `Computed column with a problem: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `Resize ${title}`,
   columnResized: (title, width) => `${title} is ${width} pixels wide`,
   columnMoved: (title, position, count) =>

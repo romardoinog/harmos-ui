@@ -81,6 +81,9 @@ const CALLS: Record<
   resultCount: (labels, n) => [labels.resultCount(n, n)],
   sortPosition: (labels, n) => [labels.sortPosition(n)],
   computedColumnProblem: (labels) => [labels.computedColumnProblem(TITLE)],
+  formulaErrorText: (labels) => [
+    labels.formulaErrorText("The formula divides by 0.", null),
+  ],
   resizeColumn: (labels) => [labels.resizeColumn(TITLE)],
   columnResized: (labels, n) => [labels.columnResized(TITLE, n)],
   columnMoved: (labels, n) => [labels.columnMoved(TITLE, n, n)],
