@@ -250,4 +250,53 @@ describe("Tooltip", () => {
     const button = screen.getByRole("button", { name });
     expect(button.getAttribute("aria-describedby")).not.toBeNull();
   });
+
+  it("does not describe a child whose aria-label has spaces around the title", async () => {
+    render(
+      <Tooltip title="Delete" open>
+        <button type="button" aria-label=" Delete  " />
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    const button = screen.getByRole("button");
+    expect(button.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("describes a child that has an aria-labelledby and an aria-label equal to the title", async () => {
+    render(
+      <Tooltip title="Delete" open>
+        <button type="button" aria-labelledby="x" aria-label="Delete" />
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    // The browser takes the name from `aria-labelledby`, so the `aria-label` does not name it.
+    const button = screen.getByRole("button");
+    const id = button.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(id)?.textContent).toBe("Delete");
+  });
+
+  it.each([
+    {
+      kind: "an aria-labelledby and no aria-label",
+      title: "Delete",
+      child: <button type="button" aria-labelledby="x" />,
+    },
+    {
+      kind: "an aria-label that differs from the title only in letter case",
+      title: "delete",
+      child: <button type="button" aria-label="Delete" />,
+    },
+  ])("describes a child with $kind", async ({ title, child }) => {
+    render(
+      <Tooltip title={title} open>
+        {child}
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    const button = screen.getByRole("button");
+    expect(button.getAttribute("aria-describedby")).not.toBeNull();
+  });
 });
