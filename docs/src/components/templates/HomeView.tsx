@@ -12,6 +12,7 @@ import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
+import HomeFooter from "../organisms/HomeFooter";
 import HomePoints from "../organisms/HomePoints";
 
 /** The text for a search engine. */
@@ -172,57 +173,60 @@ const StepsSection = () => (
   </Section>
 );
 
-/** The home page: what HARMOS UI is, components in use, and the way into both packages. */
+/** The home page: what HARMOS UI is, components in use, the way into both packages, and the footer with the directory. */
 export default function HomeView() {
   return (
-    <main
-      {...SKIP_TARGET}
-      // The gutters are the ones of the navbar `Toolbar`, so the content lines up with it.
-      className={`flex w-full flex-col gap-24 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 ${SKIP_TARGET_CLASS}`}
-    >
-      <title>HARMOS UI</title>
-      <meta name="description" content={DESCRIPTION} />
-      <div className="flex flex-col gap-12">
-        <Intro />
-        <ComponentShowcase />
-      </div>
-      <Section
-        title={toTitleCase("What you get")}
-        text="The parts of HARMOS UI that shape how you build a screen."
-        action={null}
+    <>
+      <main
+        {...SKIP_TARGET}
+        // The gutters are the ones of the navbar `Toolbar`, so the content lines up with it.
+        className={`flex w-full flex-col gap-24 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 ${SKIP_TARGET_CLASS}`}
       >
-        <HomePoints />
-      </Section>
-      <Section
-        title={toTitleCase("One place for the look")}
-        text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
-        action={
-          <Button
-            variant="outlined"
-            render={<Link to="/guides/$slug" params={{ slug: "theme" }} />}
-          >
-            Set up a theme
-          </Button>
-        }
-      >
-        <div className="grid gap-6 lg:grid-cols-2">
-          <CodeBlock code={THEME_CODE} />
-          <CodeBlock code={THEME_CSS} language="css" />
+        <title>HARMOS UI</title>
+        <meta name="description" content={DESCRIPTION} />
+        <div className="flex flex-col gap-12">
+          <Intro />
+          <ComponentShowcase />
         </div>
-      </Section>
-      <Section
-        title={toTitleCase("Data table")}
-        text="This second package shows many rows. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
-        action={
-          <Button variant="outlined" render={<Link to="/data-table" />}>
-            See the data table
-          </Button>
-        }
-      >
-        <DataTablePreview />
-      </Section>
-      <AgentSection />
-      <StepsSection />
-    </main>
+        <Section
+          title={toTitleCase("What you get")}
+          text="The parts of HARMOS UI that shape how you build a screen."
+          action={null}
+        >
+          <HomePoints />
+        </Section>
+        <Section
+          title={toTitleCase("One place for the look")}
+          text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
+          action={
+            <Button
+              variant="outlined"
+              render={<Link to="/guides/$slug" params={{ slug: "theme" }} />}
+            >
+              Set up a theme
+            </Button>
+          }
+        >
+          <div className="grid gap-6 lg:grid-cols-2">
+            <CodeBlock code={THEME_CODE} />
+            <CodeBlock code={THEME_CSS} language="css" />
+          </div>
+        </Section>
+        <Section
+          title={toTitleCase("Data table")}
+          text="This second package shows many rows. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
+          action={
+            <Button variant="outlined" render={<Link to="/data-table" />}>
+              See the data table
+            </Button>
+          }
+        >
+          <DataTablePreview />
+        </Section>
+        <AgentSection />
+        <StepsSection />
+      </main>
+      <HomeFooter />
+    </>
   );
 }

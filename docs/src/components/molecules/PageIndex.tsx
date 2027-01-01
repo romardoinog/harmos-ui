@@ -1,6 +1,7 @@
 import { type ReactElement } from "react";
 import { Typography } from "@romardoinog/harmos-ui";
 
+import { getSlug } from "../../utils/getSlug";
 import { toTitleCase } from "../../utils/toTitleCase";
 import PageLinks, { type PageLinksProps } from "./PageLinks";
 
@@ -30,7 +31,11 @@ export default function PageIndex({
           // Padding and not a margin, because a column drops the margin of its last group.
           className="flex break-inside-avoid flex-col gap-3 pb-10"
         >
-          <Typography variant="subtitle2" render={<GroupHeading />}>
+          {/* The footer of the start page links to this id. */}
+          <Typography
+            variant="subtitle2"
+            render={<GroupHeading id={getSlug(group)} />}
+          >
             {toTitleCase(group)}
           </Typography>
           <PageLinks docs={docs} renderLink={renderLink} />

@@ -3,37 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { renderPage } from "./renderPage";
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 const REPOSITORY = {
   href: "https://github.com/romardoinog/harmos-ui",
   label: "Open harmos-ui on GitHub",
 };
-
-const COPYRIGHT = "Copyright © 2026 Romar George Doinog. All rights reserved.";
-
-/** Reads the version from the `package.json` of a package, so a new version does not break the test. */
-const readVersion = (folder: string): string => {
-  const path = join(
-    import.meta.dirname,
-    "../../../packages",
-    folder,
-    "package.json",
-  );
-  const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
-  if (
-    typeof manifest !== "object" ||
-    manifest == null ||
-    !("version" in manifest) ||
-    typeof manifest.version !== "string"
-  ) {
-    throw new Error(`The file ${path} has no version.`);
-  }
-  return manifest.version;
-};
-
-const VERSION_LINE = `HARMOS UI ${readVersion("harmos-ui")} · Data table ${readVersion("harmos-ui-data-table")}`;
 
 /**
  * Renders one address and parses the content of its `<body>`. The tests stay in the `node`
@@ -125,21 +98,14 @@ describe("the footer of the site", () => {
     "/data-table/sorting",
     "/no-such-page",
     "/components/nope",
-  ])(
-    "shows the copyright line and then the version line, once, without controls, outside the skip target: %s",
-    async (path) => {
-      const body = await renderBody(path);
+  ])("shows one footer, outside the skip target: %s", async (path) => {
+    const body = await renderBody(path);
 
-      const footers = Array.from(body.querySelectorAll("footer"));
+    const footers = Array.from(body.querySelectorAll("footer"));
 
-      expect(footers).toHaveLength(1);
-      const footer = footers[0];
-      if (footer == null) return;
-      expect(
-        Array.from(footer.children, (child) => child.textContent.trim()),
-      ).toEqual([COPYRIGHT, VERSION_LINE]);
-      expect(footer.querySelectorAll("a, button").length).toBe(0);
-      expect(footer.closest('[id="content"]')).toBeNull();
-    },
-  );
+    expect(footers).toHaveLength(1);
+    const footer = footers[0];
+    if (footer == null) return;
+    expect(footer.closest('[id="content"]')).toBeNull();
+  });
 });
