@@ -153,7 +153,7 @@ function SettingsColumn() {
     setSettings({ ...settings, ...changed });
 
   return (
-    // `@container` lets the pause buttons follow the width of this column, which is narrow just above `lg` too.
+    // `@container` lets the pause buttons follow the width of this column, which is narrow just above `xl` too.
     <div className="@container">
       <Card>
         <CardHeader title="Notifications" />
