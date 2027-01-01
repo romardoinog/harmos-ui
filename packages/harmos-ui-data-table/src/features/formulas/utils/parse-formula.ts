@@ -51,7 +51,9 @@ function parsePlainReference({ reader, references }: ParserState): FormulaNode {
 /** Reads the `#REF!` that a fill writes for a cell outside of the table. */
 function parseMissingReference(reader: TokenReader): FormulaNode {
   reader.take();
-  const value = createFormulaError("#REF!", "The formula lost a reference.");
+  const value = createFormulaError("#REF!", "The formula lost a reference.", {
+    name: "lostReference",
+  });
   return { kind: "literal", value };
 }
 
@@ -67,7 +69,9 @@ function parseFormatted({ reader, references }: ParserState): FormulaNode {
   const reference = parseReference(reader);
   const end = reader.getLastEnd();
   if (reference.kind === "range" || reference.kind === "column") {
-    throw new FormulaSyntaxError("FORMATTED needs a reference to one cell.");
+    throw new FormulaSyntaxError("FORMATTED needs a reference to one cell.", {
+      name: "formattedNeedsCell",
+    });
   }
   reader.skip(")");
   const outer = { start: outerStart, end: reader.getLastEnd() };
@@ -132,7 +136,9 @@ function parseValue(state: ParserState): FormulaNode {
 function parseUnary(state: ParserState): FormulaNode {
   state.depth++;
   if (state.depth > MAX_DEPTH) {
-    throw new FormulaSyntaxError("The formula has too many levels.");
+    throw new FormulaSyntaxError("The formula has too many levels.", {
+      name: "tooManyLevels",
+    });
   }
   const token = state.reader.peek();
   let node: FormulaNode;
@@ -174,7 +180,9 @@ export default function parseFormula(
 ): ParsedFormula | FormulaError {
   try {
     if (!source.startsWith("=")) {
-      throw new FormulaSyntaxError("A formula starts with =.");
+      throw new FormulaSyntaxError("A formula starts with =.", {
+        name: "noEqualsSign",
+      });
     }
     const reader = createTokenReader(tokenizeFormula(source, isA1));
     const state: ParserState = { reader, depth: 0, references: [], calls: [] };
@@ -184,6 +192,6 @@ export default function parseFormula(
     return { kind: "formula", root, references, calls };
   } catch (error) {
     if (!(error instanceof FormulaSyntaxError)) throw error;
-    return createFormulaError("#ERROR!", error.message);
+    return createFormulaError("#ERROR!", error.message, error.reason);
   }
 }

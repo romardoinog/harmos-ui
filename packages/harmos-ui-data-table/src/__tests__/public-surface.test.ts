@@ -98,7 +98,7 @@ describe("the entry", () => {
 
   it("exports these types", () => {
     // The type-check fails if a name of `ExportedTypes` is gone. No type exists at run time.
-    expectTypeOf<ExportedTypes["length"]>().toEqualTypeOf<211>();
+    expectTypeOf<ExportedTypes["length"]>().toEqualTypeOf<212>();
   });
 });
 
@@ -339,6 +339,7 @@ type ExportedTypes = [
   Entry.FormulaEngineStatus,
   Entry.FormulaError,
   Entry.FormulaErrorCode,
+  Entry.FormulaErrorReason,
   Entry.FormulaFunction,
   Entry.FormulaRange,
   Entry.FormulaResult,

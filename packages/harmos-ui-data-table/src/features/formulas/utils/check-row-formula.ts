@@ -21,11 +21,17 @@ export default function checkRowFormula(
   for (const { reference } of parsed.references) {
     if (reference.kind !== "field") {
       errors.push(
-        createFormulaError("#REF!", "The formula can only read its own row."),
+        createFormulaError("#REF!", "The formula can only read its own row.", {
+          name: "otherRow",
+        }),
       );
     } else if (!options.fields.has(reference.field)) {
+      const { field } = reference;
       errors.push(
-        createFormulaError("#REF!", `There is no column ${reference.field}.`),
+        createFormulaError("#REF!", `There is no column ${field}.`, {
+          name: "noColumn",
+          field,
+        }),
       );
     }
   }

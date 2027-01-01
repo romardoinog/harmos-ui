@@ -13,12 +13,21 @@ function getFieldProblem(
   field: string,
   appFields: ReadonlySet<string>,
   isA1: boolean,
-): string | null {
+): ComputedColumnIssue | null {
+  const code = "field";
   if (!isIdentifier(field)) {
-    return "The field needs letters, digits or _, and no digit at the start.";
+    const message =
+      "The field needs letters, digits or _, and no digit at the start.";
+    return { code, message, reason: { name: "fieldShape" } };
   }
-  if (appFields.has(field)) return `The table has a column ${field} already.`;
-  if (isA1 && isAddressLike(field)) return `${field} is the name of a cell.`;
+  if (appFields.has(field)) {
+    const message = `The table has a column ${field} already.`;
+    return { code, message, reason: { name: "fieldTaken", field } };
+  }
+  if (isA1 && isAddressLike(field)) {
+    const message = `${field} is the name of a cell.`;
+    return { code, message, reason: { name: "fieldIsCell", field } };
+  }
   return null;
 }
 
@@ -34,9 +43,7 @@ export default function getComputedColumnIssues(
   const issues: Array<ComputedColumnIssue> = [];
   const appFields = new Set(columns.map((column) => column.field));
   const fieldProblem = getFieldProblem(field, appFields, isA1);
-  if (fieldProblem != null) {
-    issues.push({ code: "field", message: fieldProblem });
-  }
+  if (fieldProblem != null) issues.push(fieldProblem);
 
   const formulas = new Map<string, ParsedFormula | FormulaError>();
   // The new definition comes last, because it replaces the one with the same field.
@@ -47,9 +54,11 @@ export default function getComputedColumnIssues(
     fields: new Set([...appFields, ...formulas.keys()]),
     functions: getFunctionMap(formulaFunctions),
   });
-  for (const { code, message } of errors) issues.push({ code, message });
+  // The rest keeps `reason` only on an error that has one.
+  for (const { kind, ...issue } of errors) issues.push(issue);
   if (isCircular(field, formulas)) {
-    issues.push({ code: "#CYCLE!", message: "The formula reads itself." });
+    const message = "The formula reads itself.";
+    issues.push({ code: "#CYCLE!", message, reason: { name: "readsItself" } });
   }
   return issues;
 }

@@ -20,7 +20,9 @@ export function raiseToPower(
   exponent: number,
 ): number | FormulaError {
   if (base === 0 && exponent < 0) {
-    return createFormulaError("#DIV/0!", "0 has no negative power.");
+    return createFormulaError("#DIV/0!", "0 has no negative power.", {
+      name: "zeroNegativePower",
+    });
   }
   return base ** exponent;
 }
@@ -66,7 +68,9 @@ function calculate(
       return left * right;
     case "/":
       if (right !== 0) return left / right;
-      return createFormulaError("#DIV/0!", "The formula divides by 0.");
+      return createFormulaError("#DIV/0!", "The formula divides by 0.", {
+        name: "divideByZero",
+      });
     case "^":
       return raiseToPower(left, right);
   }
@@ -78,6 +82,7 @@ export function joinTexts(left: string, right: string): string | FormulaError {
   return createFormulaError(
     "#VALUE!",
     `The text is longer than ${MAX_TEXT_LENGTH} characters.`,
+    { name: "textTooLong", max: MAX_TEXT_LENGTH },
   );
 }
 

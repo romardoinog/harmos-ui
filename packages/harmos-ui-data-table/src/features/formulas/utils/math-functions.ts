@@ -178,7 +178,9 @@ const MATH_FUNCTIONS: ReadonlyArray<FormulaFunction> = [
       const result = getTotal(args, context);
       if (isFormulaError(result)) return result;
       if (result.count > 0) return result.total / result.count;
-      return createFormulaError("#DIV/0!", "There is no number to average.");
+      return createFormulaError("#DIV/0!", "There is no number to average.", {
+        name: "noNumbers",
+      });
     },
   ),
   createRangeFunction(
@@ -250,7 +252,9 @@ const MATH_FUNCTIONS: ReadonlyArray<FormulaFunction> = [
     },
     (value, divisor) => {
       if (divisor === 0) {
-        return createFormulaError("#DIV/0!", "The formula divides by 0.");
+        return createFormulaError("#DIV/0!", "The formula divides by 0.", {
+          name: "divideByZero",
+        });
       }
       // The result takes the sign of the divisor, unlike `%`.
       return value - divisor * Math.floor(value / divisor);

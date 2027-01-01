@@ -36,7 +36,9 @@ export function resolveCell(
     column.by === "field" ? column.field : view?.fields[column.position - 1];
   const id = row.by === "id" ? row.id : view?.rowIds[row.position - 1];
   if (field != null && id != null) return { id, field };
-  return createFormulaError("#REF!", "There is no cell at this position.");
+  return createFormulaError("#REF!", "There is no cell at this position.", {
+    name: "noCell",
+  });
 }
 
 /** Returns the first and the last position of one side. Null if an anchor leaves the table. */
@@ -82,7 +84,9 @@ function resolveRange(
     view.fields.length,
   );
   if (rows == null || columns == null) {
-    return createFormulaError("#REF!", "The range leaves the table.");
+    return createFormulaError("#REF!", "The range leaves the table.", {
+      name: "rangeOutside",
+    });
   }
   const ids = view.rowIds.slice(rows.first - 1, Math.max(rows.last, 0));
   return {
@@ -106,5 +110,7 @@ export function resolveArea(
       column.by === "field" ? column.field : view.fields[column.position - 1];
     if (field != null) return { ids: view.sortedIds, fields: [field] };
   }
-  return createFormulaError("#REF!", "There is no column at this position.");
+  return createFormulaError("#REF!", "There is no column at this position.", {
+    name: "noColumnAt",
+  });
 }

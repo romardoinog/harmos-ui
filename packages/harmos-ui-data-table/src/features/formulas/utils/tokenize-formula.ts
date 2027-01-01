@@ -43,7 +43,11 @@ function readString(source: string, start: number): FormulaToken {
   let index = start + 1;
   for (;;) {
     const quote = source.indexOf('"', index);
-    if (quote < 0) throw new FormulaSyntaxError("A text has no closing quote.");
+    if (quote < 0) {
+      throw new FormulaSyntaxError("A text has no closing quote.", {
+        name: "openQuote",
+      });
+    }
     value += source.slice(index, quote);
     if (source.charAt(quote + 1) !== '"') {
       return { kind: "string", value, start, end: quote + 1 };
@@ -63,7 +67,10 @@ function readA1Token(source: string, start: number): FormulaToken | null {
   if (whole != null) {
     const [text, from = "", to = ""] = whole;
     if (from.toUpperCase() !== to.toUpperCase()) {
-      throw new FormulaSyntaxError(`${text} covers more than one column.`);
+      throw new FormulaSyntaxError(`${text} covers more than one column.`, {
+        name: "manyColumns",
+        text,
+      });
     }
     return {
       kind: "column",
@@ -133,9 +140,11 @@ function readToken(source: string, start: number): FormulaToken {
   if (missing != null) {
     return { kind: "missingReference", start, end: start + missing.length };
   }
-  throw new FormulaSyntaxError(
-    `The formula does not know "${source.charAt(start)}".`,
-  );
+  const character = source.charAt(start);
+  throw new FormulaSyntaxError(`The formula does not know "${character}".`, {
+    name: "unknownCharacter",
+    character,
+  });
 }
 
 /**

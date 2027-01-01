@@ -81,9 +81,11 @@ function getArgumentError(
     return isFormulaError(value) && !acceptsErrors ? value : null;
   }
   if (definition.acceptsRanges !== true) {
+    const { functionName } = definition;
     return createFormulaError(
       "#VALUE!",
-      `${definition.functionName} does not take a range.`,
+      `${functionName} does not take a range.`,
+      { name: "noRangeArgument", functionName },
     );
   }
   if (acceptsErrors) return null;
@@ -116,6 +118,7 @@ export function getCallError(
     return createFormulaError(
       "#NAME?",
       `There is no function ${functionName}.`,
+      { name: "noFunction", functionName },
     );
   }
   const { minArgs, maxArgs } = definition;
@@ -125,6 +128,7 @@ export function getCallError(
   return createFormulaError(
     "#VALUE!",
     `${functionName} has a wrong number of arguments.`,
+    { name: "wrongArgumentCount", functionName },
   );
 }
 

@@ -30,10 +30,14 @@ function isSign(token: FormulaToken | undefined, sign: FormulaSign) {
 
 function failAt({ kind, start }: FormulaToken): never {
   if (kind === "end") {
-    throw new FormulaSyntaxError("The formula is not complete.");
+    throw new FormulaSyntaxError("The formula is not complete.", {
+      name: "incomplete",
+    });
   }
+  const position = start + 1;
   throw new FormulaSyntaxError(
-    `The formula has a mistake at character ${start + 1}.`,
+    `The formula has a mistake at character ${position}.`,
+    { name: "mistakeAt", position },
   );
 }
 
@@ -45,7 +49,11 @@ export default function createTokenReader(
 
   function peek(): FormulaToken {
     const token = tokens[index];
-    if (token == null) throw new FormulaSyntaxError("The formula ends early.");
+    if (token == null) {
+      throw new FormulaSyntaxError("The formula ends early.", {
+        name: "endsEarly",
+      });
+    }
     return token;
   }
 

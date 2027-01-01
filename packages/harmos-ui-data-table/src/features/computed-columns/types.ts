@@ -1,5 +1,8 @@
 import { type DataTableColumn } from "../../types/column";
-import { type FormulaErrorCode } from "../formulas/types";
+import {
+  type FormulaErrorCode,
+  type FormulaErrorReason,
+} from "../formulas/types";
 
 /** A column that a formula fills. It reads only cells of its own row. */
 export interface ComputedColumn {
@@ -28,6 +31,8 @@ export interface ComputedColumnIssue {
   code: FormulaErrorCode | "field";
   /** The problem as a sentence. It is English in every language of the table. */
   message: string;
+  /** Names the built-in text in `message`, for an app that writes it in another language. */
+  reason?: FormulaErrorReason;
 }
 
 /** The props of a `DataTable` about computed columns. */
