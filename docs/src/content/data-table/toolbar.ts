@@ -39,7 +39,7 @@ export default {
     {
       file: "Actions",
       title: "Add a button",
-      text: "Set `showToolbar`. Pass your button to `toolbarActions`. Your button stands after the buttons of the table and before the search. Above cards on a table that is narrower than 480 pixels, it stands in the popover of the More button.",
+      text: "Set `showToolbar`. Pass your button to `toolbarActions`. Your button stands after the buttons of the table and before the search. Above cards on a table that is narrower than 480 pixels, it stands in the popover of the More button. There, a press on your button closes More, if the button is a direct child of `toolbarActions` or of a fragment. A button inside another element keeps More open. More also stays open after a press on a disabled button, and if `toolbarActions` hold a field, a checkbox, a switch or a button with its own popup. Keep a dialog with its own `open` state outside of `toolbarActions`, because the closed More removes its content from the page.",
     },
     {
       file: "OwnToolbar",
