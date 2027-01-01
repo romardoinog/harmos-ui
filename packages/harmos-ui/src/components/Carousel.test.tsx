@@ -1132,4 +1132,27 @@ describe("Carousel", () => {
 
     expect(observers.size).toBe(created);
   });
+
+  it.each<[string, string | number]>([
+    ["text", "Intro"],
+    ["number", 42],
+  ])(
+    "observes a first slide that is a %s, which has no key",
+    async (_kind, first) => {
+      render(
+        <Carousel aria-label="Photos">
+          {first}
+          <img key="b" alt="b" src="b.jpg" />
+        </Carousel>,
+      );
+      await settle();
+
+      const slide = screen
+        .getByText(String(first))
+        .closest('[aria-roledescription="slide"]');
+
+      expect(slide).not.toBeNull();
+      expect(watched().filter(isSlide)).toEqual([slide]);
+    },
+  );
 });
