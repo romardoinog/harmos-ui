@@ -27,13 +27,6 @@ const SECTION_TITLES = [
   "Start in Three Steps",
 ];
 
-/** The `h3` titles of the steps in "Ready for AI Agents", from the first step. */
-const AGENT_STEP_TITLES = [
-  "Install the Skill",
-  "Install the Packages",
-  "Point the Agent to the Guides",
-];
-
 /** The `h3` titles of the steps in "Start in Three Steps", from the first step. */
 const SETUP_STEP_TITLES = [
   "Add the Registry",
@@ -183,58 +176,54 @@ describe("the home page", () => {
     expect(links).toEqual([COMPONENTS_LINK, START_LINK]);
   });
 
-  it("lists the three agent steps in their order under Ready for AI Agents", async () => {
-    const section = await renderSection("Ready for AI Agents");
+  it("numbers the steps 1 to 3 in order under Start in Three Steps", async () => {
+    const section = await renderSection("Start in Three Steps");
 
-    const titles = Array.from(
-      section.querySelectorAll("ol > li"),
-      (step) => step.querySelector("h3")?.textContent.trim() ?? null,
+    // The number is the element with only digits that a step holds.
+    const numbers = Array.from(section.querySelectorAll("ol > li"), (step) =>
+      Array.from(step.querySelectorAll("span"))
+        .map((span) => span.textContent.trim())
+        .find((text) => /^\d+$/.test(text)),
     );
 
-    expect(titles).toEqual(AGENT_STEP_TITLES);
+    expect(numbers).toEqual(["1", "2", "3"]);
   });
 
-  it.each(["Ready for AI Agents", "Start in Three Steps"])(
-    "numbers the steps 1 to 3 in order under %s",
-    async (title) => {
-      const section = await renderSection(title);
+  it("shows the text of the section under Ready for AI Agents", async () => {
+    const section = await renderSection("Ready for AI Agents");
 
-      // The number is the element with only digits that a step holds.
-      const numbers = Array.from(section.querySelectorAll("ol > li"), (step) =>
-        Array.from(step.querySelectorAll("span"))
-          .map((span) => span.textContent.trim())
-          .find((text) => /^\d+$/.test(text)),
+    expect(section.textContent).toContain(
+      "After the install, the agent reads the guide inside the package, which matches the installed version.",
+    );
+  });
+
+  it("shows no list, step title or code under Ready for AI Agents", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    const found = Array.from(
+      section.querySelectorAll("ol, li, h3, pre, code"),
+      (element) => element.tagName,
+    );
+
+    expect(found).toEqual([]);
+  });
+
+  it("shows one numbered list outside the showcase, under Start in Three Steps", async () => {
+    const { main } = await renderHome();
+
+    // The cards of the showcase are examples, so their lists are not steps of the page.
+    const titles = Array.from(main.querySelectorAll("ol"))
+      .filter(
+        (list) =>
+          list.closest('section[aria-label="Components in use"]') == null,
+      )
+      .map(
+        (list) =>
+          list.closest("section")?.querySelector("h2")?.textContent.trim() ??
+          null,
       );
 
-      expect(numbers).toEqual(["1", "2", "3"]);
-    },
-  );
-
-  it("shows the sentence of the skill step and of the packages step", async () => {
-    const section = await renderSection("Ready for AI Agents");
-
-    const [skill, packages] = Array.from(
-      section.querySelectorAll("ol > li"),
-      (step) => step.textContent,
-    );
-
-    expect(skill).toContain(
-      "Run one command in the folder of the app. It needs Node.js and asks which agents you use.",
-    );
-    expect(packages).toContain(
-      "The install needs a GitHub token with the scope read:packages.",
-    );
-  });
-
-  it("shows no code block and only three names as code in the agent steps", async () => {
-    const section = await renderSection("Ready for AI Agents");
-
-    const names = Array.from(section.querySelectorAll("code"), (code) =>
-      code.textContent.trim(),
-    );
-
-    expect(section.querySelectorAll("pre")).toHaveLength(0);
-    expect(names).toEqual(["read:packages", "AGENTS.md", "CLAUDE.md"]);
+    expect(titles).toEqual(["Start in Three Steps"]);
   });
 
   it("keeps the link Set up an agent under Ready for AI Agents", async () => {
