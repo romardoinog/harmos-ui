@@ -1,3 +1,4 @@
+import createFormulaErrorText from "../labels/create-formula-error-text";
 import createNumberTexts from "../labels/create-number-texts";
 import { type DataTableLabels } from "../types/labels";
 
@@ -68,7 +69,46 @@ const german: DataTableLabels = {
   computedColumnMark: "Berechnete Spalte",
   computedColumnProblem: (problem) =>
     `Berechnete Spalte mit einem Problem: ${problem}`,
-  formulaErrorText: (message) => message,
+  formulaErrorText: createFormulaErrorText({
+    noCell: "An dieser Position gibt es keine Zelle.",
+    rangeOutside: "Der Bereich geht über die Tabelle hinaus.",
+    noColumnAt: "An dieser Position gibt es keine Spalte.",
+    noColumn: "Es gibt keine Spalte {field}.",
+    noRow: "Es gibt keine Zeile {id}.",
+    ownCell: "Die Formel liest ihre eigene Zelle.",
+    readsItself: "Die Formel liest sich selbst.",
+    otherRow: "Die Formel kann nur ihre eigene Zeile lesen.",
+    lostReference: "Die Formel hat einen Bezug verloren.",
+    openQuote: "Bei einem Text fehlt das schließende Anführungszeichen.",
+    manyColumns: "{text} umfasst mehr als eine Spalte.",
+    unknownCharacter: "Die Formel kennt „{character}“ nicht.",
+    incomplete: "Die Formel ist nicht vollständig.",
+    mistakeAt: "Die Formel hat einen Fehler bei Zeichen {position}.",
+    endsEarly: "Die Formel endet zu früh.",
+    formattedNeedsCell:
+      "FORMATTED braucht einen Bezug auf eine einzelne Zelle.",
+    tooManyLevels: "Die Formel hat zu viele Ebenen.",
+    noEqualsSign: "Eine Formel beginnt mit =.",
+    noFunction: "Es gibt keine Funktion {functionName}.",
+    wrongArgumentCount:
+      "{functionName} hat eine falsche Anzahl von Argumenten.",
+    noRangeArgument: "{functionName} nimmt keinen Bereich an.",
+    rangeAsValue:
+      "Ein Bereich passt nur in eine Funktion, die einen Bereich annimmt, zum Beispiel SUM.",
+    notNumber: "„{value}“ ist keine Zahl.",
+    notBoolean: "„{value}“ ist weder TRUE noch FALSE.",
+    resultNotNumber: "Das Ergebnis ist keine Zahl.",
+    resultNotType: "Das Ergebnis hat nicht den Typ {type}.",
+    divideByZero: "Die Formel teilt durch 0.",
+    noNumbers: "Es gibt keine Zahl für den Durchschnitt.",
+    zeroNegativePower: "0 hat keine negative Potenz.",
+    negativeCount: "Die Anzahl ist kleiner als 0.",
+    textTooLong: "Der Text ist länger als {max} Zeichen.",
+    fieldShape:
+      "Das Feld braucht Buchstaben, Ziffern oder _, und am Anfang darf keine Ziffer stehen.",
+    fieldTaken: "Die Tabelle hat bereits eine Spalte {field}.",
+    fieldIsCell: "{field} ist der Name einer Zelle.",
+  }),
   resizeColumn: (title) => `Breite von „${title}“ ändern`,
   columnResized: (title, width) =>
     `„${title}“ ist ${formatNumber(width)} Pixel breit`,

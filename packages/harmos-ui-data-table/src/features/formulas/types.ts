@@ -55,7 +55,7 @@ export interface FormulaError {
   kind: "error";
   /** The code that the cell shows, for example `#DIV/0!`. */
   code: FormulaErrorCode;
-  /** The reason. The cell shows it in a tooltip. */
+  /** The English text of the problem. The cell shows it in a tooltip through `formulaErrorText`. */
   message: string;
   /** Names the built-in text in `message`. An error of the app has none. */
   reason?: FormulaErrorReason;

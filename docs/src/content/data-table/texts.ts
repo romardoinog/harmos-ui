@@ -14,7 +14,7 @@ export default {
     {
       file: "ReadyLanguage",
       title: "A ready language",
-      text: "Import a language from `@romardoinog/harmos-ui-data-table/locales/…`. Pass it as `localeText`. The files are `arabic`, `filipino`, `french`, `german`, `japanese` and `spanish`. An app loads only the languages that it imports. `label` and each `headerName` are not part of `localeText`, so translate them yourself. The messages about a formula error stay in English, and so do the descriptions of the built-in functions.",
+      text: "Import a language from `@romardoinog/harmos-ui-data-table/locales/…`. Pass it as `localeText`. The files are `arabic`, `filipino`, `french`, `german`, `japanese` and `spanish`. An app loads only the languages that it imports. `label` and each `headerName` are not part of `localeText`, so translate them yourself. The built-in messages about a formula error follow the language too, through the text `formulaErrorText`. A message of your app, from a function of `formulaFunctions`, shows as you wrote it. The descriptions of the built-in functions stay in English.",
     },
     {
       file: "ChangeLanguage",

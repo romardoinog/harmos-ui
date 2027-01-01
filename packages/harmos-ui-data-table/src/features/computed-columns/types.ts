@@ -29,7 +29,7 @@ export type ComputedColumnsModel = ReadonlyArray<ComputedColumn>;
 export interface ComputedColumnIssue {
   /** `field` says that the field is empty or taken. The others are errors of the formula. */
   code: FormulaErrorCode | "field";
-  /** The problem as a sentence. It is English in every language of the table. */
+  /** The problem as an English sentence. The table shows it through the text `formulaErrorText`. */
   message: string;
   /** Names the built-in text in `message`, for an app that writes it in another language. */
   reason?: FormulaErrorReason;
