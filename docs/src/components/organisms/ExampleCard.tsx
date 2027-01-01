@@ -17,6 +17,7 @@ import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import ExampleCardBar from "../molecules/ExampleCardBar";
 import LoadBoundary from "../molecules/LoadBoundary";
+import SectionLink from "../molecules/SectionLink";
 
 const BOX_CLASSES = {
   component: "flex-wrap items-center p-5 sm:p-8",
@@ -183,9 +184,12 @@ export default function ExampleCard({
   }
   return (
     <section ref={sectionRef} id={file} className="flex flex-col gap-3">
-      <Typography variant="h6" render={<h2 />}>
-        {title}
-      </Typography>
+      <div className="group flex items-center gap-1 wrap-anywhere">
+        <Typography variant="h6" render={<h2 />}>
+          {title}
+        </Typography>
+        <SectionLink id={file} title={title} />
+      </div>
       <Typography color="muted" variant="body2">
         <InlineText text={text} />
       </Typography>

@@ -1,4 +1,5 @@
 import { renderToString } from "react-dom/server";
+import { SnackbarProvider } from "@romardoinog/harmos-ui";
 import { describe, expect, it } from "vitest";
 
 import ExampleCard from "./ExampleCard";
@@ -32,16 +33,18 @@ describe("the card of an example that did not load yet", () => {
     (kind, wideClass, isInContainer) => {
       // Without a browser no example comes into view, so the card renders its box.
       const html = renderToString(
-        <ExampleCard
-          folder="button"
-          example={{
-            file: "Variants",
-            title: "Variants",
-            text: "Each variant.",
-          }}
-          kind={kind}
-          height={null}
-        />,
+        <SnackbarProvider>
+          <ExampleCard
+            folder="button"
+            example={{
+              file: "Variants",
+              title: "Variants",
+              text: "Each variant.",
+            }}
+            kind={kind}
+            height={null}
+          />
+        </SnackbarProvider>,
       );
       const box = readBox(html);
 

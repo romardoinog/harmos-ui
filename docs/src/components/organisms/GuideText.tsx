@@ -18,6 +18,7 @@ import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
+import SectionLink from "../molecules/SectionLink";
 
 /**
  * Reads the text of a heading or of a code block, whose children are a string or an element.
@@ -46,26 +47,28 @@ const COMPONENTS: Components = {
   // `toTitleCase` keeps the letters in backticks, and `InlineText` shows them as code again.
   h2: ({ children }) => {
     const text = getText(children, "`");
+    const id = getSlug(text);
+    const title = toTitleCase(text);
     return (
-      <Typography
-        variant="h5"
-        render={<h2 id={getSlug(text)} />}
-        className="pt-6"
-      >
-        <InlineText text={toTitleCase(text)} />
-      </Typography>
+      <div className="group flex items-center gap-1 pt-6 wrap-anywhere">
+        <Typography variant="h5" render={<h2 id={id} />}>
+          <InlineText text={title} />
+        </Typography>
+        <SectionLink id={id} title={title.replaceAll("`", "")} />
+      </div>
     );
   },
   h3: ({ children }) => {
     const text = getText(children, "`");
+    const id = getSlug(text);
+    const title = toTitleCase(text);
     return (
-      <Typography
-        variant="h6"
-        render={<h3 id={getSlug(text)} />}
-        className="pt-3"
-      >
-        <InlineText text={toTitleCase(text)} />
-      </Typography>
+      <div className="group flex items-center gap-1 pt-3 wrap-anywhere">
+        <Typography variant="h6" render={<h3 id={id} />}>
+          <InlineText text={title} />
+        </Typography>
+        <SectionLink id={id} title={title.replaceAll("`", "")} />
+      </div>
     );
   },
   p: ({ children }) => <Typography>{children}</Typography>,
