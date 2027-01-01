@@ -420,14 +420,15 @@ describe("deferred example cards", () => {
   it("defers example demos on the server while keeping each section, title and description", async () => {
     const html = await renderPage("/components/button");
 
-    expect(html).not.toContain('role="tabpanel"');
-    expect(html).not.toContain('role="tablist"');
-
     expect(buttonDoc.examples.length).toBeGreaterThan(0);
     for (const { file, title, text } of buttonDoc.examples) {
       const section = getSectionById(html, file);
       expect(section).not.toBeNull();
       if (section == null) continue;
+
+      // The grey box stands where the example loads, and the HTML holds no code of it.
+      expect(section).toContain("--phone-height:");
+      expect(section).not.toContain("<figure");
 
       const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
       expect(heading?.[1]?.replace(/<[^>]+>/g, "")).toBe(expectedTitle(title));

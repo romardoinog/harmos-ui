@@ -1,42 +1,29 @@
-import { Tab, Tabs } from "@romardoinog/harmos-ui";
+import { Button } from "@romardoinog/harmos-ui";
 
-/** The bar above an example: the tabs Preview and Code. */
+/** The bar under an example, with the button that opens and closes its code. */
 export default function ExampleCardBar({
-  id,
-  title,
-  tab,
-  onTabChange,
+  codeId,
+  isOpen,
+  onToggle,
 }: {
-  /** The start of the ids. The tab `preview` has the id `<id>-preview-tab`, and its panel `<id>-preview`. */
-  id: string;
-  title: string;
-  /** `preview` or `code`. */
-  tab: string;
-  onTabChange: (tab: string) => void;
+  /** The `id` of the region that holds the code. */
+  codeId: string;
+  isOpen: boolean;
+  onToggle: () => void;
 }) {
   return (
-    <Tabs
-      aria-label={title}
-      value={tab}
-      onChange={(_, value) => onTabChange(value)}
-      // The `TabPanel` of the library removes its content while another tab shows, so the card
-      // brings its own panels, and each tab names its panel here.
-      tabs={
-        <>
-          <Tab
-            id={`${id}-preview-tab`}
-            aria-controls={`${id}-preview`}
-            value="preview"
-            label="Preview"
-          />
-          <Tab
-            id={`${id}-code-tab`}
-            aria-controls={`${id}-code`}
-            value="code"
-            label="Code"
-          />
-        </>
-      }
-    />
+    // The stored heights in `src/content/exampleHeights.json` count 57px here: the 56px of `h-14`
+    // and the line, which `box-content` keeps outside of them.
+    <div className="box-content flex h-14 items-center justify-end border-t border-line px-3">
+      {/* The name states the action, so the button has no `aria-expanded`. */}
+      <Button
+        variant="text"
+        size="small"
+        aria-controls={codeId}
+        onClick={onToggle}
+      >
+        {isOpen ? "Hide code" : "Show code"}
+      </Button>
+    </div>
   );
 }

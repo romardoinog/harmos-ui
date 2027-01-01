@@ -63,10 +63,10 @@ A page of the data table works the same way, in the two `data-table` folders. Li
 
 ### The height of an example
 
-A grey box stands in the place of an example until it loads. `src/content/exampleHeights.json` holds the height of each example, so the page does not move when the example takes the place of its box. An example without an entry gets a box of 320 pixels. If you add an example, or change how high one is, measure its page again:
+A grey box stands in the place of an example until it loads. `src/content/exampleHeights.json` holds the height of each example, so the page does not move when the example takes the place of its box. An example without an entry gets a box of 320 pixels. The height is the one of the whole card: the preview, and the bar with the "Show code" button under it. If you add an example, or change how high one is, measure its page again:
 
 1. Open the page in a window of 1440 pixels, for `wide`. Then open it in the phone mode of the developer tools with a width of 375 pixels, for `phone`.
-2. Scroll slowly to the end each time, so that every example loads. Press nothing in the examples. Then wait two seconds, because a table with a server has another height while its rows load.
+2. Scroll slowly to the end each time, so that every example loads. Press nothing in the examples, and leave the code of each example closed. Then wait two seconds, because a table with a server has another height while its rows load.
 3. Run this code in the console. It lists the height of each example.
 
    ```js
