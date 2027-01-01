@@ -89,7 +89,8 @@ const clientWidth = Object.getOwnPropertyDescriptor(
   "clientWidth",
 );
 
-// The examples load before the tests, so no test waits for the files of an example.
+// The examples load before the tests, so no test waits for the files of an example. The first import
+// of the table takes about 2 seconds alone and more than 5 under load, so this load has its own limit.
 beforeAll(async () => {
   await Promise.all([
     loadExample("button", "Variants"),
@@ -97,7 +98,7 @@ beforeAll(async () => {
     loadExample("checkbox", "SelectAll"),
     loadExample("data-table/list-view", "Cards"),
   ]);
-});
+}, 30_000);
 
 beforeEach(() => {
   room = 800;
