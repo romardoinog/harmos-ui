@@ -1091,4 +1091,45 @@ describe("Carousel", () => {
 
     expect(screen.getByRole("status").textContent).toBe("");
   });
+
+  const keyedSlides = (names: ReadonlyArray<string>) => (
+    <Carousel aria-label="Photos">
+      {names.map((name) => (
+        <img key={name} alt={name} src={`${name}.jpg`} />
+      ))}
+    </Carousel>
+  );
+
+  const slideOf = (name: string) =>
+    screen.getByRole("img", { name }).closest('[aria-roledescription="slide"]');
+
+  /** The elements that an observer watches now. `disconnect` empties its targets. */
+  const watched = () =>
+    [...observers].flatMap((observer) => [...observer.targets]);
+
+  it("watches the new first slide and no removed one after the first slide is replaced", async () => {
+    const { rerender } = render(keyedSlides(["a", "b", "c"]));
+    await settle();
+    const replaced = slideOf("a");
+    expect(watched()).toContain(replaced);
+
+    rerender(keyedSlides(["d", "b", "c"]));
+    await settle();
+
+    expect(replaced?.isConnected).toBe(false);
+    expect(watched()).toContain(slideOf("d"));
+    expect(watched().filter((element) => !element.isConnected)).toEqual([]);
+  });
+
+  it("creates no new observer for a render with the same slides", async () => {
+    const { rerender } = render(keyedSlides(["a", "b", "c"]));
+    await settle();
+    const created = observers.size;
+    expect(created).toBeGreaterThan(0);
+
+    rerender(keyedSlides(["a", "b", "c"]));
+    await settle();
+
+    expect(observers.size).toBe(created);
+  });
 });
