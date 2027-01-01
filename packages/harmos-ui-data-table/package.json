@@ -1,6 +1,6 @@
 {
   "name": "@romardoinog/harmos-ui-data-table",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "The data table of HARMOS UI: sort, filter, edit, group and export rows.",
   "license": "UNLICENSED",
   "repository": {
@@ -119,7 +119,7 @@
     "prepack": "bun run build"
   },
   "peerDependencies": {
-    "@romardoinog/harmos-ui": "^0.4.0",
+    "@romardoinog/harmos-ui": "^0.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

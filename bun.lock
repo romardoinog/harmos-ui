@@ -59,7 +59,7 @@
     },
     "packages/harmos-ui": {
       "name": "@romardoinog/harmos-ui",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "react-day-picker": "^10.0.3",
@@ -74,7 +74,7 @@
     },
     "packages/harmos-ui-data-table": {
       "name": "@romardoinog/harmos-ui-data-table",
-      "version": "0.10.0",
+      "version": "0.11.0",
       "devDependencies": {
         "@biomejs/biome": "^2.6.12",
         "@romardoinog/harmos-ui": "workspace:*",
@@ -92,7 +92,7 @@
         "vitest": "^5.1.2",
       },
       "peerDependencies": {
-        "@romardoinog/harmos-ui": "^0.4.0",
+        "@romardoinog/harmos-ui": "^0.5.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
