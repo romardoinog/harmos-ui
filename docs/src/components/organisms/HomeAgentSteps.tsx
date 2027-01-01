@@ -3,6 +3,7 @@ import { Typography } from "@romardoinog/harmos-ui";
 
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
+import StepNumber from "../atoms/StepNumber";
 
 interface AgentStep {
   title: string;
@@ -40,10 +41,7 @@ export default function HomeAgentSteps() {
     <ol className="flex flex-col gap-6">
       {AGENT_STEPS.map(({ title, text }, index) => (
         <li key={title} className="flex gap-4">
-          {/* A screen reader reads the number too: Safari can drop the list when it has no markers. */}
-          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink/10 text-sm font-semibold">
-            {index + 1}
-          </span>
+          <StepNumber value={index + 1} />
           <div className="flex min-w-0 flex-col gap-1">
             <Typography variant="h6" render={<h3 />}>
               {toTitleCase(title)}

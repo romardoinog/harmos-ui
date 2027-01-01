@@ -6,6 +6,7 @@ import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
 import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
+import StepNumber from "../atoms/StepNumber";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
@@ -16,8 +17,6 @@ import HomeHero from "../organisms/HomeHero";
 /** The text for a search engine. */
 const DESCRIPTION =
   "The documentation of HARMOS UI, a design system for React, built on Base UI and Tailwind CSS.";
-
-const INSTALL_COMMAND = "bun add @romardoinog/harmos-ui";
 
 interface Step {
   title: string;
@@ -45,7 +44,7 @@ const STEPS: ReadonlyArray<Step> = [
   {
     title: "Install the package",
     text: "The data table is a second package with the same steps.",
-    code: INSTALL_COMMAND,
+    code: "bun add @romardoinog/harmos-ui",
     language: "bash",
   },
   {
@@ -145,10 +144,7 @@ const StepsSection = () => (
           // `min-w-0` lets a long line of code scroll inside its block instead of widening the card.
           className="flex min-w-0 flex-col gap-3 p-6"
         >
-          {/* A screen reader reads the number too: Safari can drop the list when it has no markers. */}
-          <span className="grid size-7 place-items-center rounded-lg bg-ink/10 text-sm font-semibold">
-            {index + 1}
-          </span>
+          <StepNumber value={index + 1} />
           <Typography variant="h6" render={<h3 />}>
             {toTitleCase(title)}
           </Typography>
@@ -167,7 +163,7 @@ export default function HomeView() {
       <main
         {...SKIP_TARGET}
         // The gutters are the ones of the navbar `Toolbar`, so the content lines up with it.
-        className={`flex w-full flex-col gap-24 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 ${SKIP_TARGET_CLASS}`}
+        className={`w-full px-4 pt-14 pb-24 sm:px-6 sm:pt-20 ${SKIP_TARGET_CLASS}`}
       >
         <title>HARMOS UI</title>
         <meta name="description" content={DESCRIPTION} />
