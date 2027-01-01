@@ -131,7 +131,7 @@ HARMOS UI has no icon set of its own. If the app already has one, use that. Othe
 - **Default: [Lucide](https://lucide.dev/icons/)**, icons without motion, from `lucide-react`. Import each icon by its name, for example `import { Bell } from "lucide-react"`, and pass it to a prop such as `startIcon` of a `Button`.
 - **With motion: [Generative Icons](https://generativeicons.com/)**, animated icons with round lines. Use it only if the user asks for animated icons. Find an icon with `npx generative-icons search <meaning>`. Save it with `npx generative-icons export <id> --weight 2.5 --out src/icons/<id>.svg`. In an app with Vite, `vite-plugin-svgr` turns the file into a component: `import Bell from "./icons/bell.svg?react"`. It takes the colour and the size of the control around it. With TypeScript, add `/// <reference types="vite-plugin-svgr/client" />` to a `.d.ts` file of the app. If one page shows an icon more than once, export one file for each place, each with its own `--id-prefix`, because the motion uses the ids in the file.
 
-Keep the round style: the default line of Lucide, and `outline` in Generative Icons. Give a button that shows only an icon an `aria-label`.
+Keep the round style: the default line of Lucide, and `outline` in Generative Icons. Give each `IconButton` an `aria-label` or an `aria-labelledby`, also inside a `Tooltip`: the type requires one of them.
 
 ## Check your work
 
