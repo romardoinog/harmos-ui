@@ -4,6 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -11,6 +12,7 @@ import {
   DATA_TABLE_SECTIONS,
   GROUPS,
 } from "../constants/groups";
+import { COMPONENT_DOCS } from "../content/componentDocs";
 import buttonDoc from "../content/components/button";
 import lookDoc from "../content/data-table/look";
 import overlaysDoc from "../content/data-table/overlays";
@@ -737,14 +739,6 @@ function getMain(html: string): string {
   return html.match(/<main\b[^>]*>[\s\S]*<\/main>/)?.[0] ?? "";
 }
 
-/** Returns the text of every heading below level 1 in an HTML fragment, in order. */
-function getSubheadings(fragment: string): Array<string> {
-  return Array.from(
-    fragment.matchAll(/<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>/g),
-    (match) => (match[2] ?? "").replace(/<[^>]+>/g, ""),
-  );
-}
-
 /** Returns the level and text of every heading (`h1` to `h6`) in an HTML fragment, in order. */
 function getHeadings(fragment: string): Array<{ level: number; text: string }> {
   return Array.from(
@@ -756,12 +750,26 @@ function getHeadings(fragment: string): Array<{ level: number; text: string }> {
   );
 }
 
-/** Returns the HTML after the `h2` heading "Every Component", or null if missing. */
-function sliceAfterEveryComponent(html: string): string | null {
-  const headingEnd = "Every Component</h2>";
-  const headingStart = html.indexOf(headingEnd);
-  if (headingStart === -1) return null;
-  return html.slice(headingStart + headingEnd.length);
+/** Renders one address and parses the content of its `<body>`. */
+async function renderBody(path: string) {
+  const html = await renderPage(path);
+  const { body } = new Window().document;
+  body.innerHTML = html.match(/<body\b[^>]*>([\s\S]*)<\/body>/)?.[1] ?? "";
+  return body;
+}
+
+/** Returns the ids that the "Components" column of the home footer links to, in its order. */
+async function getFooterGroupIds(): Promise<Array<string>> {
+  const body = await renderBody("/");
+  const column = Array.from(body.querySelectorAll("footer nav")).find((nav) => {
+    const titleId = nav.getAttribute("aria-labelledby");
+    const title = body.querySelector(`[id="${titleId}"]`);
+    return title?.textContent.trim() === "Components";
+  });
+  return Array.from(
+    column?.querySelectorAll('a[href^="/components#"]') ?? [],
+    (link) => link.getAttribute("href")?.slice("/components#".length) ?? "",
+  );
 }
 
 describe("the list of every page", () => {
@@ -773,40 +781,95 @@ describe("the list of every page", () => {
     expect(home).not.toContain("Every Component</h2>");
   });
 
-  it("is on /components, with the data table after the components", async () => {
-    const index = getMain(await renderPage("/components"));
-    const indexList = sliceAfterEveryComponent(index);
+  it("is not on /components, which has one h1 Components", async () => {
+    const body = await renderBody("/components");
 
-    expect(indexList).not.toBeNull();
-    if (indexList == null) return;
-
-    const links = getLinks(indexList);
-    const hrefs = links.map(({ href }) => href);
-
-    expect(hrefs).toContain("/components/button");
-    expect(hrefs).toContain("/data-table/sorting");
-    expect(hrefs).toContain("/data-table/parts");
     expect(
-      hrefs.findIndex((href) => href.startsWith("/data-table")),
-    ).toBeGreaterThan(
-      hrefs.findLastIndex((href) => href.startsWith("/components/")),
+      Array.from(body.querySelectorAll("h1"), (heading) =>
+        heading.textContent.trim(),
+      ),
+    ).toEqual(["Components"]);
+    expect(body.textContent).not.toContain("Every Component");
+  });
+});
+
+describe("the overview of the components", () => {
+  it("has a section with an h2 for each group of the home footer, in that order", async () => {
+    const groupIds = await getFooterGroupIds();
+    const body = await renderBody("/components");
+    const headings = Array.from(body.querySelectorAll("article h2"));
+    const sections = headings.map((heading) => heading.closest("section"));
+
+    expect(groupIds).toHaveLength(8);
+    expect(headings.map((heading) => heading.getAttribute("id"))).toEqual(
+      groupIds,
+    );
+    expect(sections).not.toContain(null);
+    expect(new Set(sections).size).toBe(8);
+  });
+
+  it("links each of the 90 component pages once, in the section of its group", async () => {
+    const body = await renderBody("/components");
+    const selector = 'a[href^="/components/"]';
+
+    const hrefs = Array.from(
+      body.querySelectorAll(`article ${selector}`),
+      (link) => link.getAttribute("href"),
+    );
+    expect(hrefs).toHaveLength(90);
+    expect(new Set(hrefs).size).toBe(90);
+
+    const hrefsBySection = Array.from(
+      body.querySelectorAll("article h2"),
+      (heading) =>
+        Array.from(
+          heading.closest("section")?.querySelectorAll(selector) ?? [],
+          (link) => link.getAttribute("href"),
+        ).sort(),
+    );
+    // `GROUPS` is in the order of the menu.
+    expect(hrefsBySection).toEqual(
+      GROUPS.map((group) =>
+        COMPONENT_DOCS.filter((doc) => doc.group === group)
+          .map(({ slug }) => `/components/${slug}`)
+          .sort(),
+      ),
+    );
+  });
+
+  it("lists no data table page", async () => {
+    const body = await renderBody("/components");
+    const article = body.querySelector("article");
+
+    expect(article).not.toBeNull();
+    expect(article?.querySelectorAll('a[href^="/data-table/"]')).toHaveLength(
+      0,
+    );
+  });
+
+  it("has a page navigation beside the article with one link to each group", async () => {
+    const groupIds = await getFooterGroupIds();
+    const body = await renderBody("/components");
+    // The section picker of a narrow screen has the same name, but no title in a `p`.
+    const navs = Array.from(
+      body.querySelectorAll(`nav[aria-label="${ON_THIS_PAGE}"]`),
+    ).filter(
+      (nav) => nav.querySelector("p")?.textContent.trim() === ON_THIS_PAGE,
     );
 
-    const dataTableHeadings = DATA_TABLE_SECTIONS.flatMap(
-      ({ title, groups }) =>
-        groups.length === 1
-          ? [expectedTitle(title)]
-          : [
-              expectedTitle(title),
-              ...groups.map((group) => expectedTitle(group)),
-            ],
-    );
-    const headings = [
-      ...GROUPS.map((group) => expectedTitle(group)),
-      "Data Table",
-      ...dataTableHeadings,
-    ];
-    expect(getSubheadings(indexList)).toEqual(headings);
+    expect(groupIds).toHaveLength(8);
+    expect(navs).toHaveLength(1);
+    const article = body.querySelector("article");
+    const [nav] = navs;
+    if (article == null || nav == null) {
+      throw new Error("The page has no article or no page navigation");
+    }
+    expect(article.contains(nav)).toBe(false);
+    expect(
+      Array.from(nav.querySelectorAll("a"), (link) =>
+        link.getAttribute("href"),
+      ).sort(),
+    ).toEqual(groupIds.map((id) => `#${id}`).sort());
   });
 });
 
