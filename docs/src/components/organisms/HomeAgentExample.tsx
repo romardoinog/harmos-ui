@@ -33,7 +33,7 @@ const AGENTS = [
   },
 ] as const;
 
-// The tab as high as a `WindowTab`. The pseudo-element makes it 46px high for a finger. The focus
+// The tab is as high as a `WindowTab`. The pseudo-element makes it 46px high for a finger. The focus
 // ring is inside the tab, because a list that scrolls cuts a ring outside it.
 const TAB_CLASS =
   "relative min-h-0 rounded-md border border-transparent px-2 py-1 font-mono text-xs pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5 data-active:border-line data-active:bg-card data-active:text-ink focus-visible:outline-solid focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-(--focus-color,var(--tone-text,currentColor)) sm:px-2.5";
