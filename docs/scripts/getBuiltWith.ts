@@ -2,12 +2,12 @@ import ts from "typescript";
 
 /**
  * Returns the names that the declaration of `self` uses, also through the other declarations of the
- * file. Returns null if the file does not declare `self` at its top level.
+ * file. The set is empty if the file does not declare `self` at its top level.
  */
 const getUsedNames = (
   file: ts.SourceFile,
   self: string,
-): ReadonlySet<string> | null => {
+): ReadonlySet<string> => {
   const declarations = new Map<string, ts.Node>();
   for (const statement of file.statements) {
     if (ts.isFunctionDeclaration(statement) && statement.name != null) {
@@ -20,7 +20,7 @@ const getUsedNames = (
     }
   }
   const own = declarations.get(self) ?? null;
-  if (own == null) return null;
+  if (own == null) return new Set();
   // `self` is in the set from the start, so a component that calls itself ends the walk.
   const used = new Set([self]);
   const visit = (node: ts.Node) => {
@@ -39,9 +39,10 @@ const getUsedNames = (
  * Returns each name of `names` that the code of a component imports from a relative path, in
  * import order and without repeats. `self` is the component of the code, which is left out. A file
  * can hold several components, so an import counts only if the declaration of `self` uses it,
- * directly or through another declaration of the file.
+ * directly or through another declaration of the file. Code that does not declare `self` gives none.
  * @example
- * getBuiltWith('import Fab from "./Fab.js";', new Set(["Fab"]), "SpeedDial") // → ["Fab"]
+ * const code = 'import Fab from "./Fab.js"; function SpeedDial() { return jsx(Fab, {}); }';
+ * getBuiltWith(code, new Set(["Fab"]), "SpeedDial") // → ["Fab"]
  */
 export function getBuiltWith(
   code: string,
@@ -54,8 +55,7 @@ export function getBuiltWith(
   const found = new Set<string>();
   const add = (local: string, imported: string) => {
     if (imported === self || !names.has(imported)) return;
-    // Code without a declaration of `self` gives nothing to narrow by, so every import counts.
-    if (used == null || used.has(local)) found.add(imported);
+    if (used.has(local)) found.add(imported);
   };
   for (const statement of file.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
