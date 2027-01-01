@@ -9,7 +9,7 @@ import InlineText from "../atoms/InlineText";
 import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import LoadBoundary from "../molecules/LoadBoundary";
-import PageToc, { PageTocPicker } from "../molecules/PageToc";
+import PageToc, { PageTocPicker, type TocItem } from "../molecules/PageToc";
 import SectionLink from "../molecules/SectionLink";
 import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
@@ -52,15 +52,17 @@ function ArticleGuide({ text }: { text: string }) {
   );
 }
 
+const API_TITLE = toTitleCase("API reference");
+
 function ArticleApi({ api }: { api: PageApi }) {
   const { main, propPages, tables, components, functions } = api;
   return (
     <>
       <div className="group flex items-center gap-1">
         <Typography variant="h4" render={<h2 id="api" />}>
-          API
+          {API_TITLE}
         </Typography>
-        <SectionLink id="api" title="API" />
+        <SectionLink id="api" title={API_TITLE} />
       </div>
       {main == null ? null : (
         <ApiSection component={main} propPages={propPages} />
@@ -78,10 +80,30 @@ function ArticleApi({ api }: { api: PageApi }) {
   );
 }
 
-const toTocItem = ({ name }: { name: string }) => ({
+const toTocItem = ({ name }: { name: string }): TocItem => ({
   id: `api-${name}`,
-  title: toTitleCase(`${name} API`),
+  title: toTitleCase(name),
+  depth: 1,
 });
+
+/** The entries of the API in the list "On This Page": the heading, then each section below it. */
+const getApiToc = (api: PageApi): ReadonlyArray<TocItem> => {
+  const { main, tables, components, functions } = api;
+  const entries: ReadonlyArray<TocItem> = [
+    ...(main == null ? [] : [toTocItem(main)]),
+    ...tables.map(
+      ({ id, title }): TocItem => ({
+        id,
+        title: toTitleCase(title),
+        depth: 1,
+      }),
+    ),
+    ...[...components, ...functions].map(toTocItem),
+  ];
+  if (entries.length === 0) return entries;
+  // The heading comes before its sections: `useCurrentHeading` reads the ids in page order.
+  return [{ id: "api", title: API_TITLE, depth: 0 }, ...entries];
+};
 
 interface DocArticleProps {
   page: PageData;
@@ -94,16 +116,14 @@ interface DocArticleProps {
 export default function DocArticle({ page, folder, kind }: DocArticleProps) {
   const { doc, api, exampleHeights } = page;
   const isDataTable = kind === "dataTable";
-  const { main, tables, components, functions } = api;
-  const apiToc = [
-    ...(main == null ? [] : [toTocItem(main)]),
-    ...tables.map(({ id, title }) => ({ id, title: toTitleCase(title) })),
-    ...[...components, ...functions].map(toTocItem),
-  ];
-  const exampleToc = doc.examples.map(({ file, title }) => ({
-    id: file,
-    title: toTitleCase(title),
-  }));
+  const apiToc = getApiToc(api);
+  const exampleToc = doc.examples.map(
+    ({ file, title }): TocItem => ({
+      id: file,
+      title: toTitleCase(title),
+      depth: 0,
+    }),
+  );
   const guide = doc.guide ?? null;
   const guideToc = guide == null ? [] : getToc(guide);
   const toc = [...exampleToc, ...guideToc, ...apiToc];

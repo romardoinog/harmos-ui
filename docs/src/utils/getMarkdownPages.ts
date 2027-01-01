@@ -112,7 +112,7 @@ function getApiParts(
     ...components.map(getComponentText),
     ...functions.map(getFunctionText),
   ].filter((part) => part !== "");
-  return parts.length === 0 ? [] : ["## API", ...parts];
+  return parts.length === 0 ? [] : ["## API Reference", ...parts];
 }
 
 /** Writes a page with examples. `folder` is the folder of the examples inside `src/examples`. */

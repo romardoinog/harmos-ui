@@ -7,5 +7,6 @@ export function getToc(text: string): ReadonlyArray<TocItem> {
   return [...text.matchAll(/^## (.+)$/gm)].map(([, title = ""]) => ({
     id: getSlug(title),
     title: toTitleCase(title),
+    depth: 0,
   }));
 }

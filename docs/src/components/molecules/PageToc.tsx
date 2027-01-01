@@ -18,6 +18,8 @@ import { ChevronDown } from "lucide-react";
 export interface TocItem {
   id: string;
   title: string;
+  /** 1 for an entry below another one, which the list indents. */
+  depth: 0 | 1;
 }
 
 interface PageTocProps {
@@ -36,13 +38,13 @@ interface TocListProps extends PageTocProps {
 /** The links to the headings. Only their text changes colour, so the list is quieter than the menu of the site. */
 const TocList = ({ items, currentId = null, onPress }: TocListProps) => (
   <List className="px-0 py-0">
-    {items.map(({ id, title }) => (
+    {items.map(({ id, title, depth }) => (
       <ListItem key={id} disablePadding>
         <ListItemButton
           dense
           aria-current={id === currentId ? "location" : undefined}
           onClick={onPress}
-          className={`hover:bg-transparent ${id === currentId ? "text-(--tone-text)" : "text-muted hover:text-ink"}`}
+          className={`hover:bg-transparent ${depth === 1 ? "ps-6" : ""} ${id === currentId ? "text-(--tone-text)" : "text-muted hover:text-ink"}`}
           render={<a href={`#${id}`} />}
         >
           {/* A heading can be longer than the column, and a cut heading does not tell where its link goes. */}

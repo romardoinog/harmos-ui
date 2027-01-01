@@ -66,7 +66,7 @@ describe("an article whose longer text fails to load", () => {
     }
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "API" }),
+      screen.getByRole("heading", { level: 2, name: "API Reference" }),
     ).toBeDefined();
     expect(page.api.tables.length).toBeGreaterThan(0);
     for (const { id } of page.api.tables) {

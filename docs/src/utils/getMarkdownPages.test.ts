@@ -153,7 +153,8 @@ describe("getMarkdownPages", () => {
       );
     }
 
-    expect(text).toContain(`## API\n\n### Button`);
+    expect(text).toContain(`## API Reference\n\n### Button`);
+    expect(text).not.toMatch(/^## API$/m);
     expect(text).toContain(`${PROPS_TABLE_HEAD}\n|---|---|---|---|`);
 
     const buttonApi = API.components.Button;

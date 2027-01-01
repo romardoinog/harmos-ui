@@ -394,7 +394,7 @@ describe("the section picker", () => {
 
     expect(links.length).toBeGreaterThan(expectedExampleLinks.length);
     expect(links).toEqual(expect.arrayContaining(expectedExampleLinks));
-    expect(links).toContainEqual({ href: "#api-Toolbar", text: "Toolbar API" });
+    expect(links).toContainEqual({ href: "#api-Toolbar", text: "Toolbar" });
 
     const linkTags = Array.from(
       tocList.matchAll(/<a\b[^>]*>/g),

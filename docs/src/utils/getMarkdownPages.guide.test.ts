@@ -67,7 +67,7 @@ describe("the longer text in a Markdown copy", () => {
     const lastExample = `### ${example.title}\n\n${example.text}\n\n\`\`\`tsx\n${code}\n\`\`\``;
 
     const start = text.indexOf(lastExample);
-    const api = text.indexOf("\n## API\n");
+    const api = text.indexOf("\n## API Reference\n");
 
     expect(start).toBeGreaterThanOrEqual(0);
     expect(api).toBeGreaterThan(start);
@@ -76,7 +76,7 @@ describe("the longer text in a Markdown copy", () => {
     const rest = text.slice(start + lastExample.length);
 
     expect(rest).toMatch(/^\n\n## Server contract\n/);
-    expect(text.indexOf("\n## API\n")).toBeGreaterThan(
+    expect(text.indexOf("\n## API Reference\n")).toBeGreaterThan(
       text.indexOf("\n## Server contract\n"),
     );
   });
@@ -93,7 +93,7 @@ describe("the longer text in a Markdown copy", () => {
 
     expect(guide).not.toBe("");
     expect(getText("/data-table/data-source.md")).toContain(
-      `\n\n${guide}\n\n## API\n`,
+      `\n\n${guide}\n\n## API Reference\n`,
     );
   });
 
@@ -123,7 +123,9 @@ describe("the longer text in a Markdown copy", () => {
       const start = text.indexOf(lastExample);
 
       expect(start).toBeGreaterThanOrEqual(0);
-      expect(text.slice(start + lastExample.length)).toMatch(/^\n\n## API\n/);
+      expect(text.slice(start + lastExample.length)).toMatch(
+        /^\n\n## API Reference\n/,
+      );
     },
   );
 });
