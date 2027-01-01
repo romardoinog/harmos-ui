@@ -9,13 +9,9 @@ import {
 const TRAITS = ["Fast", "Clear", "Helpful"] as const;
 
 /** The reviews tile of the showcase. It holds no focusable element, because the mask can fade it. */
-export default function ShowcaseRatingTile({
-  className,
-}: {
-  className?: string;
-}) {
+export default function ShowcaseRatingTile() {
   return (
-    <Card className={className}>
+    <Card>
       <CardHeader title="Reviews" subheader="128 ratings" />
       <CardContent className="flex flex-col gap-3">
         <Rating readOnly size="small" value={4.5} />
