@@ -10,24 +10,34 @@ export interface PageLinksProps {
   renderLink: (slug: string) => ReactElement;
   /** True puts the links side by side in the columns of a `PageIndex`. */
   isWide?: boolean;
-  /** True shows 12px links in the `ink` colour, as the footer of the start page does. */
-  isCompact?: boolean;
+  /** True puts the links in two columns, which a person reads from top to bottom. */
+  isPaired?: boolean;
 }
 
 /** A list of links to pages. */
 export default function PageLinks(props: PageLinksProps) {
-  const { docs, renderLink, isWide = false, isCompact = false } = props;
-  const layout = isWide
-    ? "grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4"
-    : "flex flex-col";
-  const size = isCompact ? "text-xs" : "text-sm";
-  // An `ink` link has no stronger colour for a hover. The underline of `Link` marks the hover.
-  const tone = isCompact ? "text-ink" : "text-muted hover:text-ink";
+  const { docs, renderLink, isWide = false, isPaired = false } = props;
+  let layout = "flex flex-col";
+  if (isWide) {
+    layout = "grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4";
+  } else if (isPaired) {
+    layout = "grid grid-flow-col grid-cols-2 gap-x-8";
+  }
+  // With a set count of rows, the links fill the first column before the second, so the list keeps its order from top to bottom.
+  const rows = `repeat(${Math.ceil(docs.length / 2)}, auto)`;
+
   return (
-    <ul className={`gap-y-2 ${size} ${layout}`}>
+    <ul
+      className={`gap-y-2 text-sm ${layout}`}
+      style={isPaired && !isWide ? { gridTemplateRows: rows } : undefined}
+    >
       {docs.map(({ slug, title }) => (
         <li key={slug}>
-          <Link color="inherit" className={tone} render={renderLink(slug)}>
+          <Link
+            color="inherit"
+            className="text-muted hover:text-ink"
+            render={renderLink(slug)}
+          >
             {toTitleCase(title)}
           </Link>
         </li>

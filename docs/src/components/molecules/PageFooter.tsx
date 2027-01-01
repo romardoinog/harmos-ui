@@ -1,24 +1,33 @@
 import { COPYRIGHT_YEAR } from "../../constants/site";
 import Logo from "../atoms/Logo";
 
-/** The logo in its tile beside the name of the brand. `size="small"` is for the simple footer of a page. */
+const BRAND_SIZE_CLASSES = {
+  small: { tile: "size-5", logo: "size-2.5", text: "" },
+  default: { tile: "size-7", logo: "size-3.5", text: "" },
+  large: { tile: "size-9", logo: "size-4.5", text: "text-xl" },
+} as const;
+
+interface FooterBrandProps {
+  className?: string;
+  /** Sets the size of the tile and the logo. `large` also enlarges the name. */
+  size?: "small" | "default" | "large";
+}
+
+/** The logo in its tile beside the name of the brand. `size="large"` is for the footer of the start page, and `size="small"` for the simple footer of a page. */
 export function FooterBrand({
   className = "",
   size = "default",
-}: {
-  className?: string;
-  size?: "default" | "small";
-}) {
-  const isSmall = size === "small";
+}: FooterBrandProps) {
+  const { tile, logo, text } = BRAND_SIZE_CLASSES[size];
 
   return (
     <span
-      className={`flex items-center gap-2 whitespace-nowrap font-heading ${className}`}
+      className={`flex items-center gap-2 whitespace-nowrap font-heading ${text} ${className}`}
     >
       <span
-        className={`grid shrink-0 place-items-center rounded-lg bg-ink/10 ${isSmall ? "size-5" : "size-7"}`}
+        className={`grid shrink-0 place-items-center rounded-lg bg-ink/10 ${tile}`}
       >
-        <Logo className={isSmall ? "size-2.5" : "size-3.5"} />
+        <Logo className={logo} />
       </span>
       HARMOS UI
     </span>

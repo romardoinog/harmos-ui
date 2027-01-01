@@ -66,16 +66,16 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
   const titleId = useId();
 
   return (
-    <nav aria-labelledby={titleId} className="flex flex-col gap-3">
+    <nav aria-labelledby={titleId} className="flex flex-col gap-4">
       <Typography
         id={titleId}
-        variant="overline"
+        variant="subtitle2"
         render={<h2 />}
-        className="font-semibold uppercase"
+        className="font-semibold"
       >
         {toTitleCase(title)}
       </Typography>
-      <PageLinks docs={docs} renderLink={renderLink} isCompact />
+      <PageLinks docs={docs} renderLink={renderLink} isPaired />
     </nav>
   );
 };
@@ -83,12 +83,13 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 /** The footer of the start page: the brand with its social links, the links to each part of the site, and the copyright. */
 export default function HomeFooter() {
   return (
-    <footer className="border-t border-line px-4 py-6 sm:px-6">
+    <footer className="border-t border-line px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-col gap-6 md:flex-row md:justify-between">
-          <div className="flex flex-col items-start gap-2">
-            <FooterBrand className="font-semibold text-accent" />
-            <Typography variant="caption" color="muted" render={<p />}>
+        {/* Three sections of two columns need about 950px, so the brand stands beside them only from `xl`. */}
+        <div className="flex flex-col gap-10 xl:flex-row xl:justify-between">
+          <div className="flex flex-col items-start gap-3">
+            <FooterBrand size="large" className="font-semibold text-accent" />
+            <Typography variant="body2" color="muted">
               {TAGLINE}
             </Typography>
             <div className="flex gap-2">
@@ -108,7 +109,7 @@ export default function HomeFooter() {
               </IconButton>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-12">
+          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-16">
             <FooterColumn
               title="Guides"
               docs={GUIDE_LINKS}
@@ -126,7 +127,7 @@ export default function HomeFooter() {
             />
           </div>
         </div>
-        <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
           <p className="uppercase">
             {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
           </p>
