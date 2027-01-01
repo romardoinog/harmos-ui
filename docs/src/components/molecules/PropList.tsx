@@ -6,6 +6,7 @@ import { type PageLink } from "../../types/api.types";
 import { type ApiRow, type PageLinks } from "../../types/page.types";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
+import SectionLink from "./SectionLink";
 
 /** Returns the page of a name. The page of `history` also explains `history.undo`. */
 function getPage(pages: PageLinks | null, name: string): PageLink | null {
@@ -49,16 +50,20 @@ function PropRow({
   page: PageLink | null;
   note: string | null;
 }) {
-  const { label, type, isRequired, defaultValue, description } = prop;
+  const { name, label, type, isRequired, defaultValue, description } = prop;
   return (
     <div
       id={id}
-      className="grid scroll-mt-24 gap-x-8 gap-y-2 border-t border-line px-6 py-4 md:grid-cols-[13rem_1fr]"
+      className="group grid scroll-mt-24 gap-x-8 gap-y-2 border-t border-line px-6 py-4 md:grid-cols-[13rem_1fr]"
     >
       <dt className="flex flex-wrap items-center gap-2 self-start">
-        <code className="font-mono text-sm font-semibold">
-          <PropName>{label}</PropName>
-        </code>
+        {/* One item of the wrap, so a long name breaks between its words and keeps the link beside it. */}
+        <span className="flex items-center gap-1">
+          <code className="font-mono text-sm font-semibold">
+            <PropName>{label}</PropName>
+          </code>
+          <SectionLink id={id} title={name} />
+        </span>
         {isRequired ? (
           <Chip label="Required" size="small" color="primary" />
         ) : null}

@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
+import { SnackbarProvider } from "@romardoinog/harmos-ui";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -19,7 +20,7 @@ async function render(node: ReactNode): Promise<string> {
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
-    component: () => node,
+    component: () => <SnackbarProvider>{node}</SnackbarProvider>,
   });
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute]),

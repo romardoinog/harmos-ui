@@ -9,6 +9,7 @@ import InlineCode from "../atoms/InlineCode";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import PropList from "../molecules/PropList";
+import SectionLink from "../molecules/SectionLink";
 
 function ThemeNote({ component }: { component: ApiComponent }) {
   const { themeName, parts } = component;
@@ -51,9 +52,12 @@ export default function ApiSection({
   const id = `api-${name}`;
   return (
     <section id={id} className="flex flex-col gap-4">
-      <Typography variant="h6" render={<h3 />}>
-        {name}
-      </Typography>
+      <div className="group flex items-center gap-1 wrap-anywhere">
+        <Typography variant="h6" render={<h3 />}>
+          {name}
+        </Typography>
+        <SectionLink id={id} title={name} />
+      </div>
       <Typography variant="body2" color="muted">
         <InlineText text={description} />
       </Typography>
