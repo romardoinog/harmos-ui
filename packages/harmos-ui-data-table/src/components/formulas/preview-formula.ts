@@ -34,13 +34,21 @@ function readReference(
   const { api } = table;
   const readCell = ({ id, field }: CellCoordinates) => {
     if (id === owner.id && field === owner.field) {
-      return createFormulaError("#CYCLE!", "The formula reads its own cell.");
+      return createFormulaError("#CYCLE!", "The formula reads its own cell.", {
+        name: "ownCell",
+      });
     }
     if (api.getColumn(field) == null) {
-      return createFormulaError("#REF!", `There is no column ${field}.`);
+      return createFormulaError("#REF!", `There is no column ${field}.`, {
+        name: "noColumn",
+        field,
+      });
     }
     if (api.getRow(id) == null) {
-      return createFormulaError("#REF!", `There is no row ${id}.`);
+      return createFormulaError("#REF!", `There is no row ${id}.`, {
+        name: "noRow",
+        id,
+      });
     }
     const value = toScalar(api.getCellValue(id, field));
     if (!isFormatted || isFormulaError(value)) return value;

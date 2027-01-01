@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import createTable from "../../core/create-table";
 import {
   type FormulaErrorCode,
+  type FormulaErrorReason,
   type FormulaFunction,
   type FormulaScalar,
 } from "../../features/formulas/types";
@@ -45,11 +46,17 @@ const CELL = { id: 8, field: "total" };
 const preview = (text: string, props?: Partial<DataTableProps>) =>
   previewFormula(setup(props), text, CELL);
 
-function error(code: FormulaErrorCode, message: string) {
-  return { kind: "error", code, message };
+function error(
+  code: FormulaErrorCode,
+  message: string,
+  reason: FormulaErrorReason,
+) {
+  return { kind: "error", code, message, reason };
 }
 
-const OWN_CELL = error("#CYCLE!", "The formula reads its own cell.");
+const OWN_CELL = error("#CYCLE!", "The formula reads its own cell.", {
+  name: "ownCell",
+});
 
 describe("the result of a draft", () => {
   it.each<[string, FormulaScalar]>([
@@ -94,19 +101,34 @@ describe("the result of a draft", () => {
 
 describe("the error of a draft", () => {
   it.each<[string, ReturnType<typeof error>]>([
-    ["=price*(", error("#ERROR!", "The formula is not complete.")],
+    [
+      "=price*(",
+      error("#ERROR!", "The formula is not complete.", { name: "incomplete" }),
+    ],
     ["=total+1", OWN_CELL],
     ['=REF(COLUMN("total"),ROW(8))', OWN_CELL],
     ['=SUM(COLUMN_VALUES("total"))', OWN_CELL],
-    ["=missing", error("#REF!", "There is no column missing.")],
-    ['=SUM(COLUMN_VALUES("gone"))', error("#REF!", "There is no column gone.")],
+    [
+      "=missing",
+      error("#REF!", "There is no column missing.", {
+        name: "noColumn",
+        field: "missing",
+      }),
+    ],
+    [
+      '=SUM(COLUMN_VALUES("gone"))',
+      error("#REF!", "There is no column gone.", {
+        name: "noColumn",
+        field: "gone",
+      }),
+    ],
     [
       "=REF(COLUMN_POSITION(2),ROW_POSITION(9))",
-      error("#REF!", "There is no cell at this position."),
+      error("#REF!", "There is no cell at this position.", { name: "noCell" }),
     ],
     [
       "=SUM(RANGE_REF(COLUMN_FROM(ANCHOR(-2)),ROW_FROM(ANCHOR(-5)),COLUMN_TO(ANCHOR(-2)),ROW_TO(ANCHOR(0))))",
-      error("#REF!", "The range leaves the table."),
+      error("#REF!", "The range leaves the table.", { name: "rangeOutside" }),
     ],
   ])("says what is wrong with %s", (text, expected) => {
     expect(preview(text)).toEqual(expected);

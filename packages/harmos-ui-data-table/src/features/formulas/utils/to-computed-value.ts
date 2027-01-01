@@ -16,5 +16,8 @@ export default function toComputedValue(
   if (value === null || isFormulaError(value)) return value;
   if (type === "string") return toText(value);
   if (hasType(value, type)) return value;
-  return createFormulaError("#VALUE!", `The result is not a ${type}.`);
+  return createFormulaError("#VALUE!", `The result is not a ${type}.`, {
+    name: "resultNotType",
+    type,
+  });
 }

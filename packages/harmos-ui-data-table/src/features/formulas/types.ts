@@ -4,6 +4,51 @@ import { type RowId } from "../rows/types";
 export type FormulaErrorCode =
   "#ERROR!" | "#NAME?" | "#VALUE!" | "#DIV/0!" | "#REF!" | "#CYCLE!";
 
+/**
+ * Names the built-in text in the `message` of a formula error, so an app can write that text in
+ * another language. A reason whose text holds a value carries the value.
+ *
+ * @example
+ * "There is no column price." // → { name: "noColumn", field: "price" }
+ */
+export type FormulaErrorReason =
+  | { name: "noCell" }
+  | { name: "rangeOutside" }
+  | { name: "noColumnAt" }
+  | { name: "noColumn"; field: string }
+  | { name: "noRow"; id: RowId }
+  | { name: "ownCell" }
+  | { name: "readsItself" }
+  | { name: "otherRow" }
+  | { name: "lostReference" }
+  | { name: "openQuote" }
+  | { name: "manyColumns"; text: string }
+  | { name: "unknownCharacter"; character: string }
+  | { name: "incomplete" }
+  // The position counts the characters from 1, with the `=` at the start.
+  | { name: "mistakeAt"; position: number }
+  | { name: "endsEarly" }
+  | { name: "formattedNeedsCell" }
+  | { name: "tooManyLevels" }
+  | { name: "noEqualsSign" }
+  | { name: "noFunction"; functionName: string }
+  | { name: "wrongArgumentCount"; functionName: string }
+  | { name: "noRangeArgument"; functionName: string }
+  | { name: "rangeAsValue" }
+  | { name: "notNumber"; value: string }
+  | { name: "notBoolean"; value: string }
+  | { name: "resultNotNumber" }
+  // `type` is the `type` of the computed column.
+  | { name: "resultNotType"; type: string }
+  | { name: "divideByZero" }
+  | { name: "noNumbers" }
+  | { name: "zeroNegativePower" }
+  | { name: "negativeCount" }
+  | { name: "textTooLong"; max: number }
+  | { name: "fieldShape" }
+  | { name: "fieldTaken"; field: string }
+  | { name: "fieldIsCell"; field: string };
+
 /** The result of a formula that failed. */
 export interface FormulaError {
   /** Tells an error from a value and from a `FormulaRange`. */
@@ -12,6 +57,8 @@ export interface FormulaError {
   code: FormulaErrorCode;
   /** The reason. The cell shows it in a tooltip. */
   message: string;
+  /** Names the built-in text in `message`. An error of the app has none. */
+  reason?: FormulaErrorReason;
 }
 
 /** One value that a formula can read or return. Null is an empty cell. */

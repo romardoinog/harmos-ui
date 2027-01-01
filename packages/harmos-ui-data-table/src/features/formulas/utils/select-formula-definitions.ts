@@ -78,7 +78,9 @@ function checkComputedColumns(
   for (const [field, definition] of computed) {
     let error: FormulaError | null = null;
     if (isCircular(field, formulas)) {
-      error = createFormulaError("#CYCLE!", "The formula reads its own cell.");
+      error = createFormulaError("#CYCLE!", "The formula reads its own cell.", {
+        name: "ownCell",
+      });
     } else {
       const parsed = options.parse(definition.formula);
       error = checkRowFormula(parsed, options)[0] ?? null;

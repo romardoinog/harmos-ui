@@ -61,7 +61,9 @@ function createSliceFunction(
       const count = readNumberArgument(countArgument, context, 1);
       if (isFormulaError(count)) return count;
       if (count >= 0) return slice(text, Math.trunc(count));
-      return createFormulaError("#VALUE!", "The count is less than 0.");
+      return createFormulaError("#VALUE!", "The count is less than 0.", {
+        name: "negativeCount",
+      });
     },
   };
 }

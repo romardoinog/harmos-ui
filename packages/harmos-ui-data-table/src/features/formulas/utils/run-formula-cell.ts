@@ -71,11 +71,17 @@ function readCell(
   missing: Array<FormulaCell>,
 ): FormulaScalar | FormulaError {
   if (!run.definitions.fields.has(field)) {
-    return createFormulaError("#REF!", `There is no column ${field}.`);
+    return createFormulaError("#REF!", `There is no column ${field}.`, {
+      name: "noColumn",
+      field,
+    });
   }
   if (reader != null) addRowReader(run.graph, id, reader);
   if (run.rows.get(id) == null) {
-    return createFormulaError("#REF!", `There is no row ${id}.`);
+    return createFormulaError("#REF!", `There is no row ${id}.`, {
+      name: "noRow",
+      id,
+    });
   }
   if (readFormulaSource(run, id, field) == null) {
     return toScalar(run.table.api.getCellValue(id, field));
@@ -223,7 +229,9 @@ function finishCircle(
     finishCell(
       run,
       cell,
-      createFormulaError("#CYCLE!", "The formula reads its own cell."),
+      createFormulaError("#CYCLE!", "The formula reads its own cell.", {
+        name: "ownCell",
+      }),
     );
   }
 }

@@ -19,6 +19,7 @@ export function readScalarArgument(
   return createFormulaError(
     "#VALUE!",
     "A range only fits in a function that takes one, for example SUM.",
+    { name: "rangeAsValue" },
   );
 }
 

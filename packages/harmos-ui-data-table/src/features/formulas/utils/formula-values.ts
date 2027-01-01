@@ -1,6 +1,7 @@
 import {
   type FormulaError,
   type FormulaErrorCode,
+  type FormulaErrorReason,
   type FormulaRange,
   type FormulaScalar,
 } from "../types";
@@ -13,8 +14,11 @@ const NUMBER_TEXT = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 export function createFormulaError(
   code: FormulaErrorCode,
   message: string,
+  reason?: FormulaErrorReason,
 ): FormulaError {
-  return { kind: "error", code, message };
+  // No `reason` key at all, so a spread of the error adds no `reason: undefined`.
+  if (reason == null) return { kind: "error", code, message };
+  return { kind: "error", code, message, reason };
 }
 
 function readKind(value: unknown): unknown {
@@ -40,7 +44,10 @@ export function toNumber(value: FormulaScalar): number | FormulaError {
   if (value instanceof Date) return toDateSerial(value);
   const text = value.trim();
   if (NUMBER_TEXT.test(text)) return Number(text);
-  return createFormulaError("#VALUE!", `"${value}" is not a number.`);
+  return createFormulaError("#VALUE!", `"${value}" is not a number.`, {
+    name: "notNumber",
+    value,
+  });
 }
 
 function padNumber(value: number) {
@@ -72,10 +79,11 @@ export function toBoolean(value: FormulaScalar): boolean | FormulaError {
     if (text === "TRUE") return true;
     if (text === "FALSE") return false;
   }
-  return createFormulaError(
-    "#VALUE!",
-    `"${toText(value)}" is not TRUE or FALSE.`,
-  );
+  const shown = toText(value);
+  return createFormulaError("#VALUE!", `"${shown}" is not TRUE or FALSE.`, {
+    name: "notBoolean",
+    value: shown,
+  });
 }
 
 /** Says if a cell shows nothing. */
@@ -118,7 +126,9 @@ export function toFinite(
 ): FormulaScalar | FormulaError {
   const number = value instanceof Date ? value.getTime() : value;
   if (typeof number !== "number" || Number.isFinite(number)) return value;
-  return createFormulaError("#VALUE!", "The result is not a number.");
+  return createFormulaError("#VALUE!", "The result is not a number.", {
+    name: "resultNotNumber",
+  });
 }
 
 /** Turns the value of a cell of the app into one that a formula can use. */

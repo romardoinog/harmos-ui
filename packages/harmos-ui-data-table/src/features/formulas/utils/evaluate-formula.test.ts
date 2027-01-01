@@ -80,7 +80,10 @@ describe("a function of the app", () => {
   it("gets no range without `acceptsRanges`", () => {
     expect(
       evaluate('=OWN(COLUMN_VALUES("amount"))', { apply: () => 1 }),
-    ).toEqual(error("#VALUE!", "OWN does not take a range."));
+    ).toEqual({
+      ...error("#VALUE!", "OWN does not take a range."),
+      reason: { name: "noRangeArgument", functionName: "OWN" },
+    });
   });
 
   it.each<[boolean, unknown]>([

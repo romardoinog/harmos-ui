@@ -206,7 +206,9 @@ function getResult(
   const cell = getGraphCell(state.graph, id, field);
   if (cell.status === "running") {
     // A `valueGetter` asks for the cell that waits for it.
-    const value = createFormulaError("#CYCLE!", "The formula reads itself.");
+    const value = createFormulaError("#CYCLE!", "The formula reads itself.", {
+      name: "readsItself",
+    });
     return { source, value };
   }
   if (cell.status === "dirty") runCell(state, cell);
