@@ -75,7 +75,7 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
       >
         {toTitleCase(title)}
       </Typography>
-      <PageLinks docs={docs} renderLink={renderLink} isPaired />
+      <PageLinks docs={docs} renderLink={renderLink} layout="paired" />
     </nav>
   );
 };
