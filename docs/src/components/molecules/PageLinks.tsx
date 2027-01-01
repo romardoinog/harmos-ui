@@ -10,23 +10,24 @@ export interface PageLinksProps {
   renderLink: (slug: string) => ReactElement;
   /** True puts the links side by side in the columns of a `PageIndex`. */
   isWide?: boolean;
+  /** True shows 12px links in the `ink` colour, as the footer of the start page does. */
+  isCompact?: boolean;
 }
 
 /** A list of links to pages. */
 export default function PageLinks(props: PageLinksProps) {
-  const { docs, renderLink, isWide = false } = props;
+  const { docs, renderLink, isWide = false, isCompact = false } = props;
   const layout = isWide
     ? "grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4"
     : "flex flex-col";
+  const size = isCompact ? "text-xs" : "text-sm";
+  // The Link underlines on hover by default, so the compact look needs no underline class.
+  const tone = isCompact ? "text-ink" : "text-muted hover:text-ink";
   return (
-    <ul className={`gap-y-2 text-sm ${layout}`}>
+    <ul className={`gap-y-2 ${size} ${layout}`}>
       {docs.map(({ slug, title }) => (
         <li key={slug}>
-          <Link
-            color="inherit"
-            className="text-muted hover:text-ink"
-            render={renderLink(slug)}
-          >
+          <Link color="inherit" className={tone} render={renderLink(slug)}>
             {toTitleCase(title)}
           </Link>
         </li>
