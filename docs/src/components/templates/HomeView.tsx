@@ -1,18 +1,17 @@
 import { type ReactNode } from "react";
-import { Button, Typography } from "@romardoinog/harmos-ui";
+import { Button, Paper, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
 import { SKILL_COMMAND } from "../../constants/agentLines";
-import { TAGLINE } from "../../constants/site";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
 import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
-import { COMPONENT_PAGES } from "../../generated/pageList";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
 import HomeFooter from "../organisms/HomeFooter";
+import HomeHero from "../organisms/HomeHero";
 import HomePoints from "../organisms/HomePoints";
 
 /** The text for a search engine. */
@@ -61,21 +60,39 @@ const STEPS: ReadonlyArray<Step> = [
   },
 ];
 
-function Section({
-  title,
-  text,
-  action,
-  children,
-}: {
+/** A section with its title row above the content, or in two halves side by side from `lg`. */
+const SECTION_CLASSES = {
+  stacked: {
+    root: "flex flex-col gap-8",
+    header: "flex flex-wrap items-end justify-between gap-x-8 gap-y-4",
+  },
+  halves: {
+    root: "grid items-center gap-8 lg:grid-cols-2",
+    header: "flex flex-col items-start gap-4",
+  },
+} as const;
+
+interface SectionProps {
   title: string;
   text: string;
   /** The link to the pages of the section. */
   action: ReactNode;
+  /** With `halves`, the title, text and link are the start half and the children are the end half. */
+  layout?: keyof typeof SECTION_CLASSES;
   children: ReactNode;
-}) {
+}
+
+function Section({
+  title,
+  text,
+  action,
+  layout = "stacked",
+  children,
+}: SectionProps) {
+  const classes = SECTION_CLASSES[layout];
   return (
-    <section className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <section className={classes.root}>
+      <header className={classes.header}>
         <div className="flex max-w-2xl flex-col gap-3">
           <Typography variant="h3" render={<h2 />}>
             {title}
@@ -84,54 +101,15 @@ function Section({
         </div>
         {action}
       </header>
-      {children}
+      {/* `min-w-0` lets a long line of code scroll inside its block instead of widening the page. */}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }
 
-const Intro = () => (
-  <header className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
-    <div className="flex flex-col gap-3">
-      <Typography variant="overline" color="muted">
-        {TAGLINE}
-      </Typography>
-      <Typography variant="h1" className="text-balance">
-        Change the theme, and every part follows
-      </Typography>
-    </div>
-    {/* `min-w-0` lets the command scroll on a narrow phone instead of widening the page. */}
-    <div className="flex max-w-2xl min-w-0 flex-col gap-6">
-      <Typography color="muted">
-        HARMOS UI is a design system for React, built on Base UI and Tailwind
-        CSS. The components and the theme hold the class names, so your screens
-        stay short and a new look is a small edit.
-      </Typography>
-      <CodeBlock code={INSTALL_COMMAND} language="bash" />
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="contained"
-          size="large"
-          render={<Link to="/guides/$slug" params={{ slug: "installation" }} />}
-        >
-          Install HARMOS UI
-        </Button>
-        <Button
-          variant="outlined"
-          size="large"
-          render={<Link to="/components" />}
-        >
-          See the components
-        </Button>
-      </div>
-      <Typography variant="body2" color="muted">
-        {COMPONENT_PAGES.length} components · 1 data table · light and dark mode
-      </Typography>
-    </div>
-  </header>
-);
-
 const AgentSection = () => (
   <Section
+    layout="halves"
     title={toTitleCase("Ready for AI agents")}
     text="One skill teaches Claude Code, Codex and Antigravity what HARMOS UI looks like, which component to use and how to install it. After the install, the agent reads the guide inside the package, which matches the installed version."
     action={
@@ -162,7 +140,12 @@ const StepsSection = () => (
   >
     <ol className="grid gap-8 lg:grid-cols-3">
       {STEPS.map(({ title, text, code, language }, index) => (
-        <li key={title} className="flex min-w-0 flex-col gap-3">
+        <Paper
+          key={title}
+          render={<li />}
+          // `min-w-0` lets a long line of code scroll inside its block instead of widening the card.
+          className="flex min-w-0 flex-col gap-3 p-6"
+        >
           {/* A screen reader reads the number too: Safari can drop the list when it has no markers. */}
           <span className="grid size-7 place-items-center rounded-lg bg-ink/10 text-sm font-semibold">
             {index + 1}
@@ -172,7 +155,7 @@ const StepsSection = () => (
           </Typography>
           <Typography color="muted">{text}</Typography>
           <CodeBlock code={code} language={language} />
-        </li>
+        </Paper>
       ))}
     </ol>
   </Section>
@@ -190,46 +173,48 @@ export default function HomeView() {
         <title>HARMOS UI</title>
         <meta name="description" content={DESCRIPTION} />
         <div className="flex flex-col gap-12">
-          <Intro />
+          <HomeHero installCommand={INSTALL_COMMAND} />
           <ComponentShowcase />
         </div>
-        <Section
-          title={toTitleCase("What you get")}
-          text="The parts of HARMOS UI that shape how you build a screen."
-          action={null}
-        >
-          <HomePoints />
-        </Section>
-        <Section
-          title={toTitleCase("One place for the look")}
-          text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
-          action={
-            <Button
-              variant="outlined"
-              render={<Link to="/guides/$slug" params={{ slug: "theme" }} />}
-            >
-              Set up a theme
-            </Button>
-          }
-        >
-          <div className="grid gap-6 lg:grid-cols-2">
+        {/* The hero and the showcase take the full width. A narrower box keeps the two halves of a row readable on a wide monitor. */}
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-24">
+          <Section
+            title={toTitleCase("What you get")}
+            text="The parts of HARMOS UI that shape how you build a screen."
+            action={null}
+          >
+            <HomePoints />
+          </Section>
+          <Section
+            layout="halves"
+            title={toTitleCase("One place for the look")}
+            text="A theme sets the defaults, the classes and new variants of each component by its name. CSS variables set the colours and the corners. These lines fill every button and make every corner straight, and no screen changes."
+            action={
+              <Button
+                variant="outlined"
+                render={<Link to="/guides/$slug" params={{ slug: "theme" }} />}
+              >
+                Set up a theme
+              </Button>
+            }
+          >
             <CodeBlock code={THEME_CODE} />
             <CodeBlock code={THEME_CSS} language="css" />
-          </div>
-        </Section>
-        <Section
-          title={toTitleCase("Data table")}
-          text="This second package shows many rows. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
-          action={
-            <Button variant="outlined" render={<Link to="/data-table" />}>
-              See the data table
-            </Button>
-          }
-        >
-          <DataTablePreview />
-        </Section>
-        <AgentSection />
-        <StepsSection />
+          </Section>
+          <Section
+            title={toTitleCase("Data table")}
+            text="This second package shows many rows. A person can sort, filter, edit and export the rows. On a phone, each row becomes a card."
+            action={
+              <Button variant="outlined" render={<Link to="/data-table" />}>
+                See the data table
+              </Button>
+            }
+          >
+            <DataTablePreview />
+          </Section>
+          <AgentSection />
+          <StepsSection />
+        </div>
       </main>
       <HomeFooter />
     </>
