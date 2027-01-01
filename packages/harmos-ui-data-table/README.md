@@ -72,7 +72,7 @@ export default function OrderTable({
 
 ## Let an AI agent use it
 
-The package brings a guide for AI agents, for example Claude Code: [AGENTS.md](./AGENTS.md), [EXAMPLES.md](./EXAMPLES.md) and `llms.txt`. Add this line to the `AGENTS.md` or `CLAUDE.md` file of the app:
+The package brings a guide for AI agents, for example Claude Code, Codex or Antigravity: [AGENTS.md](./AGENTS.md), [EXAMPLES.md](./EXAMPLES.md) and `llms.txt`. Add this line to the `AGENTS.md` or `CLAUDE.md` file of the app:
 
 ```md
 Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` and follow it.

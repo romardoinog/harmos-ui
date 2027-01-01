@@ -92,10 +92,13 @@ Run this command in the folder of the app. Name each agent that you use:
 npx skills add romardoinog/harmos-ui -a claude-code -a codex -a antigravity
 ```
 
-| Agent | Folder in the app |
-|---|---|
-| Claude Code | `.claude/skills/harmos-ui/` |
-| Codex, Antigravity | `.agents/skills/harmos-ui/` |
+| Agent | Name for `-a` | Folder in the app | Instructions file of the app |
+|---|---|---|---|
+| Claude Code | `claude-code` | `.claude/skills/harmos-ui/` | `CLAUDE.md` |
+| Codex | `codex` | `.agents/skills/harmos-ui/` | `AGENTS.md` |
+| Antigravity | `antigravity` | `.agents/skills/harmos-ui/` | `AGENTS.md` or `GEMINI.md` |
+
+Codex is the coding agent of OpenAI, and it comes with a ChatGPT plan. After the install of the packages, the skill tells the agent to add two lines to the instructions file, so that the next agent finds the guides inside the packages.
 
 With `-g`, the skill goes into your user folder and works in every app.
 
