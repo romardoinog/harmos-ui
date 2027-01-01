@@ -83,7 +83,7 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 /** The footer of the start page: the brand with its social links, the links to each part of the site, and the copyright. */
 export default function HomeFooter() {
   return (
-    <footer className="border-t border-line px-4 py-10 sm:px-6">
+    <footer className="px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-[100rem]">
         {/* Three sections of two columns need about 950px, so the brand stands beside them only from `xl`. */}
         <div className="flex flex-col gap-10 xl:flex-row xl:justify-between">
@@ -128,7 +128,7 @@ export default function HomeFooter() {
             />
           </div>
         </div>
-        <div className="mt-10 flex flex-col gap-2 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
           <p className="uppercase">
             {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
           </p>
