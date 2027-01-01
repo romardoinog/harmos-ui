@@ -121,6 +121,19 @@ describe("the list On This Page of a page with an API", () => {
     expect(getIndent(table, first)).not.toEqual([]);
   });
 
+  it("indents the entry of the hook of /components/use-media-query, after API Reference", async () => {
+    const links = await getTocLinks("/components/use-media-query");
+    const hrefs = links.map((link) => link.getAttribute("href"));
+    const reference = findLink(links, "#api");
+    const hook = findLink(links, "#api-useMediaQuery");
+
+    expect(reference.textContent).toBe("API Reference");
+    expect(hrefs.indexOf("#api-useMediaQuery")).toBeGreaterThan(
+      hrefs.indexOf("#api"),
+    );
+    expect(getIndent(hook, reference)).not.toEqual([]);
+  });
+
   it("names the entry of /data-table/toolbar Toolbar, without the suffix API", async () => {
     const links = await getTocLinks("/data-table/toolbar");
 

@@ -348,6 +348,15 @@ describe("getMarkdownPages", () => {
     expect(text?.split("\n")[0]).toBe("# Fab");
   });
 
+  it("writes no Built with line on the page of Calendar, which has nothing to list", () => {
+    const text = pagesByPath.get("/components/calendar.md")?.text;
+
+    expect(text).toBeDefined();
+    const lines = (text ?? "").split("\n");
+    expect(lines).toContain("### Calendar");
+    expect(lines.filter((line) => line.startsWith("Built with:"))).toEqual([]);
+  });
+
   it("writes the Built with line under the description of DatePicker", () => {
     const text = pagesByPath.get("/components/date-picker.md")?.text;
     const description = API.components.DatePicker?.description;
