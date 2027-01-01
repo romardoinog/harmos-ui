@@ -98,7 +98,7 @@ npx skills add romardoinog/harmos-ui -a claude-code -a codex -a antigravity
 | Codex | `codex` | `.agents/skills/harmos-ui/` | `AGENTS.md` |
 | Antigravity | `antigravity` | `.agents/skills/harmos-ui/` | `AGENTS.md` or `GEMINI.md` |
 
-Codex is the coding agent of OpenAI, and it comes with a ChatGPT plan. After the install of the packages, the skill tells the agent to add two lines to the instructions file, so that the next agent finds the guides inside the packages.
+Codex is the coding agent of OpenAI, and it comes with a ChatGPT plan. After the install of the packages, the skill tells the agent to add one line for each installed package to the instructions file, so that the next agent finds the guides inside the packages.
 
 With `-g`, the skill goes into your user folder and works in every app.
 

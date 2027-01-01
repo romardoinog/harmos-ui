@@ -53,7 +53,7 @@ Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-da
 | Codex       | `AGENTS.md`                |
 | Antigravity | `AGENTS.md` or `GEMINI.md` |
 
-If more than one agent works on the app, add the lines to `AGENTS.md`. Then add the line `@AGENTS.md` to `CLAUDE.md`, so that Claude Code reads `AGENTS.md` too.
+If Claude Code and another agent work on the app, add the lines to `AGENTS.md`. Then add the line `@AGENTS.md` to `CLAUDE.md`, so that Claude Code reads `AGENTS.md` too.
 
 ## The files
 
