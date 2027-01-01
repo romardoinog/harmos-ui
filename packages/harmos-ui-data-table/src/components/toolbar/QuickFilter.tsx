@@ -48,8 +48,8 @@ const DEFAULT_WIDTH = "min-w-[min(--spacing(40),100%)] flex-1 @2xl:max-w-72";
 
 /**
  * Gives a closed search at the end the gap of the first button. `MoreActions` after it undoes it. An
- * open field has no such margin. Its `Toolbar` takes its sides out by 4px instead, so the border ends
- * 4px past the edge of the padding.
+ * open field has no such margin. On a narrow table, or when the field is the last child, its
+ * `Toolbar` takes that side out by 4px instead, so the border ends 4px past the edge of the padding.
  */
 const END_MARGIN = "-me-(--edge-shift)";
 
