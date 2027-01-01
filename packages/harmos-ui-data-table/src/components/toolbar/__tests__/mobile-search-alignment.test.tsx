@@ -14,7 +14,7 @@ const COLUMNS = [{ field: "name", headerName: "Name" }];
 afterEach(cleanup);
 
 describe("expanded mobile search alignment", () => {
-  it("applies the negative end margin only from @2xl when open, keeps focus, supports clear, and shows the active dot when closed", async () => {
+  it("applies no negative end margin when open, keeps focus, supports clear, and shows the active dot when closed", async () => {
     render(
       <DataTable label="People" rows={PEOPLE} columns={COLUMNS} showToolbar />,
     );
@@ -34,7 +34,10 @@ describe("expanded mobile search alignment", () => {
     );
     expect(wrapper).not.toBeNull();
     expect(wrapper?.classList.contains("-me-(--edge-shift)")).toBe(false);
-    expect(wrapper?.classList.contains("@2xl:-me-(--edge-shift)")).toBe(true);
+    const endMargins = Array.from(wrapper?.classList ?? []).filter((name) =>
+      name.includes("-me-"),
+    );
+    expect(endMargins).toEqual([]);
 
     const input = screen.getByRole<HTMLInputElement>("searchbox", {
       name: PANELS_LABELS.search,

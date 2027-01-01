@@ -29,9 +29,11 @@ const ITEM = "w-full justify-start text-start text-ink";
 /**
  * The button is the last one of the row, so its end margin puts it at the usual distance to the
  * frame. The search before it has the same end margin, for a row that ends with the search. The start
- * margin undoes that one, so the two buttons keep the gap of the toolbar and do not overlap.
+ * margin undoes that one, so the two buttons keep the gap of the toolbar and do not overlap. An open
+ * search field has no end margin, so the start margin leaves after it.
  */
-const EDGE_MARGINS = "ms-(--edge-shift) -me-(--edge-shift)";
+const EDGE_MARGINS =
+  "ms-(--edge-shift) -me-(--edge-shift) [[data-toolbar-search=open]+&]:ms-0";
 
 /** Whether there can be a change to take back: an edit, or a step of an app that uses the history. */
 export function hasHistory({ store }: Table): boolean {

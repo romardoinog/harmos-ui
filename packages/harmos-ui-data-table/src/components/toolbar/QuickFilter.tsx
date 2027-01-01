@@ -46,14 +46,11 @@ export interface QuickFilterProps {
 /** The field is at least 40 spacing steps wide, but never wider than a narrow row, which would cut it. */
 const DEFAULT_WIDTH = "min-w-[min(--spacing(40),100%)] flex-1 @2xl:max-w-72";
 
-/** Gives a closed search at the end the gap of the first button. `MoreActions` after it undoes it. */
-const END_MARGIN = "-me-(--edge-shift)";
-
 /**
- * On a wide table the open field ends where the button did. A narrow table gives it no margin, so
- * its border has the edge padding of the toolbar at both sides.
+ * Gives a closed search at the end the gap of the first button. `MoreActions` after it undoes it. An
+ * open field has no such margin, so its border ends at the padding of the toolbar.
  */
-const OPEN_END_MARGIN = "@2xl:-me-(--edge-shift)";
+const END_MARGIN = "-me-(--edge-shift)";
 
 const CLOSED_CLASSES = "ms-auto! w-auto! min-w-0! flex-none!";
 
@@ -166,8 +163,9 @@ function CollapsibleSearch({
     <div
       ref={boxRef}
       data-toolbar-search={isOpen ? "open" : "closed"}
-      // The copy of the toolbar in a print shows no controls.
-      className={`flex items-center print:hidden ${className} ${isOpen ? `ms-auto ${OPEN_END_MARGIN}` : CLOSED_CLASSES}`}
+      // The copy of the toolbar in a print shows no controls. For a finger, the field is 44px high and
+      // the button 40px, so the box is 44px in both states and the row keeps its height.
+      className={`flex items-center print:hidden pointer-coarse:min-h-11 ${className} ${isOpen ? "ms-auto" : CLOSED_CLASSES}`}
       onKeyDown={closeOnEscape}
       onBlur={closeOnTab}
     >
