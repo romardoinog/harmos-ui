@@ -1,14 +1,45 @@
 import { useEffect, useRef } from "react";
-import { Outlet, useRouter } from "@tanstack/react-router";
+import {
+  type FileRoutesByPath,
+  Outlet,
+  useMatches,
+  useRouter,
+} from "@tanstack/react-router";
 
 import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import useNavGroups from "../../hooks/useNavGroups";
 import { showActiveEntry } from "../../utils/showActiveEntry";
+import PageFooter from "../molecules/PageFooter";
 import NavMenu from "../organisms/NavMenu";
 
-/** The frame of a documentation page: the menu at the left edge of the screen, and the page in the space beside it. */
+/**
+ * The width classes of the footer by route, so that it lines up with the page above it, beside `PageToc` too. They
+ * repeat the widths in `ComponentsIndexView`, `DataTableIndexView`, `DocArticle`, `GuideView` and `AgentGuideArticle`.
+ */
+const FOOTER_WIDTHS: Readonly<
+  Partial<Record<keyof FileRoutesByPath | "__root__", string>>
+> = {
+  "/_docs/components/": "max-w-5xl",
+  "/_docs/data-table/": "max-w-5xl",
+  // From 85rem, the page navigation takes 16rem. `max-w-5xl` is the 48rem of the article plus that padding, and
+  // `max-w-6xl` is 56rem plus that padding.
+  "/_docs/components/$slug":
+    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
+  "/_docs/guides/$slug": "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
+  "/_docs/guides/agent-guide":
+    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
+  "/_docs/data-table/agent-guide":
+    "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64",
+  "/_docs/data-table/$slug":
+    "max-w-4xl min-[85rem]:max-w-6xl min-[85rem]:pe-64",
+};
+
+/** The frame of a documentation page: the menu at the left edge of the screen, and the page with its footer in the space beside it. */
 export default function DocsLayout() {
   const navGroups = useNavGroups();
+  const routeId = useMatches({
+    select: (matches) => matches[matches.length - 1]?.routeId ?? "__root__",
+  });
   const router = useRouter();
   const sidebarRef = useRef<HTMLElement>(null);
 
@@ -27,16 +58,20 @@ export default function DocsLayout() {
     <div className="flex w-full">
       <aside
         ref={sidebarRef}
-        className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-e border-line py-3 lg:block"
+        // The app bar is 4rem and a line of 1px high, so a page as short as the screen needs no scroll.
+        className="sticky top-16 hidden h-[calc(100dvh-4rem-1px)] w-64 shrink-0 overflow-y-auto border-e border-line py-3 lg:block"
       >
         <NavMenu {...navGroups} />
       </aside>
-      <main
-        {...SKIP_TARGET}
-        className={`min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 ${SKIP_TARGET_CLASS}`}
-      >
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main
+          {...SKIP_TARGET}
+          className={`flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 ${SKIP_TARGET_CLASS}`}
+        >
+          <Outlet />
+        </main>
+        <PageFooter className={FOOTER_WIDTHS[routeId] ?? "max-w-3xl"} />
+      </div>
     </div>
   );
 }
