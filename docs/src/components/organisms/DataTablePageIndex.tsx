@@ -25,7 +25,7 @@ export default function DataTablePageIndex() {
         <PageLinks
           docs={groups[0]?.docs ?? []}
           renderLink={renderLink}
-          isWide
+          layout="wide"
         />
       ) : (
         <PageIndex groups={groups} renderLink={renderLink} />
