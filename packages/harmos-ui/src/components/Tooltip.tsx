@@ -49,7 +49,9 @@ function hasName(node: ReactNode): boolean {
 function repeatsName(title: ReactNode, child: ReactNode): boolean {
   if (typeof title !== "string" || !isValidElement<NamingProps>(child))
     return false;
-  const label = child.props["aria-label"];
+  const { "aria-label": label, "aria-labelledby": labelledBy } = child.props;
+  // A browser takes the name from `aria-labelledby` first, so the label is then not the name.
+  if (labelledBy != null) return false;
   return typeof label === "string" && label.trim() === title.trim();
 }
 
@@ -62,7 +64,8 @@ export interface TooltipProps {
    * of its own, for example a plain button with only an icon, a string `title` names it. Give
    * an `aria-label` to a component of the app that shows its own text. The tooltip cannot see
    * that text, so a string `title` would replace it as the name. If the `aria-label` of the
-   * child equals a string `title`, the tooltip adds no description.
+   * child equals a string `title`, and the child has no `aria-labelledby`, the tooltip adds no
+   * description.
    */
   children: ReactElement;
   placement?: Placement;
