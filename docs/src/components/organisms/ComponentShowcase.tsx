@@ -1,4 +1,4 @@
-import { type PointerEvent, useState } from "react";
+import { useState } from "react";
 import {
   Avatar,
   Card,
@@ -92,47 +92,6 @@ function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   );
 }
 
-/** The two outer columns of the bento. */
-const EDGE = "[data-edge]";
-/** The radius of the spotlight in pixels. `--showcase-spot` in `styles.css` is the same length. */
-const SPOT_RADIUS = 140;
-
-/**
- * Lights each outer column that a mouse pointer is near, and puts the spotlight of that column under the pointer.
- * `styles.css` draws the spotlight and its trail in the mask of the column from the two properties, so React renders nothing for a move.
- * A column more than one radius away from the pointer gets no write, so the browser repaints no mask for it.
- */
-const moveSpot = (event: PointerEvent<HTMLDivElement>) => {
-  if (event.pointerType !== "mouse") return;
-  const { clientX, clientY, currentTarget } = event;
-  for (const column of currentTarget.querySelectorAll<HTMLElement>(EDGE)) {
-    const box = column.getBoundingClientRect();
-    const isNear =
-      clientX > box.left - SPOT_RADIUS && clientX < box.right + SPOT_RADIUS;
-    // A hidden column has no width.
-    if (!isNear || box.width === 0) {
-      column.removeAttribute("data-lit");
-      continue;
-    }
-    const isStart = !column.hasAttribute("data-lit");
-    // `start` turns the transition of the trail off. The trail would else fly in from the point where the pointer left.
-    if (isStart) column.setAttribute("data-lit", "start");
-    column.style.setProperty("--showcase-x", `${clientX - box.left}px`);
-    column.style.setProperty("--showcase-y", `${clientY - box.top}px`);
-    if (!isStart) continue;
-    // The read makes the browser apply the new point now, while the transition is off.
-    getComputedStyle(column).getPropertyValue("--showcase-x1");
-    column.setAttribute("data-lit", "on");
-  }
-};
-
-/** Closes both spotlights when the pointer leaves the window. */
-const endSpot = (event: PointerEvent<HTMLDivElement>) => {
-  for (const column of event.currentTarget.querySelectorAll(EDGE)) {
-    column.removeAttribute("data-lit");
-  }
-};
-
 /** Running components on the home page, in a centred bento with faded edges: two columns from `sm`, and four columns with different widths from `md`. */
 export default function ComponentShowcase() {
   const [members, setMembers] = useState(TEAM);
@@ -149,12 +108,8 @@ export default function ComponentShowcase() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
-      {/* The window cuts the row. Its mask fades the top and the bottom, and 1.5rem at each side, so a cleared tile has no hard edge there. `styles.css` fades each outer column toward its side of the window, so no edge of a card forms a box, and a mouse pointer clears that fade around it. The two outer columns hold static tiles only. The two middle columns hold every control and stay whole. */}
-      <div
-        className="showcase-window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-1.5rem)] md:mask-r-from-[calc(100%-1.5rem)]"
-        onPointerMove={moveSpot}
-        onPointerLeave={endSpot}
-      >
+      {/* The window cuts the row, and its mask fades the top and the bottom. `styles.css` fades each outer column toward its side of the window, so no edge of a card forms a box. The two outer columns hold static tiles only. The two middle columns hold every control and stay whole. */}
+      <div className="showcase-window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)]">
         {/* The row is centred and wider than the window, so it loses the same width on both sides. */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-center">
           {/* Below `md`, the window is too narrow for an outer column beside the two middle ones. An outer column is shorter than a middle one, so `md:self-center` puts it in the middle of the height. */}
