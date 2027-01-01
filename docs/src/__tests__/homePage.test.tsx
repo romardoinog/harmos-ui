@@ -34,6 +34,27 @@ const SETUP_STEP_TITLES = [
   "Import the Styles",
 ];
 
+const SHOWCASE = 'section[aria-label="Components in use"]';
+
+/** The example of a chat under "Ready for AI Agents". */
+const CHAT = 'figure[aria-label="Example of a chat with an agent"]';
+
+const CHAT_REQUEST = "Add a settings page with a switch for dark mode.";
+
+const GUIDE_PATH = "node_modules/@romardoinog/harmos-ui/AGENTS.md";
+
+/** The titles of the showcase tiles that have a title and no control. */
+const STATIC_TILE_TITLES = [
+  "Storage",
+  "Online now",
+  "Activity",
+  "Reviews",
+  "Upload",
+];
+
+/** What a person can reach with the keyboard or press. */
+const CONTROLS = "button, a[href], input, select, textarea";
+
 /** Renders the home page and returns its `<main>` with every element inside, in document order. */
 const renderHome = async () => {
   const html = await renderPage("/");
@@ -66,6 +87,46 @@ const renderSection = async (title: string) => {
     throw new Error(`The home page has no section ${title}.`);
   }
   return section;
+};
+
+/** Renders the home page and returns the example of a chat under "Ready for AI Agents". */
+const renderChat = async () => {
+  const section = await renderSection("Ready for AI Agents");
+  const chat = section.querySelector(CHAT);
+  if (chat == null) {
+    throw new Error("Ready for AI Agents has no example of a chat.");
+  }
+  return chat;
+};
+
+/** Renders the home page and returns the showcase with its cards: the elements of its columns. */
+const renderShowcase = async () => {
+  const { main } = await renderHome();
+  const showcase = main.querySelector(SHOWCASE);
+  if (showcase == null) {
+    throw new Error("The home page has no showcase.");
+  }
+  // The levels of the showcase are the mask, the row, the columns and then the cards.
+  const cards = Array.from(showcase.children)
+    .flatMap((mask) => Array.from(mask.children))
+    .flatMap((row) => Array.from(row.children))
+    .flatMap((column) => Array.from(column.children));
+  return { showcase, cards };
+};
+
+/** Renders the home page and returns the one card of the showcase that has this title. */
+const renderTile = async (title: string) => {
+  const { cards } = await renderShowcase();
+  const found = cards.filter((card) =>
+    Array.from(card.querySelectorAll("h2")).some(
+      (heading) => heading.textContent.trim() === title,
+    ),
+  );
+  const [tile] = found;
+  if (found.length !== 1 || tile == null) {
+    throw new Error(`The showcase has ${found.length} cards titled ${title}.`);
+  }
+  return tile;
 };
 
 describe("the home page", () => {
@@ -197,33 +258,92 @@ describe("the home page", () => {
     );
   });
 
-  it("shows no list, step title or code under Ready for AI Agents", async () => {
-    const section = await renderSection("Ready for AI Agents");
+  it("shows an example of a chat in a window titled Claude Code under Ready for AI Agents", async () => {
+    const chat = await renderChat();
 
-    const found = Array.from(
-      section.querySelectorAll("ol, li, h3, pre, code"),
-      (element) => element.tagName,
+    const titles = Array.from(chat.querySelectorAll("*")).filter(
+      (element) =>
+        element.children.length === 0 &&
+        element.textContent.trim() === "Claude Code",
     );
 
-    expect(found).toEqual([]);
+    expect(titles).toHaveLength(1);
   });
 
-  it("shows one numbered list outside the showcase, under Start in Three Steps", async () => {
+  it.each([
+    { part: "the request of the person", text: CHAT_REQUEST },
+    { part: "the path of the guide", text: GUIDE_PATH },
+  ])("shows $part in the example of a chat", async ({ text }) => {
+    const chat = await renderChat();
+
+    expect(chat.textContent).toContain(text);
+  });
+
+  it("holds no focusable element in the example of a chat", async () => {
+    const chat = await renderChat();
+
+    expect(chat.querySelectorAll(`${CONTROLS}, [tabindex]`)).toHaveLength(0);
+  });
+
+  it("shows no code block and no skill command under Ready for AI Agents", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    expect(section.querySelectorAll("pre")).toHaveLength(0);
+    expect(section.textContent).not.toContain("npx skills add");
+  });
+
+  it("holds the three step titles in one numbered list, under Start in Three Steps", async () => {
     const { main } = await renderHome();
 
-    // The cards of the showcase are examples, so their lists are not steps of the page.
-    const titles = Array.from(main.querySelectorAll("ol"))
-      .filter(
-        (list) =>
-          list.closest('section[aria-label="Components in use"]') == null,
-      )
-      .map(
-        (list) =>
-          list.closest("section")?.querySelector("h2")?.textContent.trim() ??
-          null,
-      );
+    // A list with an `h3` is a list of steps. The lists of the examples have none.
+    const stepLists = Array.from(main.querySelectorAll("ol"), (list) => ({
+      section:
+        list.closest("section")?.querySelector("h2")?.textContent.trim() ??
+        null,
+      titles: Array.from(list.querySelectorAll("h3"), (title) =>
+        title.textContent.trim(),
+      ),
+    })).filter(({ titles }) => titles.length > 0);
 
-    expect(titles).toEqual(["Start in Three Steps"]);
+    expect(stepLists).toEqual([
+      { section: "Start in Three Steps", titles: SETUP_STEP_TITLES },
+    ]);
+  });
+
+  it("shows no step title under Ready for AI Agents", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    expect(section.querySelectorAll("h3")).toHaveLength(0);
+  });
+
+  it("names each code block of One Place for the Look with its file, above the block", async () => {
+    const section = await renderSection("One Place for the Look");
+    const fileNames = ["theme.ts", "styles.css"];
+
+    const parts = Array.from(section.querySelectorAll("*")).flatMap(
+      (element) => {
+        if (element.matches('figure[aria-label="Code"]')) return ["code block"];
+        const text = element.textContent.trim();
+        const isFileName =
+          element.children.length === 0 && fileNames.includes(text);
+        return isFileName ? [text] : [];
+      },
+    );
+
+    expect(parts).toEqual([
+      "theme.ts",
+      "code block",
+      "styles.css",
+      "code block",
+    ]);
+  });
+
+  it("has a copy button for each code block of One Place for the Look", async () => {
+    const section = await renderSection("One Place for the Look");
+
+    expect(
+      section.querySelectorAll('button[aria-label="Copy the code"]'),
+    ).toHaveLength(2);
   });
 
   it("keeps the link Set up an agent under Ready for AI Agents", async () => {
@@ -255,5 +375,41 @@ describe("the home page", () => {
     const block = section.querySelectorAll("ol > li")[1]?.querySelector("pre");
 
     expect(block?.textContent.trim()).toBe(INSTALL_COMMAND);
+  });
+});
+
+describe("the static tiles of the showcase", () => {
+  it.each(STATIC_TILE_TITLES)(
+    "shows the %s tile with no focusable element",
+    async (title) => {
+      const tile = await renderTile(title);
+      const focusable = `${CONTROLS}, [tabindex="0"]`;
+
+      expect(tile.matches(focusable)).toBe(false);
+      expect(tile.querySelectorAll(focusable)).toHaveLength(0);
+    },
+  );
+
+  it("shows one loading tile that a screen reader skips, with no focusable element", async () => {
+    const { cards } = await renderShowcase();
+    const focusable = `${CONTROLS}, [tabindex="0"]`;
+
+    const hidden = cards.filter(
+      (card) => card.getAttribute("aria-hidden") === "true",
+    );
+
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]?.matches(focusable)).toBe(false);
+    expect(hidden[0]?.querySelectorAll(focusable)).toHaveLength(0);
+  });
+
+  it("names the progress of the upload", async () => {
+    const { showcase } = await renderShowcase();
+
+    expect(
+      showcase.querySelectorAll(
+        '[role="progressbar"][aria-label="Upload progress"]',
+      ),
+    ).toHaveLength(1);
   });
 });
