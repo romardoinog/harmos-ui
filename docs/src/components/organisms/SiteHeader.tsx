@@ -13,6 +13,7 @@ import {
 import { Link, useMatches } from "@tanstack/react-router";
 
 import { HEADER_ICON_BUTTON } from "../../constants/headerButton";
+import { REPOSITORY } from "../../constants/site";
 import useColorMode from "../../hooks/useColorMode";
 import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import useNavGroups from "../../hooks/useNavGroups";
@@ -147,12 +148,6 @@ function HeaderLinks() {
     </nav>
   );
 }
-
-/** The repository on GitHub that holds both packages and this site. */
-const REPOSITORY = {
-  name: "harmos-ui",
-  href: "https://github.com/romardoinog/harmos-ui",
-} as const;
 
 /** The link to the repository on GitHub, as an icon in the app bar. */
 const GitHubLink = () => {
