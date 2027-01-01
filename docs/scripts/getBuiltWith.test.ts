@@ -47,3 +47,83 @@ describe("the components that a built file is built with", () => {
     expect(getBuiltWith(code, NAMES, SELF)).toEqual(expected);
   });
 });
+
+/** One built file with two components, of which only `Card` uses the import. */
+const TWO_COMPONENTS = [
+  'import Paper from "./Paper.js";',
+  "function Card() { return jsx(Paper, {}); }",
+  'function CardContent() { return jsx("div", {}); }',
+].join("\n");
+
+/** One built file that imports under another name, which only `DatePicker` uses. */
+const ALIAS = [
+  'import { Calendar as C } from "./Calendar.js";',
+  "function DatePicker() { return jsx(C, {}); }",
+  "function Other() { return null; }",
+].join("\n");
+
+describe("the components that one declaration of a built file is built with", () => {
+  it.each([
+    {
+      rule: "an import that the component uses",
+      code: TWO_COMPONENTS,
+      names: ["Paper", "Card", "CardContent"],
+      self: "Card",
+      expected: ["Paper"],
+    },
+    {
+      rule: "no import that only another component of the file uses",
+      code: TWO_COMPONENTS,
+      names: ["Paper", "Card", "CardContent"],
+      self: "CardContent",
+      expected: [],
+    },
+    {
+      rule: "an import that a local helper of the component uses",
+      code: [
+        'import Fab from "./Fab.js";',
+        "var Action = () => jsx(Fab, {});",
+        "function SpeedDial() { return jsx(Action, {}); }",
+      ].join("\n"),
+      names: ["Fab"],
+      self: "SpeedDial",
+      expected: ["Fab"],
+    },
+    {
+      rule: "the import of a component that is declared with var",
+      code: [
+        'import Menu from "./Menu.js";',
+        "var MenubarMenu = (props) => jsx(Menu, props);",
+      ].join("\n"),
+      names: ["Menu"],
+      self: "MenubarMenu",
+      expected: ["Menu"],
+    },
+    {
+      rule: "an import that the component uses under another name",
+      code: ALIAS,
+      names: ["Calendar"],
+      self: "DatePicker",
+      expected: ["Calendar"],
+    },
+    {
+      rule: "no aliased import that the component does not use",
+      code: ALIAS,
+      names: ["Calendar"],
+      self: "Other",
+      expected: [],
+    },
+    {
+      rule: "the import of a component that calls itself",
+      code: [
+        'import Fab from "./Fab.js";',
+        "function Tree() { return jsx(Tree, { children: jsx(Fab, {}) }); }",
+      ].join("\n"),
+      names: ["Fab"],
+      self: "Tree",
+      expected: ["Fab"],
+    },
+  ])("reads $rule, for $self", ({ code, names, self, expected }) => {
+    expect(getBuiltWith(code, new Set(names), self)).toEqual(expected);
+  });
+});

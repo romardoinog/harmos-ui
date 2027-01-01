@@ -75,6 +75,36 @@ describe("the link control of each section", () => {
     expect(countControls(article, "api")).toBe(1);
   });
 
+  it("is once on the heading of each API table of /data-table/sorting", async () => {
+    const article = await renderArticle("/data-table/sorting");
+    // The title of an example is an `h2`. The sections of the API have an `h3`.
+    const ids = Array.from(article.querySelectorAll("section[id]"))
+      .filter((section) => section.querySelector("h3") != null)
+      .map((section) => section.id);
+
+    expect(ids).toContain("api-props");
+    expectOneControlEach(article, ids);
+  });
+
+  it("is once on the heading of the hook of /components/use-media-query", async () => {
+    const article = await renderArticle("/components/use-media-query");
+    const section = article.querySelector('[id="api-useMediaQuery"]');
+    const heading = section?.querySelector("h3");
+
+    expect(heading).not.toBeNull();
+    expect(heading?.querySelector("a")).toBeNull();
+    expect(countControls(article, "api-useMediaQuery")).toBe(1);
+  });
+
+  it("has the name of the prop on the row of variant on /components/button", async () => {
+    const article = await renderArticle("/components/button");
+    const control = article.querySelector('a[href="#api-Button-variant"]');
+
+    expect(control?.getAttribute("aria-label")).toBe(
+      "Copy the link to variant",
+    );
+  });
+
   it("stands outside the heading of the Button API section, which keeps its name", async () => {
     const article = await renderArticle("/components/button");
     const section = article.querySelector('[id="api-Button"]');

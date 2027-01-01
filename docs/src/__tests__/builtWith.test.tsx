@@ -67,6 +67,19 @@ describe("the Built with line of an API section", () => {
     expect(link?.textContent).toBe(name);
   });
 
+  it("on /components/card is in the Card section and not in the CardContent section", async () => {
+    const body = parseBody(await renderPage("/components/card"));
+    const card = body.querySelector('[id="api-Card"]');
+    const content = body.querySelector('[id="api-CardContent"]');
+
+    expect(card).not.toBeNull();
+    expect(card?.textContent).toContain(LABEL);
+    const link = card?.querySelector('a[href="/components/paper#api-Paper"]');
+    expect(link?.textContent).toBe("Paper");
+    expect(content).not.toBeNull();
+    expect(content?.textContent).not.toContain(LABEL);
+  });
+
   it("is shown only for a component that has something to list", async () => {
     const listed = await renderSection([
       { name: "Calendar", href: "/components/calendar#api-Calendar" },

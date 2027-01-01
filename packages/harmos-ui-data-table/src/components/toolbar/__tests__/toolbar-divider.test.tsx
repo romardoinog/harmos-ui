@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { DataTable } from "../../../index";
 import { PANELS_LABELS } from "../../../labels/panels";
+import { ROWS_LABELS } from "../../../labels/rows";
 import { type DataTableColumn } from "../../../types/column";
 import { type DataTableProps } from "../../../types/props";
 
@@ -110,6 +111,47 @@ describe("toolbar group divider", () => {
       }
     },
   );
+
+  it("draws no line if the table has actions and every built-in group is empty", () => {
+    renderTable(WIDE, {
+      layout: "table",
+      ...ACTIONS,
+      columns: [
+        {
+          field: "name",
+          headerName: "Name",
+          sortable: false,
+          disableExport: true,
+        },
+      ],
+      disableColumnSelector: true,
+      disableColumnFilter: true,
+      disablePivoting: true,
+      disableComputedColumns: true,
+      disableDensitySelector: true,
+    });
+
+    expect(screen.getByRole("button", { name: "Add person" })).toBeDefined();
+    const wrapper = screen
+      .getByRole("toolbar")
+      .querySelector<HTMLElement>("[data-toolbar-group]");
+    if (wrapper === null) throw new Error("no [data-toolbar-group]");
+    const groups = Array.from(wrapper.children);
+    expect(groups).toHaveLength(2);
+
+    for (const group of groups) {
+      expect(group.childElementCount).toBe(0);
+      // The selector of the line rule: a group after a group that shows something.
+      expect(group.matches(":not(:empty) ~ *")).toBe(false);
+      // Every colour of the line depends on that selector.
+      expect(
+        Array.from(group.classList).filter(
+          (name) =>
+            name.includes("bg-line") && !name.startsWith(AFTER_SHOWN_GROUP),
+        ),
+      ).toEqual([]);
+    }
+  });
 });
 
 describe("toolbar search end margin", () => {
@@ -143,6 +185,32 @@ describe("toolbar search end margin", () => {
 
       expect(root.getAttribute("data-toolbar-search")).toBe("closed");
       expect(getSearchButtonBox().classList.contains(EDGE_MARGIN)).toBe(true);
+    },
+  );
+
+  it.each<[string, number]>([
+    ["wide cards", WIDE],
+    ["narrow cards", NARROW],
+  ])(
+    "takes the start margin from the More button after an open field in %s",
+    async (_table, width) => {
+      renderTable(width, { layout: "cards" });
+      const user = userEvent.setup();
+
+      await user.click(
+        screen.getByRole("button", { name: PANELS_LABELS.search }),
+      );
+
+      const root = getSearchRoot();
+      expect(root.getAttribute("data-toolbar-search")).toBe("open");
+      const more = screen.getByRole("button", {
+        name: ROWS_LABELS.moreActions,
+      });
+      // The class selects the button only if it is the element directly after the search.
+      expect(more.previousElementSibling).toBe(root);
+      expect(
+        more.classList.contains("[[data-toolbar-search=open]+&]:ms-0"),
+      ).toBe(true);
     },
   );
 });

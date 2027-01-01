@@ -46,6 +46,7 @@ const renderColumns = async () => {
       hrefs: Array.from(nav.querySelectorAll("a"), (link) =>
         link.getAttribute("href"),
       ),
+      firstText: nav.querySelector("a")?.textContent.trim() ?? null,
     };
   });
 };
@@ -101,6 +102,22 @@ describe("the footer of the home page", () => {
       { name: "Data Table", tag: "H2" },
     ]);
   });
+
+  it.each([
+    { name: "Components", href: "/components" },
+    { name: "Data Table", href: "/data-table" },
+  ])(
+    "starts the $name column with a link Overview to $href",
+    async ({ name, href }) => {
+      const columns = await renderColumns();
+      const column = columns.find((entry) => entry.name === name);
+
+      expect({
+        text: column?.firstText,
+        href: column?.hrefs[0],
+      }).toEqual({ text: "Overview", href });
+    },
+  );
 
   it("links every guide page in the Guides column", async () => {
     const guides = NAV_CATEGORIES.find(({ key }) => key === "guides");
