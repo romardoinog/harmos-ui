@@ -46,6 +46,7 @@ beforeAll(async () => {
   await Promise.all([
     loadExample("button", "Variants"),
     loadExample("checkbox", "SelectAll"),
+    loadExample("snackbar", "Message"),
   ]);
 });
 
@@ -178,6 +179,36 @@ describe("a component card", () => {
     await reportInView(true);
 
     expectSummaryOnly();
+  });
+
+  // The example calls `useSnackbar`, which throws without a `SnackbarProvider` around it.
+  it("shows the summary and no load error if the example throws while it renders", async () => {
+    await renderInRouter(
+      <ComponentCard
+        card={{
+          slug: "snackbar",
+          title: "Snackbar",
+          group: "Feedback",
+          summary: "A snackbar is a short message.",
+          example: "Message",
+        }}
+      />,
+    );
+
+    expect(queryGreyBox()).not.toBeNull();
+
+    await reportInView(true);
+
+    await waitFor(() => {
+      expect(getTile().textContent).toContain("A snackbar is a short message.");
+    });
+    expect(queryGreyBox()).toBeNull();
+    expect(
+      within(getTile()).queryAllByRole("button", { hidden: true }),
+    ).toHaveLength(0);
+    expect(document.body.textContent).not.toContain("did not load");
+    expect(screen.queryByRole("alert", { hidden: true })).toBeNull();
+    expect(screen.getByRole("link", { name: "Snackbar" })).toBeDefined();
   });
 
   it("shows the summary and no load error if the import of the example fails", async () => {

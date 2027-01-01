@@ -116,6 +116,12 @@ describe("the card of a component page", () => {
     });
   });
 
+  it("refuses an empty card example name and does not take the first example", () => {
+    const doc = { ...SAMPLE, cardExample: "" };
+
+    expect(() => toComponentCard(doc)).toThrow("sample");
+  });
+
   it("refuses a named example that the page does not have, and names both", () => {
     const doc = { ...SAMPLE, cardExample: "C" };
 
