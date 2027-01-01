@@ -68,6 +68,15 @@
   }
 }
 
+/* The width of the side fades of the home showcase (`ComponentShowcase`). A registered length
+   changes gradually in a transition, and a plain custom property jumps. The start value is in
+   pixels, because a registered property takes no `rem` there. */
+@property --showcase-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 48px;
+}
+
 /* `useColorMode` sets `data-switching` while it changes the colour mode. With every transition off,
    an input or a button takes its new colours in the same frame as the page. The rule stands in no
    layer, so it wins over the `transition-*` utilities. */

@@ -31,6 +31,21 @@ interface Member {
 
 const SEAT_COUNT = 5;
 const COLUMN = "flex min-w-0 flex-col gap-5 sm:shrink-0";
+/**
+ * The window of the bento. The mask fades the top and the bottom from `sm`, and both sides from `md`.
+ * While a mouse pointer is on an outer column, both side fades get narrower.
+ * `styles.css` registers the fade width as a length, so the change is gradual.
+ */
+const WINDOW =
+  "group/window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-var(--showcase-fade))] md:mask-r-from-[calc(100%-var(--showcase-fade))] md:transition-[--showcase-fade] md:duration-300 motion-reduce:transition-none md:pointer-fine:has-[[data-edge]:hover]:[--showcase-fade:1rem]";
+/**
+ * The row of the four columns. It is centred and wider than the window, so it loses the same width on both sides.
+ * While a mouse pointer is on an outer column, the row moves away from that side and shows a part of the column.
+ * The move is at most 4rem, and less in a narrow window: half the window minus 20.5rem keeps the middle column of the other side out of its fade.
+ * The site is left to right, so the start column is at the left.
+ */
+const ROW =
+  "flex flex-col gap-5 [--shift:clamp(0px,50cqw-20.5rem,4rem)] sm:flex-row sm:items-start sm:justify-center md:transition-transform md:duration-300 md:ease-out motion-reduce:transition-none md:pointer-fine:group-has-[[data-edge=start]:hover]/window:translate-x-(--shift) md:pointer-fine:group-has-[[data-edge=end]:hover]/window:-translate-x-(--shift)";
 /** The height of one member row with the gap above it, in rem. */
 const MEMBER_ROW_HEIGHT = 3.5;
 
@@ -108,12 +123,14 @@ export default function ComponentShowcase() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
-      {/* The mask fades the edges of the grid, so no edge of a card forms a box: the top and the bottom from `sm`, and both sides from `md`. The two outer columns hold static tiles only, because the window cuts them. The two middle columns hold every control and stay whole. */}
-      <div className="sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-3rem)] md:mask-r-from-[calc(100%-3rem)]">
-        {/* A centred row that is wider than the window loses the same width on both sides. */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-center">
+      {/* The mask fades the edges of the grid, so no edge of a card forms a box. The two outer columns hold static tiles only, because the window cuts them. The two middle columns hold every control and stay whole. */}
+      <div className={WINDOW}>
+        <div className={ROW}>
           {/* Below `md`, the window is too narrow for an outer column beside the two middle ones. An outer column is shorter than a middle one, so `md:self-center` puts it in the middle of the height. */}
-          <div className={`${COLUMN} max-md:hidden md:w-56 md:self-center`}>
+          <div
+            data-edge="start"
+            className={`${COLUMN} max-md:hidden md:w-56 md:self-center`}
+          >
             <ShowcaseStorageTile />
             <ShowcasePeopleTile />
             <ShowcaseActivityTile />
@@ -131,7 +148,10 @@ export default function ComponentShowcase() {
             <TeamCard members={members} />
             <ShowcaseNotificationsTile />
           </div>
-          <div className={`${COLUMN} max-md:hidden md:w-60 md:self-center`}>
+          <div
+            data-edge="end"
+            className={`${COLUMN} max-md:hidden md:w-60 md:self-center`}
+          >
             <ShowcaseRatingTile />
             <ShowcaseUploadTile />
             <ShowcaseLoadingTile />
