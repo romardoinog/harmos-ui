@@ -2,7 +2,7 @@ An agent learns HARMOS UI in two steps. The skill gives it the look, the list of
 
 ## Install the skill
 
-The skill works in Claude Code, Codex and Antigravity. Codex is the coding agent of OpenAI, and it comes with a ChatGPT plan.
+The skill works in Claude Code, Codex and Antigravity. Codex is the coding agent of OpenAI. It comes with every ChatGPT plan, also Free and Go. Codex Cloud needs a higher plan.
 
 Run this command in the folder of the app. Name each agent that you use with `-a`:
 
@@ -20,7 +20,13 @@ Without `-a`, the command looks for the agents on your computer. If it finds mor
 
 The skill is in a public repository, so the command needs no sign-in. The install of the packages needs a GitHub token with the scope `read:packages`, as [Installation](/guides/installation) describes.
 
-To install the skill for every app on your computer, add `-g` to the command.
+To install the skill for every app on your computer, add `-g` to the command. The skill then goes into the user folder that each agent reads:
+
+| Agent       | Folder of the skill with `-g`        |
+| ----------- | ------------------------------------ |
+| Claude Code | `~/.claude/skills/harmos-ui/`        |
+| Codex       | `~/.agents/skills/harmos-ui/`        |
+| Antigravity | `~/.gemini/config/skills/harmos-ui/` |
 
 In Claude Code, you can install the skill as a plugin instead:
 
