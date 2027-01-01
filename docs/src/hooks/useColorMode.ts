@@ -42,6 +42,19 @@ function getIsDark(): boolean {
   return window.matchMedia(SYSTEM_DARK).matches;
 }
 
+/**
+ * Sets the mode on the page with every transition off. A part with `transition-colors`,
+ * such as an input or a button, would else fade to its new colour after the rest of the page.
+ */
+const applyMode = (mode: Mode) => {
+  const root = document.documentElement;
+  root.dataset.switching = "";
+  root.dataset.theme = mode;
+  // The read makes the browser apply the new colours now, while the transitions are off.
+  getComputedStyle(root).getPropertyValue("color");
+  requestAnimationFrame(() => root.removeAttribute("data-switching"));
+};
+
 /** The build renders each page without a browser, so the HTML file holds the light mode. */
 function getIsDarkInBuild(): boolean {
   return false;
@@ -57,7 +70,7 @@ export default function useColorMode() {
   const isDark = useSyncExternalStore(subscribe, getIsDark, getIsDarkInBuild);
   const toggle = () => {
     const mode = isDark ? "light" : "dark";
-    document.documentElement.dataset.theme = mode;
+    applyMode(mode);
     chosenMode = mode;
     for (const listener of listeners) listener();
     try {

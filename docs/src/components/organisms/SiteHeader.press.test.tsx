@@ -48,6 +48,7 @@ beforeEach(() => {
   vi.resetModules();
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-switching");
 });
 
 afterEach(() => {
@@ -55,6 +56,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-switching");
 });
 
 const renderHeader = async (path = "/") => {
@@ -71,7 +73,40 @@ const pressModeButton = (name: ModeButtonName) => {
 
 const getTheme = () => document.documentElement.getAttribute("data-theme");
 
+const isSwitching = () =>
+  document.documentElement.hasAttribute("data-switching");
+
+/** Waits for the next animation frame. A callback that was requested before runs first. */
+const waitForFrame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
 describe("the colour mode switch", () => {
+  it("marks the page as switching right after a press, with the new mode", async () => {
+    stubSystemMode(false);
+    await renderHeader();
+
+    expect(isSwitching()).toBe(false);
+
+    pressModeButton("Use dark mode");
+
+    expect(isSwitching()).toBe(true);
+    expect(getTheme()).toBe("dark");
+  });
+
+  it("removes the switching mark in the next frame and keeps the new mode", async () => {
+    stubSystemMode(false);
+    await renderHeader();
+    pressModeButton("Use dark mode");
+    expect(isSwitching()).toBe(true);
+
+    await waitForFrame();
+
+    expect(isSwitching()).toBe(false);
+    expect(getTheme()).toBe("dark");
+  });
+
   it("switches to dark mode and back, and saves each choice", async () => {
     stubSystemMode(false);
     await renderHeader();
