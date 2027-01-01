@@ -18,9 +18,14 @@ import ComponentCard from "./ComponentCard";
 class IntersectionObserverStub {
   static readonly active = new Set<IntersectionObserverStub>();
   private readonly callback: IntersectionObserverCallback;
+  readonly rootMargin: string | null;
 
-  constructor(callback: IntersectionObserverCallback) {
+  constructor(
+    callback: IntersectionObserverCallback,
+    options?: IntersectionObserverInit,
+  ) {
     this.callback = callback;
+    this.rootMargin = options?.rootMargin ?? null;
   }
 
   observe() {
@@ -81,6 +86,25 @@ const getTile = (): HTMLElement => {
 const queryGreyBox = () => getTile().querySelector(".animate-pulse");
 
 describe("a component card", () => {
+  // No test reports this example in view, so the card has not seen it before and creates an observer.
+  it("watches for the card from 400 pixels before the screen", async () => {
+    await renderInRouter(
+      <ComponentCard
+        card={{
+          slug: "button",
+          title: "Button",
+          group: "Inputs",
+          summary: "A button starts an action.",
+          example: "Sizes",
+        }}
+      />,
+    );
+
+    expect(
+      [...IntersectionObserverStub.active].map(({ rootMargin }) => rootMargin),
+    ).toEqual(["400px 0px"]);
+  });
+
   // No other test of this file opens this example, so the card has not seen it before.
   it("holds a grey box until the observer reports the card in view, and then the example", async () => {
     await renderInRouter(

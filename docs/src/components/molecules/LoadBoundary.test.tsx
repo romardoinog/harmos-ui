@@ -1,5 +1,7 @@
+// @vitest-environment happy-dom
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import LoadBoundary from "./LoadBoundary";
 
@@ -15,7 +17,25 @@ function renderFailed(title: string = TITLE): string {
   return renderToString(boundary.render());
 }
 
+const FailingChild = (): never => {
+  throw new Error("The child failed");
+};
+
+afterEach(cleanup);
+
 describe("LoadBoundary", () => {
+  it("shows nothing if a child throws and the fallback is null", () => {
+    const { container } = render(
+      <LoadBoundary fallback={null}>
+        <FailingChild />
+      </LoadBoundary>,
+    );
+
+    expect(screen.queryByRole("alert", { hidden: true })).toBeNull();
+    expect(screen.queryByRole("button", { hidden: true })).toBeNull();
+    expect(container.textContent).toBe("");
+  });
+
   it("an error leads to the state that shows the message", () => {
     expect(LoadBoundary.getDerivedStateFromError()).toEqual({ hasError: true });
   });
