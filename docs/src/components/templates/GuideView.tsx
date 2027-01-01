@@ -39,7 +39,7 @@ export default function GuideView() {
             variant="outlined"
             endIcon={<ArrowRight />}
             render={<Link {...getPageLink("guide", next.slug)} />}
-            className="mt-8 self-start"
+            className="mt-8 self-end"
           >
             {toTitleCase(next.title)}
           </Button>
