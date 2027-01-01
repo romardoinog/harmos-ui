@@ -78,128 +78,16 @@
     --showcase-cut: calc(33.875rem - 50cqw);
     --showcase-fade: clamp(1.5rem, 50cqw - 19.875rem, 7rem);
     --showcase-side: right;
-    --showcase-sand: linear-gradient(
+    mask-image: linear-gradient(
       to var(--showcase-side),
       transparent var(--showcase-cut),
       #000 calc(var(--showcase-cut) + var(--showcase-fade))
     );
-    mask-image: var(--showcase-sand);
   }
 
   .showcase-window [data-edge="end"] {
     --showcase-side: left;
   }
-}
-
-/* A mouse pointer clears the fade around it, and the cleared path closes behind it.
-   `ComponentShowcase` sets `--showcase-x` and `--showcase-y` on the column near the pointer, and
-   `data-lit` while the pointer is near. The mask adds one circle at that point and three smaller
-   circles, the trail. Each circle of the trail takes the same point with a longer transition, so
-   the browser moves the trail and no script runs per frame. The mask is on the column and not on
-   the window, so a move repaints one column, and no move repaints a middle column. */
-@media (min-width: 48rem) and (pointer: fine) {
-  .showcase-window [data-edge] {
-    --showcase-x: 0px;
-    --showcase-y: 0px;
-    --showcase-x1: var(--showcase-x);
-    --showcase-y1: var(--showcase-y);
-    --showcase-x2: var(--showcase-x);
-    --showcase-y2: var(--showcase-y);
-    --showcase-x3: var(--showcase-x);
-    --showcase-y3: var(--showcase-y);
-    mask-image:
-      radial-gradient(
-        circle var(--showcase-spot) at var(--showcase-x) var(--showcase-y),
-        #000 35%,
-        transparent
-      ),
-      radial-gradient(
-        circle calc(var(--showcase-spot) * 0.85) at var(--showcase-x1)
-          var(--showcase-y1),
-        #000 35%,
-        transparent
-      ),
-      radial-gradient(
-        circle calc(var(--showcase-spot) * 0.7) at var(--showcase-x2)
-          var(--showcase-y2),
-        #000 35%,
-        transparent
-      ),
-      radial-gradient(
-        circle calc(var(--showcase-spot) * 0.55) at var(--showcase-x3)
-          var(--showcase-y3),
-        #000 35%,
-        transparent
-      ),
-      var(--showcase-sand);
-    /* Each circle is added to the fade below it. */
-    mask-composite: add;
-    transition-property:
-      --showcase-spot, --showcase-x1, --showcase-y1, --showcase-x2,
-      --showcase-y2, --showcase-x3, --showcase-y3;
-    transition-duration: 400ms, 200ms, 200ms, 450ms, 450ms, 700ms, 700ms;
-    transition-timing-function: ease-out;
-  }
-
-  .showcase-window [data-edge][data-lit] {
-    /* `SPOT_RADIUS` in `ComponentShowcase` is the same length. */
-    --showcase-spot: 140px;
-  }
-
-  /* `start` is the value while `ComponentShowcase` puts the trail at the point where the pointer comes near. */
-  .showcase-window [data-edge][data-lit="start"] {
-    transition-property: --showcase-spot;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .showcase-window [data-edge] {
-    transition: none;
-  }
-}
-
-/* A registered length changes gradually in a transition, and a plain custom property jumps.
-   The start value is in pixels, because a registered property takes no `rem` there. */
-@property --showcase-spot {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-x1 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-y1 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-x2 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-y2 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-x3 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --showcase-y3 {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
 }
 
 /* `useColorMode` sets `data-switching` while it changes the colour mode. With every transition off,
