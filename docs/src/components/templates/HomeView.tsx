@@ -149,7 +149,7 @@ export default function HomeView() {
         <title>HARMOS UI</title>
         <meta name="description" content={DESCRIPTION} />
         {/* On a wide monitor, this box keeps the text of one half near the content of the other half. */}
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-24">
+        <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-24">
           {/* The halves start at `xl`: below it, a card column beside the text is too narrow for its content. */}
           <div className="grid grid-cols-1 items-center gap-12 xl:grid-cols-2">
             <HomeHero />
