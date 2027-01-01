@@ -94,13 +94,13 @@ function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
 
 /** The two outer columns of the bento. */
 const EDGE = "[data-edge]";
-/** The radius of the spotlight in pixels. `styles.css` draws the same radius, 8.75rem. */
+/** The radius of the spotlight in pixels. `--showcase-spot` in `styles.css` is the same length. */
 const SPOT_RADIUS = 140;
 
 /**
  * Lights each outer column that a mouse pointer is near, and puts the spotlight of that column under the pointer.
  * `styles.css` draws the spotlight and its trail in the mask of the column from the two properties, so React renders nothing for a move.
- * A column away from the pointer gets no write, so the browser paints no mask while the pointer is on a middle column.
+ * A column more than one radius away from the pointer gets no write, so the browser repaints no mask for it.
  */
 const moveSpot = (event: PointerEvent<HTMLDivElement>) => {
   if (event.pointerType !== "mouse") return;
