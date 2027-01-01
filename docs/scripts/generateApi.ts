@@ -8,12 +8,13 @@ import {
   type ApiType,
 } from "../src/types/api.types";
 import { type ComponentDoc, type DataTableDoc } from "../src/types/docs.types";
+import { getBuiltWith } from "./getBuiltWith";
 import { getDefaults } from "./getDefaults";
 import { readExportedType } from "./readExportedType";
 import { findWrongExports, findWrongNames, readPages } from "./readPages";
 import { getJoinedType, getLook, listProps, readDocs } from "./readTypes";
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /*
@@ -72,6 +73,11 @@ function getSymbols(file: string): ReadonlyArray<ts.Symbol> {
   return checker.getExportsOfModule(module);
 }
 
+/** Whether an export is a component: its name starts with a capital. */
+function isComponentName(name: string): boolean {
+  return /^[A-Z]/.test(name);
+}
+
 /** Returns the declared symbol behind a name that the entry only passes on. */
 function resolveAlias(exported: ts.Symbol): ts.Symbol {
   const isAlias = (exported.flags & ts.SymbolFlags.Alias) !== 0;
@@ -102,10 +108,28 @@ function getThemeNames(): ReadonlySet<string> {
   return new Set(type.getProperties().map(({ name }) => name));
 }
 
+/**
+ * Returns the documented components that the code of a component imports. A data table component
+ * gets none: it imports the core components by their package, not by a relative path.
+ */
+function readBuiltWith(
+  { name, packageName, symbol }: Export,
+  documented: ReadonlySet<string>,
+): ReadonlyArray<string> {
+  const declaration = symbol.valueDeclaration;
+  if (packageName === DATA_TABLE || declaration == null) return [];
+  // The package ships the code of a type file beside it.
+  const typeFile = declaration.getSourceFile().fileName;
+  const codeFile = typeFile.replace(/\.d\.ts$/, ".js");
+  return getBuiltWith(readFileSync(codeFile, "utf8"), documented, name);
+}
+
 function getComponent(
-  { name, packageName, symbol, signature }: Export,
+  found: Export,
   themeNames: ReadonlySet<string>,
+  documented: ReadonlySet<string>,
 ): ApiComponent {
+  const { name, packageName, symbol, signature } = found;
   const themeName = THEME_NAMES[name] ?? name;
   const [parameter] = signature.getParameters();
   const { own, elements, parts } = listProps(checker, parameter ?? null);
@@ -136,6 +160,7 @@ function getComponent(
       .map((prop) => getLook(checker, prop.symbol))
       .filter((look) => look != null),
     themeName: themeNames.has(themeName) ? themeName : null,
+    builtWith: readBuiltWith(found, documented),
   };
 }
 
@@ -173,26 +198,31 @@ function getTypes(names: ReadonlyArray<string>): Record<string, ApiType> {
   return found;
 }
 
+const [componentPages, dataTablePages] = await Promise.all([
+  readPages<ComponentDoc>("components"),
+  readPages<DataTableDoc>("data-table"),
+]);
+// A page also lists hooks, and "Built with" names only components.
+const documented = new Set(
+  componentPages.flatMap(({ api }) => api).filter(isComponentName),
+);
 const themeNames = getThemeNames();
 const components: Record<string, ApiComponent> = {};
 const functions: Record<string, ApiFunction> = {};
 for (const { name, file } of entries) {
   for (const found of listExports(name, file)) {
-    const isComponent = /^[A-Z]/.test(found.name);
-    if (!isComponent) functions[found.name] = getFunction(found);
-    else if (components[found.name] == null) {
-      components[found.name] = getComponent(found, themeNames);
+    if (!isComponentName(found.name)) {
+      functions[found.name] = getFunction(found);
+    } else if (components[found.name] == null) {
+      components[found.name] = getComponent(found, themeNames, documented);
     } else {
       // Both packages have a `Toolbar`. The theme knows only the first one.
-      components[`${name}/${found.name}`] = getComponent(found, new Set());
+      const key = `${name}/${found.name}`;
+      components[key] = getComponent(found, new Set(), documented);
     }
   }
 }
 
-const [componentPages, dataTablePages] = await Promise.all([
-  readPages<ComponentDoc>("components"),
-  readPages<DataTableDoc>("data-table"),
-]);
 const types = getTypes([
   ...PAGE_TYPES,
   ...dataTablePages.flatMap((page) => page.types ?? []),

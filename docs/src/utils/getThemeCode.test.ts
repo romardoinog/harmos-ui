@@ -51,6 +51,7 @@ function makeComponent(
     parts,
     looks: defaults.map(([name]) => ({ name, values: ['"a"', '"b"', '"c"'] })),
     themeName: "Sample",
+    builtWith: [],
   };
 }
 

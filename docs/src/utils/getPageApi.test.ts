@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import referenceDoc from "../content/data-table/reference";
 import sortingDoc from "../content/data-table/sorting";
+import { API } from "../generated/api";
 import {
   type ApiProp,
   type DataTablePageApi,
@@ -85,6 +86,36 @@ describe("the API of a component page", () => {
       components: [],
       functions: [],
     });
+  });
+});
+
+describe("the Built with links of a component", () => {
+  // No component of the package is built with `ListItemButton`, so `Button` stands in as one.
+  it("link a component of a shared page to the slug of that page", async () => {
+    const button = API.components.Button;
+    if (button == null) throw new Error('The API has no component "Button".');
+    vi.resetModules();
+    vi.doMock("../generated/api", () => ({
+      API: {
+        ...API,
+        components: {
+          ...API.components,
+          Button: { ...button, builtWith: ["ListItemButton"] },
+        },
+      },
+    }));
+
+    try {
+      const fresh = await import("./getPageApi");
+      const [component] = fresh.getPageApi(["Button"], null).components;
+
+      expect(component?.builtWith).toEqual([
+        { name: "ListItemButton", href: "/components/list#api-ListItemButton" },
+      ]);
+    } finally {
+      vi.doUnmock("../generated/api");
+      vi.resetModules();
+    }
   });
 });
 

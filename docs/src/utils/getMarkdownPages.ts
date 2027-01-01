@@ -14,6 +14,7 @@ import {
   type GuideDoc,
   type PageDoc,
 } from "../types/docs.types";
+import { getBuiltWithLinks } from "./getBuiltWithLinks";
 import { getDataTableApi } from "./getDataTableApi";
 import { getElementNote } from "./getElementNote";
 import { getExports } from "./getExports";
@@ -78,12 +79,18 @@ function getPropTable(
 }
 
 function getComponentText(component: ApiComponent): string {
-  const { name, description, props, elements, parts } = component;
+  const { name, description, props, elements, parts, builtWith } = component;
+  const heading = `### ${name}`;
+  const links = getBuiltWithLinks(builtWith)
+    .map((link) => `[${link.name}](${link.href})`)
+    .join(", ");
+  const builtNote = links === "" ? "" : `Built with: ${links}`;
   const table = getPropTable(name, props, getPropNotes(elements));
   const elementNote = getElementNote(elements) ?? "";
   const partNames = parts.map((part) => `\`${part}\``).join(", ");
   const partNote = partNames === "" ? "" : `Parts: ${partNames}.`;
-  return joinParts([`### ${name}`, description, table, elementNote, partNote]);
+  const texts = [description, builtNote, table, elementNote, partNote];
+  return joinParts([heading, ...texts]);
 }
 
 function getTableText(table: ApiTable): string {

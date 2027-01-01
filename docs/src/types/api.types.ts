@@ -40,7 +40,12 @@ export interface ApiComponent {
   looks: ReadonlyArray<ApiLook>;
   /** The name that `createTheme` knows, or null if the theme cannot change the component. */
   themeName: string | null;
+  /** The documented components that its code imports, in import order. */
+  builtWith: ReadonlyArray<string>;
 }
+
+/** A component without the names in `builtWith`, which a page holds as links. */
+export type ApiComponentCore = Omit<ApiComponent, "builtWith">;
 
 /** A hook or a function of the packages. */
 export interface ApiFunction {
