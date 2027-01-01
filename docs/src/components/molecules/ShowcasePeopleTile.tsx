@@ -7,13 +7,9 @@ import {
 } from "@romardoinog/harmos-ui";
 
 /** The people tile of the showcase. It holds no focusable element, because the mask can fade it. */
-export default function ShowcasePeopleTile({
-  className,
-}: {
-  className?: string;
-}) {
+export default function ShowcasePeopleTile() {
   return (
-    <Card className={className}>
+    <Card>
       <CardHeader title="Online now" subheader="4 people" />
       <CardContent>
         <AvatarGroup>

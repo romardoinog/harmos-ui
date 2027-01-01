@@ -12,11 +12,14 @@ import {
 } from "@romardoinog/harmos-ui";
 
 import InviteCard from "../../examples/home/InviteCard";
+import ShowcaseActivityTile from "../molecules/ShowcaseActivityTile";
 import ShowcaseCalendarTile from "../molecules/ShowcaseCalendarTile";
+import ShowcaseLoadingTile from "../molecules/ShowcaseLoadingTile";
 import ShowcaseNotificationsTile from "../molecules/ShowcaseNotificationsTile";
 import ShowcasePeopleTile from "../molecules/ShowcasePeopleTile";
 import ShowcaseRatingTile from "../molecules/ShowcaseRatingTile";
 import ShowcaseStorageTile from "../molecules/ShowcaseStorageTile";
+import ShowcaseUploadTile from "../molecules/ShowcaseUploadTile";
 
 interface Member {
   id: number;
@@ -27,7 +30,7 @@ interface Member {
 }
 
 const SEAT_COUNT = 5;
-const COLUMN = "flex min-w-0 flex-col gap-5 sm:w-70 sm:shrink-0";
+const COLUMN = "flex min-w-0 flex-col gap-5 sm:shrink-0";
 /** The height of one member row with the gap above it, in rem. */
 const MEMBER_ROW_HEIGHT = 3.5;
 
@@ -89,7 +92,7 @@ function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   );
 }
 
-/** Running components on the home page, in a bento with faded edges from `sm`. */
+/** Running components on the home page. From `sm`, they stand in a centred bento of four columns with different widths and faded edges. */
 export default function ComponentShowcase() {
   const [members, setMembers] = useState(TEAM);
   const addMember = (email: string, role: string) => {
@@ -105,27 +108,33 @@ export default function ComponentShowcase() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
-      {/* From `sm`, the mask fades the top, the bottom and the end of the grid, so no edge of a card forms a box. The invite, team, notifications and calendar tiles must never stand in a faded zone, where they are hard to read. */}
-      <div className="sm:-me-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:mask-r-from-[calc(100%-4rem)]">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start lg:max-xl:justify-center">
-          {/* The negative margin puts the first tile above the grid box, so the mask cuts it. The bottom padding is as high as the bottom fade, so the calendar stays above it. */}
-          <div className={`${COLUMN} sm:-mt-8 sm:pb-12`}>
-            <ShowcaseStorageTile className="max-sm:hidden" />
+      {/* The mask fades the edges of the grid, so no edge of a card forms a box: the top and the bottom from `sm`, and both sides from `md`. The two outer columns hold static tiles only, because the window cuts them. The two middle columns hold every control and stay whole. */}
+      <div className="sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-3rem)] md:mask-r-from-[calc(100%-3rem)]">
+        {/* A centred row that is wider than the window loses the same width on both sides. */}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-center">
+          {/* Below `md`, the window is too narrow for an outer column beside the two middle ones. An outer column is shorter than a middle one, so `md:self-center` puts it in the middle of the height. */}
+          <div className={`${COLUMN} max-md:hidden md:w-56 md:self-center`}>
+            <ShowcaseStorageTile />
+            <ShowcasePeopleTile />
+            <ShowcaseActivityTile />
+          </div>
+          {/* The top margin starts the first card below the top fade. The bottom padding is as high as the bottom fade, so no control stands in it. */}
+          <div className={`${COLUMN} sm:mt-10 sm:w-72 sm:pb-12`}>
             <InviteCard
               seatsLeft={SEAT_COUNT - members.length}
               onInvite={addMember}
             />
             <ShowcaseCalendarTile className="max-sm:hidden" />
           </div>
-          {/* The margin puts the first card of this column below the faded zone. */}
-          <div className={`${COLUMN} sm:mt-10`}>
+          {/* The larger top margin starts the two middle columns at different heights. */}
+          <div className={`${COLUMN} sm:mt-20 sm:w-68 sm:pb-12`}>
             <TeamCard members={members} />
             <ShowcaseNotificationsTile />
-            <ShowcasePeopleTile className="max-sm:hidden" />
           </div>
-          {/* This column runs past the end edge, and the mask fades it. */}
-          <div className={`${COLUMN} max-sm:hidden sm:mt-32`}>
+          <div className={`${COLUMN} max-md:hidden md:w-60 md:self-center`}>
             <ShowcaseRatingTile />
+            <ShowcaseUploadTile />
+            <ShowcaseLoadingTile />
           </div>
         </div>
       </div>
