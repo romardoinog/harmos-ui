@@ -11,6 +11,7 @@ import {
 } from "vitest";
 
 import { renderInRouter } from "../../__tests__/renderInRouter";
+import { COMPONENT_CARDS } from "../../generated/componentCards";
 import { loadExample } from "../../utils/loadExample";
 import ComponentCard from "./ComponentCard";
 
@@ -46,11 +47,21 @@ class IntersectionObserverStub {
   }
 }
 
+/** The card of the Sidebar page as the overview gets it. */
+const getSidebarCard = () => {
+  const card = COMPONENT_CARDS.find(({ slug }) => slug === "sidebar");
+  if (card == null || card.example == null) {
+    throw new Error("There is no card of the sidebar with an example");
+  }
+  return { ...card, example: card.example };
+};
+
 // The examples load before the tests, so no test waits for the files of an example.
 beforeAll(async () => {
   await Promise.all([
     loadExample("button", "Variants"),
     loadExample("checkbox", "SelectAll"),
+    loadExample("sidebar", getSidebarCard().example),
     loadExample("snackbar", "Message"),
   ]);
 });
@@ -174,6 +185,34 @@ describe("a component card", () => {
     expect(
       tile.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  // `inert` does not stop a listener on `window`, so the example itself must add none.
+  it("leaves the shortcut Ctrl+B to the browser on the card of the sidebar", async () => {
+    await renderInRouter(<ComponentCard card={getSidebarCard()} />);
+
+    await reportInView(true);
+    expect(
+      await within(getTile()).findByRole("complementary", { hidden: true }),
+    ).toBeDefined();
+    // A listener of the example starts in an effect, after the example is on screen.
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
+    const pressShortcut = async (modifier: "ctrlKey" | "metaKey") => {
+      const press = new KeyboardEvent("keydown", {
+        key: "b",
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      await act(async () => {
+        window.dispatchEvent(press);
+      });
+      return press.defaultPrevented;
+    };
+
+    expect(await pressShortcut("ctrlKey")).toBe(false);
+    expect(await pressShortcut("metaKey")).toBe(false);
   });
 
   it("shows the summary and loads no example if the card has no example", async () => {

@@ -15,6 +15,9 @@ export default {
     "SidebarItem",
     "useSidebar",
   ],
+  // "Parts" keeps the shortcut of the sidebar, which listens on the window. A card on the overview
+  // must not take that key from the browser.
+  cardExample: "IconBar",
   examples: [
     {
       file: "Parts",
