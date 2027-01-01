@@ -42,15 +42,27 @@ function hasName(node: ReactNode): boolean {
   return hasName(label) || hasName(alt) || hasName(children);
 }
 
+/**
+ * Says whether the title is the `aria-label` of the child. A description with the same text would
+ * make a screen reader read the name twice.
+ */
+function repeatsName(title: ReactNode, child: ReactNode): boolean {
+  if (typeof title !== "string" || !isValidElement<NamingProps>(child))
+    return false;
+  const label = child.props["aria-label"];
+  return typeof label === "string" && label.trim() === title.trim();
+}
+
 /** The props of `Tooltip`. */
 export interface TooltipProps {
   /** The text of the tooltip. An empty text shows no tooltip. */
   title: ReactNode;
   /**
    * The element that the tooltip explains. It must take a ref and the focus. If it has no name
-   * of its own, for example an icon button, a string `title` names it for a screen reader. Give
+   * of its own, for example a plain button with only an icon, a string `title` names it. Give
    * an `aria-label` to a component of the app that shows its own text. The tooltip cannot see
-   * that text, so a string `title` would replace it as the name.
+   * that text, so a string `title` would replace it as the name. If the `aria-label` of the
+   * child equals a string `title`, the tooltip adds no description.
    */
   children: ReactElement;
   placement?: Placement;
@@ -88,7 +100,11 @@ export default function Tooltip(inProps: TooltipProps) {
   const isEmpty = title == null || title === "";
   const isNamedByTitle =
     typeof title === "string" && !isEmpty && !hasName(children);
-  const isDescribed = !isEmpty && !isNamedByTitle && (open ?? isOwnOpen);
+  const isDescribed =
+    !isEmpty &&
+    !isNamedByTitle &&
+    !repeatsName(title, children) &&
+    (open ?? isOwnOpen);
   return (
     <BaseTooltip.Root
       open={open}

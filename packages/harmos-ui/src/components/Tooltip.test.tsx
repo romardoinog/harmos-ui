@@ -1,13 +1,21 @@
-import { type ComponentProps, useEffect, useState } from "react";
+import {
+  type ComponentProps,
+  type ComponentType,
+  useEffect,
+  useState,
+} from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Button from "./Button";
-import IconButton from "./IconButton";
+import IconButton, { type IconButtonBaseProps } from "./IconButton";
 import Tooltip from "./Tooltip";
 
 afterEach(cleanup);
+
+// A caller in JavaScript can leave the name out, which the type of `IconButton` refuses.
+const LooseIconButton = IconButton as ComponentType<IconButtonBaseProps>;
 
 /**
  * A child with its own state that reports each mount. The name of `reportMount` must not start with
@@ -54,9 +62,9 @@ describe("Tooltip", () => {
   it("names a child without text and aria-label while it is closed", () => {
     render(
       <Tooltip title="Delete">
-        <IconButton>
+        <LooseIconButton>
           <svg />
-        </IconButton>
+        </LooseIconButton>
       </Tooltip>,
     );
 
@@ -67,9 +75,9 @@ describe("Tooltip", () => {
   it("names a child whose only content is a hidden icon", () => {
     render(
       <Tooltip title="Delete">
-        <IconButton>
+        <LooseIconButton>
           <svg aria-hidden="true" />
-        </IconButton>
+        </LooseIconButton>
       </Tooltip>,
     );
 
@@ -178,5 +186,68 @@ describe("Tooltip", () => {
     rerender(tooltip(""));
     expect(shown()).toBe("Count 1");
     expect(onMount).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not describe a child whose aria-label equals the title", async () => {
+    render(
+      <Tooltip title="Delete" open>
+        <button type="button" aria-label="Delete" />
+      </Tooltip>,
+    );
+
+    const popup = await screen.findByRole("tooltip");
+    const button = screen.getByRole("button", { name: "Delete" });
+    expect(popup.textContent).toBe("Delete");
+    expect(button.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("does not describe a child whose aria-label equals the trimmed title", async () => {
+    render(
+      <Tooltip title="  Delete " open>
+        <button type="button" aria-label="Delete" />
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    const button = screen.getByRole("button", { name: "Delete" });
+    expect(button.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("describes a child whose aria-label differs from the title", async () => {
+    render(
+      <Tooltip title="Delete this row" open>
+        <button type="button" aria-label="Delete" />
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    const button = screen.getByRole("button", { name: "Delete" });
+    const id = button.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(id)?.textContent).toBe("Delete this row");
+  });
+
+  it.each([
+    {
+      kind: "is named by its text, which equals the title",
+      title: "Save",
+      child: <button type="button">Save</button>,
+      name: "Save",
+    },
+    {
+      kind: "has an aria-label and the title is an element",
+      title: <b>Delete</b>,
+      child: <button type="button" aria-label="Delete" />,
+      name: "Delete",
+    },
+  ])("describes a child that $kind", async ({ title, child, name }) => {
+    render(
+      <Tooltip title={title} open>
+        {child}
+      </Tooltip>,
+    );
+
+    await screen.findByRole("tooltip");
+    const button = screen.getByRole("button", { name });
+    expect(button.getAttribute("aria-describedby")).not.toBeNull();
   });
 });
