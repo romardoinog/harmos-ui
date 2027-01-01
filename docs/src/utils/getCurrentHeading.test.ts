@@ -125,6 +125,26 @@ describe("getCurrentHeading", () => {
   });
 
   it.each([
+    { passed: "api", apiTop: 100, buttonTop: 400 },
+    { passed: "api-Button", apiTop: -200, buttonTop: 100 },
+  ])(
+    "marks $passed of the API entries when it is the last one at 128 or less",
+    ({ passed, apiTop, buttonTop }) => {
+      expect(
+        getCurrentHeading({
+          headings: [
+            { id: "a", top: -400 },
+            { id: "api", top: apiTop },
+            { id: "api-Button", top: buttonTop },
+          ],
+          isAtEnd: false,
+          targetId: null,
+        }),
+      ).toBe(passed);
+    },
+  );
+
+  it.each([
     { isAtEnd: false, targetId: null },
     { isAtEnd: true, targetId: "usage" },
   ])(

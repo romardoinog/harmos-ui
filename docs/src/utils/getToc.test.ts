@@ -17,8 +17,8 @@ describe("the table of contents of a guide", () => {
     ].join("\n");
 
     expect(getToc(text)).toEqual([
-      { id: "set-up", title: "Set Up" },
-      { id: "dark-mode", title: "Dark Mode" },
+      { id: "set-up", title: "Set Up", depth: 0 },
+      { id: "dark-mode", title: "Dark Mode", depth: 0 },
     ]);
   });
 
@@ -35,13 +35,22 @@ describe("the table of contents of a guide", () => {
     ].join("\n");
 
     expect(getToc(text)).toEqual([
-      { id: "the-guide-in-each-package", title: "The Guide in Each Package" },
+      {
+        id: "the-guide-in-each-package",
+        title: "The Guide in Each Package",
+        depth: 0,
+      },
       {
         id: "use-textfield-and-iconbutton",
         title: "Use TextField and IconButton",
+        depth: 0,
       },
-      { id: "work-with-api-options-for", title: "Work with API Options For" },
-      { id: "with-a-label", title: "With a Label" },
+      {
+        id: "work-with-api-options-for",
+        title: "Work with API Options For",
+        depth: 0,
+      },
+      { id: "with-a-label", title: "With a Label", depth: 0 },
     ]);
   });
 
@@ -53,9 +62,13 @@ describe("the table of contents of a guide", () => {
     ].join("\n");
 
     expect(getToc(text)).toEqual([
-      { id: "use-the-read-only-field", title: "Use the Read-Only Field" },
-      { id: "use-disabled-prop", title: "Use `disabled` Prop" },
-      { id: "caf-and-cole", title: "Café and École" },
+      {
+        id: "use-the-read-only-field",
+        title: "Use the Read-Only Field",
+        depth: 0,
+      },
+      { id: "use-disabled-prop", title: "Use `disabled` Prop", depth: 0 },
+      { id: "caf-and-cole", title: "Café and École", depth: 0 },
     ]);
   });
 });

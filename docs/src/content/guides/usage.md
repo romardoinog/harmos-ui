@@ -22,7 +22,7 @@ import { Button } from "@romardoinog/harmos-ui";
 
 Every component comes from `@romardoinog/harmos-ui`. A sample with no import line takes its components from there.
 
-The API section of each component page lists the values that the component accepts and their defaults.
+The API Reference section of each component page lists the values that the component accepts and their defaults.
 
 ## Change one use
 
@@ -32,7 +32,7 @@ The API section of each component page lists the values that the component accep
 <Button className="w-full">Save</Button>;
 ```
 
-`classes` changes the inner parts. The API section of each component lists its parts.
+`classes` changes the inner parts. The API Reference section of each component lists its parts.
 
 ```tsx
 <TextField label="Name" classes={{ box: "bg-panel", input: "font-mono" }} />;
@@ -91,7 +91,7 @@ export default function CityForm() {
 }
 ```
 
-[TextField](/components/text-field) is a normal input, so its `onChange` receives only the event. A few components, for example [Pagination](/components/pagination) and [Date picker](/components/date-picker), pass only the new value. The API section of each page shows the type of `onChange`.
+[TextField](/components/text-field) is a normal input, so its `onChange` receives only the event. A few components, for example [Pagination](/components/pagination) and [Date picker](/components/date-picker), pass only the new value. The API Reference section of each page shows the type of `onChange`.
 
 ## Icons
 
