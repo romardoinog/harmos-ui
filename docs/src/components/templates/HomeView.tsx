@@ -10,7 +10,6 @@ import CodeBlock from "../molecules/CodeBlock";
 import StepList, { type Step } from "../molecules/StepList";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
-import HomeAgentSteps from "../organisms/HomeAgentSteps";
 import HomeFooter from "../organisms/HomeFooter";
 import HomeHero from "../organisms/HomeHero";
 
@@ -73,7 +72,8 @@ interface SectionProps {
   action: ReactNode;
   /** With `halves`, the title, text and link are the start half and the children are the end half. */
   layout?: keyof typeof SECTION_CLASSES;
-  children: ReactNode;
+  /** Null shows the title, text and link alone. */
+  children?: ReactNode;
 }
 
 function Section({
@@ -81,7 +81,7 @@ function Section({
   text,
   action,
   layout = "stacked",
-  children,
+  children = null,
 }: SectionProps) {
   const classes = SECTION_CLASSES[layout];
   return (
@@ -95,8 +95,10 @@ function Section({
         </div>
         {action}
       </header>
-      {/* `min-w-0` lets a long line of code scroll inside its block instead of widening the page. */}
-      <div className="flex min-w-0 flex-col gap-6">{children}</div>
+      {children == null ? null : (
+        // `min-w-0` lets a long line of code scroll inside its block instead of widening the page.
+        <div className="flex min-w-0 flex-col gap-6">{children}</div>
+      )}
     </section>
   );
 }
@@ -114,9 +116,7 @@ const AgentSection = () => (
         Set up an agent
       </Button>
     }
-  >
-    <HomeAgentSteps />
-  </Section>
+  />
 );
 
 const StepsSection = () => (

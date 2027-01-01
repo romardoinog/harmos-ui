@@ -8,18 +8,18 @@ import CodeBlock from "./CodeBlock";
 export interface Step {
   title: string;
   text: ReactNode;
-  code?: { code: string; language: string } | null;
+  code: { code: string; language: string };
 }
 
 interface StepListProps {
   steps: ReadonlyArray<Step>;
 }
 
-/** A numbered vertical list of steps. Each step has a title and a text, and can have a code block under the text. */
+/** A numbered vertical list of steps. Each step has a title, a text and a code block under the text. */
 export default function StepList({ steps }: StepListProps) {
   return (
     <ol className="flex flex-col gap-8">
-      {steps.map(({ title, text, code = null }, index) => (
+      {steps.map(({ title, text, code }, index) => (
         <li key={title} className="flex gap-4">
           {/* A screen reader reads the number too: Safari can drop the list when it has no markers. */}
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink/10 text-sm font-semibold">
@@ -31,9 +31,7 @@ export default function StepList({ steps }: StepListProps) {
               {toTitleCase(title)}
             </Typography>
             <Typography color="muted">{text}</Typography>
-            {code == null ? null : (
-              <CodeBlock code={code.code} language={code.language} />
-            )}
+            <CodeBlock code={code.code} language={code.language} />
           </div>
         </li>
       ))}
