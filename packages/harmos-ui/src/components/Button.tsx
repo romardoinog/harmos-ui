@@ -13,6 +13,7 @@ import {
   FOCUS_RING,
   ICON_SIZE,
 } from "../utils/classes";
+import isBlank from "../utils/isBlank";
 import toShortSize from "../utils/toShortSize";
 import CircularProgress from "./CircularProgress";
 
@@ -89,10 +90,11 @@ export interface ButtonProps
   /**
    * An icon before the label. Its side gets a smaller padding, except in a button with the full
    * width and in a `ButtonGroup` that is vertical or has the full width. If a class hides the
-   * label, set `px-*` in `className` to keep the icon in the middle.
+   * label, set `px-*` in `className` to keep the icon in the middle. `null`, `undefined`, a
+   * boolean and an empty text draw no icon and no padding, so `isOpen && <Icon />` is safe.
    */
   startIcon?: ReactNode;
-  /** An icon after the label. It follows the padding rule of `startIcon`. */
+  /** An icon after the label. It follows the rules of `startIcon`. */
   endIcon?: ReactNode;
   /** Shows a spinner over the text and blocks the button. */
   loading?: boolean;
@@ -157,6 +159,8 @@ export default function Button(inProps: ButtonProps) {
   const hasLabel = Children.toArray(children).some((child) => child !== "");
   const isStretched = useContext(ButtonGroupContext)?.isStretched === true;
   const hasIconPadding = hasLabel && !fullWidth && !isStretched;
+  const hasStart = !isBlank(startIcon);
+  const hasEnd = !isBlank(endIcon);
   const slot = useSlotClasses(
     "Button",
     styles,
@@ -165,8 +169,8 @@ export default function Button(inProps: ButtonProps) {
       variant,
       color,
       size: toShortSize(size),
-      hasStartIcon: hasIconPadding && startIcon != null,
-      hasEndIcon: hasIconPadding && endIcon != null,
+      hasStartIcon: hasIconPadding && hasStart,
+      hasEndIcon: hasIconPadding && hasEnd,
       fullWidth,
       loading,
       disabled,
@@ -174,11 +178,9 @@ export default function Button(inProps: ButtonProps) {
   );
   const content = (
     <>
-      {startIcon == null ? null : (
-        <span className={slot.startIcon}>{startIcon}</span>
-      )}
+      {hasStart ? <span className={slot.startIcon}>{startIcon}</span> : null}
       {children}
-      {endIcon == null ? null : <span className={slot.endIcon}>{endIcon}</span>}
+      {hasEnd ? <span className={slot.endIcon}>{endIcon}</span> : null}
     </>
   );
   return (
