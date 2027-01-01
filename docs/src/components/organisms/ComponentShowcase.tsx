@@ -38,7 +38,8 @@ const TEAM: ReadonlyArray<Member> = [
 function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   const [tab, setTab] = useState("members");
   return (
-    <Card>
+    // From `sm`, the card stands alone in the second column, centred beside the other two. The HTML keeps its place between them.
+    <Card className="sm:col-start-2 sm:row-span-2 sm:self-center">
       <CardHeader
         title="Team"
         subheader={`${members.length} of ${SEAT_COUNT} seats`}
@@ -113,8 +114,8 @@ function PauseControls({ pause, onChange }: PauseControlsProps) {
             variant={item === pause ? "contained" : "outlined"}
             aria-pressed={item === pause}
             onClick={() => onChange(item)}
-            // The three buttons stand in one row, and a small phone has no room for the full padding.
-            className="max-[22.5rem]:px-3"
+            // The three buttons stand in one row, and a narrow column has no room for the full padding.
+            className="@max-[18rem]:px-1.5"
           >
             {item.label}
           </Button>
@@ -152,8 +153,9 @@ function SettingsColumn() {
     setSettings({ ...settings, ...changed });
 
   return (
-    <div className="flex min-w-0 flex-col">
-      <Card className="grow">
+    // `@container` lets the pause buttons follow the width of this column, which is narrow just above `lg` too.
+    <div className="@container flex min-w-0 flex-col">
+      <Card>
         <CardHeader title="Notifications" />
         <CardContent className="flex flex-col gap-4">
           <FormControlLabel
@@ -211,8 +213,14 @@ export default function ComponentShowcase() {
   return (
     <section
       aria-label="Components in use"
-      className="grid items-start gap-5 rounded-5xl bg-panel p-4 sm:p-8 lg:grid-cols-3 lg:items-stretch"
+      // `isolate` keeps the glow, which has a negative layer, in front of the page background.
+      className="relative isolate grid grid-cols-1 items-start gap-5 sm:grid-cols-2"
     >
+      {/* A glow in the accent colour lifts the cards. A dark shadow is almost invisible in dark mode. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
+      />
       <InviteCard
         seatsLeft={SEAT_COUNT - members.length}
         onInvite={addMember}

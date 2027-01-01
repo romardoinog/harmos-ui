@@ -2,17 +2,13 @@ import { Button, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
 import { TAGLINE } from "../../constants/site";
-import { COMPONENT_PAGES } from "../../generated/pageList";
-import CodeBlock from "../molecules/CodeBlock";
 
-/** The top of the home page: one centred column with the title, the way into the docs and the install command. */
-export default function HomeHero({
-  installCommand,
-}: {
-  installCommand: string;
-}) {
+import { ArrowRight } from "lucide-react";
+
+/** The start half of the top of the home page: the title, a short text and the way into the docs. */
+export default function HomeHero() {
   return (
-    <header className="flex flex-col items-center gap-6 text-center">
+    <header className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Typography variant="overline" color="muted">
           {TAGLINE}
@@ -26,14 +22,7 @@ export default function HomeHero({
         CSS. The components and the theme hold the class names, so your screens
         stay short and a new look is a small edit.
       </Typography>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button
-          variant="contained"
-          size="large"
-          render={<Link to="/guides/$slug" params={{ slug: "installation" }} />}
-        >
-          Install HARMOS UI
-        </Button>
+      <div className="flex flex-wrap gap-3">
         <Button
           variant="outlined"
           size="large"
@@ -41,14 +30,15 @@ export default function HomeHero({
         >
           See the components
         </Button>
+        <Button
+          variant="contained"
+          size="large"
+          endIcon={<ArrowRight />}
+          render={<Link to="/guides/$slug" params={{ slug: "installation" }} />}
+        >
+          Get started
+        </Button>
       </div>
-      {/* The hero centres its text. Code reads from the start edge, so this box sets the alignment back. */}
-      <div className="w-full max-w-2xl text-start">
-        <CodeBlock code={installCommand} language="bash" />
-      </div>
-      <Typography variant="body2" color="muted">
-        {COMPONENT_PAGES.length} components · 1 data table · light and dark mode
-      </Typography>
     </header>
   );
 }

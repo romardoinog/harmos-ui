@@ -2,7 +2,6 @@ import { type ReactNode } from "react";
 import { Button, Paper, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
-import { SKILL_COMMAND } from "../../constants/agentLines";
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
 import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import { toTitleCase } from "../../utils/toTitleCase";
@@ -10,9 +9,9 @@ import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
+import HomeAgentSteps from "../organisms/HomeAgentSteps";
 import HomeFooter from "../organisms/HomeFooter";
 import HomeHero from "../organisms/HomeHero";
-import HomePoints from "../organisms/HomePoints";
 
 /** The text for a search engine. */
 const DESCRIPTION =
@@ -60,14 +59,14 @@ const STEPS: ReadonlyArray<Step> = [
   },
 ];
 
-/** A section with its title row above the content, or in two halves side by side from `lg`. */
+/** A section with its title row above the content, or in two halves side by side from `lg`. Both halves start at the top of the row. */
 const SECTION_CLASSES = {
   stacked: {
     root: "flex flex-col gap-8",
     header: "flex flex-wrap items-end justify-between gap-x-8 gap-y-4",
   },
   halves: {
-    root: "grid items-center gap-8 lg:grid-cols-2",
+    root: "grid items-start gap-8 lg:grid-cols-2",
     header: "flex flex-col items-start gap-4",
   },
 } as const;
@@ -121,7 +120,7 @@ const AgentSection = () => (
       </Button>
     }
   >
-    <CodeBlock code={SKILL_COMMAND} language="bash" />
+    <HomeAgentSteps />
   </Section>
 );
 
@@ -172,19 +171,12 @@ export default function HomeView() {
       >
         <title>HARMOS UI</title>
         <meta name="description" content={DESCRIPTION} />
-        <div className="flex flex-col gap-12">
-          <HomeHero installCommand={INSTALL_COMMAND} />
-          <ComponentShowcase />
-        </div>
-        {/* The hero and the showcase take the full width. A narrower box keeps the two halves of a row readable on a wide monitor. */}
+        {/* On a wide monitor, this box keeps the text of one half near the content of the other half. */}
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-24">
-          <Section
-            title={toTitleCase("What you get")}
-            text="The parts of HARMOS UI that shape how you build a screen."
-            action={null}
-          >
-            <HomePoints />
-          </Section>
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+            <HomeHero />
+            <ComponentShowcase />
+          </div>
           <Section
             layout="halves"
             title={toTitleCase("One place for the look")}
