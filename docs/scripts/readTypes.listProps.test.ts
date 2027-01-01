@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { listProps } from "./readTypes";
+import { listProps, readDocs } from "./readTypes";
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,7 +21,13 @@ const CLONED_ELEMENT = `${CLONE}/vendor/element.d.ts`;
 
 const ELEMENT_TYPES = `
 export interface HTMLAttributes { title?: string }
-export interface ButtonHTMLAttributes extends HTMLAttributes { onChange?: (event: number) => void }
+export interface ButtonHTMLAttributes extends HTMLAttributes {
+  onChange?: (event: number) => void;
+  /** Defines a value that labels the element. */
+  "aria-label"?: string;
+  /** Defines a value that labels the element. */
+  "aria-labelledby"?: string;
+}
 export interface AnchorHTMLAttributes { href?: string }
 export interface InputHTMLAttributes { onChange?: (event: number) => void }
 export interface TextareaHTMLAttributes { onChange?: (event: bigint) => void }
@@ -60,6 +66,22 @@ export interface AsButton extends ButtonHTMLAttributes { pressed?: string }
 export interface AsLink extends AnchorHTMLAttributes { visited?: string }
 export declare function Broken(props: AsButton | AsLink): null;
 export declare function NoProps(): null;
+export interface IconBaseProps extends ButtonHTMLAttributes { color?: string }
+export type IconName =
+  | {
+      /** The name of the button. */
+      "aria-label": string;
+    }
+  | {
+      /** The id of the element that names the button. */
+      "aria-labelledby": string;
+    };
+export type IconProps = IconName & IconBaseProps;
+export declare function Icon(props: IconProps): null;
+export type ChoiceProps =
+  | { multiple: true; max: number; value: string }
+  | { multiple?: false; value: string };
+export declare function Choice(props: ChoiceProps): null;
 `;
 }
 
@@ -118,6 +140,13 @@ function listPropsOf(component: string, file = COMPONENTS) {
 
 function getNames({ own }: ReturnType<typeof listProps>): Array<string> {
   return own.map(({ symbol }) => symbol.name).sort();
+}
+
+/** Maps the name of each own prop to its required mark. */
+function getRequired({ own }: ReturnType<typeof listProps>) {
+  return Object.fromEntries(
+    own.map(({ symbol, isRequired }) => [symbol.name, isRequired]),
+  );
 }
 
 describe("listProps", () => {
@@ -208,6 +237,38 @@ describe("listProps", () => {
     // It is required in one set and optional in the other.
     expect(multiline?.isRequired).toBe(false);
     expect(multiline?.variants).toHaveLength(2);
+  });
+
+  it("marks neither prop of a one of two union as required", () => {
+    const list = listPropsOf("Icon");
+
+    expect(getNames(list)).toEqual(["aria-label", "aria-labelledby", "color"]);
+    expect(getRequired(list)).toMatchObject({
+      "aria-label": false,
+      "aria-labelledby": false,
+    });
+  });
+
+  it("marks a prop that one member of the union lacks or leaves optional as not required", () => {
+    expect(getRequired(listPropsOf("Choice"))).toMatchObject({
+      max: false,
+      multiple: false,
+    });
+  });
+
+  it("keeps the mark of a prop that every member of the union requires", () => {
+    expect(getRequired(listPropsOf("Choice"))).toMatchObject({ value: true });
+  });
+
+  it.each([
+    ["aria-label", "The name of the button."],
+    ["aria-labelledby", "The id of the element that names the button."],
+  ])("describes %s with the comment of the package only", (name, docs) => {
+    const { own } = listPropsOf("Icon");
+    const prop = own.find(({ symbol }) => symbol.name === name);
+    if (prop == null) throw new Error(`No own prop ${name}`);
+
+    expect(readDocs(checker, prop.symbol)).toBe(docs);
   });
 
   it("stops with an error for two elements without a prop that picks one", () => {

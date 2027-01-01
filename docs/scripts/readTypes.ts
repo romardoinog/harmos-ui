@@ -47,10 +47,35 @@ interface PropSet {
   tag: string | null;
 }
 
-/** Returns the comment above a declaration, on one line. */
+const isOwn = (declaration: ts.Declaration) =>
+  OWN_FILE.test(declaration.getSourceFile().fileName);
+
+/** Returns the symbols of the packages, if React declares the same name too. Else the symbol. */
+const getOwnSymbols = (
+  checker: ts.TypeChecker,
+  symbol: ts.Symbol,
+): ReadonlyArray<ts.Symbol> => {
+  const declarations = symbol.declarations ?? [];
+  const own = declarations.filter(isOwn);
+  if (own.length === 0 || own.length === declarations.length) return [symbol];
+  const symbols = new Set<ts.Symbol>();
+  for (const declaration of own) {
+    const name = ts.getNameOfDeclaration(declaration) ?? null;
+    const found = name == null ? null : checker.getSymbolAtLocation(name);
+    if (found != null) symbols.add(found);
+  }
+  return symbols.size === 0 ? [symbol] : [...symbols];
+};
+
+/**
+ * Returns the comment above a declaration, on one line. A prop of the packages that React
+ * declares too, such as `aria-label` of `IconButton`, keeps only the comment of the packages.
+ */
 export function readDocs(checker: ts.TypeChecker, symbol: ts.Symbol): string {
-  const text = ts.displayPartsToString(symbol.getDocumentationComment(checker));
-  return text.replace(/\s+/g, " ").trim();
+  const texts = getOwnSymbols(checker, symbol).map((own) =>
+    ts.displayPartsToString(own.getDocumentationComment(checker)),
+  );
+  return texts.join(" ").replace(/\s+/g, " ").trim();
 }
 
 function getPropType(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Type {
@@ -193,7 +218,7 @@ function readPropSet(checker: ts.TypeChecker, props: ts.Type): PropSet {
     const type = checker.getTypeOfSymbol(symbol);
     const isNever = (type.flags & ts.TypeFlags.Undefined) !== 0;
     if (declaration == null || isNever) continue;
-    if (!OWN_FILE.test(declaration.getSourceFile().fileName)) {
+    if (!isOwn(declaration)) {
       tag ??= getElement(declaration);
       takesElement = true;
       if (ELEMENT_HANDLERS.has(symbol.name)) handlers.push(symbol);
@@ -259,6 +284,12 @@ function listElements(
   });
 }
 
+/** Says whether a set of props has the prop, and a person must pass it. */
+const needsProp = (props: ts.Type, name: string) => {
+  const prop = props.getProperty(name) ?? null;
+  return prop != null && (prop.flags & ts.SymbolFlags.Optional) === 0;
+};
+
 /**
  * Splits the props of a component. The props of the packages and of Base UI are `own`. The many
  * props that React gives to every HTML element become one entry in `elements`.
@@ -284,9 +315,11 @@ export function listProps(
           parts.add(part.name);
         }
       }
-      const isOptional = (symbol.flags & ts.SymbolFlags.Optional) !== 0;
       const known = own.get(symbol.name);
-      const isRequired = !isOptional && (known?.isRequired ?? true);
+      // `IconButton` takes one of two names, so neither of them is required on its own.
+      const isRequired =
+        known?.isRequired ??
+        members.every((member) => needsProp(member, symbol.name));
       const variants = [...(known?.variants ?? []), symbol];
       own.set(symbol.name, { symbol, variants, isRequired });
     }
