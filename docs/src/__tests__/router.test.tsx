@@ -773,10 +773,10 @@ async function getFooterGroupIds(): Promise<Array<string>> {
 }
 
 describe("the list of every page", () => {
-  it("is not on the home page, which holds What You Get and Start in Three Steps", async () => {
+  it("is not on the home page, which holds Start in Three Steps and no What You Get", async () => {
     const home = getMain(await renderPage("/"));
 
-    expect(home).toContain("What You Get</h2>");
+    expect(home).not.toContain("What You Get</h2>");
     expect(home).toContain("Start in Three Steps</h2>");
     expect(home).not.toContain("Every Component</h2>");
   });
@@ -1145,13 +1145,12 @@ describe("the agent button", () => {
 });
 
 describe("the home page skill command", () => {
-  it("shows npx skills add romardoinog/harmos-ui", async () => {
-    // The next heading follows the code block, so a line break keeps the two texts apart.
-    const plainText = getMain(await renderPage("/"))
-      .replace(/<\/pre>/g, "\n")
-      .replace(/<[^>]+>/g, "");
+  it("shows no npx skills add command", async () => {
+    // A code block splits its text into one element for each colour, so the tags leave first.
+    const plainText = getMain(await renderPage("/")).replace(/<[^>]+>/g, "");
 
-    expect(plainText).toMatch(/npx skills add romardoinog\/harmos-ui(?![\w-])/);
+    expect(plainText).toContain("Ready for AI Agents");
+    expect(plainText).not.toContain("npx skills add");
   });
 });
 

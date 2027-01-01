@@ -1,6 +1,3 @@
-/** Installs the skill in the folder of an app. An agent can read it before the app has the packages. */
-export const SKILL_COMMAND = "npx skills add romardoinog/harmos-ui";
-
 /** The line per package that an app puts into its `AGENTS.md`, so an agent finds the guide. */
 export const AGENT_LINES = {
   components:
