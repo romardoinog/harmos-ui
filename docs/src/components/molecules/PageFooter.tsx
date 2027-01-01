@@ -15,19 +15,24 @@ export function FooterBrand({ className = "" }: { className?: string }) {
   );
 }
 
-/** The simple footer of a page: the brand and the copyright. `className` sets the width of the row inside it. */
+/** The simple footer of a page: a line, then the brand and the copyright. `className` sets the width of the line and the row. */
 export default function PageFooter({ className = "" }: { className?: string }) {
   return (
     // The least height is a setting in `styles.css`, because `NotFoundView` takes it off the height of the screen.
-    <footer className="flex min-h-(--site-footer-height) items-center border-t border-line px-4 py-6 sm:px-8 lg:px-12">
+    <footer className="min-h-(--site-footer-height) px-4 pb-8 sm:px-8 lg:px-12">
       <Typography
         variant="body2"
         color="muted"
         render={<div />}
-        className={`mx-auto flex w-full items-center justify-between gap-6 ${className}`}
+        className={`mx-auto w-full ${className}`}
       >
-        <FooterBrand />
-        <span className="text-end">{`© ${COPYRIGHT_YEAR}. All rights reserved.`}</span>
+        {/* The line is on an inner element, because `className` can hold end padding for the page navigation, and a border on that element spans the padding too. */}
+        <div className="border-t border-line pt-4">
+          <div className="flex min-h-8 items-center justify-between gap-6">
+            <FooterBrand />
+            <span className="text-end">{`© ${COPYRIGHT_YEAR}. All rights reserved.`}</span>
+          </div>
+        </div>
       </Typography>
     </footer>
   );
