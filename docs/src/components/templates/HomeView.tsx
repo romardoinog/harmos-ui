@@ -52,9 +52,11 @@ const STEPS: ReadonlyArray<Step> = [
   },
   {
     title: "Import the styles",
-    text: "Import Tailwind CSS first, then the styles of HARMOS UI.",
+    text: "Import Tailwind CSS first, then both style files of HARMOS UI.",
+    // `baseline.css` holds the page colours and the default focus ring.
     code: `@import "tailwindcss";
-@import "@romardoinog/harmos-ui/styles.css";`,
+@import "@romardoinog/harmos-ui/styles.css";
+@import "@romardoinog/harmos-ui/baseline.css";`,
     language: "css",
   },
 ];
