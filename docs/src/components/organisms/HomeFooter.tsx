@@ -69,7 +69,7 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
     <nav aria-labelledby={titleId} className="flex flex-col gap-4">
       <Typography
         id={titleId}
-        variant="subtitle1"
+        variant="subtitle2"
         render={<h2 />}
         className="font-semibold"
       >
@@ -85,32 +85,30 @@ export default function HomeFooter() {
   return (
     <footer className="px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-[100rem]">
-        {/* Three sections of two columns need about 1000px, so the brand stands beside them only from `xl`. */}
+        {/* Three sections of two columns need about 950px, so the brand stands beside them only from `xl`. */}
         <div className="flex flex-col gap-10 xl:flex-row xl:justify-between">
           <div className="flex flex-col items-start gap-3">
             <FooterBrand size="large" className="font-semibold text-accent" />
-            <Typography variant="body1" color="muted">
+            <Typography color="muted" className="text-lg">
               {TAGLINE}
             </Typography>
             <div className="flex gap-2">
               <IconButton
                 aria-label={`Open ${REPOSITORY.name} on GitHub`}
-                size="small"
                 render={<a href={REPOSITORY.href} />}
               >
                 <GitHubIcon />
               </IconButton>
               <IconButton
                 aria-label={`Open the LinkedIn profile of ${AUTHOR}`}
-                size="small"
                 render={<a href={LINKEDIN} />}
               >
                 <LinkedInIcon />
               </IconButton>
             </div>
           </div>
-          {/* `text-accent` is cobalt. Each selector names the element, so it wins over the hover colour and the text size that `PageLinks` sets on the element itself. The gap between the sections grows with the window, so the three sections keep one row at 1024px and at 1280px. */}
-          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-6 xl:gap-x-10 min-[90rem]:gap-x-16 [&_a:hover]:text-accent [&_ul]:text-base">
+          {/* `text-accent` is cobalt. The selector names the link, so it wins over the hover colour that `PageLinks` sets on the link itself. */}
+          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-16 [&_a:hover]:text-accent">
             <FooterColumn
               title="Guides"
               docs={GUIDE_LINKS}
