@@ -57,7 +57,15 @@ function getNextItem(
 const HIDDEN_BY_SEARCH =
   "not-print:@max-2xl:[&:has([data-toolbar-search=open])>:not([data-toolbar-search=open],:has([data-toolbar-search=open]))]:hidden";
 
-const CLASSES = `flex min-w-0 flex-auto flex-wrap items-center gap-2 ${HIDDEN_BY_SEARCH}`;
+/**
+ * The icon buttons reach into the edge padding by `--edge-shift`, but an open field does not. While
+ * a field is open, a narrow toolbar takes both sides out by 4px, and a wide one takes out its end
+ * only. The field has no margin of its own, because its `ms-auto` keeps it at the end of the row.
+ */
+const OPEN_SEARCH_EDGE =
+  "not-print:@max-2xl:[&:has(>[data-toolbar-search=open])]:-mx-1 not-print:@2xl:[&:has(>[data-toolbar-search=open]:last-child)]:-me-1";
+
+const CLASSES = `flex min-w-0 flex-auto flex-wrap items-center gap-2 ${HIDDEN_BY_SEARCH} ${OPEN_SEARCH_EDGE}`;
 
 /**
  * The row of buttons above the grid, for an own `toolbar` slot. Its `ToolbarButton`s and triggers
