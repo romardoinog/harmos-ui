@@ -37,8 +37,7 @@ const SETUP_STEP_TITLES = [
 const SHOWCASE = 'section[aria-label="Components in use"]';
 
 /** The example of a request to an agent under "Ready for AI Agents". */
-const EXAMPLE =
-  'figure[aria-label="Example of a request to an agent and its result"]';
+const EXAMPLE = 'figure[aria-label="Example of a request to an agent"]';
 
 const EXAMPLE_REQUEST = "Add a settings card with a switch for dark mode.";
 
@@ -283,20 +282,18 @@ describe("the home page", () => {
     expect(example.textContent).toContain(text);
   });
 
-  it("holds no other control than three tabs and one switch in the example of a request", async () => {
+  it("holds no other control than three tabs in the example of a request", async () => {
     const example = await renderExample();
 
     const buttonRoles = Array.from(
       example.querySelectorAll("button"),
       (button) => button.getAttribute("role"),
     );
-    // The switch has a hidden input for forms, which nobody can reach.
     const others = example.querySelectorAll(
-      'a[href], select, textarea, input:not([aria-hidden="true"])',
+      'a[href], input, select, textarea, [role="switch"]',
     );
 
     expect(buttonRoles).toEqual(["tab", "tab", "tab"]);
-    expect(example.querySelectorAll('[role="switch"]')).toHaveLength(1);
     expect(others).toHaveLength(0);
   });
 
@@ -328,15 +325,10 @@ describe("the home page", () => {
   it("shows no step title and no list of steps under Ready for AI Agents", async () => {
     const section = await renderSection("Ready for AI Agents");
 
-    const titles = Array.from(section.querySelectorAll("h3"), (title) =>
-      title.textContent.trim(),
-    );
     const shown = SETUP_STEP_TITLES.filter((title) =>
       section.textContent.includes(title),
     );
 
-    // The one `h3` is the title of the card in the example.
-    expect(titles).toEqual(["Settings"]);
     expect(shown).toEqual([]);
     // The trace of the agent is an `ol` too, so only a list with an `h3` is a list of steps.
     expect(section.querySelectorAll("ol h3")).toHaveLength(0);

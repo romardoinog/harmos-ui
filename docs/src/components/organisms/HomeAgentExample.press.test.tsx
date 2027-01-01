@@ -7,15 +7,9 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+
+import HomeAgentExample from "./HomeAgentExample";
 
 const REQUEST = "Add a settings card with a switch for dark mode.";
 
@@ -31,41 +25,11 @@ const CLAUDE_SKILL_PATH = ".claude/skills/harmos-ui/SKILL.md";
 
 const AGENTS_SKILL_PATH = ".agents/skills/harmos-ui/SKILL.md";
 
-/** Stubs the colour mode of the system. */
-const stubSystemMode = (isDark: boolean) => {
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(prefers-color-scheme: dark)" && isDark,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-};
-
-const resetPage = () => {
-  localStorage.clear();
-  document.documentElement.removeAttribute("data-theme");
-  document.documentElement.removeAttribute("data-switching");
-};
-
-// The first import transforms the package, which can take more than 5 seconds on a loaded machine.
-beforeAll(async () => {
-  await import("./HomeAgentExample");
-}, 30_000);
-
-// The hook of the colour mode keeps the choice in a variable of its module, so each test loads
-// the example again.
-beforeEach(() => {
-  vi.resetModules();
-  resetPage();
-});
-
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
-  resetPage();
 });
 
-const renderExample = async () => {
-  const { default: HomeAgentExample } = await import("./HomeAgentExample");
+const renderExample = () => {
   render(<HomeAgentExample />);
 };
 
@@ -83,20 +47,9 @@ const isSelected = (name: string) =>
 /** The open panel of one agent. */
 const findPanel = (name: string) => screen.findByRole("tabpanel", { name });
 
-const getTheme = () => document.documentElement.getAttribute("data-theme");
-
-const getSwitch = () => screen.getByRole("switch", { name: "Dark mode" });
-
-const pressSwitch = async () => {
-  const input = getSwitch().closest("label")?.querySelector("input");
-  if (input == null) throw new Error("The switch has no input.");
-  // happy-dom toggles twice on a click of the switch: its label forwards the click before `preventDefault` runs.
-  await press(input);
-};
-
 describe("the tabs of the example of a request", () => {
-  it("shows Claude Code, Codex and Antigravity in this order, with Claude Code selected", async () => {
-    await renderExample();
+  it("shows Claude Code, Codex and Antigravity in this order, with Claude Code selected", () => {
+    renderExample();
 
     const list = screen.getByRole("tablist", { name: "Agent" });
     const tabs = within(list)
@@ -136,7 +89,7 @@ describe("the tabs of the example of a request", () => {
   ])(
     "shows the skill file of $agent and the guide after a press on its tab",
     async ({ agent, from, skillPath, otherPath }) => {
-      await renderExample();
+      renderExample();
       await pressTab(from);
       expect(isSelected(from)).toBe("true");
 
@@ -153,7 +106,7 @@ describe("the tabs of the example of a request", () => {
   it.each(["Claude Code", "Codex", "Antigravity"])(
     "shows the request, the three steps of the agent and its picks on the tab %s",
     async (agent) => {
-      await renderExample();
+      renderExample();
 
       await pressTab(agent);
       const panel = await findPanel(agent);
@@ -163,53 +116,12 @@ describe("the tabs of the example of a request", () => {
       }
     },
   );
-});
 
-describe("the result card of the example of a request", () => {
-  it("has the title Settings at level 3 and one switch named Dark mode", async () => {
-    await renderExample();
+  it("holds no switch and no heading", () => {
+    renderExample();
 
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Settings" }),
-    ).toBeDefined();
-    expect(screen.getAllByRole("switch")).toHaveLength(1);
-    expect(getSwitch()).toBeDefined();
-  });
-
-  it.each([
-    { system: "light", isDark: false, first: "dark", second: "light" },
-    { system: "dark", isDark: true, first: "light", second: "dark" },
-  ])(
-    "switches the mode of a $system page to $first and back with its switch",
-    async ({ isDark, first, second }) => {
-      stubSystemMode(isDark);
-      await renderExample();
-      expect(getTheme()).toBeNull();
-      expect(getSwitch().getAttribute("aria-checked")).toBe(String(isDark));
-
-      await pressSwitch();
-
-      expect(getTheme()).toBe(first);
-      expect(getSwitch().getAttribute("aria-checked")).toBe(String(!isDark));
-
-      await pressSwitch();
-
-      expect(getTheme()).toBe(second);
-      expect(getSwitch().getAttribute("aria-checked")).toBe(String(isDark));
-    },
-  );
-
-  it("keeps the switch checked on the tab of another agent while the mode is dark", async () => {
-    stubSystemMode(false);
-    await renderExample();
-    await pressSwitch();
-    expect(getSwitch().getAttribute("aria-checked")).toBe("true");
-
-    await pressTab("Codex");
-    const panel = await findPanel("Codex");
-
-    const other = within(panel).getByRole("switch", { name: "Dark mode" });
-    expect(other.getAttribute("aria-checked")).toBe("true");
-    expect(getTheme()).toBe("dark");
+    expect(screen.getByRole("tabpanel").textContent).toContain(REQUEST);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("heading")).toBeNull();
   });
 });
