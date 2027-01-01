@@ -46,7 +46,7 @@ export const GUIDE_DOCS: ReadonlyArray<GuideDoc> = [
     slug: "agent-guide",
     title: "Agent guide",
     summary:
-      "The text that an AI agent, for example Claude Code, reads before it writes a screen. The package brings the same file.",
+      "The text that an AI agent, for example Claude Code, Codex or Antigravity, reads before it writes a screen. The package brings the same file.",
   },
 ];
 

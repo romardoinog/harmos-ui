@@ -6,7 +6,7 @@ export default {
   group: "Start",
   order: 3,
   summary:
-    "An AI agent, for example Claude Code, reads this text before it writes a table. The package includes the same file.",
+    "An AI agent, for example Claude Code, Codex or Antigravity, reads this text before it writes a table. The package includes the same file.",
   api: ["DataTable"],
   examples: [],
 } satisfies DataTableDoc;

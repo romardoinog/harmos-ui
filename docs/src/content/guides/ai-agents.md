@@ -2,11 +2,21 @@ An agent learns HARMOS UI in two steps. The skill gives it the look, the list of
 
 ## Install the skill
 
-Run this command in the folder of the app. It asks which agents you use, for example Claude Code, Codex or Antigravity.
+The skill works in Claude Code, Codex and Antigravity. Codex is the coding agent of OpenAI, and it comes with a ChatGPT plan.
+
+Run this command in the folder of the app. Name each agent that you use with `-a`:
 
 ```bash
-npx skills add romardoinog/harmos-ui
+npx skills add romardoinog/harmos-ui -a claude-code -a codex -a antigravity
 ```
+
+| Agent       | Name for `-a` | Folder of the skill in the app |
+| ----------- | ------------- | ------------------------------ |
+| Claude Code | `claude-code` | `.claude/skills/harmos-ui/`    |
+| Codex       | `codex`       | `.agents/skills/harmos-ui/`    |
+| Antigravity | `antigravity` | `.agents/skills/harmos-ui/`    |
+
+Without `-a`, the command looks for the agents on your computer. If it finds more than one, it asks which agents you use.
 
 The skill is in a public repository, so the command needs no sign-in. The install of the packages needs a GitHub token with the scope `read:packages`, as [Installation](/guides/installation) describes.
 
@@ -30,12 +40,20 @@ With the guide, an agent selects the correct component, avoids the usual mistake
 
 ## Tell the agent where the guides are
 
-An agent does not search `node_modules` automatically. Do this step after you install the packages. Add these lines to the `AGENTS.md` or `CLAUDE.md` file of the app. If the app has no data table, do not add the second line.
+An agent does not search `node_modules` automatically. Do this step after you install the packages. Add these lines to the instructions file that your agent reads in the app. If the app has no data table, do not add the second line.
 
 ```md
 Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.md` and follow it.
 Before you write or change a table, read `node_modules/@romardoinog/harmos-ui-data-table/AGENTS.md` and follow it.
 ```
+
+| Agent       | Instructions file          |
+| ----------- | -------------------------- |
+| Claude Code | `CLAUDE.md`                |
+| Codex       | `AGENTS.md`                |
+| Antigravity | `AGENTS.md` or `GEMINI.md` |
+
+If more than one agent works on the app, add the lines to `AGENTS.md`. Then add the line `@AGENTS.md` to `CLAUDE.md`, so that Claude Code reads `AGENTS.md` too.
 
 ## The files
 

@@ -89,7 +89,7 @@ Add `tailwindcss()` from `@tailwindcss/vite` to the plugins in `vite.config.ts`.
 
 5. If the app shows snackbars, put one `SnackbarProvider` around it. `useSnackbar` throws an error without it, and the type-check does not find that. If the app has its own theme, put `<ThemeProvider theme={theme}>` around both. The other components need no provider.
 
-6. Add these lines to the `AGENTS.md` or `CLAUDE.md` of the app, so that the next agent finds the guides of the installed version. Leave the second line out if the app has no data table:
+6. Add these lines to the instructions file of the app, so that the next agent finds the guides of the installed version. Codex reads `AGENTS.md`, Antigravity reads `AGENTS.md` or `GEMINI.md`, and Claude Code reads `CLAUDE.md`. If the app has both `AGENTS.md` and `CLAUDE.md`, add the lines to `AGENTS.md` and make sure that `CLAUDE.md` holds the line `@AGENTS.md`. Leave the second line out if the app has no data table:
 
    ```md
    Before you write or change UI, read `node_modules/@romardoinog/harmos-ui/AGENTS.md` and follow it.
