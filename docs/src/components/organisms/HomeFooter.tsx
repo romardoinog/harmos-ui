@@ -109,7 +109,8 @@ export default function HomeFooter() {
               </IconButton>
             </div>
           </div>
-          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-16">
+          {/* `text-accent` is cobalt. The selector names the link, so it wins over the hover colour that `PageLinks` sets on the link itself. */}
+          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-16 [&_a:hover]:text-accent">
             <FooterColumn
               title="Guides"
               docs={GUIDE_LINKS}
@@ -127,7 +128,7 @@ export default function HomeFooter() {
             />
           </div>
         </div>
-        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
           <p className="uppercase">
             {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
           </p>
