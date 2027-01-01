@@ -5,7 +5,7 @@ import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
 import PropList from "../molecules/PropList";
-import SectionLink from "../molecules/SectionLink";
+import SectionTitle from "../molecules/SectionTitle";
 
 /** One table of a data table page, for example its column options or one of its types. */
 export default function ApiTableSection({ table }: { table: PageTable }) {
@@ -13,12 +13,11 @@ export default function ApiTableSection({ table }: { table: PageTable }) {
   const heading = toTitleCase(title);
   return (
     <section id={id} className="flex flex-col gap-4">
-      <div className="group flex items-center gap-1 wrap-anywhere">
+      <SectionTitle id={id} title={heading}>
         <Typography variant="h6" render={<h3 />}>
           {heading}
         </Typography>
-        <SectionLink id={id} title={heading} />
-      </div>
+      </SectionTitle>
       {description === "" ? null : (
         <Typography variant="body2" color="muted">
           <InlineText text={description} />

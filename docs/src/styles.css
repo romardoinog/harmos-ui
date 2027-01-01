@@ -79,4 +79,22 @@
     --on-tone: var(--color-surface);
     --tone-text: var(--color-ink);
   }
+
+  /*
+   * The link beside a section title (`SectionLink`). It is hidden until its row, which has the
+   * class `group`, has hover, or until it has keyboard focus. A touch screen always shows it, with
+   * a tap area of 44px. The negative margins keep the row as high as its title.
+   */
+  .section-link {
+    @apply relative -my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-coarse:-my-3 pointer-coarse:size-11 pointer-coarse:opacity-100;
+  }
+
+  /* The icon is a mask, so it takes the colour of the text and adds nothing to the HTML of a page. */
+  .section-link::before {
+    content: "";
+    @apply size-4 bg-current;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17H7A5 5 0 0 1 7 7h2'/%3E%3Cpath d='M15 7h2a5 5 0 1 1 0 10h-2'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
 }

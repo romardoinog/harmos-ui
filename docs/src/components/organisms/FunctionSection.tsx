@@ -3,7 +3,7 @@ import { Typography } from "@romardoinog/harmos-ui";
 import { type ApiFunction } from "../../types/api.types";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
-import SectionLink from "../molecules/SectionLink";
+import SectionTitle from "../molecules/SectionTitle";
 
 /** What a hook or a function does, what it takes and what it returns. */
 export default function FunctionSection({ item }: { item: ApiFunction }) {
@@ -11,12 +11,11 @@ export default function FunctionSection({ item }: { item: ApiFunction }) {
   const id = `api-${name}`;
   return (
     <section id={id} className="flex flex-col gap-4">
-      <div className="group flex items-center gap-1 wrap-anywhere">
+      <SectionTitle id={id} title={name}>
         <Typography variant="h6" render={<h3 />}>
           {name}
         </Typography>
-        <SectionLink id={id} title={name} />
-      </div>
+      </SectionTitle>
       <Typography variant="body2" color="muted">
         <InlineText text={description} />
       </Typography>
