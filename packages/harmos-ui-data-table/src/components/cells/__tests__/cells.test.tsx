@@ -10,6 +10,8 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { type ValueOption } from "../../../features/editing/types";
+import { type RowId } from "../../../features/rows/types";
 import { ActionsCell, ActionsCellItem, DataTable } from "../../../index";
 import { ROWS_LABELS } from "../../../labels/rows";
 import { type DataTableApi } from "../../../types/api";
@@ -122,6 +124,72 @@ describe("default cells", () => {
 
     expect(within(cell).getByText("Admin")).toBeDefined();
     expect(within(cell).getByText("Editor")).toBeDefined();
+  });
+});
+
+const ROLES: ReadonlyArray<ValueOption> = [
+  { value: "a", label: "Admin" },
+  { value: "e", label: "Editor" },
+];
+
+interface OptionsParams {
+  id: RowId | null;
+  row: Item | null;
+  field: string;
+}
+
+/** Renders two rows of a multiSelect column, with a total row that holds the values of both. */
+function renderRoleTotal() {
+  const admin: Item = { id: 1, value: ["a"] };
+  const valueOptions = vi.fn<
+    (params: OptionsParams) => ReadonlyArray<ValueOption>
+  >(() => ROLES);
+  render(
+    <DataTable<Item>
+      label="Items"
+      rows={[admin, { id: 2, value: ["e"] }]}
+      columns={[
+        { field: "value", type: "multiSelect", width: 600, valueOptions },
+      ]}
+      aggregationFunctions={{
+        all: { apply: ({ values }) => values.flat() },
+      }}
+      aggregationModel={{ value: "all" }}
+    />,
+  );
+  const total = document.querySelector<HTMLElement>(
+    '[role="row"][data-type="footer"]',
+  );
+  const totalId = total?.getAttribute("data-row-id");
+  if (total == null || totalId == null) throw new Error("no total row");
+  const callsFor = (id: RowId) =>
+    valueOptions.mock.calls
+      .map(([params]) => params)
+      .filter((params) => String(params.id) === String(id));
+  return { admin, total, totalId, valueOptions, callsFor };
+}
+
+describe("valueOptions of a multiSelect column", () => {
+  it("gets a null row for the total row, never an empty object", () => {
+    const { total, totalId, valueOptions, callsFor } = renderRoleTotal();
+    // The total row draws the chips of the array, so its cell asked for the options.
+    expect(within(total).getByText("Admin")).toBeDefined();
+    expect(within(total).getByText("Editor")).toBeDefined();
+
+    const rows = valueOptions.mock.calls.map(([params]) => params.row);
+    expect(rows).not.toContainEqual({});
+    expect(new Set(callsFor(totalId).map(({ row }) => row))).toEqual(
+      new Set([null]),
+    );
+  });
+
+  it("gets the object of the app as the row of a normal row", () => {
+    const { admin, callsFor } = renderRoleTotal();
+
+    const calls = callsFor(admin.id);
+
+    expect(calls.length).toBeGreaterThan(0);
+    for (const { row } of calls) expect(row).toBe(admin);
   });
 });
 
