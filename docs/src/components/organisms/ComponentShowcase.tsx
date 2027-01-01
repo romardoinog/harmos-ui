@@ -1,17 +1,11 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
-  Alert,
   Avatar,
-  Button,
-  ButtonGroup,
   Card,
   CardContent,
   CardHeader,
   Chip,
-  FormControlLabel,
   LinearProgress,
-  Slider,
-  Switch,
   Tab,
   TabPanel,
   Tabs,
@@ -19,6 +13,7 @@ import {
 
 import InviteCard from "../../examples/home/InviteCard";
 import ShowcaseCalendarTile from "../molecules/ShowcaseCalendarTile";
+import ShowcaseNotificationsTile from "../molecules/ShowcaseNotificationsTile";
 import ShowcasePeopleTile from "../molecules/ShowcasePeopleTile";
 import ShowcaseRatingTile from "../molecules/ShowcaseRatingTile";
 import ShowcaseStorageTile from "../molecules/ShowcaseStorageTile";
@@ -33,6 +28,8 @@ interface Member {
 
 const SEAT_COUNT = 5;
 const COLUMN = "flex min-w-0 flex-col gap-5 sm:w-70 sm:shrink-0";
+/** The height of one member row with the gap above it, in rem. */
+const MEMBER_ROW_HEIGHT = 3.5;
 
 const TEAM: ReadonlyArray<Member> = [
   { id: 1, name: "Ana Reyes", role: "Editor", status: "Active" },
@@ -76,132 +73,19 @@ function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
               </div>
             ))}
           </TabPanel>
-          <TabPanel value="usage" className="flex flex-col gap-4 pt-4 text-sm">
-            <p>12 of 20 GB used</p>
-            <LinearProgress aria-label="Storage" value={60} />
+          <TabPanel value="usage">
+            <div
+              className="flex flex-col gap-4 pt-4 text-sm"
+              // The panel is as high as the list of members, so a press on a tab moves nothing on the page.
+              style={{ minHeight: `${members.length * MEMBER_ROW_HEIGHT}rem` }}
+            >
+              <p>12 of 20 GB used</p>
+              <LinearProgress aria-label="Storage" value={60} />
+            </div>
           </TabPanel>
         </Tabs>
       </CardContent>
     </Card>
-  );
-}
-
-const PAUSES = [
-  { label: "1 hour", state: "Paused for 1 hour" },
-  { label: "Today", state: "Paused for today" },
-  { label: "Always", state: "Paused until you resume" },
-] as const;
-
-type Pause = (typeof PAUSES)[number];
-
-interface PauseControlsProps {
-  /** The picked pause, or null while notifications are on. */
-  pause: Pause | null;
-  onChange: (pause: Pause | null) => void;
-}
-
-function PauseControls({ pause, onChange }: PauseControlsProps) {
-  const groupRef = useRef<HTMLDivElement>(null);
-
-  const resume = () => {
-    onChange(null);
-    // The Resume button leaves the page, so the keyboard focus moves to the pause buttons.
-    groupRef.current?.focus();
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <ButtonGroup ref={groupRef} tabIndex={-1} aria-label="Pause">
-        {PAUSES.map((item) => (
-          <Button
-            key={item.label}
-            variant={item === pause ? "contained" : "outlined"}
-            aria-pressed={item === pause}
-            onClick={() => onChange(item)}
-            // The three buttons stand in one row, and a narrow column has no room for the full padding.
-            className="@max-[18rem]:px-1.5"
-          >
-            {item.label}
-          </Button>
-        ))}
-      </ButtonGroup>
-      <div className="flex min-h-10 items-center justify-between gap-3 text-sm">
-        <p role="status" className="text-muted">
-          {pause == null ? "Notifications are on" : pause.state}
-        </p>
-        {pause == null ? null : <Button onClick={resume}>Resume</Button>}
-      </div>
-    </div>
-  );
-}
-
-interface Settings {
-  hasSummary: boolean;
-  hasSound: boolean;
-  volume: number;
-  pause: Pause | null;
-}
-
-const FIRST_SETTINGS: Settings = {
-  hasSummary: true,
-  hasSound: false,
-  volume: 40,
-  pause: null,
-};
-
-function SettingsColumn() {
-  const [settings, setSettings] = useState(FIRST_SETTINGS);
-  const { hasSummary, hasSound, volume, pause } = settings;
-
-  const change = (changed: Partial<Settings>) =>
-    setSettings({ ...settings, ...changed });
-
-  return (
-    // `@container` lets the pause buttons follow the width of this column, which is narrow just above `xl` too.
-    <div className="@container">
-      <Card>
-        <CardHeader title="Notifications" />
-        <CardContent className="flex flex-col gap-4">
-          <FormControlLabel
-            label="Email me a summary"
-            control={
-              <Switch
-                checked={hasSummary}
-                onChange={(_, checked) => change({ hasSummary: checked })}
-              />
-            }
-          />
-          <FormControlLabel
-            label="Play a sound"
-            control={
-              <Switch
-                checked={hasSound}
-                onChange={(_, checked) => change({ hasSound: checked })}
-              />
-            }
-          />
-          <Slider
-            aria-label="Volume"
-            disabled={!hasSound}
-            value={volume}
-            onChange={(_, value) => change({ volume: value })}
-          />
-          <PauseControls
-            pause={pause}
-            onChange={(next) => change({ pause: next })}
-          />
-        </CardContent>
-      </Card>
-      {/* A screen reader announces text that enters a status element which is already on the page. */}
-      <div role="status">
-        {/* Each change makes a new object, so the first object means that nothing changed. */}
-        {settings === FIRST_SETTINGS ? null : (
-          <Alert severity="success" role="presentation" className="mt-5">
-            Your changes are saved.
-          </Alert>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -221,8 +105,8 @@ export default function ComponentShowcase() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
-      {/* From `sm`, the mask fades the top, the bottom and the end of the grid, so no edge of a card forms a box. The invite, team, notifications and calendar tiles must never stand in a faded zone, where they are hard to read. The minimum height is the first height of the grid, so a shorter tab of the team card moves nothing. */}
-      <div className="sm:-me-6 sm:min-h-220 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:-me-16 min-[90rem]:mask-r-from-[calc(100%-4rem)] 2xl:-me-28">
+      {/* From `sm`, the mask fades the top, the bottom and the end of the grid, so no edge of a card forms a box. The invite, team, notifications and calendar tiles must never stand in a faded zone, where they are hard to read. */}
+      <div className="sm:-me-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:-me-16 min-[90rem]:mask-r-from-[calc(100%-4rem)] 2xl:-me-28">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start lg:max-xl:justify-center">
           {/* The negative margin puts the first tile above the grid box, so the mask cuts it. The bottom padding is as high as the bottom fade, so the calendar stays above it. */}
           <div className={`${COLUMN} sm:-mt-8 sm:pb-12`}>
@@ -236,7 +120,7 @@ export default function ComponentShowcase() {
           {/* The margin puts the first card of this column below the faded zone. */}
           <div className={`${COLUMN} sm:mt-10`}>
             <TeamCard members={members} />
-            <SettingsColumn />
+            <ShowcaseNotificationsTile />
             <ShowcasePeopleTile className="max-sm:hidden" />
           </div>
           {/* This column runs past the end edge, and the mask fades it. */}
