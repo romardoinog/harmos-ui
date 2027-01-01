@@ -4,7 +4,7 @@ import Logo from "../atoms/Logo";
 const BRAND_SIZE_CLASSES = {
   small: { tile: "size-5", logo: "size-2.5", text: "" },
   default: { tile: "size-7", logo: "size-3.5", text: "" },
-  large: { tile: "size-9", logo: "size-4.5", text: "text-xl" },
+  large: { tile: "size-10", logo: "size-5", text: "text-2xl" },
 } as const;
 
 interface FooterBrandProps {
