@@ -33,11 +33,14 @@ const STEPS: ReadonlyArray<Step> = [
     title: "Add the registry",
     text: (
       <>
-        Add the registry to <InlineCode>.npmrc</InlineCode>, and set a token
-        with the scope <InlineCode>read:packages</InlineCode>.
+        Add both lines to <InlineCode>.npmrc</InlineCode>. Set{" "}
+        <InlineCode>GITHUB_PACKAGES_TOKEN</InlineCode> to a GitHub token with
+        the scope <InlineCode>read:packages</InlineCode>.
       </>
     ),
-    code: "@romardoinog:registry=https://npm.pkg.github.com",
+    // The second line passes the token. Without it, the registry answers 401 for the install of step 2.
+    code: `@romardoinog:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=\${GITHUB_PACKAGES_TOKEN}`,
     // The highlighter has no `ini` grammar, so this code stays plain. The default `tsx` colours the text after `https:` as a comment.
     language: "ini",
   },
