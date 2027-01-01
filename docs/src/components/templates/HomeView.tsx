@@ -8,10 +8,10 @@ import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 import StepList, { type Step } from "../molecules/StepList";
-import WindowFrame from "../molecules/WindowFrame";
+import WindowFrame, { WindowTab } from "../molecules/WindowFrame";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
-import HomeAgentChat from "../organisms/HomeAgentChat";
+import HomeAgentExample from "../organisms/HomeAgentExample";
 import HomeFooter from "../organisms/HomeFooter";
 import HomeHero from "../organisms/HomeHero";
 
@@ -116,7 +116,7 @@ const AgentSection = () => (
       </Button>
     }
   >
-    <HomeAgentChat />
+    <HomeAgentExample />
   </Section>
 );
 
@@ -169,10 +169,10 @@ export default function HomeView() {
               </Button>
             }
           >
-            <WindowFrame title="theme.ts">
+            <WindowFrame bar={<WindowTab>theme.ts</WindowTab>}>
               <CodeBlock code={THEME_CODE} className="" />
             </WindowFrame>
-            <WindowFrame title="styles.css">
+            <WindowFrame bar={<WindowTab>styles.css</WindowTab>}>
               <CodeBlock code={THEME_CSS} language="css" className="" />
             </WindowFrame>
           </Section>
