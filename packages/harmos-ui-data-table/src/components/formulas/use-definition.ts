@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTable } from "../../core/table-context";
 import { type ComputedColumn } from "../../features/computed-columns/types";
 import getComputedColumnIssues from "../../features/computed-columns/utils/get-computed-column-issues";
+import useLabels from "../shell/use-labels";
 import {
   type ColumnDraft,
   type ColumnDrafts,
@@ -18,6 +19,7 @@ export default function useDefinition(
   drafts: ColumnDrafts,
 ) {
   const table = useTable();
+  const { formulaErrorText } = useLabels();
   const [draft, setDraft] = useState(() => getDraft(drafts, saved));
   const { title, formula, description, numberFormat, type } = draft;
 
@@ -50,7 +52,12 @@ export default function useDefinition(
   // Not `validateComputedColumn`: its promise would show each message one render late.
   const issues = getComputedColumnIssues(table, definition);
   const isValid = issues.length === 0;
-  const messages = new Set(issues.map((issue) => issue.message));
+  // The form keys each message by its text, so two issues with one text show once.
+  const messages = new Set(
+    issues.map(({ message, reason }) =>
+      formulaErrorText(message, reason ?? null),
+    ),
+  );
   return {
     title,
     formula,

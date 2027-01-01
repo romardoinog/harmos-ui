@@ -1,5 +1,6 @@
 import Tooltip from "@romardoinog/harmos-ui/Tooltip";
 
+import { type FormulaError } from "../../features/formulas/types";
 import { type CellParams } from "../../types/column";
 import useLabels from "../shell/use-labels";
 import ChipsCell from "./ChipsCell";
@@ -18,11 +19,28 @@ function BooleanMark({ value }: { value: boolean }) {
   );
 }
 
-/** Returns why a formula failed. Null for every other value. */
-function getErrorMessage(value: unknown): string | null {
-  if (typeof value !== "object" || value == null) return null;
-  if (!("kind" in value) || value.kind !== "error") return null;
-  return "message" in value ? String(value.message) : null;
+// Not `isFormulaError`: its file also holds code that only a formula needs.
+function isFailedFormula(value: unknown): value is FormulaError {
+  if (typeof value !== "object" || value == null) return false;
+  return "kind" in value && value.kind === "error" && "message" in value;
+}
+
+interface FailedValueProps {
+  error: FormulaError;
+  params: CellParams;
+}
+
+/** What a failed formula shows, with the reason in a tooltip. */
+function FailedValue({ error, params }: FailedValueProps) {
+  const { formulaErrorText } = useLabels();
+  const { message, reason } = error;
+  return (
+    <Tooltip title={formulaErrorText(String(message), reason ?? null)}>
+      <span tabIndex={params.tabIndex} className="text-stop">
+        {params.formattedValue}
+      </span>
+    </Tooltip>
+  );
 }
 
 /** The value of a cell without a `renderCell`. An empty cell shows a dash. */
@@ -33,16 +51,9 @@ export default function CellContent({
   params: CellParams;
   isCard: boolean;
 }) {
-  const { colDef, rowNode, value, formattedValue, tabIndex } = params;
-  const errorMessage = getErrorMessage(value);
-  if (errorMessage != null) {
-    return (
-      <Tooltip title={errorMessage}>
-        <span tabIndex={tabIndex} className="text-stop">
-          {formattedValue}
-        </span>
-      </Tooltip>
-    );
+  const { colDef, rowNode, value, formattedValue } = params;
+  if (isFailedFormula(value)) {
+    return <FailedValue error={value} params={params} />;
   }
   if (formattedValue === "") {
     // A group or a total has no data of the app here, so nothing is missing. A tree row with children

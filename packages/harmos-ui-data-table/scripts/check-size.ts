@@ -22,12 +22,12 @@ const ROOT = join(import.meta.dirname, "..");
 const NAME = "@romardoinog/harmos-ui-data-table";
 
 /*
- * Measured on 2027-01-01 at version 0.10.0. A plain table takes 663,093 bytes, and 200,732 bytes
+ * Measured on 2027-01-01 at version 0.10.0. A plain table takes 663,521 bytes, and 202,628 bytes
  * more load on demand. Without the lazy parts, version 0.2.4 took 726,390 bytes. The limit is the
  * size plus a margin of 156 bytes. A wanted change of the table also moves the size. Then measure
  * again and set the numbers here.
  */
-const LIMIT = 663_249;
+const LIMIT = 663_677;
 
 /** The files that a plain table must not load. Each one is the entry of a part that opens on demand. */
 const LAZY_FILES: ReadonlyArray<string> = [

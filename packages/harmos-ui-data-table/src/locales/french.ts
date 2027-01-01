@@ -77,6 +77,7 @@ const french: DataTableLabels = {
   computedColumnMark: "Colonne calculée",
   computedColumnProblem: (problem) =>
     `Colonne calculée avec un problème\u00a0: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `Modifier la largeur de ${title}`,
   columnResized: (title, width) =>
     `Largeur de ${title}\u00a0: ${formatCount(width, { one: "# pixel", other: "# pixels" })}`,

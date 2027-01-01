@@ -88,6 +88,7 @@ const arabic: DataTableLabels = {
   sortPosition: (position) => `مستوى الفرز ${formatNumber(position)}`,
   computedColumnMark: "عمود محسوب",
   computedColumnProblem: (problem) => `عمود محسوب به مشكلة: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `تغيير عرض ${title}`,
   columnResized: (title, width) =>
     `عرض ${title} بالبكسل: ${formatNumber(width)}`,

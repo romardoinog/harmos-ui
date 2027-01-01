@@ -62,6 +62,7 @@ const japanese: DataTableLabels = {
   sortPosition: (position) => `並べ替えの優先順位 ${formatNumber(position)}`,
   computedColumnMark: "計算列",
   computedColumnProblem: (problem) => `計算列に問題があります: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `「${title}」の幅を変更`,
   columnResized: (title, width) =>
     `「${title}」の幅は${formatNumber(width)}ピクセルです`,

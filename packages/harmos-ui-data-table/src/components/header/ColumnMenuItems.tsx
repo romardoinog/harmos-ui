@@ -45,6 +45,7 @@ function focusNeighbour(table: Table, field: string) {
 /** What the title tells only in a tooltip, because a touch screen shows none. */
 function ColumnInfo({ column: { field, description } }: ItemsProps) {
   const mark = useTableValue((table) => selectComputedMarks(table).get(field));
+  const { formulaErrorText } = useLabels();
   if (description == null && mark == null) return null;
   return (
     <div className="flex max-w-64 flex-col gap-1 px-3 py-1.5 text-xs text-muted">
@@ -53,7 +54,9 @@ function ColumnInfo({ column: { field, description } }: ItemsProps) {
         <p className="font-mono break-words">{mark.formula}</p>
       )}
       {mark?.problem == null ? null : (
-        <p className="text-stop">{mark.problem}</p>
+        <p className="text-stop">
+          {formulaErrorText(mark.problem.message, mark.problem.reason ?? null)}
+        </p>
       )}
     </div>
   );

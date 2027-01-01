@@ -63,6 +63,7 @@ const filipino: DataTableLabels = {
   computedColumnMark: "Computed column",
   computedColumnProblem: (problem) =>
     `Computed column na may problema: ${problem}`,
+  formulaErrorText: (message) => message,
   resizeColumn: (title) => `Baguhin ang lapad ng ${title}`,
   columnResized: (title, width) =>
     `${formatNumber(width)} pixel ang lapad ng ${title}`,

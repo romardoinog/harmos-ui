@@ -5,16 +5,21 @@ import {
 } from "../../features/formulas/types";
 import { isFormulaError } from "../../features/formulas/utils/formula-values";
 import { type CellCoordinates } from "../../features/selection/types";
+import { type DataTableLabels } from "../../types/labels";
 import useLabels from "../shell/use-labels";
 import previewFormula from "./preview-formula";
 
 function printResult(
   result: FormulaScalar | FormulaError,
-  { yes, no }: { yes: string; no: string },
+  labels: Pick<DataTableLabels, "yes" | "no" | "formulaErrorText">,
   numberFormat: Intl.NumberFormatOptions | undefined,
 ) {
+  const { yes, no, formulaErrorText } = labels;
   if (result == null) return "—";
-  if (isFormulaError(result)) return `${result.code} ${result.message}`;
+  if (isFormulaError(result)) {
+    const { code, message, reason } = result;
+    return `${code} ${formulaErrorText(message, reason ?? null)}`;
+  }
   if (typeof result === "boolean") return result ? yes : no;
   if (typeof result === "number") {
     return result.toLocaleString(undefined, numberFormat);
