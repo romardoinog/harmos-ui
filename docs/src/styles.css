@@ -70,12 +70,13 @@
 
 /* The two outer columns of the home showcase (`ComponentShowcase`). The mask of each column fades
    it toward its side of the window, which is the container. The window cuts 33.875rem minus half
-   its width from each side of the row, so the fade starts there. It is at most 7rem wide, and half
-   the window minus 18.875rem keeps it 4px away from the nearest middle column. */
+   its width from each side of the row, so the fade starts there. It is at most 7rem wide. Half the
+   window minus 19.875rem is the width that the window shows of the start column, the narrower
+   one, so the fade ends at the inner edge of that column or before it. */
 @media (min-width: 48rem) {
   .showcase-window [data-edge] {
     --showcase-cut: calc(33.875rem - 50cqw);
-    --showcase-fade: clamp(1.5rem, 50cqw - 18.875rem, 7rem);
+    --showcase-fade: clamp(1.5rem, 50cqw - 19.875rem, 7rem);
     --showcase-side: right;
     --showcase-sand: linear-gradient(
       to var(--showcase-side),
@@ -141,7 +142,8 @@
   }
 
   .showcase-window [data-edge][data-lit] {
-    --showcase-spot: 8.75rem;
+    /* `SPOT_RADIUS` in `ComponentShowcase` is the same length. */
+    --showcase-spot: 140px;
   }
 
   /* `start` is the value while `ComponentShowcase` puts the trail at the point where the pointer comes near. */
