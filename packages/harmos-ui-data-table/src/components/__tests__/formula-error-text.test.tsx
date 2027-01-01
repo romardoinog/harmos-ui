@@ -194,6 +194,125 @@ describe("the text of a formula error with its own `formulaErrorText`", () => {
   });
 });
 
+/** Writes the name of the reason, so a test sees what a place gives to the label. */
+const REASON_NAME: Partial<DataTableLabels> = {
+  formulaErrorText: (message, reason) => reason?.name ?? `app: ${message}`,
+};
+
+describe("the reason that `formulaErrorText` gets", () => {
+  it("comes from the tooltip of a failed cell", async () => {
+    const table = renderFailedCell({ localeText: REASON_NAME });
+
+    const tooltip = await openCellTooltip(table);
+
+    expect(tooltip.textContent).toBe("divideByZero");
+  });
+
+  it("comes from the mark and the menu of a computed column", async () => {
+    const { user } = renderItems({
+      initialState: { computedColumns: { model: [WRONG_COLUMN] } },
+      localeText: REASON_NAME,
+    });
+    const mark = await screen.findByRole("img", {
+      name: /^Computed column with a problem:/,
+    });
+
+    expect(mark.getAttribute("aria-label")).toBe(
+      "Computed column with a problem: noColumn",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: HEADER_LABELS.columnMenu("Sum") }),
+    );
+    const menu = await screen.findByRole("menu");
+
+    expect(within(menu).getByText("noColumn")).toBeDefined();
+  });
+
+  it("comes from the preview of a formula", async () => {
+    const table = renderItems({ localeText: REASON_NAME });
+
+    await typeNewColumn(table, "=1/0");
+
+    expect(await screen.findByText("#DIV/0! divideByZero")).toBeDefined();
+  });
+
+  it("comes from the problems of the computed column editor", async () => {
+    const table = renderItems({ localeText: REASON_NAME });
+
+    await typeNewColumn(table, WRONG_COLUMN.formula);
+
+    expect(await screen.findByText("noColumn")).toBeDefined();
+  });
+
+  it("is null for the error of a function of the app in the preview", async () => {
+    const table = renderItems({
+      localeText: REASON_NAME,
+      formulaFunctions: [
+        {
+          functionName: "RATE",
+          minArgs: 0,
+          maxArgs: 0,
+          apply: () => {
+            throw new Error("No rate");
+          },
+        },
+      ],
+    });
+
+    await typeNewColumn(table, "=RATE()");
+
+    expect(await screen.findByText("#ERROR! app: No rate")).toBeDefined();
+  });
+
+  it("is null for a value of the app that looks like a failed formula", async () => {
+    const { user, api } = renderItems({
+      columns: [
+        PRICE,
+        {
+          field: "total",
+          headerName: "Total",
+          valueGetter: () => ({
+            kind: "error",
+            code: "#REF!",
+            message: "Server text",
+          }),
+        },
+      ],
+      localeText: {
+        formulaErrorText: (message, reason) => `${message} / ${String(reason)}`,
+      },
+    });
+    const cell = api().getCellElement(1, "total");
+    if (cell == null) throw new Error("There is no cell 1, total.");
+
+    // A value that looks like a failed formula shows its code as the text of the cell.
+    await user.hover(within(cell).getByText("#REF!"));
+    const tooltip = await screen.findByRole("tooltip");
+
+    expect(tooltip.textContent).toBe("Server text / null");
+  });
+});
+
+describe("two problems with the same text in the computed column editor", () => {
+  it("show once", async () => {
+    const formula = "=missing+nothing";
+    const table = renderItems({ localeText: OWN_TEXT });
+    const { issues } = await table.api().validateComputedColumn({
+      field: "sum",
+      headerName: "Sum",
+      formula,
+      type: "number",
+    });
+    expect(issues).toHaveLength(2);
+
+    await typeNewColumn(table, formula);
+    expect(isDisabled(saveButton())).toBe(true);
+
+    expect(await screen.findAllByText("X1")).toHaveLength(1);
+  });
+});
+
 describe("the text of a formula error without `localeText`", () => {
   it("is the English message in the tooltip of a failed cell", async () => {
     const table = renderFailedCell();

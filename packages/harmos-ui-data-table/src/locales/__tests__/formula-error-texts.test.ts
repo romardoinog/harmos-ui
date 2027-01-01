@@ -245,4 +245,28 @@ describe.each(LANGUAGES)("$language texts of a formula error", ({ labels }) => {
       expect(text).not.toMatch(/function|undefined|\[object/);
     },
   );
+
+  it.each(["a$&b$1$$c", "{field}", "{name}"])(
+    "writes the value %s as given",
+    (field) => {
+      const text = labels.formulaErrorText(`There is no column ${field}.`, {
+        name: "noColumn",
+        field,
+      });
+
+      expect(text).toContain(field);
+    },
+  );
+
+  it.each(["newReason", "constructor", "toString"])(
+    "keeps the message for the reason %s, which has no text",
+    (name) => {
+      // A value of an app can hold a name that the types do not allow.
+      const reason = { name } as unknown as FormulaErrorReason;
+
+      expect(labels.formulaErrorText("Server text", reason)).toBe(
+        "Server text",
+      );
+    },
+  );
 });
