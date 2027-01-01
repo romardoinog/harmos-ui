@@ -1,8 +1,9 @@
 import { COMPONENT_DOCS } from "../content/componentDocs";
 import { DATA_TABLE_DOCS } from "../content/dataTableDocs";
 import EXAMPLE_HEIGHTS from "../content/exampleHeights.json";
-import { type PageDoc } from "../types/docs.types";
+import { type ComponentDoc, type PageDoc } from "../types/docs.types";
 import {
+  type ComponentCardData,
   type ExampleHeight,
   type ExampleHeights,
   type ListedPage,
@@ -29,6 +30,7 @@ export interface SiteData {
   files: ReadonlyArray<PageFile>;
   componentPages: ReadonlyArray<ListedPage<string>>;
   dataTablePages: ReadonlyArray<ListedPage<string>>;
+  componentCards: ReadonlyArray<ComponentCardData<string>>;
   searchEntries: ReadonlyArray<SearchEntry>;
 }
 
@@ -52,9 +54,26 @@ const getExampleHeights = (
 };
 
 /**
- * Collects the API and the example heights of each page, the list of the pages and the entries of the search.
- * It holds the text of every page, so only a script and a test call it: an import in a component
- * would add all of that text to the JavaScript of the site.
+ * Returns the card of a component page, with its first example unless `cardExample` names another.
+ * It throws on a name that no example has, because the card would have nothing to load.
+ */
+export function toComponentCard(
+  doc: PageDoc<string> & Pick<ComponentDoc, "cardExample">,
+): ComponentCardData<string> {
+  const { slug, title, group, summary, examples, cardExample = null } = doc;
+  if (cardExample != null && !examples.some((it) => it.file === cardExample)) {
+    throw new Error(
+      `The page "${slug}" names the card example "${cardExample}", and it has no example with that file.`,
+    );
+  }
+  const example = cardExample ?? examples[0]?.file ?? null;
+  return { slug, title, group, summary, example };
+}
+
+/**
+ * Collects the API and the example heights of each page, the list of the pages, the cards of the
+ * component pages and the entries of the search. It holds the text of every page, so only a script
+ * and a test call it: an import in a component would add all of that text to the JavaScript of the site.
  */
 export function getSiteData(): SiteData {
   return {
@@ -74,6 +93,7 @@ export function getSiteData(): SiteData {
     ],
     componentPages: COMPONENT_DOCS.map(toListedPage),
     dataTablePages: DATA_TABLE_DOCS.map(toListedPage),
+    componentCards: COMPONENT_DOCS.map(toComponentCard),
     searchEntries: getSearchEntries(),
   };
 }

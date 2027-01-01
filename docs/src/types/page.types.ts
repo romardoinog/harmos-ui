@@ -82,6 +82,16 @@ export interface ListedPage<Group extends string> {
   hasExamples: boolean;
 }
 
+/** The card of one component page on `/components`. */
+export interface ComponentCardData<Group extends string> {
+  slug: string;
+  title: string;
+  group: Group;
+  summary: string;
+  /** The `file` of the example that the card shows. Null for a page without examples. */
+  example: string | null;
+}
+
 /** One page that the search found, or one prop, column option or method on it. */
 export interface SearchResult {
   /** An `overview` is the first page of a package. Its slug is `components` or `data-table`. */

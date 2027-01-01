@@ -20,6 +20,21 @@ const toListedPage = ({ slug, title, group, examples }: PageDoc<string>) => ({
   hasExamples: examples.length > 0,
 });
 
+const toCard = ({
+  slug,
+  title,
+  group,
+  summary,
+  examples,
+  cardExample,
+}: PageDoc<string> & { cardExample?: string }) => ({
+  slug,
+  title,
+  group,
+  summary,
+  example: cardExample ?? examples[0]?.file ?? null,
+});
+
 // A failure here after a change of the content means that `bun run api` did not run.
 describe("the generated files of the site", () => {
   // The first import of the Markdown parser takes seconds when every test file runs at once.
@@ -58,6 +73,13 @@ describe("the generated files of the site", () => {
       expect(pages).toEqual(docs.map(toListedPage));
     },
   );
+
+  it("hold the card of every component page in the order of the content", async () => {
+    // Loaded here, so the other tests of this file run also if the file is missing.
+    const { COMPONENT_CARDS } = await import("../generated/componentCards");
+
+    expect(COMPONENT_CARDS).toEqual(COMPONENT_DOCS.map(toCard));
+  });
 
   it("hold every entry of the search", () => {
     expect(SEARCH_ENTRIES).toEqual(getSearchEntries());
