@@ -11,7 +11,7 @@ export default {
     {
       file: "IconButtons",
       title: "Icon buttons",
-      text: "`title` is the text. It also names a button that shows only an icon, so the button needs no `aria-label`. A button with a text keeps that text as its name.",
+      text: "`title` is the text. An `IconButton` needs an `aria-label`: give it the same text, and the tooltip adds no description. A button with a text keeps that text as its name.",
     },
     {
       file: "Placements",
