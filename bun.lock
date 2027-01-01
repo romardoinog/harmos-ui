@@ -59,7 +59,7 @@
     },
     "packages/harmos-ui": {
       "name": "@romardoinog/harmos-ui",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "react-day-picker": "^10.0.3",
