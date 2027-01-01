@@ -12,7 +12,7 @@ export default {
     {
       file: "Colours",
       title: "Colours",
-      text: "`secondary` is the default. It has the colour of the text. Give each button an `aria-label`, because an icon has no text.",
+      text: "`secondary` is the default. It has the colour of the text. An icon has no text, so each button needs an `aria-label` or an `aria-labelledby`. The type requires one of them.",
     },
     {
       file: "Sizes",
@@ -22,7 +22,7 @@ export default {
     {
       file: "WithTooltip",
       title: "With a tooltip",
-      text: "A `Tooltip` shows the name of the button on hover and on focus. Its `title` also names the button for a screen reader. Thus the button needs no `aria-label` in this example.",
+      text: "A `Tooltip` shows the name of the button on hover and on focus. Give the button the same text as its `aria-label`. The tooltip then adds no description, so a screen reader reads the name once.",
     },
     {
       file: "Edge",
