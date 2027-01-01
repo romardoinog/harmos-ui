@@ -44,13 +44,12 @@
     /* An almost white bar would disappear on the light grey behind the logo in light mode. */
     --logo-bar: var(--color-midnight);
 
-    /* The height of `PageFooter`: 3rem of padding, the line above it and its row. On a phone, the
-       copyright text can take two lines of 1.25rem. From `sm` up, the logo tile of 1.75rem is the
-       highest part. */
+    /* The height of `PageFooter`: its line of 1px, 1rem, its row of 2rem and 2rem under the row. On a
+       phone, the copyright text can take two lines of 1.25rem, so the row is 2.5rem high. */
     --site-footer-height: calc(5.5rem + 1px);
 
     @variant sm {
-      --site-footer-height: calc(4.75rem + 1px);
+      --site-footer-height: calc(5rem + 1px);
     }
 
     @variant mode-dark {

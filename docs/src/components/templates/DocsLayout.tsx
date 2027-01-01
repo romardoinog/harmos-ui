@@ -71,7 +71,8 @@ export default function DocsLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <main
           {...SKIP_TARGET}
-          className={`flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 ${SKIP_TARGET_CLASS}`}
+          // `main` does not grow, so on a short page the footer follows the content.
+          className={`px-4 pt-8 pb-8 sm:px-8 lg:px-12 lg:pt-10 ${SKIP_TARGET_CLASS}`}
         >
           <Outlet />
         </main>
