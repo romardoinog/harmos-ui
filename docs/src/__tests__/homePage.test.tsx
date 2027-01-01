@@ -36,10 +36,14 @@ const SETUP_STEP_TITLES = [
 
 const SHOWCASE = 'section[aria-label="Components in use"]';
 
-/** The example of a chat under "Ready for AI Agents". */
-const CHAT = 'figure[aria-label="Example of a chat with an agent"]';
+/** The example of a request to an agent under "Ready for AI Agents". */
+const EXAMPLE =
+  'figure[aria-label="Example of a request to an agent and its result"]';
 
-const CHAT_REQUEST = "Add a settings page with a switch for dark mode.";
+const EXAMPLE_REQUEST = "Add a settings card with a switch for dark mode.";
+
+/** The skill file of Claude Code, the agent that the example opens with. */
+const SKILL_PATH = ".claude/skills/harmos-ui/SKILL.md";
 
 const GUIDE_PATH = "node_modules/@romardoinog/harmos-ui/AGENTS.md";
 
@@ -89,14 +93,14 @@ const renderSection = async (title: string) => {
   return section;
 };
 
-/** Renders the home page and returns the example of a chat under "Ready for AI Agents". */
-const renderChat = async () => {
+/** Renders the home page and returns the example of a request under "Ready for AI Agents". */
+const renderExample = async () => {
   const section = await renderSection("Ready for AI Agents");
-  const chat = section.querySelector(CHAT);
-  if (chat == null) {
-    throw new Error("Ready for AI Agents has no example of a chat.");
+  const example = section.querySelector(EXAMPLE);
+  if (example == null) {
+    throw new Error("Ready for AI Agents has no example of a request.");
   }
-  return chat;
+  return example;
 };
 
 /** Renders the home page and returns the showcase with its cards: the elements of its columns. */
@@ -258,31 +262,42 @@ describe("the home page", () => {
     );
   });
 
-  it("shows an example of a chat in a window titled Claude Code under Ready for AI Agents", async () => {
-    const chat = await renderChat();
+  it("shows the example of a request with the tab Claude Code selected under Ready for AI Agents", async () => {
+    const example = await renderExample();
 
-    const titles = Array.from(chat.querySelectorAll("*")).filter(
-      (element) =>
-        element.children.length === 0 &&
-        element.textContent.trim() === "Claude Code",
+    const selected = Array.from(
+      example.querySelectorAll('[role="tab"][aria-selected="true"]'),
+      (tab) => tab.textContent.trim(),
     );
 
-    expect(titles).toHaveLength(1);
+    expect(selected).toEqual(["Claude Code"]);
   });
 
   it.each([
-    { part: "the request of the person", text: CHAT_REQUEST },
+    { part: "the request of the person", text: EXAMPLE_REQUEST },
+    { part: "the skill file of Claude Code", text: SKILL_PATH },
     { part: "the path of the guide", text: GUIDE_PATH },
-  ])("shows $part in the example of a chat", async ({ text }) => {
-    const chat = await renderChat();
+  ])("shows $part in the example of a request", async ({ text }) => {
+    const example = await renderExample();
 
-    expect(chat.textContent).toContain(text);
+    expect(example.textContent).toContain(text);
   });
 
-  it("holds no focusable element in the example of a chat", async () => {
-    const chat = await renderChat();
+  it("holds no other control than three tabs and one switch in the example of a request", async () => {
+    const example = await renderExample();
 
-    expect(chat.querySelectorAll(`${CONTROLS}, [tabindex]`)).toHaveLength(0);
+    const buttonRoles = Array.from(
+      example.querySelectorAll("button"),
+      (button) => button.getAttribute("role"),
+    );
+    // The switch has a hidden input for forms, which nobody can reach.
+    const others = example.querySelectorAll(
+      'a[href], select, textarea, input:not([aria-hidden="true"])',
+    );
+
+    expect(buttonRoles).toEqual(["tab", "tab", "tab"]);
+    expect(example.querySelectorAll('[role="switch"]')).toHaveLength(1);
+    expect(others).toHaveLength(0);
   });
 
   it("shows no code block and no skill command under Ready for AI Agents", async () => {
@@ -310,10 +325,21 @@ describe("the home page", () => {
     ]);
   });
 
-  it("shows no step title under Ready for AI Agents", async () => {
+  it("shows no step title and no list of steps under Ready for AI Agents", async () => {
     const section = await renderSection("Ready for AI Agents");
 
-    expect(section.querySelectorAll("h3")).toHaveLength(0);
+    const titles = Array.from(section.querySelectorAll("h3"), (title) =>
+      title.textContent.trim(),
+    );
+    const shown = SETUP_STEP_TITLES.filter((title) =>
+      section.textContent.includes(title),
+    );
+
+    // The one `h3` is the title of the card in the example.
+    expect(titles).toEqual(["Settings"]);
+    expect(shown).toEqual([]);
+    // The trace of the agent is an `ol` too, so only a list with an `h3` is a list of steps.
+    expect(section.querySelectorAll("ol h3")).toHaveLength(0);
   });
 
   it("names each code block of One Place for the Look with its file, above the block", async () => {
@@ -401,6 +427,19 @@ describe("the static tiles of the showcase", () => {
     expect(hidden).toHaveLength(1);
     expect(hidden[0]?.matches(focusable)).toBe(false);
     expect(hidden[0]?.querySelectorAll(focusable)).toHaveLength(0);
+  });
+
+  it("marks the two outer columns as the start edge and the end edge", async () => {
+    const { cards } = await renderShowcase();
+
+    const columns = Array.from(
+      new Set(cards.map((card) => card.parentElement)),
+    );
+    const edges = columns.map(
+      (column) => column?.getAttribute("data-edge") ?? null,
+    );
+
+    expect(edges).toEqual(["start", null, null, "end"]);
   });
 
   it("names the progress of the upload", async () => {
