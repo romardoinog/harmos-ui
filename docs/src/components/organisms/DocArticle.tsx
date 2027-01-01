@@ -10,7 +10,7 @@ import PageHead from "../atoms/PageHead";
 import CodeBlock from "../molecules/CodeBlock";
 import LoadBoundary from "../molecules/LoadBoundary";
 import PageToc, { PageTocPicker, type TocItem } from "../molecules/PageToc";
-import SectionLink from "../molecules/SectionLink";
+import SectionTitle from "../molecules/SectionTitle";
 import ApiSection from "./ApiSection";
 import ApiTableSection from "./ApiTableSection";
 import ExampleCard, { type ExampleKind } from "./ExampleCard";
@@ -58,12 +58,11 @@ function ArticleApi({ api }: { api: PageApi }) {
   const { main, propPages, tables, components, functions } = api;
   return (
     <>
-      <div className="group flex items-center gap-1">
+      <SectionTitle id="api" title={API_TITLE}>
         <Typography variant="h4" render={<h2 id="api" />}>
           {API_TITLE}
         </Typography>
-        <SectionLink id="api" title={API_TITLE} />
-      </div>
+      </SectionTitle>
       {main == null ? null : (
         <ApiSection component={main} propPages={propPages} />
       )}

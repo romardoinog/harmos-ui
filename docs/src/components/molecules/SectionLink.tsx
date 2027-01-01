@@ -1,7 +1,5 @@
 import { useSnackbar } from "@romardoinog/harmos-ui";
 
-import { Link2 } from "lucide-react";
-
 const COPY_ERROR =
   "The browser did not copy the link. Copy it from the address bar.";
 
@@ -34,10 +32,8 @@ export default function SectionLink({ id, title }: SectionLinkProps) {
       href={`#${id}`}
       aria-label={`Copy the link to ${title}`}
       onClick={copyAddress}
-      // The negative margins keep the row as high as its title. The tap area is 44px on a touch screen.
-      className="relative -my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100 pointer-coarse:-my-3 pointer-coarse:size-11 pointer-coarse:opacity-100"
-    >
-      <Link2 className="size-4" />
-    </a>
+      // One rule in `styles.css` holds the look and the icon: a reference page has some hundred of these links.
+      className="section-link"
+    />
   );
 }
