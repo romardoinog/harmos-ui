@@ -833,15 +833,20 @@ function sliceAfterEveryComponent(html: string): string | null {
 }
 
 describe("the list of every page", () => {
-  it("is the same on the home page and on /components, with the data table after the components", async () => {
+  it("is not on the home page, which holds What You Get and Start in Three Steps", async () => {
     const home = getMain(await renderPage("/"));
+
+    expect(home).toContain("What You Get</h2>");
+    expect(home).toContain("Start in Three Steps</h2>");
+    expect(home).not.toContain("Every Component</h2>");
+  });
+
+  it("is on /components, with the data table after the components", async () => {
     const index = getMain(await renderPage("/components"));
-    const homeList = sliceAfterEveryComponent(home);
     const indexList = sliceAfterEveryComponent(index);
 
-    expect(homeList).not.toBeNull();
     expect(indexList).not.toBeNull();
-    if (homeList == null || indexList == null) return;
+    if (indexList == null) return;
 
     const links = getLinks(indexList);
     const hrefs = links.map(({ href }) => href);
@@ -849,7 +854,6 @@ describe("the list of every page", () => {
     expect(hrefs).toContain("/components/button");
     expect(hrefs).toContain("/data-table/sorting");
     expect(hrefs).toContain("/data-table/parts");
-    expect(getLinks(homeList)).toEqual(links);
     expect(
       hrefs.findIndex((href) => href.startsWith("/data-table")),
     ).toBeGreaterThan(
@@ -870,7 +874,6 @@ describe("the list of every page", () => {
       "Data Table",
       ...dataTableHeadings,
     ];
-    expect(getSubheadings(homeList)).toEqual(headings);
     expect(getSubheadings(indexList)).toEqual(headings);
   });
 });
