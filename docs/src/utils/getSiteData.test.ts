@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
+import button from "../content/components/button";
 import checkbox from "../content/components/checkbox";
 import componentPagination from "../content/components/pagination";
 import columns from "../content/data-table/columns";
 import dataTablePagination from "../content/data-table/pagination";
-import { getSiteData } from "./getSiteData";
+import { type PageDoc } from "../types/docs.types";
+import { getSiteData, toComponentCard } from "./getSiteData";
 
 // The real file has an entry for each example, so a stand-in leaves examples out.
 vi.mock("../content/exampleHeights.json", () => ({
@@ -20,7 +22,7 @@ vi.mock("../content/exampleHeights.json", () => ({
   },
 }));
 
-const { files } = getSiteData();
+const { files, componentCards } = getSiteData();
 
 const getHeights = (folder: "components" | "data-table", slug: string) =>
   files.find((file) => file.folder === folder && file.slug === slug)
@@ -60,5 +62,64 @@ describe("the heights that the site data gives each page", () => {
       "components/button",
       "data-table/sorting",
     ]);
+  });
+});
+
+describe("the cards that the site data gives the component pages", () => {
+  it("hold one card for each of the 90 component pages", () => {
+    expect(componentCards).toHaveLength(90);
+  });
+
+  it("show the button page with its title, group, summary and first example", () => {
+    const card = componentCards.find(
+      ({ slug }: { slug: string }) => slug === "button",
+    );
+
+    expect(card).toStrictEqual({
+      slug: "button",
+      title: "Button",
+      group: "Inputs",
+      summary: button.summary,
+      example: "Variants",
+    });
+  });
+});
+
+const SAMPLE: PageDoc<string> = {
+  slug: "sample",
+  title: "Sample",
+  group: "Inputs",
+  summary: "A page for this test.",
+  api: ["Sample"],
+  examples: [
+    { file: "A", title: "First", text: "The first example." },
+    { file: "B", title: "Second", text: "The second example." },
+  ],
+};
+
+describe("the card of a component page", () => {
+  it.each([
+    ["the first example if the page names none", SAMPLE, "A"],
+    [
+      "the example that the page names",
+      { ...SAMPLE, cardExample: "B" },
+      "B" as const,
+    ],
+    ["no example if the page has none", { ...SAMPLE, examples: [] }, null],
+  ])("shows %s", (_, doc, example) => {
+    expect(toComponentCard(doc)).toStrictEqual({
+      slug: "sample",
+      title: "Sample",
+      group: "Inputs",
+      summary: "A page for this test.",
+      example,
+    });
+  });
+
+  it("refuses a named example that the page does not have, and names both", () => {
+    const doc = { ...SAMPLE, cardExample: "C" };
+
+    expect(() => toComponentCard(doc)).toThrow("sample");
+    expect(() => toComponentCard(doc)).toThrow(/\bC\b/);
   });
 });

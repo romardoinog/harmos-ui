@@ -5,8 +5,8 @@ import { join } from "node:path";
 
 /*
  * Writes the data that the browser loads per page into `src/generated`: one file for each page
- * with examples, the list of the pages for the menu, and the entries of the search. Run it after
- * `generateApi.ts`, because the pages show the API data.
+ * with examples, the list of the pages for the menu, the cards of the component pages, and the
+ * entries of the search. Run it after `generateApi.ts`, because the pages show the API data.
  */
 
 const OUTPUT = join(ROOT, "src/generated");
@@ -28,7 +28,7 @@ export default PAGE;
 };
 
 // The data loads first, so an error in a page keeps the files of the last run.
-const { files, componentPages, dataTablePages, searchEntries } =
+const { files, componentPages, dataTablePages, componentCards, searchEntries } =
   await runWithVite("/src/utils/getSiteData.ts", (module: SiteModule) =>
     module.getSiteData(),
   );
@@ -51,6 +51,15 @@ export const COMPONENT_PAGES: ReadonlyArray<ListedPage<GroupName>> = ${JSON.stri
 
 /** Every data table page, in the order of the menu. */
 export const DATA_TABLE_PAGES: ReadonlyArray<ListedPage<DataTableGroupName>> = ${JSON.stringify(dataTablePages)};
+`,
+);
+writeFileSync(
+  join(OUTPUT, "componentCards.ts"),
+  `import { type GroupName } from "../constants/groups";
+import { type ComponentCardData } from "../types/page.types";
+
+/** The card of every component page on the overview, in alphabetical order. */
+export const COMPONENT_CARDS: ReadonlyArray<ComponentCardData<GroupName>> = ${JSON.stringify(componentCards)};
 `,
 );
 writeFileSync(

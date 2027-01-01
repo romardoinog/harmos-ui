@@ -30,6 +30,8 @@ export interface PageDoc<Group extends string> {
 export interface ComponentDoc extends PageDoc<GroupName> {
   /** The names that a person may still type in the search. Only the search reads them. */
   aliases?: ReadonlyArray<string>;
+  /** The `file` of the example that the card on `/components` shows in place of the first one. */
+  cardExample?: string;
 }
 
 /** The page of one feature of the data table. */
