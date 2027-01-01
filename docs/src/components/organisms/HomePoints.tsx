@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Typography } from "@romardoinog/harmos-ui";
+import { Paper, Typography } from "@romardoinog/harmos-ui";
 
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
@@ -33,17 +33,17 @@ const POINTS: ReadonlyArray<Point> = [
   },
 ];
 
-/** The points of the home page about the parts of HARMOS UI, side by side on a wide screen. */
+/** The points of the home page about the parts of HARMOS UI, as cards that stand side by side on a wide screen. */
 export default function HomePoints() {
   return (
     <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
       {POINTS.map(({ title, text }) => (
-        <div key={title} className="flex flex-col gap-2">
+        <Paper key={title} className="flex flex-col gap-2 p-6">
           <Typography variant="h6" render={<h3 />}>
             {toTitleCase(title)}
           </Typography>
           <Typography color="muted">{text}</Typography>
-        </div>
+        </Paper>
       ))}
     </div>
   );
