@@ -150,8 +150,8 @@ export default function HomeView() {
         <meta name="description" content={DESCRIPTION} />
         {/* On a wide monitor, this box keeps the text of one half near the content of the other half. */}
         <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-24">
-          {/* The halves start at `xl`: below it, a card column beside the text is too narrow for its content. */}
-          <div className="grid grid-cols-1 items-center gap-12 xl:grid-cols-2">
+          {/* The two parts start at `xl`: below it, the showcase beside the text is too narrow for its two middle columns. The showcase gets the wider part, so its outer columns show. */}
+          <div className="grid grid-cols-1 items-center gap-12 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
             <HomeHero />
             <ComponentShowcase />
           </div>
