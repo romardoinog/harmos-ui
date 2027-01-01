@@ -32,7 +32,8 @@ export default class LoadBoundary extends Component<
 
   render() {
     if (!this.state.hasError) return this.props.children;
-    if (this.props.fallback != null) return this.props.fallback;
+    // No title means the caller gave `fallback`, which may be null for an empty place.
+    if (this.props.title == null) return this.props.fallback;
     return (
       <Alert severity="error">
         <AlertTitle>{this.props.title}</AlertTitle>
