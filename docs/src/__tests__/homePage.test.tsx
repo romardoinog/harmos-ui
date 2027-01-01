@@ -34,6 +34,13 @@ const AGENT_STEP_TITLES = [
   "Point the Agent to the Guides",
 ];
 
+/** The `h3` titles of the steps in "Start in Three Steps", from the first step. */
+const SETUP_STEP_TITLES = [
+  "Add the Registry",
+  "Install the Package",
+  "Import the Styles",
+];
+
 /** Renders the home page and returns its `<main>` with every element inside, in document order. */
 const renderHome = async () => {
   const html = await renderPage("/");
@@ -54,6 +61,18 @@ const renderHero = async () => {
     throw new Error("The home page has no header around its h1.");
   }
   return { main, hero };
+};
+
+/** Renders the home page and returns the `<section>` that has this `h2` title. */
+const renderSection = async (title: string) => {
+  const { main } = await renderHome();
+  const section = Array.from(main.querySelectorAll("h2"))
+    .find((heading) => heading.textContent.trim() === title)
+    ?.closest("section");
+  if (section == null) {
+    throw new Error(`The home page has no section ${title}.`);
+  }
+  return section;
 };
 
 describe("the home page", () => {
@@ -154,14 +173,18 @@ describe("the home page", () => {
     expect(mainTitles).toHaveLength(1);
   });
 
+  it("holds no other link in the hero than See the components and Get started", async () => {
+    const { hero } = await renderHero();
+
+    const links = Array.from(hero.querySelectorAll("a"), (link) =>
+      link.textContent.trim(),
+    );
+
+    expect(links).toEqual([COMPONENTS_LINK, START_LINK]);
+  });
+
   it("lists the three agent steps in their order under Ready for AI Agents", async () => {
-    const { main } = await renderHome();
-    const section = Array.from(main.querySelectorAll("h2"))
-      .find((title) => title.textContent.trim() === "Ready for AI Agents")
-      ?.closest("section");
-    if (section == null) {
-      throw new Error("The home page has no section Ready for AI Agents.");
-    }
+    const section = await renderSection("Ready for AI Agents");
 
     const titles = Array.from(
       section.querySelectorAll("ol > li"),
@@ -169,5 +192,79 @@ describe("the home page", () => {
     );
 
     expect(titles).toEqual(AGENT_STEP_TITLES);
+  });
+
+  it.each(["Ready for AI Agents", "Start in Three Steps"])(
+    "numbers the steps 1 to 3 in order under %s",
+    async (title) => {
+      const section = await renderSection(title);
+
+      // The number is the element with only digits that a step holds.
+      const numbers = Array.from(section.querySelectorAll("ol > li"), (step) =>
+        Array.from(step.querySelectorAll("span"))
+          .map((span) => span.textContent.trim())
+          .find((text) => /^\d+$/.test(text)),
+      );
+
+      expect(numbers).toEqual(["1", "2", "3"]);
+    },
+  );
+
+  it("shows the sentence of the skill step and of the packages step", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    const [skill, packages] = Array.from(
+      section.querySelectorAll("ol > li"),
+      (step) => step.textContent,
+    );
+
+    expect(skill).toContain(
+      "Run one command in the folder of the app. It needs Node.js and asks which agents you use.",
+    );
+    expect(packages).toContain(
+      "The install needs a GitHub token with the scope read:packages.",
+    );
+  });
+
+  it("shows no code block and only three names as code in the agent steps", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    const names = Array.from(section.querySelectorAll("code"), (code) =>
+      code.textContent.trim(),
+    );
+
+    expect(section.querySelectorAll("pre")).toHaveLength(0);
+    expect(names).toEqual(["read:packages", "AGENTS.md", "CLAUDE.md"]);
+  });
+
+  it("keeps the link Set up an agent under Ready for AI Agents", async () => {
+    const section = await renderSection("Ready for AI Agents");
+
+    const links = Array.from(section.querySelectorAll("a"), (link) =>
+      link.textContent.trim(),
+    );
+
+    expect(links).toEqual(["Set up an agent"]);
+  });
+
+  it("shows the three setup steps in order, each with one code block", async () => {
+    const section = await renderSection("Start in Three Steps");
+
+    const steps = Array.from(section.querySelectorAll("ol > li"), (step) => ({
+      title: step.querySelector("h3")?.textContent.trim() ?? null,
+      codeBlocks: step.querySelectorAll("pre").length,
+    }));
+
+    expect(steps).toEqual(
+      SETUP_STEP_TITLES.map((title) => ({ title, codeBlocks: 1 })),
+    );
+  });
+
+  it("shows the install command in the code block of the second setup step", async () => {
+    const section = await renderSection("Start in Three Steps");
+
+    const block = section.querySelectorAll("ol > li")[1]?.querySelector("pre");
+
+    expect(block?.textContent.trim()).toBe(INSTALL_COMMAND);
   });
 });
