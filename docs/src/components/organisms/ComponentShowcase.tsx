@@ -92,7 +92,7 @@ function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   );
 }
 
-/** Running components on the home page. From `sm`, they stand in a centred bento of four columns with different widths and faded edges. */
+/** Running components on the home page, in a centred bento with faded edges: two columns from `sm`, and four columns with different widths from `md`. */
 export default function ComponentShowcase() {
   const [members, setMembers] = useState(TEAM);
   const addMember = (email: string, role: string) => {
