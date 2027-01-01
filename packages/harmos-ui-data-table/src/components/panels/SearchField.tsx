@@ -29,16 +29,15 @@ interface SearchFieldProps {
 }
 
 /**
- * The button in a field of the library: its corner runs parallel to the one of the field, and its
- * icon stands as far from the edge as the one at the start.
+ * The clear button of a field. Its `xs` size sets the box and the corner. The end margin keeps the
+ * space at its end equal to the space above and below it.
  */
-const BUTTON_CLASSES = "-me-1 size-6 rounded-lg text-muted hover:text-ink";
+const BUTTON_CLASSES = "-me-1.75 hover:text-ink";
 
 /** The size for a finger: 36px as in the library, or 40px for the button that also closes. */
-const CLEAR_TOUCH =
-  "pointer-coarse:-me-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9";
+const CLEAR_TOUCH = "pointer-coarse:min-h-9 pointer-coarse:min-w-9";
 const CLOSE_TOUCH =
-  "pointer-coarse:-me-3 pointer-coarse:min-h-10 pointer-coarse:min-w-10";
+  "pointer-coarse:-me-2.25 pointer-coarse:min-h-10 pointer-coarse:min-w-10";
 
 /** A search box that its clear button and the Escape key empty. */
 export default function SearchField({
@@ -96,9 +95,9 @@ export default function SearchField({
         isEmpty && onClose == null ? null : (
           // One button does both, in the order of the Escape key: it empties the field, then closes.
           <IconButton
-            size="small"
+            size="xs"
             aria-label={isEmpty ? closeSearch : clearSearch}
-            className={`${BUTTON_CLASSES} ${onClose == null ? CLEAR_TOUCH : CLOSE_TOUCH}`}
+            className={`${BUTTON_CLASSES} ${isEmpty ? "text-field" : "text-muted"} ${onClose == null ? CLEAR_TOUCH : CLOSE_TOUCH}`}
             onClick={() => (isEmpty ? onClose?.() : clear())}
             onKeyDown={clearOnEscape}
           >
