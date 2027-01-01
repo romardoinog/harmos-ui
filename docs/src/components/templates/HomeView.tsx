@@ -74,8 +74,7 @@ interface SectionProps {
   action: ReactNode;
   /** With `halves`, the title, text and link are the start half and the children are the end half. */
   layout?: keyof typeof SECTION_CLASSES;
-  /** Null shows the title, text and link alone. */
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 function Section({
@@ -83,7 +82,7 @@ function Section({
   text,
   action,
   layout = "stacked",
-  children = null,
+  children,
 }: SectionProps) {
   const classes = SECTION_CLASSES[layout];
   return (
@@ -97,10 +96,8 @@ function Section({
         </div>
         {action}
       </header>
-      {children == null ? null : (
-        // `min-w-0` lets a long line of code scroll inside its block instead of widening the page.
-        <div className="flex min-w-0 flex-col gap-6">{children}</div>
-      )}
+      {/* `min-w-0` lets a long line of code scroll inside its block instead of widening the page. */}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }
