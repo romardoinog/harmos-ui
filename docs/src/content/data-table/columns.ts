@@ -30,7 +30,7 @@ export default {
     {
       file: "Basic",
       title: "Field and title",
-      text: "`field` names the key of the value in the row. Each `field` must be unique. `headerName` is the column title. A column without it, here `city`, shows its `field`.",
+      text: "`field` names the key of the value in the row. An editor suggests the keys of your row type. Any other text compiles too, because a column with a `valueGetter` needs no key, so a typo in a `field` gives no type error. Each `field` must be unique. `headerName` is the column title. A column without it, here `city`, shows its `field`.",
     },
     {
       file: "ValueGetter",
