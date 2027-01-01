@@ -12,15 +12,17 @@ import { showActiveEntry } from "../../utils/showActiveEntry";
 import PageFooter from "../molecules/PageFooter";
 import NavMenu from "../organisms/NavMenu";
 
-/** The width of an overview page, which has no page navigation. */
+/** The width of the data table overview, which has no page navigation. */
 const INDEX_WIDTH = "max-w-5xl";
 
 /**
  * The width of an article with the page navigation beside it. From 85rem, the page navigation takes 16rem:
- * `max-w-5xl` is the 48rem of the article plus that padding. A data table article is 56rem wide, so it gets
- * `max-w-6xl`.
+ * `max-w-5xl` is the 48rem of the article plus that padding.
  */
 const ARTICLE_WIDTH = "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64";
+
+/** The same for an article of 56rem: a data table page and the overview of the components. */
+const WIDE_ARTICLE_WIDTH = "max-w-4xl min-[85rem]:max-w-6xl min-[85rem]:pe-64";
 
 /**
  * The width classes of the footer by route, so that it lines up with the page above it, beside `PageToc` too. They
@@ -29,14 +31,13 @@ const ARTICLE_WIDTH = "max-w-3xl min-[85rem]:max-w-5xl min-[85rem]:pe-64";
 const FOOTER_WIDTHS: Readonly<
   Partial<Record<keyof FileRoutesByPath | "__root__", string>>
 > = {
-  "/_docs/components/": INDEX_WIDTH,
+  "/_docs/components/": WIDE_ARTICLE_WIDTH,
   "/_docs/data-table/": INDEX_WIDTH,
   "/_docs/components/$slug": ARTICLE_WIDTH,
   "/_docs/guides/$slug": ARTICLE_WIDTH,
   "/_docs/guides/agent-guide": ARTICLE_WIDTH,
   "/_docs/data-table/agent-guide": ARTICLE_WIDTH,
-  "/_docs/data-table/$slug":
-    "max-w-4xl min-[85rem]:max-w-6xl min-[85rem]:pe-64",
+  "/_docs/data-table/$slug": WIDE_ARTICLE_WIDTH,
 };
 
 /** The frame of a documentation page: the menu at the left edge of the screen, and the page with its footer in the space beside it. */

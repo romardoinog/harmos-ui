@@ -1,20 +1,24 @@
 import { Component, type ReactNode } from "react";
 import { Alert, AlertTitle, Button } from "@romardoinog/harmos-ui";
 
-interface LoadBoundaryProps {
-  /** The title of the message, for example "This example did not load". */
-  title: string;
-  children: ReactNode;
-}
+/** After an error, the boundary shows `fallback`, or else a message with the title `title`. */
+type LoadBoundaryProps = { children: ReactNode } & (
+  | {
+      /** The title of the message, for example "This example did not load". */
+      title: string;
+      fallback?: never;
+    }
+  | { fallback: ReactNode; title?: never }
+);
 
 interface LoadBoundaryState {
   hasError: boolean;
 }
 
 /**
- * Shows a message and a button that loads the page again in place of a part that fails to load or
- * to render, so the rest of the page stays on screen. It is a class, because React has no hook
- * that catches an error of the children.
+ * Shows a stand-in in place of a part that fails to load or to render, so the rest of the page stays
+ * on screen. Without `fallback`, the stand-in is a message and a button that loads the page again.
+ * It is a class, because React has no hook that catches an error of the children.
  */
 export default class LoadBoundary extends Component<
   LoadBoundaryProps,
@@ -28,6 +32,7 @@ export default class LoadBoundary extends Component<
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.props.fallback != null) return this.props.fallback;
     return (
       <Alert severity="error">
         <AlertTitle>{this.props.title}</AlertTitle>

@@ -8,7 +8,7 @@ const COMPONENTS_OVERVIEW: SearchResult = {
   slug: "components",
   hash: null,
   title: "Components",
-  summary: "Every page of the components and the data table, by group.",
+  summary: "Every component of HARMOS UI, by group.",
 };
 
 const DATA_TABLE_OVERVIEW: SearchResult = {

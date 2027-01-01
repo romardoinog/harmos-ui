@@ -169,7 +169,7 @@ describe("the JavaScript of the site", () => {
 
     // The list holds the imports of the card, so an import of the heights there shows too.
     expect(specifiers).toContain(
-      "components/organisms/ExampleCard.tsx: ../../utils/loadExample",
+      "hooks/useExampleLoad.ts: ../utils/loadExample",
     );
     expect(
       specifiers.filter((entry) => entry.includes("exampleHeights.json")),

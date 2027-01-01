@@ -1,17 +1,11 @@
-import {
-  type CSSProperties,
-  Suspense,
-  use,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, Suspense, use, useId, useState } from "react";
 import { Paper, Skeleton, Typography } from "@romardoinog/harmos-ui";
 
+import useExampleLoad, {
+  type LoadingExample,
+} from "../../hooks/useExampleLoad";
 import { type ExampleDoc } from "../../types/docs.types";
 import { type ExampleHeight } from "../../types/page.types";
-import { loadExample } from "../../utils/loadExample";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineText from "../atoms/InlineText";
 import CodeBlock from "../molecules/CodeBlock";
@@ -27,21 +21,6 @@ const BOX_CLASSES = {
 
 /** The kind of example. A data table needs more room than a component. */
 export type ExampleKind = keyof typeof BOX_CLASSES;
-
-type LoadingExample = ReturnType<typeof loadExample>;
-
-/**
- * An example starts to load 1500 pixels before it is in view. A table with a server shows grey rows for
- * up to 1200 milliseconds, and its height can change when its rows arrive. The distance gives it time
- * to do that before the reader sees it.
- */
-const LOAD_MARGIN = "1500px 0px";
-
-/**
- * The examples that came near the viewport since the site opened. When the reader goes back to a
- * page, they render at once, so the page has its old height and the router restores the scroll position.
- */
-const openedExamples = new Set<string>();
 
 /** The height of the box for an example without a measured height. */
 const DEFAULT_HEIGHT: ExampleHeight = { phone: 320, wide: 320 };
@@ -128,28 +107,7 @@ export default function ExampleCard({
 }) {
   const { file, title: rawTitle, text } = example;
   const title = toTitleCase(rawTitle);
-  const exampleKey = `${folder}/${file}`;
-  const sectionRef = useRef<HTMLElement>(null);
-  // Null until the example comes near the viewport.
-  const [loadingExample, setLoadingExample] = useState<LoadingExample | null>(
-    () => (openedExamples.has(exampleKey) ? loadExample(folder, file) : null),
-  );
-  const isOpened = loadingExample != null;
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (isOpened || section == null) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-        observer.disconnect();
-        openedExamples.add(exampleKey);
-        setLoadingExample(loadExample(folder, file));
-      },
-      { rootMargin: LOAD_MARGIN },
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [exampleKey, folder, file, isOpened]);
+  const { ref, loadingExample } = useExampleLoad<HTMLElement>(folder, file);
   const placeholder = <ExamplePlaceholder height={height} kind={kind} />;
   let demo = placeholder;
   if (loadingExample != null) {
@@ -162,7 +120,7 @@ export default function ExampleCard({
     );
   }
   return (
-    <section ref={sectionRef} id={file} className="flex flex-col gap-3">
+    <section ref={ref} id={file} className="flex flex-col gap-3">
       <SectionTitle id={file} title={title}>
         <Typography variant="h6" render={<h2 />}>
           {title}

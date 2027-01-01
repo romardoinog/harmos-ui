@@ -20,7 +20,7 @@ const OVERVIEWS: ReadonlyArray<SearchEntry> = [
       slug: "components",
       hash: null,
       title: "Components",
-      summary: "Every page of the components and the data table, by group.",
+      summary: "Every component of HARMOS UI, by group.",
     },
     words: "components harmos ui @romardoinog/harmos-ui",
   },
