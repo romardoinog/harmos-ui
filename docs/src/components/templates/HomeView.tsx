@@ -8,6 +8,7 @@ import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
 import CodeBlock from "../molecules/CodeBlock";
 import StepList, { type Step } from "../molecules/StepList";
+import WindowFrame from "../molecules/WindowFrame";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
 import HomeFooter from "../organisms/HomeFooter";
@@ -168,8 +169,12 @@ export default function HomeView() {
               </Button>
             }
           >
-            <CodeBlock code={THEME_CODE} />
-            <CodeBlock code={THEME_CSS} language="css" />
+            <WindowFrame title="theme.ts">
+              <CodeBlock code={THEME_CODE} className="" />
+            </WindowFrame>
+            <WindowFrame title="styles.css">
+              <CodeBlock code={THEME_CSS} language="css" className="" />
+            </WindowFrame>
           </Section>
           <Section
             title={toTitleCase("Data table")}
