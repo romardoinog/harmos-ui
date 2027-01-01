@@ -1,7 +1,6 @@
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
 import {
   AppBar,
-  Button,
   Drawer,
   DrawerClose,
   IconButton,
@@ -10,16 +9,13 @@ import {
   ListItemText,
   Toolbar,
 } from "@romardoinog/harmos-ui";
-import { Link, useMatches } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import { HEADER_ICON_BUTTON } from "../../constants/headerButton";
 import { REPOSITORY } from "../../constants/site";
 import useColorMode from "../../hooks/useColorMode";
-import useIsUnknownPath from "../../hooks/useIsUnknownPath";
 import useNavGroups from "../../hooks/useNavGroups";
-import { getPageLink } from "../../utils/getPageLink";
 import { showActiveEntry } from "../../utils/showActiveEntry";
-import { toTitleCase } from "../../utils/toTitleCase";
 import GitHubIcon from "../atoms/GitHubIcon";
 import Logo from "../atoms/Logo";
 import NavMenu from "./NavMenu";
@@ -80,75 +76,6 @@ function PhoneMenu() {
   );
 }
 
-interface HeaderLink {
-  title: string;
-  /** The address of every page in this part of the site starts with one of these. */
-  paths: ReadonlyArray<string>;
-  link: ReactElement;
-}
-
-/** The links to the parts of the site. */
-const HEADER_LINKS: ReadonlyArray<HeaderLink> = [
-  {
-    title: "Guides",
-    paths: ["/guides"],
-    // The guides have no overview, so the link opens the first one.
-    link: (
-      <Link
-        {...getPageLink("guide", "installation")}
-        activeOptions={{ exact: true }}
-      />
-    ),
-  },
-  {
-    title: "Components",
-    paths: ["/components"],
-    link: <Link to="/components" activeOptions={{ exact: true }} />,
-  },
-  {
-    title: toTitleCase("Data table"),
-    paths: ["/data-table"],
-    link: <Link to="/data-table" activeOptions={{ exact: true }} />,
-  },
-];
-
-/**
- * Returns the route path of the open page, or `null` if no route has the open address.
- * `404.html` serves every such address, so no part of the app bar follows it.
- */
-const useOpenPath = (): string | null => {
-  const isUnknown = useIsUnknownPath();
-  const openPath = useMatches({
-    select: (matches) => matches.at(-1)?.fullPath ?? null,
-  });
-  return isUnknown ? null : openPath;
-};
-
-function HeaderLinks() {
-  const openPath = useOpenPath();
-  return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-      {HEADER_LINKS.map(({ title, paths, link }) => {
-        const isActive =
-          openPath != null && paths.some((path) => openPath.startsWith(path));
-        return (
-          <Button
-            key={title}
-            color="secondary"
-            size="small"
-            // "true" marks the open part of the site. On the page of the link itself, the router sets "page".
-            aria-current={isActive ? "true" : undefined}
-            className={isActive ? "bg-ink/6" : "text-muted"}
-            render={link}
-          >
-            {title}
-          </Button>
-        );
-      })}
-    </nav>
-  );
-}
-
 /** The link to the repository on GitHub, as an icon in the app bar. */
 const GitHubLink = () => {
   return (
@@ -180,7 +107,7 @@ const MenuGitHubLink = () => {
   );
 };
 
-/** The app bar: the menu on a phone, the link to the home page, the links, the search, the link to GitHub and dark mode. */
+/** The app bar: the menu on a phone, the link to the home page, the search, the link to GitHub and dark mode. */
 export default function SiteHeader() {
   const { isDark, toggle } = useColorMode();
   return (
@@ -199,7 +126,6 @@ export default function SiteHeader() {
           </span>
           HARMOS UI
         </Link>
-        <HeaderLinks />
         <div className="ms-auto flex items-center gap-2">
           <SearchDialog />
           <GitHubLink />

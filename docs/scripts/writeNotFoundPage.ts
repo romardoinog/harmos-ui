@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 const SERVER = new URL("../dist/server/server.js", import.meta.url);
 const OUTPUT = new URL("../dist/client/404.html", import.meta.url);
 /**
- * An address without a route. No part of the page for it follows the address
- * (`src/hooks/useIsUnknownPath.ts`), so the file fits every unknown address.
+ * An address without a route. No part of the page for it follows the address, so the file fits
+ * every unknown address.
  */
 const UNKNOWN_ADDRESS = "http://localhost/404";
 
