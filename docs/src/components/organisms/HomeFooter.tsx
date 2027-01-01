@@ -78,9 +78,9 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 /** The footer of the start page: the brand with its social links, the links to each part of the site, and the copyright. */
 export default function HomeFooter() {
   return (
-    <footer className="border-t border-line px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-10 md:flex-row md:justify-between">
-        <div className="flex flex-col items-start gap-3">
+    <footer className="border-t border-line px-4 py-6 sm:px-6">
+      <div className="flex flex-col gap-6 md:flex-row md:justify-between">
+        <div className="flex flex-col items-start gap-2">
           <FooterBrand className="font-semibold text-accent" />
           <Typography variant="body2" color="muted">
             {TAGLINE}
@@ -102,7 +102,7 @@ export default function HomeFooter() {
             </IconButton>
           </div>
         </div>
-        <div className="flex flex-col gap-8 sm:flex-row sm:gap-16">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-12">
           <FooterColumn
             title="Guides"
             docs={GUIDE_LINKS}
@@ -120,7 +120,7 @@ export default function HomeFooter() {
           />
         </div>
       </div>
-      <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:justify-between">
+      <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:justify-between">
         <Typography variant="body2" color="muted">
           {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
         </Typography>
