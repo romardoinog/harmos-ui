@@ -11,6 +11,7 @@ import StepList, { type Step } from "../molecules/StepList";
 import WindowFrame from "../molecules/WindowFrame";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
+import HomeAgentChat from "../organisms/HomeAgentChat";
 import HomeFooter from "../organisms/HomeFooter";
 import HomeHero from "../organisms/HomeHero";
 
@@ -117,7 +118,9 @@ const AgentSection = () => (
         Set up an agent
       </Button>
     }
-  />
+  >
+    <HomeAgentChat />
+  </Section>
 );
 
 const StepsSection = () => (
