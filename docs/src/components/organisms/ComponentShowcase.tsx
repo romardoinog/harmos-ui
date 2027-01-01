@@ -37,15 +37,16 @@ const COLUMN = "flex min-w-0 flex-col gap-5 sm:shrink-0";
  * `styles.css` registers the fade width as a length, so the change is gradual.
  */
 const WINDOW =
-  "group/window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-var(--showcase-fade))] md:mask-r-from-[calc(100%-var(--showcase-fade))] md:transition-[--showcase-fade] md:duration-300 motion-reduce:transition-none md:pointer-fine:has-[[data-edge]:hover]:[--showcase-fade:1rem]";
+  "group/window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] md:mask-l-from-[calc(100%-var(--showcase-fade))] md:mask-r-from-[calc(100%-var(--showcase-fade))] md:transition-[--showcase-fade] md:duration-300 md:motion-reduce:transition-none md:pointer-fine:has-[[data-edge]:hover]:[--showcase-fade:1rem]";
 /**
  * The row of the four columns. It is centred and wider than the window, so it loses the same width on both sides.
  * While a mouse pointer is on an outer column, the row moves away from that side and shows a part of the column.
- * The move is at most 4rem, and less in a narrow window: half the window minus 20.5rem keeps the middle column of the other side out of its fade.
+ * The move is at most 4rem, and two limits make it smaller. Half the window minus 20.5rem keeps the middle column of the other side out of its fade.
+ * 33.875rem minus half the window is the width that the window cuts from each side of the row. A larger move would take the column away from the pointer.
  * The site is left to right, so the start column is at the left.
  */
 const ROW =
-  "flex flex-col gap-5 [--shift:clamp(0px,50cqw-20.5rem,4rem)] sm:flex-row sm:items-start sm:justify-center md:transition-transform md:duration-300 md:ease-out motion-reduce:transition-none md:pointer-fine:group-has-[[data-edge=start]:hover]/window:translate-x-(--shift) md:pointer-fine:group-has-[[data-edge=end]:hover]/window:-translate-x-(--shift)";
+  "flex flex-col gap-5 [--shift:clamp(0px,min(50cqw-20.5rem,33.875rem-50cqw),4rem)] sm:flex-row sm:items-start sm:justify-center md:transition-transform md:duration-300 md:ease-out md:motion-reduce:transition-none md:pointer-fine:group-has-[[data-edge=start]:hover]/window:translate-x-(--shift) md:pointer-fine:group-has-[[data-edge=end]:hover]/window:-translate-x-(--shift)";
 /** The height of one member row with the gap above it, in rem. */
 const MEMBER_ROW_HEIGHT = 3.5;
 
