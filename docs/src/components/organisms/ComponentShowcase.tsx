@@ -18,6 +18,10 @@ import {
 } from "@romardoinog/harmos-ui";
 
 import InviteCard from "../../examples/home/InviteCard";
+import ShowcaseCalendarTile from "../molecules/ShowcaseCalendarTile";
+import ShowcasePeopleTile from "../molecules/ShowcasePeopleTile";
+import ShowcaseRatingTile from "../molecules/ShowcaseRatingTile";
+import ShowcaseStorageTile from "../molecules/ShowcaseStorageTile";
 
 interface Member {
   id: number;
@@ -28,6 +32,7 @@ interface Member {
 }
 
 const SEAT_COUNT = 5;
+const COLUMN = "flex min-w-0 flex-col gap-5 sm:w-70 sm:shrink-0";
 
 const TEAM: ReadonlyArray<Member> = [
   { id: 1, name: "Ana Reyes", role: "Editor", status: "Active" },
@@ -38,8 +43,7 @@ const TEAM: ReadonlyArray<Member> = [
 function TeamCard({ members }: { members: ReadonlyArray<Member> }) {
   const [tab, setTab] = useState("members");
   return (
-    // From `sm`, the card stands alone in the second column, centred beside the other two. The HTML keeps its place between them.
-    <Card className="sm:col-start-2 sm:row-span-2 sm:self-center">
+    <Card>
       <CardHeader
         title="Team"
         subheader={`${members.length} of ${SEAT_COUNT} seats`}
@@ -201,32 +205,46 @@ function SettingsColumn() {
   );
 }
 
-/** Running components on the home page. */
+/** Running components on the home page, in a bento with faded edges from `sm`. */
 export default function ComponentShowcase() {
   const [members, setMembers] = useState(TEAM);
-
   const addMember = (email: string, role: string) => {
     const id = members.length + 1;
     setMembers([...members, { id, name: email, role, status: "Invited" }]);
   };
 
   return (
-    <section
-      aria-label="Components in use"
-      // `isolate` keeps the glow, which has a negative layer, in front of the page background.
-      className="relative isolate grid grid-cols-1 items-start gap-5 sm:grid-cols-2"
-    >
+    // `isolate` keeps the glow, which has a negative layer, in front of the page background.
+    <section aria-label="Components in use" className="relative isolate">
       {/* A glow in the accent colour lifts the cards. A dark shadow is almost invisible in dark mode. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
-      <InviteCard
-        seatsLeft={SEAT_COUNT - members.length}
-        onInvite={addMember}
-      />
-      <TeamCard members={members} />
-      <SettingsColumn />
+      {/* From `sm`, the mask fades the top, the bottom and the end of the grid, so no edge of a card forms a box. The invite, team and notifications cards must never stand in a faded zone, where they are hard to read. */}
+      <div className="sm:-me-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:-me-16 min-[90rem]:mask-r-from-[calc(100%-4rem)] 2xl:-me-28">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start lg:max-xl:justify-center">
+          {/* The negative margin puts the first tile above the grid box, so the mask cuts it. */}
+          <div className={`${COLUMN} sm:-mt-8`}>
+            <ShowcaseStorageTile className="max-sm:hidden" />
+            <InviteCard
+              seatsLeft={SEAT_COUNT - members.length}
+              onInvite={addMember}
+            />
+            <ShowcaseCalendarTile className="max-sm:hidden" />
+          </div>
+          {/* The margin puts the first card of this column below the faded zone. */}
+          <div className={`${COLUMN} sm:mt-10`}>
+            <TeamCard members={members} />
+            <SettingsColumn />
+            <ShowcasePeopleTile className="max-sm:hidden" />
+          </div>
+          {/* This column runs past the end edge, and the mask fades it. */}
+          <div className={`${COLUMN} max-sm:hidden sm:mt-32`}>
+            <ShowcaseRatingTile />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
