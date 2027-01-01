@@ -71,7 +71,9 @@
 /* `useColorMode` sets `data-switching` while it changes the colour mode. With every transition off,
    an input or a button takes its new colours in the same frame as the page. The rule stands in no
    layer, so it wins over the `transition-*` utilities. */
-[data-switching] :is(*, *::before, *::after) {
+[data-switching] *,
+[data-switching] *::before,
+[data-switching] *::after {
   transition: none;
 }
 
