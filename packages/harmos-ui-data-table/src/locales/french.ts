@@ -4,6 +4,15 @@ import { type DataTableLabels } from "../types/labels";
 
 const { formatNumber, formatCount } = createNumberTexts("fr");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "Nombre",
+  string: "Texte",
+  boolean: "Oui ou non",
+  date: "Date",
+  dateTime: "Date et heure",
+};
+
 /** The French texts of a `DataTable`, for its prop `localeText`. */
 const french: DataTableLabels = {
   // The frame, the footer and the selection
@@ -78,7 +87,7 @@ const french: DataTableLabels = {
   computedColumnMark: "Colonne calculée",
   computedColumnProblem: (problem) =>
     `Colonne calculée avec un problème\u00a0: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "Il n’y a aucune cellule à cette position.",
     rangeOutside: "La plage sort du tableau.",
     noColumnAt: "Il n’y a aucune colonne à cette position.",
@@ -106,7 +115,7 @@ const french: DataTableLabels = {
     notNumber: "«\u00a0{value}\u00a0» n’est pas un nombre.",
     notBoolean: "«\u00a0{value}\u00a0» n’est ni TRUE ni FALSE.",
     resultNotNumber: "Le résultat n’est pas un nombre.",
-    resultNotType: "Le résultat n’est pas de type {type}.",
+    resultNotType: "Le résultat n’est pas de type «\u00a0{type}\u00a0».",
     divideByZero: "La formule divise par 0.",
     noNumbers: "Il n’y a aucun nombre pour calculer la moyenne.",
     zeroNegativePower: "0 n’a pas de puissance négative.",
@@ -181,13 +190,7 @@ const french: DataTableLabels = {
   computedColumnType: "Type",
   computedColumnDescription: "Description",
   computedColumnLocked: "Cette colonne est verrouillée.",
-  computedColumnTypes: {
-    number: "Nombre",
-    string: "Texte",
-    boolean: "Oui ou non",
-    date: "Date",
-    dateTime: "Date et heure",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "Format de nombre",
   numberStyles: {
     decimal: "Normal",

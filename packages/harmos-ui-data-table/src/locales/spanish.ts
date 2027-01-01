@@ -4,6 +4,15 @@ import { type DataTableLabels } from "../types/labels";
 
 const { formatNumber, formatCount } = createNumberTexts("es");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "Número",
+  string: "Texto",
+  boolean: "Sí o no",
+  date: "Fecha",
+  dateTime: "Fecha y hora",
+};
+
 /** The Spanish texts of a `DataTable`, for its prop `localeText`. */
 const spanish: DataTableLabels = {
   // The frame, the footer and the selection
@@ -78,7 +87,7 @@ const spanish: DataTableLabels = {
   computedColumnMark: "Columna calculada",
   computedColumnProblem: (problem) =>
     `Columna calculada con un problema: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "No hay ninguna celda en esta posición.",
     rangeOutside: "El rango se sale de la tabla.",
     noColumnAt: "No hay ninguna columna en esta posición.",
@@ -106,7 +115,7 @@ const spanish: DataTableLabels = {
     notNumber: "«{value}» no es un número.",
     notBoolean: "«{value}» no es TRUE ni FALSE.",
     resultNotNumber: "El resultado no es un número.",
-    resultNotType: "El resultado no es de tipo {type}.",
+    resultNotType: "El resultado no es de tipo «{type}».",
     divideByZero: "La fórmula divide por 0.",
     noNumbers: "No hay ningún número para calcular el promedio.",
     zeroNegativePower: "0 no tiene potencia negativa.",
@@ -180,13 +189,7 @@ const spanish: DataTableLabels = {
   computedColumnType: "Tipo",
   computedColumnDescription: "Descripción",
   computedColumnLocked: "Esta columna está bloqueada.",
-  computedColumnTypes: {
-    number: "Número",
-    string: "Texto",
-    boolean: "Sí o no",
-    date: "Fecha",
-    dateTime: "Fecha y hora",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "Formato de número",
   numberStyles: {
     decimal: "Normal",

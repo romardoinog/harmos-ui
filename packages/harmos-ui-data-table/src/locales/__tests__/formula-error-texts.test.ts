@@ -218,4 +218,31 @@ describe.each(LANGUAGES)("$language texts of a formula error", ({ labels }) => {
   it("keeps the text of an app when the error has no reason", () => {
     expect(labels.formulaErrorText("No rate", null)).toBe("No rate");
   });
+
+  it.each(["number", "boolean", "date", "dateTime"] as const)(
+    "names the result type %s in the language of the text",
+    (type) => {
+      const text = labels.formulaErrorText(`The result is not a ${type}.`, {
+        name: "resultNotType",
+        type,
+      });
+
+      expect(text).toContain(labels.computedColumnTypes[type]);
+      // The French name `Date` differs from the id `date` only in case.
+      if (type !== "date") expect(text).not.toContain(type);
+    },
+  );
+
+  it.each(["constructor", "money"])(
+    "keeps the type %s as given when the language has no name for it",
+    (type) => {
+      const text = labels.formulaErrorText(`The result is not a ${type}.`, {
+        name: "resultNotType",
+        type,
+      });
+
+      expect(text).toContain(type);
+      expect(text).not.toMatch(/function|undefined|\[object/);
+    },
+  );
 });

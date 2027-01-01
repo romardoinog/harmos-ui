@@ -4,6 +4,15 @@ import { type DataTableLabels } from "../types/labels";
 
 const { formatNumber, formatCount } = createNumberTexts("de");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "Zahl",
+  string: "Text",
+  boolean: "Ja oder Nein",
+  date: "Datum",
+  dateTime: "Datum und Uhrzeit",
+};
+
 /** The German texts of a `DataTable`, for its prop `localeText`. */
 const german: DataTableLabels = {
   // The frame, the footer and the selection
@@ -69,7 +78,7 @@ const german: DataTableLabels = {
   computedColumnMark: "Berechnete Spalte",
   computedColumnProblem: (problem) =>
     `Berechnete Spalte mit einem Problem: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "An dieser Position gibt es keine Zelle.",
     rangeOutside: "Der Bereich geht über die Tabelle hinaus.",
     noColumnAt: "An dieser Position gibt es keine Spalte.",
@@ -98,7 +107,7 @@ const german: DataTableLabels = {
     notNumber: "„{value}“ ist keine Zahl.",
     notBoolean: "„{value}“ ist weder TRUE noch FALSE.",
     resultNotNumber: "Das Ergebnis ist keine Zahl.",
-    resultNotType: "Das Ergebnis hat nicht den Typ {type}.",
+    resultNotType: "Das Ergebnis hat nicht den Typ „{type}“.",
     divideByZero: "Die Formel teilt durch 0.",
     noNumbers: "Es gibt keine Zahl für den Durchschnitt.",
     zeroNegativePower: "0 hat keine negative Potenz.",
@@ -172,13 +181,7 @@ const german: DataTableLabels = {
   computedColumnType: "Typ",
   computedColumnDescription: "Beschreibung",
   computedColumnLocked: "Diese Spalte ist gesperrt.",
-  computedColumnTypes: {
-    number: "Zahl",
-    string: "Text",
-    boolean: "Ja oder Nein",
-    date: "Datum",
-    dateTime: "Datum und Uhrzeit",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "Zahlenformat",
   numberStyles: {
     decimal: "Standard",

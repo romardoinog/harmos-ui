@@ -5,6 +5,15 @@ import { type DataTableLabels } from "../types/labels";
 // After a number, a Filipino noun has one form: "1 row" and "5 row".
 const { formatNumber } = createNumberTexts("fil");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "Numero",
+  string: "Text",
+  boolean: "Oo o hindi",
+  date: "Petsa",
+  dateTime: "Petsa at oras",
+};
+
 /** The Filipino texts of a `DataTable`, for its prop `localeText`. */
 const filipino: DataTableLabels = {
   // The frame, the footer and the selection
@@ -64,7 +73,7 @@ const filipino: DataTableLabels = {
   computedColumnMark: "Computed column",
   computedColumnProblem: (problem) =>
     `Computed column na may problema: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "Walang cell sa posisyong ito.",
     rangeOutside: "Lumalampas sa table ang range.",
     noColumnAt: "Walang column sa posisyong ito.",
@@ -91,7 +100,7 @@ const filipino: DataTableLabels = {
     notNumber: "Hindi numero ang “{value}”.",
     notBoolean: "Hindi TRUE o FALSE ang “{value}”.",
     resultNotNumber: "Hindi numero ang resulta.",
-    resultNotType: "Hindi {type} ang uri ng resulta.",
+    resultNotType: "Hindi “{type}” ang uri ng resulta.",
     divideByZero: "Nagdi-divide sa 0 ang formula.",
     noNumbers: "Walang numerong magagamit sa average.",
     zeroNegativePower: "Walang negatibong power ang 0.",
@@ -164,13 +173,7 @@ const filipino: DataTableLabels = {
   computedColumnType: "Uri",
   computedColumnDescription: "Paglalarawan",
   computedColumnLocked: "Naka-lock ang column na ito.",
-  computedColumnTypes: {
-    number: "Numero",
-    string: "Text",
-    boolean: "Oo o hindi",
-    date: "Petsa",
-    dateTime: "Petsa at oras",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "Format ng numero",
   numberStyles: {
     decimal: "Karaniwan",
