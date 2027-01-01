@@ -1,5 +1,5 @@
 import {
-  type ApiComponent,
+  type ApiComponentCore,
   type ApiFunction,
   type ApiProp,
   type ApiTable,
@@ -21,9 +21,17 @@ export interface ApiRow extends ApiProp {
 /** The page that explains each name. */
 export type PageLinks = Readonly<Record<string, PageLink>>;
 
+/** A component that another one is built with, and the address of its API. */
+export interface BuiltWithLink {
+  name: string;
+  /** For example `/components/calendar#api-Calendar`. */
+  href: string;
+}
+
 /** One component in the API of a page. */
-export interface PageComponent extends ApiComponent {
+export interface PageComponent extends ApiComponentCore {
   props: ReadonlyArray<ApiRow>;
+  builtWith: ReadonlyArray<BuiltWithLink>;
 }
 
 /** One table in the API of a data table page. */

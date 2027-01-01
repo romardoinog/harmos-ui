@@ -1,7 +1,13 @@
-import { Typography } from "@romardoinog/harmos-ui";
+import { Fragment } from "react";
+import { Link, Typography } from "@romardoinog/harmos-ui";
+import { Link as RouterLink } from "@tanstack/react-router";
 
-import { type ApiComponent } from "../../types/api.types";
-import { type PageComponent, type PageLinks } from "../../types/page.types";
+import { type ApiComponentCore } from "../../types/api.types";
+import {
+  type BuiltWithLink,
+  type PageComponent,
+  type PageLinks,
+} from "../../types/page.types";
 import { getElementNote } from "../../utils/getElementNote";
 import { getPropNotes } from "../../utils/getPropNotes";
 import { getThemeCode } from "../../utils/getThemeCode";
@@ -11,7 +17,7 @@ import CodeBlock from "../molecules/CodeBlock";
 import PropList from "../molecules/PropList";
 import SectionLink from "../molecules/SectionLink";
 
-function ThemeNote({ component }: { component: ApiComponent }) {
+function ThemeNote({ component }: { component: ApiComponentCore }) {
   const { themeName, parts } = component;
   if (themeName == null) {
     return (
@@ -38,6 +44,37 @@ function ThemeNote({ component }: { component: ApiComponent }) {
   );
 }
 
+/** The line that links each component that this one is built with. */
+function BuiltWith({ links }: { links: ReadonlyArray<BuiltWithLink> }) {
+  return (
+    <Typography variant="body2" color="muted">
+      Built with:{" "}
+      {links.map(({ name, href }, index) => {
+        // The router takes the slug and the hash apart, and `href` holds both.
+        const [path = "", hash] = href.split("#");
+        const slug = path.slice(path.lastIndexOf("/") + 1);
+        return (
+          <Fragment key={name}>
+            {index === 0 ? null : ", "}
+            <Link
+              underline="always"
+              render={
+                <RouterLink
+                  to="/components/$slug"
+                  params={{ slug }}
+                  hash={hash}
+                />
+              }
+            >
+              {name}
+            </Link>
+          </Fragment>
+        );
+      })}
+    </Typography>
+  );
+}
+
 /** The props, the parts and the theme entry of one component. */
 export default function ApiSection({
   component,
@@ -47,7 +84,7 @@ export default function ApiSection({
   /** The page that explains each prop, if the rows link to it. */
   propPages?: PageLinks | null;
 }) {
-  const { name, description, props, elements } = component;
+  const { name, description, props, elements, builtWith } = component;
   const elementNote = getElementNote(elements);
   const id = `api-${name}`;
   return (
@@ -61,6 +98,7 @@ export default function ApiSection({
       <Typography variant="body2" color="muted">
         <InlineText text={description} />
       </Typography>
+      {builtWith.length === 0 ? null : <BuiltWith links={builtWith} />}
       {props.length === 0 && elementNote == null ? null : (
         <PropList
           id={id}

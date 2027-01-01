@@ -1,4 +1,4 @@
-import { type ApiComponent } from "../types/api.types";
+import { type ApiComponentCore } from "../types/api.types";
 
 /** The looks of the components whose first look has a default that the API does not name. */
 const SAMPLE_LOOKS: Readonly<Record<string, string>> = {
@@ -7,7 +7,11 @@ const SAMPLE_LOOKS: Readonly<Record<string, string>> = {
 };
 
 /** Returns a look of the component that differs from its default, for example `size: "small"`. */
-function getSampleLook({ name, looks, props }: ApiComponent): string | null {
+function getSampleLook({
+  name,
+  looks,
+  props,
+}: ApiComponentCore): string | null {
   const sample = SAMPLE_LOOKS[name] ?? null;
   if (sample != null) return sample;
   // `variant` shows the idea best. `color` alone would not change much.
@@ -23,7 +27,7 @@ function getSampleLook({ name, looks, props }: ApiComponent): string | null {
 }
 
 /** Writes the `createTheme` call that changes a component, with its own parts and looks. */
-export function getThemeCode(component: ApiComponent): string {
+export function getThemeCode(component: ApiComponentCore): string {
   const { name, themeName, parts } = component;
   const look = getSampleLook(component);
   const lines: Array<string> = [

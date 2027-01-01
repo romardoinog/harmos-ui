@@ -347,4 +347,19 @@ describe("getMarkdownPages", () => {
     expect(text).toBeDefined();
     expect(text?.split("\n")[0]).toBe("# Fab");
   });
+
+  it("writes the Built with line under the description of DatePicker", () => {
+    const text = pagesByPath.get("/components/date-picker.md")?.text;
+    const description = API.components.DatePicker?.description;
+
+    expect(text).toBeDefined();
+    expect(description).toBeDefined();
+    const lines = (text ?? "").split("\n").filter((line) => line !== "");
+    const start = lines.indexOf("### DatePicker");
+    expect(lines.slice(start, start + 3)).toEqual([
+      "### DatePicker",
+      description,
+      "Built with: [Calendar](/components/calendar#api-Calendar)",
+    ]);
+  });
 });

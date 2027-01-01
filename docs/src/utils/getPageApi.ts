@@ -12,6 +12,7 @@ import {
   type PageLinks,
   type PageTable,
 } from "../types/page.types";
+import { getBuiltWithLinks } from "./getBuiltWithLinks";
 import { getExports } from "./getExports";
 import { getImportCode } from "./getImportCode";
 import { getPropInfo } from "./getPropInfo";
@@ -24,7 +25,11 @@ const toRows = (
 };
 
 const toPageComponent = (component: ApiComponent): PageComponent => {
-  return { ...component, props: toRows(component.name, component.props) };
+  return {
+    ...component,
+    props: toRows(component.name, component.props),
+    builtWith: getBuiltWithLinks(component.builtWith),
+  };
 };
 
 /** Keeps only the link of each page, because the map can hold whole pages. */
@@ -51,7 +56,8 @@ const toPageTable = (table: ApiTable): PageTable => {
 
 /**
  * Returns the API that one page shows, with the text of each name. `dataTableApi` is null on a
- * component page. It reads the API of both packages, so only a script and a test call it.
+ * component page. It reads the API of both packages and every component page, so only a script
+ * and a test call it.
  */
 export function getPageApi(
   names: ReadonlyArray<string>,
