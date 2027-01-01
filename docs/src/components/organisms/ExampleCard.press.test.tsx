@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import {
@@ -281,6 +282,50 @@ describe("an example card", () => {
     ).toBeDefined();
     // `CodeBlock` renders each line as one child of `code`.
     expect(region.querySelectorAll("code > span")).toHaveLength(16);
+  });
+
+  it("opens only its own code if a page holds two examples", async () => {
+    // One tree, as on a page: two trees can give two regions the same `id`.
+    render(
+      <SnackbarProvider>
+        {["Variants", "Sizes"].map((file) => (
+          <ExampleCard
+            key={file}
+            folder="button"
+            example={{ file, title: file, text: "What it shows." }}
+            kind="component"
+            height={null}
+          />
+        ))}
+      </SnackbarProvider>,
+    );
+    await reportInView(true);
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: "Show code" })).toHaveLength(
+        2,
+      );
+    });
+    const [first, second] = screen.getAllByRole("button", {
+      name: "Show code",
+    });
+    if (first == null || second == null) return;
+    const getRegion = (button: HTMLElement) =>
+      document.getElementById(button.getAttribute("aria-controls") ?? "");
+    const firstRegion = getRegion(first);
+    const secondRegion = getRegion(second);
+
+    expect(firstRegion).not.toBeNull();
+    expect(secondRegion).not.toBeNull();
+    expect(secondRegion).not.toBe(firstRegion);
+    expect(first.closest("section")?.contains(firstRegion)).toBe(true);
+    expect(second.closest("section")?.contains(secondRegion)).toBe(true);
+
+    fireEvent.click(second);
+
+    expect(secondRegion?.hidden).toBe(false);
+    expect(firstRegion?.hidden).toBe(true);
+    expect(first.textContent).toBe("Show code");
+    expect(second.textContent).toBe("Hide code");
   });
 
   it("holds no section inside the section of the example", async () => {

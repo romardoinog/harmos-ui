@@ -254,4 +254,17 @@ describe("the footer of the page for an unknown address", () => {
       expect(footer.closest('[id="content"]')).toBeNull();
     },
   );
+
+  it.each(["/no-such-page", "/components/no-such-page"])(
+    "shows the brand in a contentinfo landmark: %s",
+    async (path) => {
+      const { footer } = await renderFooter(path);
+
+      expect(footer.textContent).toContain("HARMOS UI");
+      // Inside one of these elements, a `footer` is not the `contentinfo` landmark.
+      expect(
+        footer.closest('main, article, aside, nav, section, [id="content"]'),
+      ).toBeNull();
+    },
+  );
 });
