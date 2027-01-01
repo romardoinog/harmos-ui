@@ -12,18 +12,12 @@ function renderLink(slug: string) {
   return <Link {...getPageLink("dataTable", slug)} />;
 }
 
-interface DataTablePageIndexProps {
-  /** The heading element of a section, one level below the heading above the list. */
-  heading: "h3" | "h4";
-}
-
-/** The links to every data table page, by section. */
-export default function DataTablePageIndex(props: DataTablePageIndexProps) {
-  const { heading: Heading } = props;
+/** The links to every data table page, by section. Each section has an `h3`, under the `h2` above the list. */
+export default function DataTablePageIndex() {
   return DATA_TABLE_PAGES_BY_SECTION.map(({ title, groups }) => (
     <section key={title} className="flex flex-col gap-4">
       {/* The footer of the start page links to this id. */}
-      <Typography variant="subtitle1" render={<Heading id={getSlug(title)} />}>
+      <Typography variant="subtitle1" render={<h3 id={getSlug(title)} />}>
         {toTitleCase(title)}
       </Typography>
       {groups.length === 1 ? (
@@ -34,11 +28,7 @@ export default function DataTablePageIndex(props: DataTablePageIndexProps) {
           isWide
         />
       ) : (
-        <PageIndex
-          groups={groups}
-          groupHeading={Heading === "h3" ? "h4" : "h5"}
-          renderLink={renderLink}
-        />
+        <PageIndex groups={groups} renderLink={renderLink} />
       )}
     </section>
   ));

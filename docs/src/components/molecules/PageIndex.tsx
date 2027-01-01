@@ -10,18 +10,14 @@ interface PageIndexGroup extends Pick<PageLinksProps, "docs"> {
   group: string;
 }
 
-/** The links to the pages of one package, by group. */
-export default function PageIndex({
-  groups,
-  groupHeading: GroupHeading = "h3",
-  renderLink,
-}: {
+interface PageIndexProps {
   groups: ReadonlyArray<PageIndexGroup>;
-  /** The heading element of each group, one level below the heading above the list. */
-  groupHeading?: "h3" | "h4" | "h5";
   /** Returns the router link of a page. */
   renderLink: (slug: string) => ReactElement;
-}) {
+}
+
+/** The links to the pages of one section, by group. Each group has an `h4`, under the `h3` of its section. */
+export default function PageIndex({ groups, renderLink }: PageIndexProps) {
   return (
     // The groups fill one column after the other, so a short group leaves no hole.
     <div className="-mb-10 columns-2 gap-x-8 sm:columns-3 lg:columns-4">
@@ -31,11 +27,8 @@ export default function PageIndex({
           // Padding and not a margin, because a column drops the margin of its last group.
           className="flex break-inside-avoid flex-col gap-3 pb-10"
         >
-          {/* The footer of the start page links to this id. */}
-          <Typography
-            variant="subtitle2"
-            render={<GroupHeading id={getSlug(group)} />}
-          >
+          {/* The id lets a link open the page at this group. */}
+          <Typography variant="subtitle2" render={<h4 id={getSlug(group)} />}>
             {toTitleCase(group)}
           </Typography>
           <PageLinks docs={docs} renderLink={renderLink} />
