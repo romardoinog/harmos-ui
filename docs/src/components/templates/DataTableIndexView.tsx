@@ -60,7 +60,7 @@ export default function DataTableIndexView() {
             finds a prop, a column option or a method by its name.
           </Typography>
         </div>
-        <DataTablePageIndex heading="h3" />
+        <DataTablePageIndex />
       </section>
       <section className="flex flex-col gap-4">
         <Typography variant="h5" render={<h2 />}>
