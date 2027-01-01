@@ -112,7 +112,7 @@ export default function ComponentShowcase() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl sm:inset-x-24 sm:inset-y-20"
       />
-      {/* The window cuts the row, and its mask fades the top and the bottom. `styles.css` fades each outer column toward its side of the window, so no edge of a card forms a box. The two outer columns hold static tiles only. The two middle columns hold every control and stay whole. */}
+      {/* The window cuts the row, and its mask fades the top and the bottom. `styles.css` fades each outer column toward its side of the window, so no edge of a card forms a box. */}
       <div className="showcase-window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)]">
         {/* The row is centred and wider than the window, so it loses the same width on both sides. */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-center">
@@ -133,11 +133,12 @@ export default function ComponentShowcase() {
             />
             <ShowcaseCalendarTile className="max-sm:hidden" />
           </div>
-          {/* The larger top margin starts the two middle columns at different heights. */}
+          {/* The larger top margin starts the two middle columns at different heights. The two middle columns hold every control and stay whole. */}
           <div className={`${COLUMN} sm:mt-20 sm:w-68 sm:pb-12`}>
             <TeamCard members={members} />
             <ShowcaseNotificationsTile />
           </div>
+          {/* An outer column holds static tiles only, because the window cuts and fades it. */}
           <div
             data-edge="end"
             className={`${COLUMN} max-md:hidden md:w-60 md:self-center`}
