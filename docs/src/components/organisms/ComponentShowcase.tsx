@@ -154,7 +154,7 @@ function SettingsColumn() {
 
   return (
     // `@container` lets the pause buttons follow the width of this column, which is narrow just above `lg` too.
-    <div className="@container flex min-w-0 flex-col">
+    <div className="@container">
       <Card>
         <CardHeader title="Notifications" />
         <CardContent className="flex flex-col gap-4">

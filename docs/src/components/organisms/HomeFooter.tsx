@@ -69,9 +69,9 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
     <nav aria-labelledby={titleId} className="flex flex-col gap-3">
       <Typography
         id={titleId}
-        variant="subtitle2"
+        variant="overline"
         render={<h2 />}
-        className="text-xs font-semibold tracking-wide uppercase"
+        className="font-semibold uppercase"
       >
         {toTitleCase(title)}
       </Typography>
@@ -88,7 +88,7 @@ export default function HomeFooter() {
         <div className="flex flex-col gap-6 md:flex-row md:justify-between">
           <div className="flex flex-col items-start gap-2">
             <FooterBrand className="font-semibold text-accent" />
-            <Typography variant="body2" color="muted" className="text-xs">
+            <Typography variant="caption" color="muted" render={<p />}>
               {TAGLINE}
             </Typography>
             <div className="flex gap-2">

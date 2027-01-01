@@ -1,5 +1,3 @@
-import { Typography } from "@romardoinog/harmos-ui";
-
 import { COPYRIGHT_YEAR } from "../../constants/site";
 import Logo from "../atoms/Logo";
 
@@ -32,20 +30,17 @@ export default function PageFooter({ className = "" }: { className?: string }) {
   return (
     // The least height is a setting in `styles.css`, because `NotFoundView` takes it off the height of the screen.
     <footer className="min-h-(--site-footer-height) px-4 pb-8 sm:px-8 lg:px-12">
-      <Typography
-        variant="body2"
-        color="muted"
-        render={<div />}
-        className={`mx-auto w-full text-[0.6875rem]/5 ${className}`}
+      <div
+        className={`mx-auto w-full text-[0.6875rem]/5 text-muted ${className}`}
       >
         {/* The line is on an inner element, because `className` can hold end padding for the page navigation, and a border on that element spans the padding too. */}
         <div className="border-t border-line pt-4">
-          <div className="flex min-h-5 items-center justify-between gap-6">
+          <div className="flex items-center justify-between gap-4">
             <FooterBrand size="small" className="font-bold" />
             <span className="text-end font-bold uppercase">{`© ${COPYRIGHT_YEAR}. All rights reserved.`}</span>
           </div>
         </div>
-      </Typography>
+      </div>
     </footer>
   );
 }

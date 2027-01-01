@@ -21,7 +21,7 @@ export default function PageLinks(props: PageLinksProps) {
     ? "grid grid-cols-2 gap-x-8 sm:grid-cols-3 lg:grid-cols-4"
     : "flex flex-col";
   const size = isCompact ? "text-xs" : "text-sm";
-  // The Link underlines on hover by default, so the compact look needs no underline class.
+  // An `ink` link has no stronger colour for a hover. The underline of `Link` marks the hover.
   const tone = isCompact ? "text-ink" : "text-muted hover:text-ink";
   return (
     <ul className={`gap-y-2 ${size} ${layout}`}>
