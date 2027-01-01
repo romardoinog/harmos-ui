@@ -819,3 +819,75 @@ describe("Button icon padding with fullWidth", () => {
     expect(classesOf()).toContain("ps-(--icon-pad)");
   });
 });
+
+describe("Button with an empty icon", () => {
+  const emptyIcons: ReadonlyArray<{ label: string; icon?: ReactNode }> = [
+    { label: "null", icon: null },
+    { label: "undefined", icon: undefined },
+    { label: "false", icon: false },
+    { label: "true", icon: true },
+    { label: '""', icon: "" },
+  ];
+
+  it.each(emptyIcons)(
+    "holds no icon slot and no icon padding with startIcon={$label}",
+    ({ icon }) => {
+      render(<Button startIcon={icon}>Save</Button>);
+
+      const button = screen.getByRole("button", { name: "Save" });
+      expect(button.querySelector("span")).toBeNull();
+      expect(classesOf()).not.toContain("ps-(--icon-pad)");
+      expect(classesOf()).not.toContain("pe-(--icon-pad)");
+    },
+  );
+
+  it.each(emptyIcons)(
+    "holds no icon slot and no icon padding with endIcon={$label}",
+    ({ icon }) => {
+      render(<Button endIcon={icon}>Save</Button>);
+
+      const button = screen.getByRole("button", { name: "Save" });
+      expect(button.querySelector("span")).toBeNull();
+      expect(classesOf()).not.toContain("ps-(--icon-pad)");
+      expect(classesOf()).not.toContain("pe-(--icon-pad)");
+    },
+  );
+
+  it("keeps the end icon and its padding with startIcon={false}", () => {
+    render(
+      <Button startIcon={false} endIcon={<i>[end]</i>}>
+        Save
+      </Button>,
+    );
+
+    const button = screen.getByRole("button");
+    const slots = button.querySelectorAll("span");
+    expect(slots).toHaveLength(1);
+    expect(button.lastChild).toBe(slots[0]);
+    expect(button.textContent).toBe("Save[end]");
+    expect([...button.classList]).toContain("pe-(--icon-pad)");
+    expect([...button.classList]).not.toContain("ps-(--icon-pad)");
+  });
+
+  it("keeps the start icon and its padding with endIcon={false}", () => {
+    render(
+      <Button startIcon={<i>[start]</i>} endIcon={false}>
+        Save
+      </Button>,
+    );
+
+    const button = screen.getByRole("button");
+    const slots = button.querySelectorAll("span");
+    expect(slots).toHaveLength(1);
+    expect(button.firstChild).toBe(slots[0]);
+    expect(button.textContent).toBe("[start]Save");
+    expect([...button.classList]).toContain("ps-(--icon-pad)");
+    expect([...button.classList]).not.toContain("pe-(--icon-pad)");
+  });
+
+  it("shows a startIcon of 0 before the text", () => {
+    render(<Button startIcon={0}>Save</Button>);
+
+    expect(screen.getByRole("button").textContent).toBe("0Save");
+  });
+});

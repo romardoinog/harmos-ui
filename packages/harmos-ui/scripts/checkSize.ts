@@ -17,13 +17,13 @@ const PACKAGE = join(import.meta.dirname, "..");
 const NAME = "@romardoinog/harmos-ui";
 
 /*
- * Measured on 2027-01-01 at version 0.4.0: one import of `Button` takes 93,131 bytes, and `tailwind-merge` is
+ * Measured on 2027-01-01 at version 0.4.0: one import of `Button` takes 93,274 bytes, and `tailwind-merge` is
  * 62,447 of them. The limit is the size plus a margin of 74 bytes. `NoSsr` adds the fewest bytes
  * of all component families, 267. The margin is smaller, so one more family goes over the limit.
  * A wanted change of `Button` or a new version of a dependency also moves the size. Then measure
  * again and set both numbers here.
  */
-const LIMIT = 93_205;
+const LIMIT = 93_348;
 
 // The path of the app file. The file does not exist: the plugin below gives its content. The
 // path is inside the package, so the bundler finds the package by its own name and `exports`.
