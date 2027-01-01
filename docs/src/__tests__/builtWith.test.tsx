@@ -82,7 +82,7 @@ describe("the Built with line of an API section", () => {
 
   it("is shown only for a component that has something to list", async () => {
     const listed = await renderSection([
-      { name: "Calendar", href: "/components/calendar#api-Calendar" },
+      { name: "Calendar", slug: "calendar" },
     ]);
     expect(listed.textContent).toContain(LABEL);
 

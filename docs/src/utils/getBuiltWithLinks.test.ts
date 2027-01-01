@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { getBuiltWithLinks } from "./getBuiltWithLinks";
 
-const CALENDAR = {
-  name: "Calendar",
-  href: "/components/calendar#api-Calendar",
-};
-const FAB = { name: "Fab", href: "/components/fab#api-Fab" };
+const CALENDAR = { name: "Calendar", slug: "calendar" };
+const FAB = { name: "Fab", slug: "fab" };
 
 describe("the links of a Built with line", () => {
   it.each([

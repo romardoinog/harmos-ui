@@ -9,6 +9,7 @@ import {
   type PageLinks,
 } from "../../types/page.types";
 import { getElementNote } from "../../utils/getElementNote";
+import { getPageLink } from "../../utils/getPageLink";
 import { getPropNotes } from "../../utils/getPropNotes";
 import { getThemeCode } from "../../utils/getThemeCode";
 import InlineCode from "../atoms/InlineCode";
@@ -49,28 +50,22 @@ function BuiltWith({ links }: { links: ReadonlyArray<BuiltWithLink> }) {
   return (
     <Typography variant="body2" color="muted">
       Built with:{" "}
-      {links.map(({ name, href }, index) => {
-        // The router takes the slug and the hash apart, and `href` holds both.
-        const [path = "", hash] = href.split("#");
-        const slug = path.slice(path.lastIndexOf("/") + 1);
-        return (
-          <Fragment key={name}>
-            {index === 0 ? null : ", "}
-            <Link
-              underline="always"
-              render={
-                <RouterLink
-                  to="/components/$slug"
-                  params={{ slug }}
-                  hash={hash}
-                />
-              }
-            >
-              {name}
-            </Link>
-          </Fragment>
-        );
-      })}
+      {links.map(({ name, slug }, index) => (
+        <Fragment key={name}>
+          {index === 0 ? null : ", "}
+          <Link
+            underline="always"
+            render={
+              <RouterLink
+                {...getPageLink("component", slug)}
+                hash={`api-${name}`}
+              />
+            }
+          >
+            {name}
+          </Link>
+        </Fragment>
+      ))}
     </Typography>
   );
 }
