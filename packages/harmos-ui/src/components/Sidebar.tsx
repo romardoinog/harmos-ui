@@ -14,7 +14,7 @@ import {
 } from "../utils/SidebarContext";
 import sidebarStyles from "../utils/sidebarStyles";
 import Drawer from "./Drawer";
-import IconButton, { type IconButtonProps } from "./IconButton";
+import IconButton, { type IconButtonBaseProps } from "./IconButton";
 
 import { SidebarIcon } from "../utils/icons";
 
@@ -159,7 +159,7 @@ export const SidebarInset = createPart(
 const triggerStyles = createStyles({ slots: { root: "" } });
 
 /** The props of `SidebarTrigger`. */
-export type SidebarTriggerProps = IconButtonProps;
+export type SidebarTriggerProps = IconButtonBaseProps;
 
 /** The button that opens and closes the `Sidebar`. */
 export function SidebarTrigger(inProps: SidebarTriggerProps) {

@@ -172,6 +172,8 @@ export {
 } from "./components/HoverCard";
 export {
   default as IconButton,
+  type IconButtonBaseProps,
+  type IconButtonName,
   type IconButtonProps,
 } from "./components/IconButton";
 export {
