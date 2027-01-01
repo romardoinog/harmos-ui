@@ -85,51 +85,34 @@ const ExamplePlaceholder = ({
 
 function RunningExample({
   loadingExample,
-  title,
   kind,
 }: {
   loadingExample: LoadingExample;
-  title: string;
   kind: ExampleKind;
 }) {
   const { Component, code } = use(loadingExample);
-  const id = useId();
-  const [tab, setTab] = useState("preview");
-  const isPreview = tab === "preview";
+  const codeId = useId();
+  const [isCodeOpen, setIsCodeOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-3">
-      <ExampleCardBar id={id} title={title} tab={tab} onTabChange={setTab} />
-      {/* One child of the gap, so the preview without a height leaves no second gap above the code. */}
-      <div>
-        <div
-          role="tabpanel"
-          id={`${id}-preview`}
-          aria-labelledby={`${id}-preview-tab`}
-          // `hidden` would give the demo a width of 0: a data table would leave its cards, and each
-          // scroll area would go back to its start.
-          className={isPreview ? "" : "invisible h-0 overflow-hidden"}
-        >
-          <Paper className="overflow-hidden">
-            {/* The background of a page, so that a card or a panel in the example stands out. */}
-            <div className={`flex gap-4 bg-surface ${BOX_CLASSES[kind]}`}>
-              <Component />
-            </div>
-          </Paper>
-        </div>
-        <div
-          role="tabpanel"
-          id={`${id}-code`}
-          aria-labelledby={`${id}-code-tab`}
-          hidden={isPreview}
-        >
-          <CodeBlock code={code} isShort />
-        </div>
+    <Paper className="overflow-hidden">
+      {/* The background of a page, so that a card or a panel in the example stands out. */}
+      <div className={`flex gap-4 bg-surface ${BOX_CLASSES[kind]}`}>
+        <Component />
       </div>
-    </div>
+      <ExampleCardBar
+        codeId={codeId}
+        isOpen={isCodeOpen}
+        onToggle={() => setIsCodeOpen(!isCodeOpen)}
+      />
+      <div id={codeId} hidden={!isCodeOpen} className="border-t border-line">
+        {/* The card is the frame. The corners of the card keep the focus ring of the code in view. */}
+        <CodeBlock code={code} isShort className="rounded-b-3xl" />
+      </div>
+    </Paper>
   );
 }
 
-/** One example of a page: what it shows, then the running component or its code. */
+/** One example of a page: what it shows, then a card with the running component and its code. */
 export default function ExampleCard({
   folder,
   example,
@@ -173,11 +156,7 @@ export default function ExampleCard({
     demo = (
       <LoadBoundary title="This example did not load">
         <Suspense fallback={placeholder}>
-          <RunningExample
-            loadingExample={loadingExample}
-            title={title}
-            kind={kind}
-          />
+          <RunningExample loadingExample={loadingExample} kind={kind} />
         </Suspense>
       </LoadBoundary>
     );

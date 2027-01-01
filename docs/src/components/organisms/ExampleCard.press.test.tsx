@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import {
   afterEach,
@@ -88,7 +89,6 @@ beforeAll(async () => {
     loadExample("button", "Variants"),
     loadExample("button", "Sizes"),
     loadExample("checkbox", "SelectAll"),
-    loadExample("accordion", "Controlled"),
     loadExample("data-table/list-view", "Cards"),
   ]);
 });
@@ -148,42 +148,46 @@ const openCard = async (
 ) => {
   renderCard(folder, file, kind);
   await reportInView(true);
-  await screen.findByRole("tab", { name: "Preview" });
+  await screen.findByRole("button", { name: "Show code" });
 };
 
-const pressTab = (name: "Preview" | "Code") => {
-  fireEvent.click(screen.getByRole("tab", { name }));
+const queryCodeButton = () =>
+  screen.queryByRole("button", { name: "Show code" });
+
+/** Presses the code button with the focus on it, as a press with the keyboard does. */
+const pressCodeButton = (name: "Show code" | "Hide code") => {
+  const button = screen.getByRole("button", { name });
+  button.focus();
+  fireEvent.click(button);
 };
 
-/** Returns the panel that a tab names with `aria-controls`. */
-const getPanel = (tabName: "Preview" | "Code"): HTMLElement => {
-  const tab = screen.getByRole("tab", { name: tabName });
-  const id = tab.getAttribute("aria-controls");
-  const panel = id == null ? null : document.getElementById(id);
-  if (panel == null) throw new Error(`The tab ${tabName} names no panel`);
-  return panel;
+/** Returns the region that the code button names with `aria-controls`. */
+const getCodeRegion = (name: "Show code" | "Hide code"): HTMLElement => {
+  const button = screen.getByRole("button", { name });
+  const id = button.getAttribute("aria-controls");
+  const region = id == null ? null : document.getElementById(id);
+  if (region == null) throw new Error(`The button ${name} names no region`);
+  return region;
 };
-
-/** A panel with `hidden` shows nothing, and the preview hides with the class `invisible`. */
-const isShown = (panel: HTMLElement) =>
-  !panel.hidden && !panel.classList.contains("invisible");
 
 const querySwitch = () =>
   screen.queryByRole("group", { name: "Preview width" });
 
-describe("the tabs of an example", () => {
+describe("an example card", () => {
   it("loads the example only after the observer reports the card in view", async () => {
     renderCard("button", "Variants");
 
-    expect(screen.queryByRole("tab")).toBeNull();
+    expect(queryCodeButton()).toBeNull();
 
     await reportInView(false);
 
-    expect(screen.queryByRole("tab")).toBeNull();
+    expect(queryCodeButton()).toBeNull();
 
     await reportInView(true);
 
-    expect(await screen.findByRole("tab", { name: "Preview" })).toBeDefined();
+    expect(
+      await screen.findByRole("button", { name: "Show code" }),
+    ).toBeDefined();
   });
 
   it("shows an example that was opened before without a new report", async () => {
@@ -192,51 +196,99 @@ describe("the tabs of an example", () => {
 
     renderCard("button", "Sizes");
 
-    expect(await screen.findByRole("tab", { name: "Preview" })).toBeDefined();
+    expect(
+      await screen.findByRole("button", { name: "Show code" }),
+    ).toBeDefined();
   });
 
-  it("starts with the preview and hides the code", async () => {
+  it.each([
+    ["component", "checkbox", "SelectAll"],
+    ["dataTable", "data-table/list-view", "Cards"],
+  ] as const)(
+    "has no tabs, one Show code button and hidden code on a %s example",
+    async (kind, folder, file) => {
+      await openCard(folder, file, kind);
+
+      expect(document.querySelectorAll('[role="tab"]')).toHaveLength(0);
+      expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(0);
+      const buttons = screen.getAllByRole("button", { name: "Show code" });
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]?.hasAttribute("aria-expanded")).toBe(false);
+      expect(getCodeRegion("Show code").hidden).toBe(true);
+    },
+  );
+
+  it("shows the code after a press on Show code and hides it after a press on Hide code", async () => {
     await openCard("checkbox", "SelectAll");
+    const region = getCodeRegion("Show code");
 
-    const preview = screen.getByRole("tab", { name: "Preview" });
-    expect(preview.getAttribute("aria-selected")).toBe("true");
-    expect(isShown(getPanel("Preview"))).toBe(true);
-    expect(isShown(getPanel("Code"))).toBe(false);
-  });
+    expect(region.hidden).toBe(true);
 
-  it("shows the code and hides the preview after a press on Code", async () => {
-    await openCard("checkbox", "SelectAll");
+    pressCodeButton("Show code");
 
-    pressTab("Code");
-
-    const code = screen.getByRole("tab", { name: "Code" });
-    expect(code.getAttribute("aria-selected")).toBe("true");
-    expect(isShown(getPanel("Code"))).toBe(true);
-    expect(getPanel("Code").textContent).toContain(
-      "export default function SelectAll()",
+    expect(getCodeRegion("Hide code")).toBe(region);
+    expect(region.hidden).toBe(false);
+    expect(region.textContent).toContain(
+      'const TASKS = ["Write the text", "Check the pictures", "Send the letter"];',
     );
-    expect(isShown(getPanel("Preview"))).toBe(false);
+    expect(region.textContent).toContain("export default function SelectAll()");
+    expect(queryCodeButton()).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Hide code" }),
+    );
+
+    pressCodeButton("Hide code");
+
+    expect(region.hidden).toBe(true);
+    expect(screen.queryByRole("button", { name: "Hide code" })).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Show code" }),
+    );
   });
 
-  it("keeps the state of the example while the code shows", async () => {
-    await openCard("accordion", "Controlled");
-    const isMondayOpen = () =>
-      screen
-        .getByRole("button", { name: "Monday" })
-        .getAttribute("aria-expanded");
+  it("keeps a ticked box ticked and the preview in view when the code opens", async () => {
+    await openCard("checkbox", "SelectAll");
+    const getBox = () =>
+      screen.getByRole("checkbox", { name: "Check the pictures" });
+    const box = getBox();
 
-    expect(isMondayOpen()).toBe("false");
+    expect(box.getAttribute("aria-checked")).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", { name: "Open all" }));
+    const label = box.closest("label");
+    if (label == null) throw new Error("The checkbox has no label");
+    // Press the label text: in happy-dom, a press on the box inside a label ticks it twice.
+    fireEvent.click(within(label).getByText("Check the pictures"));
 
-    expect(isMondayOpen()).toBe("true");
+    expect(box.getAttribute("aria-checked")).toBe("true");
 
-    pressTab("Code");
-    pressTab("Preview");
+    pressCodeButton("Show code");
 
-    expect(isMondayOpen()).toBe("true");
-    expect(isShown(getPanel("Preview"))).toBe(true);
-    expect(isShown(getPanel("Code"))).toBe(false);
+    expect(getCodeRegion("Hide code").hidden).toBe(false);
+    // The same element: the preview did not mount again.
+    expect(getBox()).toBe(box);
+    expect(box.getAttribute("aria-checked")).toBe("true");
+    expect(box.closest("[hidden], .invisible")).toBeNull();
+  });
+
+  it("cuts long code to 16 lines with a button that shows all lines", async () => {
+    await openCard("checkbox", "SelectAll");
+
+    pressCodeButton("Show code");
+
+    const region = getCodeRegion("Hide code");
+    expect(
+      within(region).getByRole("button", { name: /^Show all \d+ lines$/ }),
+    ).toBeDefined();
+    // `CodeBlock` renders each line as one child of `code`.
+    expect(region.querySelectorAll("code > span")).toHaveLength(16);
+  });
+
+  it("holds no section inside the section of the example", async () => {
+    renderCard("checkbox", "SelectAll");
+    await reportInView(true);
+    await screen.findByRole("checkbox", { name: "All tasks" });
+
+    expect(document.querySelectorAll("section")).toHaveLength(1);
   });
 });
 
@@ -245,14 +297,13 @@ describe("the preview width of an example", () => {
     ["component", "checkbox", "SelectAll"],
     ["dataTable", "data-table/list-view", "Cards"],
   ] as const)(
-    "shows Preview and Code with no width choice on a %s example",
+    "shows the code button with no width choice on a %s example",
     async (kind, folder, file) => {
       room = 800;
 
       await openCard(folder, file, kind);
 
-      expect(screen.getByRole("tab", { name: "Preview" })).toBeDefined();
-      expect(screen.getByRole("tab", { name: "Code" })).toBeDefined();
+      expect(screen.getByRole("button", { name: "Show code" })).toBeDefined();
       expect(querySwitch()).toBeNull();
       expect(screen.queryByRole("button", { name: "390 px" })).toBeNull();
       expect(screen.queryByRole("button", { name: "768 px" })).toBeNull();
@@ -260,15 +311,14 @@ describe("the preview width of an example", () => {
     },
   );
 
-  it("shows the preview with no width choice after a switch to Code and back", async () => {
+  it("shows no width choice after the code opens and closes", async () => {
     room = 800;
 
     await openCard("checkbox", "SelectAll");
 
-    pressTab("Code");
-    pressTab("Preview");
+    pressCodeButton("Show code");
+    pressCodeButton("Hide code");
 
-    expect(isShown(getPanel("Preview"))).toBe(true);
     expect(querySwitch()).toBeNull();
     expect(screen.queryByRole("button", { name: "390 px" })).toBeNull();
     expect(screen.queryByRole("button", { name: "768 px" })).toBeNull();
