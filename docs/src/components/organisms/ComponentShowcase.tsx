@@ -106,7 +106,7 @@ export default function ComponentShowcase() {
         className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
       />
       {/* From `sm`, the mask fades the top, the bottom and the end of the grid, so no edge of a card forms a box. The invite, team, notifications and calendar tiles must never stand in a faded zone, where they are hard to read. */}
-      <div className="sm:-me-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:-me-16 min-[90rem]:mask-r-from-[calc(100%-4rem)] 2xl:-me-28">
+      <div className="sm:-me-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)] sm:mask-r-from-[calc(100%-2rem)] min-[90rem]:mask-r-from-[calc(100%-4rem)]">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start lg:max-xl:justify-center">
           {/* The negative margin puts the first tile above the grid box, so the mask cuts it. The bottom padding is as high as the bottom fade, so the calendar stays above it. */}
           <div className={`${COLUMN} sm:-mt-8 sm:pb-12`}>

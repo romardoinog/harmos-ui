@@ -84,7 +84,7 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 export default function HomeFooter() {
   return (
     <footer className="border-t border-line px-4 py-10 sm:px-6">
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full max-w-[100rem]">
         {/* Three sections of two columns need about 950px, so the brand stands beside them only from `xl`. */}
         <div className="flex flex-col gap-10 xl:flex-row xl:justify-between">
           <div className="flex flex-col items-start gap-3">
