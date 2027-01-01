@@ -4,6 +4,15 @@ import { type DataTableLabels } from "../types/labels";
 
 const { formatNumber, formatCount } = createNumberTexts("ar");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "رقم",
+  string: "نص",
+  boolean: "نعم أو لا",
+  date: "تاريخ",
+  dateTime: "تاريخ ووقت",
+};
+
 /**
  * The Arabic texts of a `DataTable`, for its prop `localeText`. The page also needs `dir="rtl"`,
  * because the texts do not change the direction of the table.
@@ -89,7 +98,7 @@ const arabic: DataTableLabels = {
   sortPosition: (position) => `مستوى الفرز ${formatNumber(position)}`,
   computedColumnMark: "عمود محسوب",
   computedColumnProblem: (problem) => `عمود محسوب به مشكلة: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "لا توجد خلية في هذا الموضع.",
     rangeOutside: "النطاق يتجاوز حدود الجدول.",
     noColumnAt: "لا يوجد عمود في هذا الموضع.",
@@ -115,7 +124,7 @@ const arabic: DataTableLabels = {
     notNumber: "القيمة «{value}» ليست رقمًا.",
     notBoolean: "القيمة «{value}» ليست TRUE ولا FALSE.",
     resultNotNumber: "النتيجة ليست رقمًا.",
-    resultNotType: "النتيجة ليست من النوع {type}.",
+    resultNotType: "النتيجة ليست من النوع «{type}».",
     divideByZero: "الصيغة تقسم على 0.",
     noNumbers: "لا توجد أرقام لحساب المتوسط.",
     zeroNegativePower: "لا يمكن رفع 0 إلى أس سالب.",
@@ -186,13 +195,7 @@ const arabic: DataTableLabels = {
   computedColumnType: "النوع",
   computedColumnDescription: "الوصف",
   computedColumnLocked: "هذا العمود مقفل.",
-  computedColumnTypes: {
-    number: "رقم",
-    string: "نص",
-    boolean: "نعم أو لا",
-    date: "تاريخ",
-    dateTime: "تاريخ ووقت",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "تنسيق الأرقام",
   numberStyles: {
     decimal: "عادي",

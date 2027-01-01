@@ -5,6 +5,15 @@ import { type DataTableLabels } from "../types/labels";
 // Japanese has no plural, so each number takes the same text.
 const { formatNumber } = createNumberTexts("ja");
 
+/** The names of the result types of a computed column. The text of a formula error shows them too. */
+const COLUMN_TYPES = {
+  number: "数値",
+  string: "テキスト",
+  boolean: "はい/いいえ",
+  date: "日付",
+  dateTime: "日付と時刻",
+};
+
 /** The Japanese texts of a `DataTable`, for its prop `localeText`. */
 const japanese: DataTableLabels = {
   // The frame, the footer and the selection
@@ -63,7 +72,7 @@ const japanese: DataTableLabels = {
   sortPosition: (position) => `並べ替えの優先順位 ${formatNumber(position)}`,
   computedColumnMark: "計算列",
   computedColumnProblem: (problem) => `計算列に問題があります: ${problem}`,
-  formulaErrorText: createFormulaErrorText({
+  formulaErrorText: createFormulaErrorText(COLUMN_TYPES, {
     noCell: "この位置にはセルがありません。",
     rangeOutside: "範囲がテーブルの外に出ています。",
     noColumnAt: "この位置には列がありません。",
@@ -89,7 +98,7 @@ const japanese: DataTableLabels = {
     notNumber: "「{value}」は数値ではありません。",
     notBoolean: "「{value}」はTRUEでもFALSEでもありません。",
     resultNotNumber: "結果が数値ではありません。",
-    resultNotType: "結果が{type}型ではありません。",
+    resultNotType: "結果の型が「{type}」ではありません。",
     divideByZero: "数式が0で割っています。",
     noNumbers: "平均を計算する数値がありません。",
     zeroNegativePower: "0には負の累乗がありません。",
@@ -162,13 +171,7 @@ const japanese: DataTableLabels = {
   computedColumnType: "種類",
   computedColumnDescription: "説明",
   computedColumnLocked: "この列はロックされています。",
-  computedColumnTypes: {
-    number: "数値",
-    string: "テキスト",
-    boolean: "はい/いいえ",
-    date: "日付",
-    dateTime: "日付と時刻",
-  },
+  computedColumnTypes: COLUMN_TYPES,
   numberStyle: "数値の形式",
   numberStyles: {
     decimal: "標準",
