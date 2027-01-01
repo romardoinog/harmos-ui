@@ -106,7 +106,8 @@ const theme = createTheme({
 - To change one text, spread the language: `{ ...filipino, noRows: "Walang order" }`. Create the object outside of the component.
 - Arabic also needs `dir="rtl"` on the `html` element, and `DirectionProvider` of `@romardoinog/harmos-ui` around the app.
 - The dates and the numbers in the cells follow the language of the browser. A `valueFormatter` changes them.
-- The messages about an error in a formula stay English. The descriptions of the built-in functions also stay English, unless the app replaces the functions with `formulaFunctions`.
+- The built-in messages about an error in a formula follow the language. The text `formulaErrorText` of `localeText` writes them. An error text of the app shows as the app wrote it: the text of an error that a function of `formulaFunctions` throws or returns.
+- The descriptions of the built-in functions stay English, unless the app replaces the functions with `formulaFunctions`.
 
 ## Work on it
 

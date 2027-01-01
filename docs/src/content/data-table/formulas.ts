@@ -53,6 +53,7 @@ export default {
     "FormulaRange",
     "FormulaError",
     "FormulaErrorCode",
+    "FormulaErrorReason",
     "FormulaResult",
   ],
 } satisfies DataTableDoc;

@@ -1,3 +1,4 @@
+import createFormulaErrorText from "../labels/create-formula-error-text";
 import createNumberTexts from "../labels/create-number-texts";
 import { type DataTableLabels } from "../types/labels";
 
@@ -77,7 +78,45 @@ const spanish: DataTableLabels = {
   computedColumnMark: "Columna calculada",
   computedColumnProblem: (problem) =>
     `Columna calculada con un problema: ${problem}`,
-  formulaErrorText: (message) => message,
+  formulaErrorText: createFormulaErrorText({
+    noCell: "No hay ninguna celda en esta posición.",
+    rangeOutside: "El rango se sale de la tabla.",
+    noColumnAt: "No hay ninguna columna en esta posición.",
+    noColumn: "No hay ninguna columna {field}.",
+    noRow: "No hay ninguna fila {id}.",
+    ownCell: "La fórmula lee su propia celda.",
+    readsItself: "La fórmula se lee a sí misma.",
+    otherRow: "La fórmula solo puede leer su propia fila.",
+    lostReference: "La fórmula perdió una referencia.",
+    openQuote: "A un texto le falta la comilla de cierre.",
+    manyColumns: "{text} abarca más de una columna.",
+    unknownCharacter: "La fórmula no reconoce «{character}».",
+    incomplete: "La fórmula no está completa.",
+    mistakeAt: "La fórmula tiene un error en el carácter {position}.",
+    endsEarly: "La fórmula termina antes de tiempo.",
+    formattedNeedsCell: "FORMATTED necesita una referencia a una sola celda.",
+    tooManyLevels: "La fórmula tiene demasiados niveles.",
+    noEqualsSign: "Una fórmula empieza por =.",
+    noFunction: "No hay ninguna función {functionName}.",
+    wrongArgumentCount:
+      "{functionName} tiene un número incorrecto de argumentos.",
+    noRangeArgument: "{functionName} no admite un rango.",
+    rangeAsValue:
+      "Un rango solo se puede usar en una función que admita rangos, por ejemplo SUM.",
+    notNumber: "«{value}» no es un número.",
+    notBoolean: "«{value}» no es TRUE ni FALSE.",
+    resultNotNumber: "El resultado no es un número.",
+    resultNotType: "El resultado no es de tipo {type}.",
+    divideByZero: "La fórmula divide por 0.",
+    noNumbers: "No hay ningún número para calcular el promedio.",
+    zeroNegativePower: "0 no tiene potencia negativa.",
+    negativeCount: "La cantidad es menor que 0.",
+    textTooLong: "El texto tiene más de {max} caracteres.",
+    fieldShape:
+      "El campo necesita letras, dígitos o _, sin un dígito al principio.",
+    fieldTaken: "La tabla ya tiene una columna {field}.",
+    fieldIsCell: "{field} es el nombre de una celda.",
+  }),
   resizeColumn: (title) => `Cambiar el ancho de ${title}`,
   columnResized: (title, width) =>
     `Ancho de ${title}: ${formatCount(width, { one: "# píxel", other: "# píxeles" })}`,

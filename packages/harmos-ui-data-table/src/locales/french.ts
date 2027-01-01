@@ -1,3 +1,4 @@
+import createFormulaErrorText from "../labels/create-formula-error-text";
 import createNumberTexts from "../labels/create-number-texts";
 import { type DataTableLabels } from "../types/labels";
 
@@ -77,7 +78,45 @@ const french: DataTableLabels = {
   computedColumnMark: "Colonne calculée",
   computedColumnProblem: (problem) =>
     `Colonne calculée avec un problème\u00a0: ${problem}`,
-  formulaErrorText: (message) => message,
+  formulaErrorText: createFormulaErrorText({
+    noCell: "Il n’y a aucune cellule à cette position.",
+    rangeOutside: "La plage sort du tableau.",
+    noColumnAt: "Il n’y a aucune colonne à cette position.",
+    noColumn: "Il n’y a pas de colonne {field}.",
+    noRow: "Il n’y a pas de ligne {id}.",
+    ownCell: "La formule lit sa propre cellule.",
+    readsItself: "La formule se lit elle-même.",
+    otherRow: "La formule ne peut lire que sa propre ligne.",
+    lostReference: "La formule a perdu une référence.",
+    openQuote: "Il manque le guillemet fermant d’un texte.",
+    manyColumns: "{text} couvre plus d’une colonne.",
+    unknownCharacter: "La formule ne connaît pas «\u00a0{character}\u00a0».",
+    incomplete: "La formule n’est pas complète.",
+    mistakeAt: "La formule a une erreur au caractère {position}.",
+    endsEarly: "La formule se termine trop tôt.",
+    formattedNeedsCell:
+      "FORMATTED a besoin d’une référence à une seule cellule.",
+    tooManyLevels: "La formule a trop de niveaux.",
+    noEqualsSign: "Une formule commence par =.",
+    noFunction: "Il n’y a pas de fonction {functionName}.",
+    wrongArgumentCount: "{functionName} a un nombre d’arguments incorrect.",
+    noRangeArgument: "{functionName} n’accepte pas de plage.",
+    rangeAsValue:
+      "Une plage ne convient qu’à une fonction qui en accepte une, par exemple SUM.",
+    notNumber: "«\u00a0{value}\u00a0» n’est pas un nombre.",
+    notBoolean: "«\u00a0{value}\u00a0» n’est ni TRUE ni FALSE.",
+    resultNotNumber: "Le résultat n’est pas un nombre.",
+    resultNotType: "Le résultat n’est pas de type {type}.",
+    divideByZero: "La formule divise par 0.",
+    noNumbers: "Il n’y a aucun nombre pour calculer la moyenne.",
+    zeroNegativePower: "0 n’a pas de puissance négative.",
+    negativeCount: "Le nombre est inférieur à 0.",
+    textTooLong: "Le texte dépasse {max} caractères.",
+    fieldShape:
+      "Le champ doit contenir des lettres, des chiffres ou _, sans chiffre au début.",
+    fieldTaken: "Le tableau a déjà une colonne {field}.",
+    fieldIsCell: "{field} est le nom d’une cellule.",
+  }),
   resizeColumn: (title) => `Modifier la largeur de ${title}`,
   columnResized: (title, width) =>
     `Largeur de ${title}\u00a0: ${formatCount(width, { one: "# pixel", other: "# pixels" })}`,

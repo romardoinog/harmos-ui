@@ -1,3 +1,4 @@
+import createFormulaErrorText from "../labels/create-formula-error-text";
 import createNumberTexts from "../labels/create-number-texts";
 import { type DataTableLabels } from "../types/labels";
 
@@ -63,7 +64,44 @@ const filipino: DataTableLabels = {
   computedColumnMark: "Computed column",
   computedColumnProblem: (problem) =>
     `Computed column na may problema: ${problem}`,
-  formulaErrorText: (message) => message,
+  formulaErrorText: createFormulaErrorText({
+    noCell: "Walang cell sa posisyong ito.",
+    rangeOutside: "Lumalampas sa table ang range.",
+    noColumnAt: "Walang column sa posisyong ito.",
+    noColumn: "Walang column na {field}.",
+    noRow: "Walang row na {id}.",
+    ownCell: "Binabasa ng formula ang sarili nitong cell.",
+    readsItself: "Binabasa ng formula ang sarili nito.",
+    otherRow: "Sarili nitong row lang ang mababasa ng formula.",
+    lostReference: "May nawalang reference sa formula.",
+    openQuote: "May text na walang pansarang panipi.",
+    manyColumns: "Higit sa isang column ang sakop ng {text}.",
+    unknownCharacter: "Hindi kilala ng formula ang “{character}”.",
+    incomplete: "Hindi kumpleto ang formula.",
+    mistakeAt: "May mali ang formula sa character {position}.",
+    endsEarly: "Maagang natapos ang formula.",
+    formattedNeedsCell: "Kailangan ng FORMATTED ng reference sa isang cell.",
+    tooManyLevels: "Masyadong maraming antas ang formula.",
+    noEqualsSign: "Nagsisimula sa = ang formula.",
+    noFunction: "Walang function na {functionName}.",
+    wrongArgumentCount: "Mali ang bilang ng mga argument ng {functionName}.",
+    noRangeArgument: "Hindi tumatanggap ng range ang {functionName}.",
+    rangeAsValue:
+      "Magagamit lang ang range sa function na tumatanggap nito, halimbawa SUM.",
+    notNumber: "Hindi numero ang “{value}”.",
+    notBoolean: "Hindi TRUE o FALSE ang “{value}”.",
+    resultNotNumber: "Hindi numero ang resulta.",
+    resultNotType: "Hindi {type} ang uri ng resulta.",
+    divideByZero: "Nagdi-divide sa 0 ang formula.",
+    noNumbers: "Walang numerong magagamit sa average.",
+    zeroNegativePower: "Walang negatibong power ang 0.",
+    negativeCount: "Mas mababa sa 0 ang bilang.",
+    textTooLong: "Mas mahaba sa {max} character ang text.",
+    fieldShape:
+      "Kailangan ng field ng mga letra, digit o _, at walang digit sa simula.",
+    fieldTaken: "Mayroon nang column na {field} ang table.",
+    fieldIsCell: "Pangalan ng cell ang {field}.",
+  }),
   resizeColumn: (title) => `Baguhin ang lapad ng ${title}`,
   columnResized: (title, width) =>
     `${formatNumber(width)} pixel ang lapad ng ${title}`,

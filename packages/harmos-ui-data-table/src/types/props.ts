@@ -114,8 +114,9 @@ export interface DataTableProps<Row extends object = object>
   slots?: DataTableSlots;
   /**
    * Other texts than the English ones. Set them once for every table in the theme. A text of the
-   * table wins over the one of the theme. The messages about an error in a formula stay English, and
-   * so do the descriptions of the built-in functions, unless `formulaFunctions` replaces them.
+   * table wins over the one of the theme. The built-in messages about an error in a formula follow
+   * the language of the table through `formulaErrorText`, and a text of the app shows as written.
+   * The descriptions of the built-in functions stay English, unless `formulaFunctions` replaces them.
    */
   localeText?: Partial<DataTableLabels>;
   /** Classes for the outer element. */
