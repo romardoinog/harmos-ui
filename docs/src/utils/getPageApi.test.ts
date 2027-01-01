@@ -110,7 +110,7 @@ describe("the Built with links of a component", () => {
       const [component] = fresh.getPageApi(["Button"], null).components;
 
       expect(component?.builtWith).toEqual([
-        { name: "ListItemButton", href: "/components/list#api-ListItemButton" },
+        { name: "ListItemButton", slug: "list" },
       ]);
     } finally {
       vi.doUnmock("../generated/api");

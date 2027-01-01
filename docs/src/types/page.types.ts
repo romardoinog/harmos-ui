@@ -21,11 +21,11 @@ export interface ApiRow extends ApiProp {
 /** The page that explains each name. */
 export type PageLinks = Readonly<Record<string, PageLink>>;
 
-/** A component that another one is built with, and the address of its API. */
+/** A component that another one is built with, and the component page that holds its API. */
 export interface BuiltWithLink {
   name: string;
-  /** For example `/components/calendar#api-Calendar`. */
-  href: string;
+  /** The slug of the page, for example `calendar`. */
+  slug: string;
 }
 
 /** One component in the API of a page. */

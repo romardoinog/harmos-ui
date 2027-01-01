@@ -9,8 +9,10 @@ const PAGE_SLUGS: ReadonlyMap<string, string> = new Map(
 );
 
 /**
- * Returns a link to the API of each name, and leaves out a name that no page documents. It reads
- * every component page, so only a script and a test call it.
+ * Returns the page of each name, and leaves out a name that no page documents. It reads every
+ * component page, so only a script and a test call it.
+ * @example
+ * getBuiltWithLinks(["Calendar", "NoPage"]) // → [{ name: "Calendar", slug: "calendar" }]
  */
 export function getBuiltWithLinks(
   names: ReadonlyArray<string>,
@@ -19,7 +21,7 @@ export function getBuiltWithLinks(
   for (const name of names) {
     const slug = PAGE_SLUGS.get(name) ?? null;
     if (slug == null) continue;
-    links.push({ name, href: `/components/${slug}#api-${name}` });
+    links.push({ name, slug });
   }
   return links;
 }

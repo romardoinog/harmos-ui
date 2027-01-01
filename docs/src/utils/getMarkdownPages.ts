@@ -82,7 +82,7 @@ function getComponentText(component: ApiComponent): string {
   const { name, description, props, elements, parts, builtWith } = component;
   const heading = `### ${name}`;
   const links = getBuiltWithLinks(builtWith)
-    .map((link) => `[${link.name}](${link.href})`)
+    .map(({ name, slug }) => `[${name}](/components/${slug}#api-${name})`)
     .join(", ");
   const builtNote = links === "" ? "" : `Built with: ${links}`;
   const table = getPropTable(name, props, getPropNotes(elements));
