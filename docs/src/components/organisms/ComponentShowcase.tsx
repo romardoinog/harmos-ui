@@ -102,11 +102,15 @@ export default function ComponentShowcase() {
 
   return (
     // `isolate` keeps the glow, which has a negative layer, in front of the page background.
-    <section aria-label="Components in use" className="relative isolate">
-      {/* A glow in the accent colour lifts the cards. A dark shadow is almost invisible in dark mode. */}
+    // From `xl`, the section is at most 45rem wide and centred in its half of the hero, so the window shows a part of each outer column and no more.
+    <section
+      aria-label="Components in use"
+      className="relative isolate mx-auto w-full xl:max-w-[45rem]"
+    >
+      {/* A glow in the accent colour lifts the cards. A dark shadow is almost invisible in dark mode. From `sm`, the glow stays behind the two middle columns. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl"
+        className="pointer-events-none absolute inset-12 -z-10 rounded-full bg-accent/25 blur-3xl sm:inset-x-24 sm:inset-y-20"
       />
       {/* The window cuts the row, and its mask fades the top and the bottom. `styles.css` fades each outer column toward its side of the window, so no edge of a card forms a box. The two outer columns hold static tiles only. The two middle columns hold every control and stay whole. */}
       <div className="showcase-window @container sm:-mx-6 sm:overflow-hidden sm:mask-t-from-[calc(100%-2.5rem)] sm:mask-b-from-[calc(100%-3rem)]">
