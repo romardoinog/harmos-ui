@@ -6,17 +6,17 @@ export default function IconButtons() {
   return (
     <>
       <Tooltip title="Edit">
-        <IconButton>
+        <IconButton aria-label="Edit">
           <Pencil />
         </IconButton>
       </Tooltip>
       <Tooltip title="Share">
-        <IconButton>
+        <IconButton aria-label="Share">
           <Share2 />
         </IconButton>
       </Tooltip>
       <Tooltip title="Delete">
-        <IconButton color="error">
+        <IconButton color="error" aria-label="Delete">
           <Trash2 />
         </IconButton>
       </Tooltip>

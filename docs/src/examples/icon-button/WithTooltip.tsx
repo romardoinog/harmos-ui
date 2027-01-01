@@ -6,17 +6,17 @@ export default function WithTooltip() {
   return (
     <>
       <Tooltip title="Copy the link">
-        <IconButton>
+        <IconButton aria-label="Copy the link">
           <Link />
         </IconButton>
       </Tooltip>
       <Tooltip title="Download">
-        <IconButton>
+        <IconButton aria-label="Download">
           <Download />
         </IconButton>
       </Tooltip>
       <Tooltip title="Print">
-        <IconButton>
+        <IconButton aria-label="Print">
           <Printer />
         </IconButton>
       </Tooltip>
