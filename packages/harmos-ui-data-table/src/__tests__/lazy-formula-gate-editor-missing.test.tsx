@@ -1,7 +1,15 @@
 import { createRef } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { type DataSource } from "../features/data-source/types";
 import { type DataTableApi } from "../types/api";
@@ -55,6 +63,16 @@ const COLUMNS: ReadonlyArray<DataTableColumn<Item>> = [PRICE, TOTAL];
 const ITEMS: ReadonlyArray<Item> = [
   { id: 1, price: 5, total: "=price*2", note: "old" },
 ];
+
+// The first import of the table takes about 2 seconds alone and more than 5 under load. It runs here
+// with its own limit, so it does not count against a test.
+beforeAll(async () => {
+  await import("../DataTable");
+  const { default: loadFormulaRuntime } = await import(
+    "../features/formulas/utils/load-formula-runtime"
+  );
+  await loadFormulaRuntime();
+}, 30_000);
 
 beforeEach(() => {
   vi.resetModules();
