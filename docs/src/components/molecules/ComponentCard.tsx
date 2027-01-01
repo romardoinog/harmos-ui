@@ -12,6 +12,13 @@ import InlineText from "../atoms/InlineText";
 import LoadBoundary from "./LoadBoundary";
 
 /**
+ * A card starts to load 400 pixels before it is in view. Its tile has a fixed height, so a late
+ * example moves nothing, and the short distance keeps most of the 90 examples unloaded until a
+ * reader scrolls to them.
+ */
+const CARD_LOAD_MARGIN = "400px 0px";
+
+/**
  * The running example in the middle of the tile. One that is higher than the tile starts at its top
  * edge, because an auto margin never moves content out at the top. One that is wider starts at the
  * start edge, because `justify-center-safe` centres only what fits.
@@ -39,7 +46,11 @@ export default function ComponentCard({
   card: ComponentCardData<string>;
 }) {
   const { slug, title, summary, example } = card;
-  const { ref, loadingExample } = useExampleLoad<HTMLDivElement>(slug, example);
+  const { ref, loadingExample } = useExampleLoad<HTMLDivElement>(
+    slug,
+    example,
+    CARD_LOAD_MARGIN,
+  );
   const text = (
     <Typography color="muted" variant="body2" className="my-auto p-4">
       <InlineText text={summary} />

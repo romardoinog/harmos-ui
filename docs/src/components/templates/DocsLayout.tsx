@@ -73,7 +73,7 @@ export default function DocsLayout() {
         <main
           {...SKIP_TARGET}
           // `main` does not grow, so on a short page the footer follows the content.
-          className={`px-4 pt-8 pb-8 sm:px-8 lg:px-12 lg:pt-10 ${SKIP_TARGET_CLASS}`}
+          className={`px-4 py-8 sm:px-8 lg:px-12 lg:pt-10 ${SKIP_TARGET_CLASS}`}
         >
           <Outlet />
         </main>

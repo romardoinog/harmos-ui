@@ -6,7 +6,7 @@ import { loadExample } from "../utils/loadExample";
 export type LoadingExample = ReturnType<typeof loadExample>;
 
 /**
- * An example starts to load 1500 pixels before it is in view. A table with a server shows grey rows for
+ * By default, an example starts to load 1500 pixels before it is in view. A table with a server shows grey rows for
  * up to 1200 milliseconds, and its height can change when its rows arrive. The distance gives it time
  * to do that before the reader sees it.
  */
@@ -20,12 +20,13 @@ const LOAD_MARGIN = "1500px 0px";
 const openedExamples = new Set<string>();
 
 /**
- * Loads the example `file` of `folder` when the element that holds `ref` comes near the viewport.
- * `loadingExample` is null until then, and stays null if `file` is null.
+ * Loads the example `file` of `folder` when the element that holds `ref` comes within `margin` of
+ * the viewport. `loadingExample` is null until then, and stays null if `file` is null.
  */
 export default function useExampleLoad<Target extends Element>(
   folder: string,
   file: string | null,
+  margin = LOAD_MARGIN,
 ) {
   const exampleKey = `${folder}/${file}`;
   const ref = useRef<Target>(null);
@@ -47,10 +48,10 @@ export default function useExampleLoad<Target extends Element>(
         openedExamples.add(exampleKey);
         setLoadingExample(loadExample(folder, file));
       },
-      { rootMargin: LOAD_MARGIN },
+      { rootMargin: margin },
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [exampleKey, folder, file, isOpened]);
+  }, [exampleKey, folder, file, isOpened, margin]);
   return { ref, loadingExample };
 }
