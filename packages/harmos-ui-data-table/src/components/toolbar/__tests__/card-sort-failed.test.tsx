@@ -71,7 +71,10 @@ describe("the sort button of cards whose menu does not load", () => {
     await waitFor(() =>
       expect(region?.textContent).toBe(PANELS_LABELS.openFailed),
     );
-    expect(button.getAttribute("aria-expanded")).toBe("false");
+    // The text is in the page at once. React draws the closed button in a later task.
+    await waitFor(() =>
+      expect(button.getAttribute("aria-expanded")).toBe("false"),
+    );
     expect(screen.queryByRole("menu")).toBeNull();
     expect(log).toHaveBeenCalled();
 
