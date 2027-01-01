@@ -1,17 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  FormControlLabel,
-  Switch,
-  Tab,
-  TabPanel,
-  Tabs,
-  Trace,
-  TraceItem,
-} from "@romardoinog/harmos-ui";
+import { Tab, TabPanel, Tabs, Trace, TraceItem } from "@romardoinog/harmos-ui";
 
-import useColorMode from "../../hooks/useColorMode";
 import InlineCode from "../atoms/InlineCode";
 import {
   WINDOW_BAR_CLASS,
@@ -38,13 +26,7 @@ const AGENTS = [
 const TAB_CLASS =
   "relative min-h-0 rounded-md border border-transparent px-2 py-1 font-mono text-xs pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5 data-active:border-line data-active:bg-card data-active:text-ink focus-visible:outline-solid focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-(--focus-color,var(--tone-text,currentColor)) sm:px-2.5";
 
-interface AgentPanelProps {
-  agent: (typeof AGENTS)[number];
-  isDark: boolean;
-  onToggle: () => void;
-}
-
-const AgentPanel = ({ agent, isDark, onToggle }: AgentPanelProps) => {
+const AgentPanel = ({ agent }: { agent: (typeof AGENTS)[number] }) => {
   return (
     <TabPanel value={agent.id} className="flex flex-col gap-4 p-4">
       <p className="flex gap-2 text-sm">
@@ -77,26 +59,14 @@ const AgentPanel = ({ agent, isDark, onToggle }: AgentPanelProps) => {
           }
         />
       </Trace>
-      <Card>
-        {/* Level 3 puts the title below the `h2` of the section. */}
-        <CardHeader title="Settings" headingLevel={3} />
-        <CardContent>
-          <FormControlLabel
-            label="Dark mode"
-            control={<Switch checked={isDark} onChange={onToggle} />}
-          />
-        </CardContent>
-      </Card>
     </TabPanel>
   );
 };
 
-/** One request to a coding agent, with a tab per agent: what the agent read and picked, and the result from running components. */
+/** One request to a coding agent, with a tab per agent: what the agent read and which components it picked. */
 export default function HomeAgentExample() {
-  const { isDark, toggle } = useColorMode();
-
   return (
-    <figure aria-label="Example of a request to an agent and its result">
+    <figure aria-label="Example of a request to an agent">
       {/* `Tabs` renders its list of tabs before its panels. So `Tabs` is the frame of the window, and its list is the title bar. */}
       <Tabs
         aria-label="Agent"
@@ -113,12 +83,7 @@ export default function HomeAgentExample() {
         }
       >
         {AGENTS.map((agent) => (
-          <AgentPanel
-            key={agent.id}
-            agent={agent}
-            isDark={isDark}
-            onToggle={toggle}
-          />
+          <AgentPanel key={agent.id} agent={agent} />
         ))}
       </Tabs>
     </figure>
