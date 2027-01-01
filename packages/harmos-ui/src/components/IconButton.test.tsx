@@ -1,9 +1,22 @@
+import { type ComponentType } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import IconButton from "./IconButton";
+import IconButton, { type IconButtonBaseProps } from "./IconButton";
+import Tooltip from "./Tooltip";
 
 afterEach(cleanup);
+
+const NO_NAME_WARNING =
+  "HARMOS UI: an IconButton has no accessible name. Give it an aria-label or an aria-labelledby.";
+
+/** Loads `IconButton` again, so that its module has no warning on record. */
+const loadFreshIconButton = async () => {
+  vi.resetModules();
+  const { default: FreshIconButton } = await import("./IconButton");
+  // A caller in JavaScript can leave the name out, which the type of `IconButton` refuses.
+  return FreshIconButton as ComponentType<IconButtonBaseProps>;
+};
 
 const classesOf = () => [
   ...screen.getByRole("button", { name: "Menu" }).classList,
@@ -87,5 +100,111 @@ describe("IconButton sizes", () => {
     const classes = classesOf();
     expect(classes).toContain("-me-1.25");
     expect(classes).not.toContain("-me-2");
+  });
+});
+
+describe("IconButton name warning", () => {
+  const spyOnError = () =>
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  let error: ReturnType<typeof spyOnError>;
+
+  beforeEach(() => {
+    error = spyOnError();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    { kind: "no name prop", nameProps: {} },
+    { kind: "an empty aria-label", nameProps: { "aria-label": "" } },
+    { kind: "a blank aria-label", nameProps: { "aria-label": "   " } },
+    {
+      kind: "an empty aria-labelledby and no aria-label",
+      nameProps: { "aria-labelledby": "" },
+    },
+  ])("warns once and still renders with $kind", async ({ nameProps }) => {
+    const LooseIconButton = await loadFreshIconButton();
+
+    render(
+      <LooseIconButton {...nameProps}>
+        <svg />
+      </LooseIconButton>,
+    );
+
+    expect(screen.getByRole("button")).toBeDefined();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(NO_NAME_WARNING);
+  });
+
+  it.each([
+    { kind: "an aria-label", nameProps: { "aria-label": "Close" } },
+    {
+      kind: "an aria-labelledby and no aria-label",
+      nameProps: { "aria-labelledby": "title-id" },
+    },
+  ])("does not warn with $kind", async ({ nameProps }) => {
+    const LooseIconButton = await loadFreshIconButton();
+
+    render(
+      <LooseIconButton {...nameProps}>
+        <svg />
+      </LooseIconButton>,
+    );
+
+    expect(screen.getByRole("button")).toBeDefined();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("does not warn when a Tooltip with a text title names the button", async () => {
+    const LooseIconButton = await loadFreshIconButton();
+
+    render(
+      <Tooltip title="Delete">
+        <LooseIconButton>
+          <svg />
+        </LooseIconButton>
+      </Tooltip>,
+    );
+
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDefined();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("warns once in total for two nameless buttons and a rerender", async () => {
+    const LooseIconButton = await loadFreshIconButton();
+    const buttons = () => (
+      <>
+        <LooseIconButton>
+          <svg />
+        </LooseIconButton>
+        <LooseIconButton>
+          <svg />
+        </LooseIconButton>
+      </>
+    );
+    const { rerender } = render(buttons());
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+
+    rerender(buttons());
+
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not warn in a production build", async () => {
+    const LooseIconButton = await loadFreshIconButton();
+    // Set after the import, so a value that the module reads while it loads does not count.
+    vi.stubEnv("NODE_ENV", "production");
+
+    render(
+      <LooseIconButton>
+        <svg />
+      </LooseIconButton>,
+    );
+
+    expect(screen.getByRole("button")).toBeDefined();
+    expect(error).not.toHaveBeenCalled();
   });
 });
