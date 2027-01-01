@@ -63,8 +63,10 @@ const ACTION = "button, a[href], [role=button], [role=menuitem]";
 const KEEPS_OPEN = "input, textarea, select, [aria-haspopup]";
 
 /**
- * Whether a press closes the popover: only if the app passed nothing but plain buttons and links.
- * A button deeper in belongs to a control of the app, such as a step of a number field.
+ * Whether a press closes the popover. The press must be on an enabled `ACTION` that is a direct
+ * child of the wrapper, and the wrapper must hold no `KEEPS_OPEN` element at any depth. A button
+ * deeper in belongs to a control of the app, such as a step of a number field. Other content, such
+ * as a `Chip` beside a direct button, does not keep the popover open.
  */
 const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
   if (!(target instanceof Element)) return false;
@@ -78,9 +80,10 @@ const isActionClick = ({ target, currentTarget }: MouseEvent<HTMLElement>) => {
 
 interface MoreActionsProps {
   /**
-   * The buttons of the app, if the toolbar has no room for them. Null shows none. If they are only
-   * plain buttons and links, a press on one closes the popover and unmounts them, so a dialog that
-   * the app renders in here closes too.
+   * The buttons of the app, if the toolbar has no room for them. Null shows none. A press on an
+   * enabled button, link with `href`, `role="button"` or `role="menuitem"` that is a direct child
+   * closes the popover and unmounts the buttons, so a dialog that the app renders in here closes
+   * too. The popover stays open if the app also passed a field or an element with `aria-haspopup`.
    */
   actions: ReactNode;
 }
