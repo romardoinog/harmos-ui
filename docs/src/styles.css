@@ -4,7 +4,8 @@
 @import "@romardoinog/harmos-ui/baseline.css";
 @import "@romardoinog/harmos-ui-data-table/styles.css";
 
-/* The font of the headings, with fully round stroke ends. */
+/* The font of the headings and of the name HARMOS UI beside the logo, with fully round stroke
+   ends. */
 @font-face {
   font-family: "Google Sans Flex Round";
   font-style: normal;
@@ -16,7 +17,8 @@
 }
 
 /* `--font-heading` is a style setting of HARMOS UI. The `Typography` variants `h1` to `h6` read it,
-   and so do the titles of cards, dialogs, `Empty` and `Questionnaire`. */
+   and so do the titles of cards, dialogs, `Empty` and `Questionnaire`. The site sets it on the name
+   HARMOS UI beside the logo with the class `font-heading`. */
 @theme {
   --font-heading:
     "Google Sans Flex Round", "Mona Sans Variable", system-ui, sans-serif;

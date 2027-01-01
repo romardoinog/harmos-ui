@@ -6,7 +6,9 @@ import Logo from "../atoms/Logo";
 /** The logo in its tile beside the name of the brand, as both footers of the site show it. */
 export function FooterBrand({ className = "" }: { className?: string }) {
   return (
-    <span className={`flex items-center gap-2 whitespace-nowrap ${className}`}>
+    <span
+      className={`flex items-center gap-2 whitespace-nowrap font-heading ${className}`}
+    >
       <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink/10">
         <Logo className="size-3.5" />
       </span>
