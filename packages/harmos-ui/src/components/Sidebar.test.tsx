@@ -526,6 +526,19 @@ describe("SidebarTrigger", () => {
 
     expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
   });
+
+  it("has the name Toggle sidebar with no props, and logs no error", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <SidebarProvider>
+        <SidebarTrigger />
+      </SidebarProvider>,
+    );
+
+    expect(trigger()).toBeDefined();
+    expect(error).not.toHaveBeenCalled();
+  });
 });
 
 function renderItems(items: ComponentProps<typeof SidebarGroup>["children"]) {

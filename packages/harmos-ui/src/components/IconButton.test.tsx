@@ -117,13 +117,21 @@ describe("IconButton name warning", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each([
+  it.each<{ kind: string; nameProps: Record<string, unknown> }>([
     { kind: "no name prop", nameProps: {} },
     { kind: "an empty aria-label", nameProps: { "aria-label": "" } },
     { kind: "a blank aria-label", nameProps: { "aria-label": "   " } },
     {
       kind: "an empty aria-labelledby and no aria-label",
       nameProps: { "aria-labelledby": "" },
+    },
+    {
+      kind: "an aria-label of null and no aria-labelledby",
+      nameProps: { "aria-label": null },
+    },
+    {
+      kind: "a blank aria-labelledby and no aria-label",
+      nameProps: { "aria-labelledby": "   " },
     },
   ])("warns once and still renders with $kind", async ({ nameProps }) => {
     const LooseIconButton = await loadFreshIconButton();
@@ -144,6 +152,10 @@ describe("IconButton name warning", () => {
     {
       kind: "an aria-labelledby and no aria-label",
       nameProps: { "aria-labelledby": "title-id" },
+    },
+    {
+      kind: "an empty aria-label and an aria-labelledby",
+      nameProps: { "aria-label": "", "aria-labelledby": "title-id" },
     },
   ])("does not warn with $kind", async ({ nameProps }) => {
     const LooseIconButton = await loadFreshIconButton();
