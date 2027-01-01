@@ -67,11 +67,7 @@ const ITEMS: ReadonlyArray<Item> = [
 // The first import of the table takes about 2 seconds alone and more than 5 under load. It runs here
 // with its own limit, so it does not count against a test.
 beforeAll(async () => {
-  await import("../DataTable");
-  const { default: loadFormulaRuntime } = await import(
-    "../features/formulas/utils/load-formula-runtime"
-  );
-  await loadFormulaRuntime();
+  await loadTable();
 }, 30_000);
 
 beforeEach(() => {
