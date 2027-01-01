@@ -1,4 +1,9 @@
-import { Children, type ComponentProps, type ReactNode } from "react";
+import {
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type ReactNode,
+} from "react";
 
 import useCarouselScroll from "../hooks/useCarouselScroll";
 import createStyles from "../theme/createStyles";
@@ -90,6 +95,15 @@ function getSlideText(index: number, count: number) {
   return `${index + 1} of ${count}`;
 }
 
+/** Returns the slides, and the key of the first one. A text or an empty row has no key. */
+function getSlides(children: ReactNode) {
+  // `toArray` leaves out the children that render nothing.
+  const slides = Children.toArray(children);
+  const [first] = slides;
+  const firstKey = isValidElement(first) ? first.key : null;
+  return { slides, firstKey };
+}
+
 /**
  * The size of each slide: the viewport without its gaps, divided by the slides in view. Tailwind
  * cannot write a class for a number that it learns at run time, so the classes read variables.
@@ -179,11 +193,10 @@ export default function Carousel(inProps: CarouselProps) {
   const slot = useSlotClasses("Carousel", styles, overrides, { orientation });
   const isVertical = orientation === "vertical";
   const isRtl = useDirection() === "rtl";
-  // `toArray` leaves out the children that render nothing.
-  const slides = Children.toArray(children);
+  const { slides, firstKey } = getSlides(children);
   const count = slides.length;
   const place = { count, index, defaultIndex, loop, isVertical, isRtl };
-  const scroll = useCarouselScroll({ ...place, onChange });
+  const scroll = useCarouselScroll({ ...place, firstKey, onChange });
   const { current, last } = scroll;
   const status = scroll.isMovedByPerson ? slideLabel(current, count) : null;
   const labels = { previousLabel, nextLabel, slideLabel };

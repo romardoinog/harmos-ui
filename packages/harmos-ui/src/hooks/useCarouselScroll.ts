@@ -22,6 +22,7 @@ import {
 function useLastStop(
   viewportRef: RefObject<HTMLDivElement | null>,
   count: number,
+  firstKey: string | null,
   isVertical: boolean,
 ) {
   const [last, setLast] = useState(count - 1);
@@ -43,7 +44,8 @@ function useLastStop(
     const slide = viewport.firstElementChild;
     if (slide != null) observer.observe(slide);
     return () => observer.disconnect();
-  }, [viewportRef, count, isVertical]);
+    // `firstKey` is not read above: a new first slide is a new element to observe.
+  }, [viewportRef, count, firstKey, isVertical]);
   return { last: Math.max(Math.min(last, count - 1), 0), hasSize };
 }
 
@@ -124,6 +126,8 @@ function useScrollSync(
 interface CarouselScrollOptions {
   /** The number of slides. */
   count: number;
+  /** The key of the first slide, or null if it has none. */
+  firstKey: string | null;
   index: number | undefined;
   defaultIndex: number;
   loop: boolean;
@@ -139,6 +143,7 @@ interface CarouselScrollOptions {
  */
 export default function useCarouselScroll({
   count,
+  firstKey,
   index,
   defaultIndex,
   loop,
@@ -148,7 +153,12 @@ export default function useCarouselScroll({
 }: CarouselScrollOptions) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [ownIndex, setOwnIndex] = useState(defaultIndex);
-  const { last, hasSize } = useLastStop(viewportRef, count, isVertical);
+  const { last, hasSize } = useLastStop(
+    viewportRef,
+    count,
+    firstKey,
+    isVertical,
+  );
   const current = Math.min(Math.max(index ?? ownIndex, 0), last);
   // The slide that the person asked for last. Null after the app moves to another slide.
   const [asked, setAsked] = useState<number | null>(null);
