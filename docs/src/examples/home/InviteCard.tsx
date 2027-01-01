@@ -102,10 +102,7 @@ export default function InviteCard({ seatsLeft, onInvite }: InviteCardProps) {
   const seatLabel = seatsLeft === 1 ? "1 seat left" : `${seatsLeft} seats left`;
   const seatColor = seatsLeft === 0 ? "warning" : "success";
   return (
-    <Card
-      className="mx-auto w-full max-w-md"
-      render={<form noValidate onSubmit={send} />}
-    >
+    <Card className="w-full" render={<form noValidate onSubmit={send} />}>
       <CardHeader
         title="Invite a member"
         subheader="Valid for 7 days"
