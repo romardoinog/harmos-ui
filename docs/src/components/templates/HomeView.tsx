@@ -1,13 +1,13 @@
 import { type ReactNode } from "react";
-import { Button, Paper, Typography } from "@romardoinog/harmos-ui";
+import { Button, Typography } from "@romardoinog/harmos-ui";
 import { Link } from "@tanstack/react-router";
 
 import { THEME_CODE, THEME_CSS } from "../../constants/siteTheme";
 import { SKIP_TARGET, SKIP_TARGET_CLASS } from "../../constants/skipTarget";
 import { toTitleCase } from "../../utils/toTitleCase";
 import InlineCode from "../atoms/InlineCode";
-import StepNumber from "../atoms/StepNumber";
 import CodeBlock from "../molecules/CodeBlock";
+import StepList, { type Step } from "../molecules/StepList";
 import ComponentShowcase from "../organisms/ComponentShowcase";
 import DataTablePreview from "../organisms/DataTablePreview";
 import HomeAgentSteps from "../organisms/HomeAgentSteps";
@@ -17,13 +17,6 @@ import HomeHero from "../organisms/HomeHero";
 /** The text for a search engine. */
 const DESCRIPTION =
   "The documentation of HARMOS UI, a design system for React, built on Base UI and Tailwind CSS.";
-
-interface Step {
-  title: string;
-  text: ReactNode;
-  code: string;
-  language: string;
-}
 
 const STEPS: ReadonlyArray<Step> = [
   {
@@ -35,26 +28,29 @@ const STEPS: ReadonlyArray<Step> = [
         the scope <InlineCode>read:packages</InlineCode>.
       </>
     ),
-    // The second line passes the token. Without it, the registry answers 401 for the install of step 2.
-    code: `@romardoinog:registry=https://npm.pkg.github.com
+    code: {
+      // The second line passes the token. Without it, the registry answers 401 for the install of step 2.
+      code: `@romardoinog:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=\${GITHUB_PACKAGES_TOKEN}`,
-    // The highlighter has no `ini` grammar, so this code stays plain. The default `tsx` colours the text after `https:` as a comment.
-    language: "ini",
+      // The highlighter has no `ini` grammar, so this code stays plain. The default `tsx` colours the text after `https:` as a comment.
+      language: "ini",
+    },
   },
   {
     title: "Install the package",
     text: "The data table is a second package with the same steps.",
-    code: "bun add @romardoinog/harmos-ui",
-    language: "bash",
+    code: { code: "bun add @romardoinog/harmos-ui", language: "bash" },
   },
   {
     title: "Import the styles",
     text: "Import Tailwind CSS first, then both style files of HARMOS UI.",
-    // `baseline.css` holds the page colours and the default focus ring.
-    code: `@import "tailwindcss";
+    code: {
+      // `baseline.css` holds the page colours and the default focus ring.
+      code: `@import "tailwindcss";
 @import "@romardoinog/harmos-ui/styles.css";
 @import "@romardoinog/harmos-ui/baseline.css";`,
-    language: "css",
+      language: "css",
+    },
   },
 ];
 
@@ -125,6 +121,7 @@ const AgentSection = () => (
 
 const StepsSection = () => (
   <Section
+    layout="halves"
     title={toTitleCase("Start in three steps")}
     text="Both packages are on GitHub Packages, so the first step gives your package manager access."
     action={
@@ -136,23 +133,7 @@ const StepsSection = () => (
       </Button>
     }
   >
-    <ol className="grid gap-8 lg:grid-cols-3">
-      {STEPS.map(({ title, text, code, language }, index) => (
-        <Paper
-          key={title}
-          render={<li />}
-          // `min-w-0` lets a long line of code scroll inside its block instead of widening the card.
-          className="flex min-w-0 flex-col gap-3 p-6"
-        >
-          <StepNumber value={index + 1} />
-          <Typography variant="h6" render={<h3 />}>
-            {toTitleCase(title)}
-          </Typography>
-          <Typography color="muted">{text}</Typography>
-          <CodeBlock code={code} language={language} />
-        </Paper>
-      ))}
-    </ol>
+    <StepList steps={STEPS} />
   </Section>
 );
 
