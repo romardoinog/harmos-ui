@@ -7,7 +7,15 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 const REQUEST = "Add a settings card with a switch for dark mode.";
 
@@ -37,6 +45,11 @@ const resetPage = () => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("data-switching");
 };
+
+// The first import transforms the package, which can take more than 5 seconds on a loaded machine.
+beforeAll(async () => {
+  await import("./HomeAgentExample");
+}, 30_000);
 
 // The hook of the colour mode keeps the choice in a variable of its module, so each test loads
 // the example again.
