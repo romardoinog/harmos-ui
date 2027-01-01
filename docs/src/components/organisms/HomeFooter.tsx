@@ -67,10 +67,15 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 
   return (
     <nav aria-labelledby={titleId} className="flex flex-col gap-3">
-      <Typography id={titleId} variant="subtitle2" render={<h2 />}>
+      <Typography
+        id={titleId}
+        variant="subtitle2"
+        render={<h2 />}
+        className="text-xs font-semibold tracking-wide uppercase"
+      >
         {toTitleCase(title)}
       </Typography>
-      <PageLinks docs={docs} renderLink={renderLink} />
+      <PageLinks docs={docs} renderLink={renderLink} isCompact />
     </nav>
   );
 };
@@ -79,54 +84,56 @@ const FooterColumn = ({ title, docs, renderLink }: FooterColumnProps) => {
 export default function HomeFooter() {
   return (
     <footer className="border-t border-line px-4 py-6 sm:px-6">
-      <div className="flex flex-col gap-6 md:flex-row md:justify-between">
-        <div className="flex flex-col items-start gap-2">
-          <FooterBrand className="font-semibold text-accent" />
-          <Typography variant="body2" color="muted">
-            {TAGLINE}
-          </Typography>
-          <div className="flex gap-2">
-            <IconButton
-              aria-label={`Open ${REPOSITORY.name} on GitHub`}
-              size="small"
-              render={<a href={REPOSITORY.href} />}
-            >
-              <GitHubIcon />
-            </IconButton>
-            <IconButton
-              aria-label={`Open the LinkedIn profile of ${AUTHOR}`}
-              size="small"
-              render={<a href={LINKEDIN} />}
-            >
-              <LinkedInIcon />
-            </IconButton>
+      <div className="mx-auto w-full max-w-7xl">
+        <div className="flex flex-col gap-6 md:flex-row md:justify-between">
+          <div className="flex flex-col items-start gap-2">
+            <FooterBrand className="font-semibold text-accent" />
+            <Typography variant="body2" color="muted" className="text-xs">
+              {TAGLINE}
+            </Typography>
+            <div className="flex gap-2">
+              <IconButton
+                aria-label={`Open ${REPOSITORY.name} on GitHub`}
+                size="small"
+                render={<a href={REPOSITORY.href} />}
+              >
+                <GitHubIcon />
+              </IconButton>
+              <IconButton
+                aria-label={`Open the LinkedIn profile of ${AUTHOR}`}
+                size="small"
+                render={<a href={LINKEDIN} />}
+              >
+                <LinkedInIcon />
+              </IconButton>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-12">
+            <FooterColumn
+              title="Guides"
+              docs={GUIDE_LINKS}
+              renderLink={renderGuideLink}
+            />
+            <FooterColumn
+              title="Components"
+              docs={COMPONENT_LINKS}
+              renderLink={renderComponentLink}
+            />
+            <FooterColumn
+              title="Data table"
+              docs={DATA_TABLE_LINKS}
+              renderLink={renderDataTableLink}
+            />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-12">
-          <FooterColumn
-            title="Guides"
-            docs={GUIDE_LINKS}
-            renderLink={renderGuideLink}
-          />
-          <FooterColumn
-            title="Components"
-            docs={COMPONENT_LINKS}
-            renderLink={renderComponentLink}
-          />
-          <FooterColumn
-            title="Data table"
-            docs={DATA_TABLE_LINKS}
-            renderLink={renderDataTableLink}
-          />
+        <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 text-[0.6875rem] text-muted sm:flex-row sm:justify-between">
+          <p className="uppercase">
+            {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
+          </p>
+          <p>
+            made by <span className="uppercase">{AUTHOR}</span>
+          </p>
         </div>
-      </div>
-      <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:justify-between">
-        <Typography variant="body2" color="muted">
-          {`© ${COPYRIGHT_YEAR} HARMOS UI. All rights reserved.`}
-        </Typography>
-        <Typography variant="body2" color="muted">
-          {AUTHOR}
-        </Typography>
       </div>
     </footer>
   );
