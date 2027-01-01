@@ -208,7 +208,7 @@ export default function OrdersPage({
 ## Filters above the table
 
 - Keep the `filterModel` in the state of the page, and pass `onFilterModelChange` too. A control of the page then changes the same rules that the filter panel of the table shows.
-- Give each rule of the page an `id`. The page finds its rule by that `id` among the rules that a person adds in the panel.
+- Give each rule of the page an `id`. The page finds its rule by that `id` among the rules that a person adds in the panel. The panel keeps the `id` when a person changes the operator or the column, so the page reads the value only from a rule that still has both.
 - The words of a search field of the page go into `quickFilterValues`. The search box of the toolbar changes the same words, so the field of the page shows them when they differ from its own text.
 - With a `dataSource`, `getRows` gets the same rules and words in `filterModel`.
 
@@ -262,7 +262,9 @@ export default function InvoiceList({
   // After a search in the toolbar, the field shows the words of the toolbar.
   const text = toWords(typed).join(" ") === words ? typed : words;
   const rule = filterModel.items.find(({ id }) => id === "status") ?? null;
-  const status = typeof rule?.value === "string" ? rule.value : null;
+  // In the panel, a person can change the operator or the column of the rule.
+  const isOwn = rule?.field === "status" && rule.operator === "is";
+  const status = isOwn && typeof rule?.value === "string" ? rule.value : null;
 
   function search(next: string) {
     setTyped(next);
