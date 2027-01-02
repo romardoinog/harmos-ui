@@ -40,6 +40,7 @@ export default {
     "EventHandler",
     "TableDomEvent",
     "CellParams",
+    "RowClickParams",
     "RowParams",
   ],
   examples: [
